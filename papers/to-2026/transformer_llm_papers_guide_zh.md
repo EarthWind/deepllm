@@ -1,8 +1,8 @@
 # 2017—2025 Transformer / LLM 与基础模型必读论文导读
 
-这份导读默认从 `Attention Is All You Need` 发布之后开始统计，不重复介绍该论文本身。收录边界固定在 **2025 年 12 月 31 日**：年份原则上采用论文首个公开版本的年份，跨年发表的论文会写成 `2021/2022`。目标不是机械罗列“所有论文”，而是筛出到 2025 年底仍然最值得通读原文、并且能串起 Transformer、LLM 与基础模型演进的关键论文。
+这份导读默认从 `Attention Is All You Need` 发布之后开始统计，不重复介绍该论文本身。收录边界固定在 **2025 年 12 月 31 日**：年份原则上采用论文首个公开版本的年份，跨年发表的论文会写成 `2021/2022`。两处例外：`Sparsely-Gated MoE`（2017-01）略早于 Transformer，`RLHF` 与它同日公开，因与后文关系紧密而收录；更早的前置论文单列在 3.8 节，不编号。目标不是机械罗列“所有论文”，而是筛出到 2025 年底仍然最值得通读原文、并且能串起 Transformer、LLM 与基础模型演进的关键论文。
 
-全文分三层：前 15 篇是主线骨架，16—30 是进阶主线，31—90 是本次补充的扩展阅读。后者并不表示重要性更低，而是更依赖具体方向；例如做推理服务的人应把 `vLLM`、`GQA`、`GPTQ` 提到第一优先级，做视觉生成的人则应优先读 `CLIP`、`DDPM` 和 `Latent Diffusion`。
+全文分三层：前 15 篇是主线骨架，16—30 是进阶主线，31—90 是扩展阅读，91—121 是查漏补缺（3.7 节）。后者并不表示重要性更低，而是更依赖具体方向；例如做推理服务的人应把 `vLLM`、`GQA`、`GPTQ` 提到第一优先级，做视觉生成的人则应优先读 `CLIP`、`DDPM` 和 `Latent Diffusion`。
 
 筛选标准：
 
@@ -481,7 +481,7 @@
 
 ## 三、扩展阅读：补齐 2017—2025 的关键拼图
 
-下面 60 篇用于补齐原来 30 篇主论文之外的关键节点。它们按问题分组，而不是按热度排序；每一组先读排在前面的奠基工作，再根据自己的方向向后延伸。链接均指向论文原文或正式出版页。
+3.1—3.6 节的 60 篇用于补齐原来 30 篇主论文之外的关键节点。它们按问题分组，而不是按热度排序；每一组先读排在前面的奠基工作，再根据自己的方向向后延伸。链接均指向论文原文或正式出版页。
 
 ### 3.1 表征学习、预训练、检索与数据
 
@@ -542,25 +542,25 @@
 | 68 | [MT-Bench & Chatbot Arena (2023)](https://arxiv.org/abs/2306.05685) — `Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena` · [中文详解](68_MT_Bench_Chatbot_Arena_2023_原理.md) | 奠定多轮对话、LLM-as-a-judge 与众包两两比较的评测范式。 | position/verbosity/self-enhancement bias、人类一致性、Elo 局限。 |
 | 69 | [Lost in the Middle (2023)](https://arxiv.org/abs/2307.03172) · [中文详解](69_Lost_in_the_Middle_2023_原理.md) | 证明“上下文窗口很长”不等于“模型能可靠使用全部上下文”。 | U 形位置效应、多文档 QA、key-value retrieval。 |
 | 70 | [SWE-bench (2023)](https://arxiv.org/abs/2310.06770) · [中文详解](70_SWE_bench_2023_原理.md) | 把代码评测从单函数生成推进到真实仓库 issue 修复，成为 coding agent 的关键基准。 | repository-level context、执行环境、F2P/P2P 测试驱动判定、污染风险。 |
-| 71 | [Self-RAG (2023/2024)](https://arxiv.org/abs/2310.11511) — `Learning to Retrieve, Generate, and Critique through Self-Reflection` | 让模型学习何时检索、如何判断证据和如何自评，而不是固定塞入若干文档。 | reflection tokens、按需检索、事实性与引用质量。 |
+| 71 | [Self-RAG (2023/2024)](https://arxiv.org/abs/2310.11511) — `Learning to Retrieve, Generate, and Critique through Self-Reflection` · [中文详解](71_Self_RAG_2023_原理.md) | 让模型学习何时检索、如何判断证据和如何自评，而不是固定塞入若干文档。 | reflection tokens、按需检索、事实性与引用质量。 |
 
 ### 3.5 多模态、生成模型、强化学习、科学 AI 与反思
 
 | 编号 | 论文 | 为什么值得读 | 阅读重点 |
 |---:|---|---|---|
-| 72 | [AlphaZero (2017)](https://arxiv.org/abs/1712.01815) — `Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm` | 证明只给规则、通过自博弈即可在多个棋类达到超人水平，是现代自博弈 RL 的代表作。 | MCTS、policy/value network、自生成课程与搜索。 |
-| 73 | [MuZero (2019/2020)](https://arxiv.org/abs/1911.08265) — `Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model` | 不显式重建环境，而是学习对规划有用的潜在动力学。 | representation/dynamics/prediction 三网络、潜空间 MCTS。 |
-| 74 | [Vision Transformer (2020/2021)](https://arxiv.org/abs/2010.11929) — `An Image is Worth 16x16 Words` | 证明纯 Transformer 在足够数据下可成为视觉主干，打开统一架构之路。 | patch tokenization、位置编码、数据规模与归纳偏置。 |
-| 75 | [DDPM (2020)](https://arxiv.org/abs/2006.11239) — `Denoising Diffusion Probabilistic Models` | 奠定现代扩散生成模型的标准训练与采样框架。 | 前向加噪、反向去噪、噪声预测目标、采样成本。 |
-| 76 | [CLIP (2021)](https://arxiv.org/abs/2103.00020) — `Learning Transferable Visual Models From Natural Language Supervision` | 用海量图文对比学习获得开放词汇、零样本视觉能力，是现代多模态模型的重要地基。 | 图文双塔、对比损失、prompt ensemble、数据偏差。 |
-| 77 | [AlphaFold2 (2021)](https://www.nature.com/articles/s41586-021-03819-2) — `Highly Accurate Protein Structure Prediction with AlphaFold` | 展示深度学习如何突破长期科学难题，是 AI for Science 的标志性工作。 | Evoformer、MSA/pair representation、结构模块、recycling 与置信度。 |
-| 78 | [Decision Transformer (2021)](https://arxiv.org/abs/2106.01345) — `Reinforcement Learning via Sequence Modeling` | 把离线强化学习重写为按目标回报条件化的序列建模问题。 | return-to-go、轨迹 token 化、行为克隆与 RL 的边界。 |
-| 79 | [Stochastic Parrots (2021)](https://dl.acm.org/doi/10.1145/3442188.3445922) — `On the Dangers of Stochastic Parrots` | 在大模型全面产品化前系统提出数据、能耗、偏见与伤害问题，补足纯能力叙事。 | 数据来源与同意、规模成本、下游伤害、文档化责任。 |
-| 80 | [Latent Diffusion (2021/2022)](https://arxiv.org/abs/2112.10752) — `High-Resolution Image Synthesis with Latent Diffusion Models` | 在压缩潜空间做扩散，并用 cross-attention 接收文本条件，直接奠定 Stable Diffusion 路线。 | VAE 潜空间、cross-attention、classifier-free guidance、效率—细节权衡。 |
-| 81 | [Toy Models of Superposition (2022)](https://arxiv.org/abs/2209.10652) | 用可控模型解释多义神经元和特征叠加，是现代机制可解释性的核心入口。 | 稀疏特征、superposition、相变与表示几何。 |
-| 82 | [Whisper (2022)](https://arxiv.org/abs/2212.04356) — `Robust Speech Recognition via Large-Scale Weak Supervision` | 展示大规模弱监督可以把语音识别统一成鲁棒的序列到序列任务。 | 多任务 token、弱标注数据、跨语言迁移、长音频切分。 |
-| 83 | [Segment Anything (2023)](https://arxiv.org/abs/2304.02643) | 把视觉分割变成 promptable foundation model，并建立数据引擎。 | image/prompt encoder、mask decoder、歧义感知输出、SA-1B 数据闭环。 |
-| 84 | [AlphaGeometry (2024)](https://www.nature.com/articles/s41586-023-06747-5) — `Solving Olympiad Geometry without Human Demonstrations` | 把语言模型引导与符号演绎结合，展示合成数据和神经符号系统的推理价值。 | synthetic theorem generation、辅助点构造、symbolic deduction。 |
+| 72 | [AlphaZero (2017)](https://arxiv.org/abs/1712.01815) — `Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm` · [中文详解](72_AlphaZero_2017_原理.md) | 证明只给规则、通过自博弈即可在多个棋类达到超人水平，是现代自博弈 RL 的代表作。 | MCTS、policy/value network、自生成课程与搜索。 |
+| 73 | [MuZero (2019/2020)](https://arxiv.org/abs/1911.08265) — `Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model` · [中文详解](73_MuZero_2019_原理.md) | 不显式重建环境，而是学习对规划有用的潜在动力学。 | representation/dynamics/prediction 三网络、潜空间 MCTS。 |
+| 74 | [Vision Transformer (2020/2021)](https://arxiv.org/abs/2010.11929) — `An Image is Worth 16x16 Words` · [中文详解](74_Vision_Transformer_2020_原理.md) | 证明纯 Transformer 在足够数据下可成为视觉主干，打开统一架构之路。 | patch tokenization、位置编码、数据规模与归纳偏置。 |
+| 75 | [DDPM (2020)](https://arxiv.org/abs/2006.11239) — `Denoising Diffusion Probabilistic Models` · [中文详解](75_DDPM_2020_原理.md) | 奠定现代扩散生成模型的标准训练与采样框架。 | 前向加噪、反向去噪、噪声预测目标、采样成本。 |
+| 76 | [CLIP (2021)](https://arxiv.org/abs/2103.00020) — `Learning Transferable Visual Models From Natural Language Supervision` · [中文详解](76_CLIP_2021_原理.md) | 用海量图文对比学习获得开放词汇、零样本视觉能力，是现代多模态模型的重要地基。 | 图文双塔、对比损失、prompt ensemble、数据偏差。 |
+| 77 | [AlphaFold2 (2021)](https://www.nature.com/articles/s41586-021-03819-2) — `Highly Accurate Protein Structure Prediction with AlphaFold` · [中文详解](77_AlphaFold2_2021_原理.md) | 展示深度学习如何突破长期科学难题，是 AI for Science 的标志性工作。 | Evoformer、MSA/pair representation、结构模块、recycling 与置信度。 |
+| 78 | [Decision Transformer (2021)](https://arxiv.org/abs/2106.01345) — `Reinforcement Learning via Sequence Modeling` · [中文详解](78_Decision_Transformer_2021_原理.md) | 把离线强化学习重写为按目标回报条件化的序列建模问题。 | return-to-go、轨迹 token 化、行为克隆与 RL 的边界。 |
+| 79 | [Stochastic Parrots (2021)](https://dl.acm.org/doi/10.1145/3442188.3445922) — `On the Dangers of Stochastic Parrots` · [中文详解](79_Stochastic_Parrots_2021_原理.md) | 在大模型全面产品化前系统提出数据、能耗、偏见与伤害问题，补足纯能力叙事。 | 数据来源与同意、规模成本、下游伤害、文档化责任。 |
+| 80 | [Latent Diffusion (2021/2022)](https://arxiv.org/abs/2112.10752) — `High-Resolution Image Synthesis with Latent Diffusion Models` · [中文详解](80_Latent_Diffusion_2021_原理.md) | 在压缩潜空间做扩散，并用 cross-attention 接收文本条件，直接奠定 Stable Diffusion 路线。 | VAE 潜空间、cross-attention、classifier-free guidance、效率—细节权衡。 |
+| 81 | [Toy Models of Superposition (2022)](https://arxiv.org/abs/2209.10652) · [中文详解](81_Toy_Models_of_Superposition_2022_原理.md) | 用可控模型解释多义神经元和特征叠加，是现代机制可解释性的核心入口。 | 稀疏特征、superposition、相变与表示几何。 |
+| 82 | [Whisper (2022)](https://arxiv.org/abs/2212.04356) — `Robust Speech Recognition via Large-Scale Weak Supervision` · [中文详解](82_Whisper_2022_原理.md) | 展示大规模弱监督可以把语音识别统一成鲁棒的序列到序列任务。 | 多任务 token、弱标注数据、跨语言迁移、长音频切分。 |
+| 83 | [Segment Anything (2023)](https://arxiv.org/abs/2304.02643) · [中文详解](83_Segment_Anything_2023_原理.md) | 把视觉分割变成 promptable foundation model，并建立数据引擎。 | image/prompt encoder、mask decoder、歧义感知输出、SA-1B 数据闭环。 |
+| 84 | [AlphaGeometry (2024)](https://www.nature.com/articles/s41586-023-06747-5) — `Solving Olympiad Geometry without Human Demonstrations` · [中文详解](84_AlphaGeometry_2024_原理.md) | 把语言模型引导与符号演绎结合，展示合成数据和神经符号系统的推理价值。 | synthetic theorem generation、辅助点构造、symbolic deduction。 |
 
 ### 3.6 2025 年值得继续追踪的开放研究
 
@@ -568,14 +568,75 @@
 
 | 编号 | 论文 | 为什么值得读 | 阅读重点 |
 |---:|---|---|---|
-| 85 | [Search-R1 (2025)](https://arxiv.org/abs/2503.09516) — `Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning` | 把多轮搜索直接放进 RL rollout，使“边推理边检索”成为训练出来的策略。 | 多轮 search action、retrieved-token masking、结果奖励。 |
-| 86 | [DAPO (2025)](https://arxiv.org/abs/2503.14476) — `An Open-Source LLM Reinforcement Learning System at Scale` | 公开大规模推理 RL 的代码、数据和稳定训练技巧，补足 R1 报告的复现缺口。 | Clip-Higher、dynamic sampling、token-level loss、overlong reward shaping。 |
-| 87 | [Gemma 3 (2025)](https://arxiv.org/abs/2503.19786) — `Gemma 3 Technical Report` | 展示轻量开放模型如何结合视觉、多语言、长上下文与蒸馏。 | 局部/全局 attention 配比、KV cache、蒸馏与多模态后训练。 |
-| 88 | [Limits of RLVR (2025)](https://arxiv.org/abs/2504.13837) — `Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?` | 用大 k 的 pass@k 质疑 RLVR 是否创造新能力，提供理解 R1 类训练的必要反方证据。 | pass@k 能力边界、分布重加权、RL 与蒸馏的区别。 |
+| 85 | [Search-R1 (2025)](https://arxiv.org/abs/2503.09516) — `Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning` · [中文详解](85_Search-R1_2025_原理.md) | 把多轮搜索直接放进 RL rollout，使“边推理边检索”成为训练出来的策略。 | 多轮 search action、retrieved-token masking、结果奖励。 |
+| 86 | [DAPO (2025)](https://arxiv.org/abs/2503.14476) — `An Open-Source LLM Reinforcement Learning System at Scale` · [中文详解](86_DAPO_2025_原理.md) | 公开大规模推理 RL 的代码、数据和稳定训练技巧，补足 R1 报告的复现缺口。 | Clip-Higher、dynamic sampling、token-level loss、overlong reward shaping。 |
+| 87 | [Gemma 3 (2025)](https://arxiv.org/abs/2503.19786) — `Gemma 3 Technical Report` · [中文详解](87_Gemma_3_2025_原理.md) | 展示轻量开放模型如何结合视觉、多语言、长上下文与蒸馏。 | 局部/全局 attention 配比、KV cache、蒸馏与多模态后训练。 |
+| 88 | [Limits of RLVR (2025)](https://arxiv.org/abs/2504.13837) — `Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?` · [中文详解](88_Limits_of_RLVR_2025_原理.md) | 用大 k 的 pass@k 质疑 RLVR 是否创造新能力，提供理解 R1 类训练的必要反方证据。 | pass@k 能力边界、分布重加权、RL 与蒸馏的区别。 |
 | 89 | [DeepSeek-Prover-V2 (2025)](https://arxiv.org/abs/2504.21801) · [中文详解](89_DeepSeek_Prover_V2_2025_原理.md) | 把子目标分解、形式证明和 RL 结合，展示推理模型在 Lean 中生成可机器验证证明。 | recursive theorem proving、cold start、subgoal decomposition、形式验证。 |
 | 90 | [Absolute Zero (2025)](https://arxiv.org/abs/2505.03335) — `Reinforced Self-play Reasoning with Zero Data` · [中文详解](90_Absolute_Zero_2025_原理.md) | 让模型同时提出可验证任务并求解，探索不依赖外部题库的自生成课程。 | proposer/solver、自博弈、代码执行器、可验证奖励与安全边界。 |
 
-### 这 60 篇怎么取舍
+### 3.7 查漏补缺：31 篇尚未写详解的论文
+
+以下 31 篇是对照目录后补入的，**目前都没有中文详解**；原有清单里的 47 号 `vLLM / PagedAttention` 同样待写。两组内均按首次公开时间排列。部分论文（如 `MMLU`、`LLaVA`）在第四部分的专题里已有条目，这里给出统一编号。
+
+按时间统一排列的精读系列见 [论文精读系列](paper_series_zh.md)。
+
+**优先补写**
+
+| 编号 | 论文 | 为什么值得读 | 阅读重点 |
+|---:|---|---|---|
+| 91 | [Sparsely-Gated MoE (2017)](https://arxiv.org/abs/1701.06538) — `Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer` | 让“参数很多、每次只激活一小部分”在深度学习里真正可用，是 Switch、Mixtral、DeepSeek 的共同起点。 | noisy top-k gating、负载均衡损失、稀疏激活与条件计算。 |
+| 92 | [RLHF (2017)](https://arxiv.org/abs/1706.03741) — `Deep Reinforcement Learning from Human Preferences` | 从人的两两比较中学奖励、再用强化学习优化，是 InstructGPT 的方法源头。 | 偏好比较、奖励预测器、人类反馈的样本效率。 |
+| 93 | [PPO (2017)](https://arxiv.org/abs/1707.06347) — `Proximal Policy Optimization Algorithms` | InstructGPT 使用的策略优化算法，也是理解 GRPO、DAPO 的前置。 | clipped surrogate objective、优势估计、多轮小批量更新。 |
+| 94 | [Multi-Query Attention (2019)](https://arxiv.org/abs/1911.02150) — `Fast Transformer Decoding: One Write-Head is All You Need` | 让所有注意力头共享一组 K/V，是 GQA 的前身，也是压缩 KV cache 这条线的起点。 | 共享 K/V、增量解码的内存带宽瓶颈、质量代价。 |
+| 95 | [MMLU (2020)](https://arxiv.org/abs/2009.03300) — `Measuring Massive Multitask Language Understanding` | 长期作为大模型知识能力的默认标尺，读懂它才能看懂后来各家的跑分。 | 57 个科目、few-shot 协议、校准与数据污染。 |
+| 96 | [Induction Heads (2022)](https://arxiv.org/abs/2209.11895) — `In-context Learning and Induction Heads` | 从机制上解释上下文学习可能从哪来，正好接在 GPT-3 之后。 | induction head、训练中的相变、相关证据与因果证据的区别。 |
+| 97 | [LLaVA (2023)](https://arxiv.org/abs/2304.08485) — `Visual Instruction Tuning` | 把指令微调扩展到图文，是开源视觉语言模型的重要起点。 | 视觉编码器 + 投影层 + LLM、用语言模型生成视觉指令数据。 |
+
+**第二批，按方向选读**
+
+| 编号 | 论文 | 为什么值得读 | 阅读重点 |
+|---:|---|---|---|
+| 98 | [Pre-LN 分析 (2020)](https://arxiv.org/abs/2002.04745) — `On Layer Normalization in the Transformer Architecture` | 解释 Pre-LN 为什么更容易训练，回答了 GPT-2 之后普遍改用 Pre-LN 的原因。 | Post-LN / Pre-LN 梯度、学习率 warmup。 |
+| 99 | [GLU Variants (2020)](https://arxiv.org/abs/2002.05202) — `GLU Variants Improve Transformer` | SwiGLU 的出处，它已成为现代 LLM 前馈层的常见选择。 | 门控线性单元、激活函数对比、等参数量设置。 |
+| 100 | [GShard (2020)](https://arxiv.org/abs/2006.16668) — `Scaling Giant Models with Conditional Computation and Automatic Sharding` | 把 MoE 与自动分片带到 Transformer 的超大规模训练，衔接 91 与 Switch。 | top-2 路由、专家容量、SPMD 自动分片。 |
+| 101 | [Flamingo (2022)](https://arxiv.org/abs/2204.14198) — `Flamingo: a Visual Language Model for Few-Shot Learning` | 把 GPT-3 式的 few-shot 带到图文交错输入。 | Perceiver Resampler、门控 cross-attention、交错图文数据。 |
+| 102 | [Emergent Abilities (2022)](https://arxiv.org/abs/2206.07682) — `Emergent Abilities of Large Language Models` | 提出“能力在某个规模后突然出现”的说法，引发长期争论。 | 涌现的定义、规模曲线；与 108 对照读。 |
+| 103 | [Orca (2022)](https://www.usenix.org/conference/osdi22/presentation/yu) — `Orca: A Distributed Serving System for Transformer-Based Generative Models` | 提出按迭代调度的连续批处理，与 vLLM 配套读。 | iteration-level scheduling、selective batching。 |
+| 104 | [Reward Model Overoptimization (2022)](https://arxiv.org/abs/2210.10760) — `Scaling Laws for Reward Model Overoptimization` | 定量研究“过度优化奖励模型会怎样”，解释 InstructGPT 为什么需要 KL 惩罚。 | gold / proxy 奖励、RL 与 best-of-n 的过优化曲线。 |
+| 105 | [SmoothQuant (2022)](https://arxiv.org/abs/2211.10438) — `Accurate and Efficient Post-Training Quantization for Large Language Models` | 把激活的难度转移到权重上，使 W8A8 量化可用，与 GPTQ / AWQ 互补。 | 激活离群值、逐通道平滑、W8A8。 |
+| 106 | [DiT (2022)](https://arxiv.org/abs/2212.09748) — `Scalable Diffusion Models with Transformers` | 用 Transformer 取代扩散模型中的 U-Net，是后来图像、视频生成的重要骨架。 | 潜空间 patch、adaLN-Zero、规模与质量。 |
+| 107 | [BLIP-2 (2023)](https://arxiv.org/abs/2301.12597) — `Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models` | 用轻量模块连接冻结的视觉编码器与 LLM。 | Q-Former、两阶段预训练、冻结骨干。 |
+| 108 | [Mirage (2023)](https://arxiv.org/abs/2304.15004) — `Are Emergent Abilities of Large Language Models a Mirage?` | 指出部分“涌现”可能来自评测指标的选择，是 102 的必读反方。 | 非线性 / 不连续指标、重新计分。 |
+| 109 | [LIMA (2023)](https://arxiv.org/abs/2305.11206) — `LIMA: Less Is More for Alignment` | 用 1,000 条精选样本做指令微调，提出数据质量比数量更重要。 | 数据筛选、表层对齐假说、人类评测。 |
+| 110 | [phi-1 (2023)](https://arxiv.org/abs/2306.11644) — `Textbooks Are All You Need` | 用“教科书级”数据训练小代码模型，推动了合成数据路线。 | 数据质量、合成习题、污染分析。 |
+| 111 | [YaRN (2023)](https://arxiv.org/abs/2309.00071) — `Efficient Context Window Extension of Large Language Models` | 低成本扩展 RoPE 的上下文窗口，是常用的长上下文方案。 | RoPE 插值、分频缩放、注意力温度。 |
+| 112 | [Sleeper Agents (2024)](https://arxiv.org/abs/2401.05566) — `Training Deceptive LLMs that Persist Through Safety Training` | 研究植入的后门行为能否在安全训练后继续存在。 | 后门触发、安全训练的局限、研究设定的边界。 |
+| 113 | [DeepSeekMoE (2024)](https://arxiv.org/abs/2401.06066) — `Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models` | 细粒度专家加共享专家，是 DeepSeek-V2 / V3 的 MoE 基础。 | 细粒度切分、共享专家隔离。 |
+| 114 | [Medusa (2024)](https://arxiv.org/abs/2401.10774) — `Simple LLM Inference Acceleration Framework with Multiple Decoding Heads` | 不用单独的草稿模型，用多个解码头并行预测后续 token。 | 多头预测、树状注意力、验收策略。 |
+| 115 | [EAGLE (2024)](https://arxiv.org/abs/2401.15077) — `Speculative Sampling Requires Rethinking Feature Uncertainty` | 在特征层面做草稿，提高投机采样的接受率。 | 特征级自回归、token 错位输入、树状草稿。 |
+| 116 | [Instruction Hierarchy (2024)](https://arxiv.org/abs/2404.13208) — `Training LLMs to Prioritize Privileged Instructions` | 让模型区分系统、开发者与用户指令的优先级，应对提示注入。 | 指令权限、冲突数据构造、鲁棒性与过度拒答。 |
+| 117 | [FineWeb (2024)](https://arxiv.org/abs/2406.17557) — `Decanting the Web for the Finest Text Data at Scale` | 公开大规模网页语料的清洗消融，补上 The Pile 之后的数据工程。 | 过滤、去重、教育质量分类器。 |
+| 118 | [Tülu 3 (2024)](https://arxiv.org/abs/2411.15124) — `Pushing Frontiers in Open Language Model Post-Training` | 完整公开后训练的数据、代码与配方，是 InstructGPT 路线的开放版参照。 | SFT、DPO、RLVR、评测与去污染。 |
+| 119 | [NSA (2025)](https://arxiv.org/abs/2502.11089) — `Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention` | 在预训练阶段就使用的稀疏注意力，兼顾长上下文与硬件效率。 | 分层稀疏、块选择、硬件对齐。 |
+| 120 | [Moonlight / Muon (2025)](https://arxiv.org/abs/2502.16982) — `Muon is Scalable for LLM Training` | 把 Muon 优化器扩展到大模型训练，挑战 Adam 系列的默认地位。 | 正交化更新、权重衰减、逐参数更新缩放。 |
+| 121 | [Kimi K2 (2025)](https://arxiv.org/abs/2507.20534) — `Kimi K2: Open Agentic Intelligence` | 面向 Agent 的开放 MoE 模型，展示 Muon 系优化器在万亿参数规模上的应用。 | MuonClip、Agent 数据合成、RL。 |
+
+### 3.8 Transformer 之前的前置论文（选读，不编号）
+
+这些论文早于本导读的时间边界，只作为前置阅读，不计入总数。
+
+| 首次公开 | 论文 | 用途 |
+|:---:|---|---|
+| 2013-01-16 | [word2vec](https://arxiv.org/abs/1301.3781) — `Efficient Estimation of Word Representations in Vector Space` | 静态词向量；对照 ELMo 读 |
+| 2014-09-01 | [Bahdanau Attention](https://arxiv.org/abs/1409.0473) — `Neural Machine Translation by Jointly Learning to Align and Translate` | 注意力的来源，Transformer 的直接前身 |
+| 2014-09-10 | [Seq2Seq](https://arxiv.org/abs/1409.3215) — `Sequence to Sequence Learning with Neural Networks` | 编码器—解码器范式 |
+| 2014-12-22 | [Adam](https://arxiv.org/abs/1412.6980) — `Adam: A Method for Stochastic Optimization` | 多数大模型训练所用优化器的基础 |
+| 2015-03-09 | [Knowledge Distillation](https://arxiv.org/abs/1503.02531) — `Distilling the Knowledge in a Neural Network` | **优先**；现代蒸馏思想的来源，R1、Qwen3、Gemma 3 的前置 |
+| 2015-08-31 | [BPE](https://arxiv.org/abs/1508.07909) — `Neural Machine Translation of Rare Words with Subword Units` | **优先**；GPT 系列分词的基础 |
+| 2016-07-21 | [LayerNorm](https://arxiv.org/abs/1607.06450) — `Layer Normalization` | Transformer 的标准组件；接 98 号 |
+
+### 3.1—3.6 这 60 篇怎么取舍
 
 - **只补 LLM 核心缺口**：`RoBERTa -> DPR -> ZeRO -> WebGPT -> GPTQ -> GQA -> vLLM -> DeepSeek-V2 -> DeepSeek-V3 -> Llama 3`
 - **只补推理模型缺口**：`Training Verifiers -> STaR -> DeepSeekMath -> Test-Time Compute -> Kimi k1.5 -> s1 -> Qwen3`
