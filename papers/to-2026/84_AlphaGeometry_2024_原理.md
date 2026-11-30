@@ -4,10 +4,10 @@
 
 > **论文**：[Solving Olympiad Geometry without Human Demonstrations](https://www.nature.com/articles/s41586-023-06747-5)<br>
 > **作者**：Trieu H. Trinh、Yuhuai Wu、Quoc V. Le、He He、Thang Luong<br>
-> **发表**：Nature 625, 476–482（2024）；arXiv 版本于 2024 年前后公开传播<br>
+> **发表**：Nature 625, 476–482（2024）<br>
 > **关键词**：Neuro-symbolic Reasoning、Euclidean Geometry、Deductive Database、Algebraic Reasoning、Auxiliary Construction、Synthetic Data、Beam Search、Theorem Proving<br>
 > **配套代码**：[alpha_geometry_minimal.py](./code/alpha_geometry_minimal.py)（零依赖；演示 Horn 式演绎闭包、辅助点 proposal、beam search 和可回溯证明，不是完整系统复现）<br>
-> **一手资料**：[Nature 正式论文](https://www.nature.com/articles/s41586-023-06747-5) · [论文 PDF](https://www.nature.com/articles/s41586-023-06747-5.pdf) · [arXiv](https://arxiv.org/abs/2312.11829) · [DeepMind 项目介绍](https://deepmind.google/discover/blog/ai-solves-imo-geometry-problems-at-silver-medal-level/)
+> **一手资料**：[Nature 正式论文](https://www.nature.com/articles/s41586-023-06747-5) · [论文 PDF](https://www.nature.com/articles/s41586-023-06747-5.pdf) · [DeepMind 项目介绍](https://deepmind.google/discover/blog/ai-solves-imo-geometry-problems-at-silver-medal-level/)
 
 ## 0. 先说结论
 
@@ -540,6 +540,5 @@ $$
 
 1. Trinh, T. H. et al. (2024). [Solving Olympiad Geometry without Human Demonstrations](https://www.nature.com/articles/s41586-023-06747-5). *Nature*, 625, 476–482.
 2. [Nature 正式论文与补充材料](https://www.nature.com/articles/s41586-023-06747-5).
-3. [AlphaGeometry arXiv 版本](https://arxiv.org/abs/2312.11829).
-4. [DeepMind 项目介绍](https://deepmind.google/discover/blog/ai-solves-imo-geometry-problems-at-silver-medal-level/).
-5. [AlphaGeometry 开源代码仓库](https://github.com/google-deepmind/alphageometry).
+3. [DeepMind 项目介绍](https://deepmind.google/discover/blog/ai-solves-imo-geometry-problems-at-silver-medal-level/).
+4. [AlphaGeometry 开源代码仓库](https://github.com/google-deepmind/alphageometry).
