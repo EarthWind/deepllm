@@ -8,7 +8,7 @@
 > **时间**：2021 年 8 月首次公开；官方 PDF 后续修订，本文以 214 页 CRFM 版本为准<br>
 > **关键词**：Foundation Model、Emergence、Homogenization、Adaptation、Evaluation、Sociotechnical System、Common-mode Failure<br>
 > **配套代码**：[foundation_models_report_demo.py](./code/foundation_models_report_demo.py)<br>
-> **前置阅读**：[Transformer 原理](./00_Transformer_2017/00_Transformer_2017_原理.md) · [BERT 原理](01_BERT_2018_原理.md) · [GPT-3 原理](05_GPT3_2020_原理.md) · [The Pile 原理](37_The_Pile_2020_原理.md)
+> **前置阅读**：[Transformer 原理](./00_Transformer_2017/00_Transformer_2017_原理.md) · [BERT 原理](01_BERT_2018_原理.md) · [GPT-3 原理](./05_GPT3_2020/05_GPT3_2020_原理.md) · [The Pile 原理](37_The_Pile_2020_原理.md)
 
 这不是一篇提出新网络层、训练损失或榜单纪录的普通论文。它是一份由百余位跨学科研究者共同完成的 **214 页研究报告**，试图给 2021 年正在发生的范式变化命名，并把此前分散在 NLP、视觉、机器人、系统、安全、公平、法律和经济学中的问题放进同一张地图。
 
@@ -2239,7 +2239,7 @@ Foundation Models Report 可以压缩成十二句话：
 ## 读完接着看
 
 1. [The Pile 原理与实现](37_The_Pile_2020_原理.md)：广泛训练数据怎样成为可版本化、可加权、可治理的系统
-2. [GPT-3 原理与实现](05_GPT3_2020_原理.md)：报告中“规模、涌现与上下文学习”的关键技术样本
+2. [GPT-3 原理与实现](./05_GPT3_2020/05_GPT3_2020_原理.md)：报告中“规模、涌现与上下文学习”的关键技术样本
 3. [FLAN 原理与实现](08_FLAN_2021_原理.md)：基础模型怎样通过指令微调适配到未见任务
 4. [InstructGPT 原理与实现](10_InstructGPT_2022_原理.md)：通用预训练能力怎样经人类反馈变成助手行为
 5. [Constitutional AI 原理与实现](19_Constitutional_AI_2023_原理.md)：如何把原则展开为可扩展监督

@@ -1085,7 +1085,7 @@ KL 锚定长期 SFT reference；clipping 控制当前 rollout 上单次 policy u
 
 ### 本仓库相关论文
 
-- 前置生成模型：[GPT-3 原理](./05_GPT3_2020_原理.md)
+- 前置生成模型：[GPT-3 原理](./05_GPT3_2020/05_GPT3_2020_原理.md)
 - 后续开放式 RLHF：[InstructGPT 原理](./10_InstructGPT_2022_原理.md)
 - 后续 AI 反馈：[Constitutional AI 原理](./19_Constitutional_AI_2023_原理.md)
 - 后续直接偏好优化：[DPO 原理](./23_DPO_2023_原理.md)

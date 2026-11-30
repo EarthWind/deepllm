@@ -1212,7 +1212,7 @@ BLEU 测词面重叠。功能等价程序可低 BLEU，逻辑只错一个 token 
 
 ### 本仓库相关论文
 
-- 模型基础：[GPT-3 原理](./05_GPT3_2020_原理.md)
+- 模型基础：[GPT-3 原理](./05_GPT3_2020/05_GPT3_2020_原理.md)
 - 执行与采样思想的后续：[Let's Verify Step by Step 原理](./25_Lets_Verify_Step_by_Step_2023_原理.md)
 - 多样采样对照：[Self-Consistency 原理](./18_Self_Consistency_2022_原理.md)
 - 推理时验证对照：[DeepSeek-R1 原理](./30_DeepSeek_R1_2025_原理.md)

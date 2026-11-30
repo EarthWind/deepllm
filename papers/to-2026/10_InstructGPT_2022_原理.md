@@ -953,7 +953,7 @@ RM 评估完整 response，只有生成结束后才得到序列级评分。KL �
 - [InstructGPT 原论文（arXiv）](https://arxiv.org/abs/2203.02155)
 - [OpenAI 研究介绍：Aligning language models to follow instructions](https://openai.com/index/instruction-following/)
 - [论文公开评估样本与 model card](https://github.com/openai/following-instructions-human-feedback)
-- 前置阅读：[GPT-3 原理](./05_GPT3_2020_原理.md)
+- 前置阅读：[GPT-3 原理](./05_GPT3_2020/05_GPT3_2020_原理.md)
 - 对照阅读：[FLAN 原理](./08_FLAN_2021_原理.md)
 - 后续反馈来源：[Constitutional AI 原理](./19_Constitutional_AI_2023_原理.md)
 - 后续偏好优化：[DPO 原理](./23_DPO_2023_原理.md)

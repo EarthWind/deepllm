@@ -732,7 +732,7 @@ RoPE、RMSNorm、SwiGLU、MoE、FlashAttention、更好的 optimizer 与数据�
 
 ### 读完接着看
 
-- [GPT-3](05_GPT3_2020_原理.md)：看 Scaling Laws 如何影响 175B 模型的规模选择。
+- [GPT-3](./05_GPT3_2020/05_GPT3_2020_原理.md)：看 Scaling Laws 如何影响 175B 模型的规模选择。
 - [Chinchilla](12_Chinchilla_2022_原理.md)：看 compute-optimal 的参数—数据配比如何被重新估计。
 - [PaLM](13_PaLM_2022_原理.md)：看扩展规律如何进入超大规模训练工程。
 

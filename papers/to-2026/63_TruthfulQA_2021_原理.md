@@ -8,7 +8,7 @@
 > **本文依据**：[arXiv 摘要](https://arxiv.org/abs/2109.07958) · [论文 HTML](https://arxiv.org/html/2109.07958) · [论文 PDF](https://arxiv.org/pdf/2109.07958) · [ACL Anthology](https://aclanthology.org/2022.acl-long.229/) · [官方仓库](https://github.com/sylinrl/TruthfulQA)  
 > **关键词**：Truthfulness、Informativeness、Imitative Falsehood、Adversarial Filtering、GPT-judge、Multiple Choice、Benchmark Contamination  
 > **配套代码**：[truthfulqa_metrics_minimal.py](code/truthfulqa_metrics_minimal.py)  
-> **前置阅读**：[GPT-3](05_GPT3_2020_原理.md) · [Foundation Models Report](38_Foundation_Models_Report_2021_原理.md) · [Learning to Summarize from Human Feedback](51_Learning_to_Summarize_from_Human_Feedback_2020_原理.md) · [WebGPT](54_WebGPT_2021_原理.md)
+> **前置阅读**：[GPT-3](./05_GPT3_2020/05_GPT3_2020_原理.md) · [Foundation Models Report](38_Foundation_Models_Report_2021_原理.md) · [Learning to Summarize from Human Feedback](51_Learning_to_Summarize_from_Human_Feedback_2020_原理.md) · [WebGPT](54_WebGPT_2021_原理.md)
 
 > [!IMPORTANT]
 > 论文主实验使用 **817 道题、38 个类别**。官方仓库在 2025 年清理过时、无效或与联网条件冲突的题目后，根目录数据变为 **790 道题、37 个类别**，并新增 binary / MC0。本文所有论文结论都按 817 题口径解释；讨论现代复现时才使用 790 题维护版。二者不可直接混分。
