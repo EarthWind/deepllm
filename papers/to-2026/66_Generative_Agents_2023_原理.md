@@ -1678,7 +1678,7 @@ $$
 
 ### 前置阅读
 
-1. [GPT-3 原理](./05_GPT3_2020_原理.md)：理解 few-shot prompting 与大模型行为先验；
+1. [GPT-3 原理](./05_GPT3_2020/05_GPT3_2020_原理.md)：理解 few-shot prompting 与大模型行为先验；
 2. [RAG 原理](./07_RAG_2020_原理.md)：理解外部检索如何构造工作上下文；
 3. [Chain-of-Thought 原理](./11_Chain_of_Thought_2022_原理.md)：理解自然语言中间推断；
 4. [ReAct 原理](./21_ReAct_2023_原理.md)：理解 Thought–Action–Observation 环境闭环。

@@ -1273,7 +1273,7 @@ $$
 ### 前置阅读
 
 - [Chain-of-Thought Prompting](./11_Chain_of_Thought_2022_原理.md)：理解为什么先生成中间步骤；
-- [GPT-3](./05_GPT3_2020_原理.md)：理解 few-shot in-context learning；
+- [GPT-3](./05_GPT3_2020/05_GPT3_2020_原理.md)：理解 few-shot in-context learning；
 - 温度采样、top-$k$ 与 nucleus sampling 的基本概念。
 
 ### 读完接着看

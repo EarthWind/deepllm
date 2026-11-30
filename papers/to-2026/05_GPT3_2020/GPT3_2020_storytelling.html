@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Models are Few-Shot Learners — 深度解读：参数一个没改，它是怎么“学会”的</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<!-- Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" integrity="sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr" crossorigin="anonymous"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});</script>
+</head>
+<body>
+
+<h1>参数一个没改，它是怎么“学会”新任务的？</h1>
+<div class="meta">
+《Language Models are Few-Shot Learners》深度解读 · 故事版<br>
+Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah 等 31 位作者 · OpenAI · 2020 年 5 月（NeurIPS 2020）<br>
+论文：<a href="https://arxiv.org/abs/2005.14165">arXiv:2005.14165</a> · 本地：<a href="Language_Models_are_Few-Shot_Learners.pdf">PDF</a> · 代码：<a href="https://github.com/openai/gpt-3">openai/gpt-3</a>（<strong>没有模型代码和权重</strong>，只公开了 500 条无条件生成样本、算术与拼字合成数据集、训练数据的语种统计、13-gram 重叠样例和模型卡）<br>
+配套：<a href="05_GPT3_2020_原理.md">GPT-3 原理导读</a> · <a href="illustrated/gpt3-illustrated.md">方法图解（7 张）</a> · 上一篇：<a href="../03_GPT2_2019/GPT2_2019_storytelling.html">GPT-2 故事版</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：把任务描述和几个例子写进输入，参数冻结的 GPT-3 接着写">
+<figcaption>图解 00：同一个 175B 模型，参数冻结，输入里放几个例子，它就照着做</figcaption>
+</figure>
+
+<h2>一、一个不存在的词</h2>
+
+<p>先请你读一段话：</p>
+
+<blockquote>
+“To do a ‘farduddle’ means to jump up and down really fast. An example of a sentence that uses the word farduddle is:”
+<span class="zh">“farduddle”的意思是快速地上下蹦跳。用 farduddle 造一个句子：（Figure 3.16）</span>
+</blockquote>
+
+<p>“farduddle”是作者编出来的词，世界上没有这个词。GPT-3 接着写道：“有一天我和妹妹玩捉人游戏，她兴奋起来，开始疯狂地 farduddle。”换成另一个编出来的动词“screeg”（挥剑砍向某物），它甚至自己造出了过去式“screeghed”。</p>
+
+<p>这本身不算稀奇，一个读过很多书的人也能做到。稀奇的是 GPT-3 在做这件事时，<strong>1750 亿个参数一个都没有改</strong>。没有训练，没有梯度，没有为“造句”这个任务准备任何数据集。它只是看了输入里的一个定义和前面几个造句示例，然后接着往下写。</p>
+
+<p>那它到底“学”到了什么？又是在哪里学的？这篇 2020 年的论文给这种现象起了一个名字：<strong>in-context learning，上下文学习</strong>。</p>
+
+<h2>二、为什么非改不可：每个任务都要一份标注数据</h2>
+
+<p>2020 年的 NLP 主流做法是 GPT-1 和 BERT 带起来的“预训练 + 微调”。模型结构已经和任务无关了，但每做一个任务，还得收集几千到几十万条标注数据，把整个模型再训练一遍。论文在引言里列了这种做法的三个问题。</p>
+
+<p><strong>第一，标注太贵，任务太多。</strong>改语法、举例子、点评一篇短篇小说……有用的语言任务数不过来，不可能每个都去收集一个大数据集。</p>
+
+<p><strong>第二，微调出来的高分未必可信。</strong>模型越大、微调数据的分布越窄，模型越容易抓住数据里的偶然规律。论文的说法是：</p>
+
+<blockquote>
+“the performance of fine-tuned models on specific benchmarks, even when it is nominally at human-level, may exaggerate actual performance on the underlying task.”
+<span class="zh">微调模型在某个基准上的分数，即使名义上达到了人类水平，也可能夸大了它在真实任务上的能力。（Section 1）</span>
+</blockquote>
+
+<p><strong>第三，人不是这么学的。</strong>你只要对一个人说“告诉我这句话是开心还是难过”，或者给他看两个例子，他就能上手。论文希望 NLP 系统也能有这种灵活性。</p>
+
+<p>GPT-2 已经试过不微调、直接写提示（见<a href="../03_GPT2_2019/GPT2_2019_storytelling.html">上一篇</a>），但成绩差得很远：Natural Questions 只有 4%，CoQA 的 55 F1 比当时的 SOTA 低了 35 分以上。思路对，力气不够。GPT-3 要回答的问题就是：<strong>把模型放大 100 多倍，这条路能不能走通？</strong></p>
+
+<h2>三、核心洞察：学习可以发生在一次前向计算里</h2>
+
+<p>论文借用了“元学习”（meta-learning，学习“如何学习”）的框架，把语言模型的训练拆成两层循环：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li><strong>外循环</strong>：在海量文本上做预训练，用梯度下降更新参数。模型在这一层积累各种技能和模式识别能力。</li>
+<li><strong>内循环</strong>：推理时，模型读到输入里的任务描述和示例，在<strong>同一次前向计算</strong>中认出任务、照着去做。参数不变。</li>
+</ul>
+
+<p>为什么预训练能教会内循环？因为网上的文本里本来就藏着大量“同一段话里重复做同一件事”的片段：一张单词对照表、一页算术练习、一串问答。为了预测这些片段的后半段，模型不得不学会“从前几个例子看出规律，再套用到下一个”。</p>
+
+<p>打个比方：一个见过成千上万种表格的老会计，你递给他一张从没见过的报销单，上面填好了三行，他看一眼就知道第四行该怎么填。他没有为这张单子专门培训过，培训早就在之前几十年里完成了。<strong>GPT-3 的“few-shot”就是递给它那三行。</strong></p>
+
+<p>论文对术语很谨慎。它特意说明，“zero-shot”“few-shot”这些叫法<strong>不对“模型是否真的从零学会了新任务”做判断</strong>，也可能只是认出了训练时见过的任务：</p>
+
+<blockquote>
+“These terms are intended to remain agnostic on the question of whether the model learns new tasks from scratch at inference time or simply recognizes patterns seen during training.”
+<span class="zh">这些术语对“模型是在推理时从零学会新任务，还是只是认出了训练中见过的模式”这个问题不预设立场。（Section 1，脚注 1）</span>
+</blockquote>
+
+<p>论文押的赌注是规模。此前的研究显示，语言模型的交叉熵损失随规模平滑下降，而且和很多下游任务的表现相关。上下文学习需要把大量技能“装”进参数里，那么它也应该随规模变强。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：外循环与内循环、四种用法、评测方式">
+<figcaption>图解 01：Figure 1.1 的两层循环，Section 2 的四种用法，以及 Section 2.4 的评测细节</figcaption>
+</figure>
+
+<h2>四、方法详解：同一个模型，三种考法</h2>
+
+<p>论文的“方法”出奇地简单：模型、数据、训练都沿用 GPT-2 的做法，只是放大；真正新的是<strong>系统地比较三种使用方式</strong>。我们分四步看。</p>
+
+<h3>第一步：定义三种考法</h3>
+
+<p>以英译法为例（Figure 2.1）。三种设置用的是同一个模型、同一组参数，唯一的区别是输入里放了几个例子：</p>
+
+<table>
+<tr><th>设置</th><th>输入</th><th>更新参数？</th></tr>
+<tr><td>Fine-tuning（本文不用）</td><td>逐条喂标注样本，每条之后做一次梯度更新</td><td>是</td></tr>
+<tr class="hl"><td>Few-shot</td><td>任务描述 + K 个示例 + 问题（K 通常 10–100，以塞满 2048 个 token 为限）</td><td>否</td></tr>
+<tr><td>One-shot</td><td>任务描述 + 1 个示例 + 问题</td><td>否</td></tr>
+<tr><td>Zero-shot</td><td>只有任务描述 + 问题</td><td>否</td></tr>
+</table>
+
+<p>写成公式，few-shot 就是让模型在这样一个条件下预测答案 $y$：</p>
+
+$$\hat{y}=\arg\max_{y}\;p_\theta\big(y \mid \underbrace{\text{描述}}_{\text{可选}},\ (x_1,y_1),\dots,(x_K,y_K),\ x\big)$$
+
+<p>人话：$\theta$ 是固定不动的模型参数，$(x_k,y_k)$ 是 K 个示例问答，$x$ 是新问题。“学习”完全体现在条件里多了哪些示例，参数 $\theta$ 一点没变。$K=1$ 就是 one-shot，$K=0$ 就是 zero-shot。</p>
+
+<p>作者认为三者各有用处：few-shot 的分数最接近 SOTA，所以是论文的重点；但 one-shot 甚至 zero-shot 才是和人类“最公平的比较”，因为人给别人布置任务时，往往也只给一个例子或者一句话。</p>
+
+<p>这些“考卷”长什么样？官方仓库公开了论文里自造任务的数据。算术题就是一行行“问—答”对，few-shot 时把其中 K 条拼在前面当示例：</p>
+
+<pre><code>{"context": "\n\nQ: What is 556 plus 497?\n\nA:", "completion": " 1053"}
+{"context": "\n\nQ: What is 108 plus 736?\n\nA:", "completion": " 844"}
+{"context": "\n\nQ: What is 509 plus 575?\n\nA:", "completion": " 1084"}
+
+{"context": "\nskicts =", "completion": " sticks"}
+{"context": "\nmoirrr =", "completion": " mirror"}</code></pre>
+<p class="code-cap"><code>data/three_digit_addition.jsonl:1-3</code>、<code>data/mid_word_1_anagrams.jsonl.gz</code> 解压后第 1–2 行（openai/gpt-3）。每条拆成 <code>context</code> 和 <code>completion</code> 两段，正对应 Section 2.4 说的“一个样本由上下文和期望的补全组成”。三位数加法共 2000 条，与论文“每个任务生成 2000 个随机实例”一致。注意 <code>completion</code> 以空格开头：BPE 里“ 1053”和“1053”是不同的 token。</p>
+
+<h3>第二步：把模型做大</h3>
+
+<p>模型结构和 GPT-2 相同：Pre-LN、修改过的初始化、字节级 BPE。唯一的改动是层与层之间<strong>交替使用稠密注意力和局部带状稀疏注意力</strong>（类似 Sparse Transformer）。上下文从 1024 加到 2048 个 token，这样才能塞进几十个示例。</p>
+
+<p>为了研究规模的作用，作者训练了 8 个模型，从 125M 到 175B，跨了三个数量级（Table 2.1），全部训练 3000 亿 token：</p>
+
+<table>
+<tr><th>模型</th><th>参数</th><th>层数</th><th>$d_{model}$</th><th>batch（token）</th><th>学习率</th></tr>
+<tr><td>GPT-3 Small</td><td>125M</td><td>12</td><td>768</td><td>0.5M</td><td>6.0 × 10⁻⁴</td></tr>
+<tr><td>GPT-3 XL</td><td>1.3B</td><td>24</td><td>2048</td><td>1M</td><td>2.0 × 10⁻⁴</td></tr>
+<tr><td>GPT-3 13B</td><td>13.0B</td><td>40</td><td>5140</td><td>2M</td><td>1.0 × 10⁻⁴</td></tr>
+<tr class="hl"><td>GPT-3 175B</td><td>175.0B</td><td>96</td><td>12288</td><td>3.2M</td><td>0.6 × 10⁻⁴</td></tr>
+</table>
+
+<p>训练要多少算力？论文附录 D 用了一个简单的估算：每个参数、每个 token，前向算一次乘加（2 次浮点运算），反向再花 2 倍，合计约 6 次：</p>
+
+$$C \approx 6\,N\,D = 6 \times 1.746\times10^{11} \times 3\times10^{11} \approx 3.14\times10^{23}\ \text{FLOPs}$$
+
+<p>人话：$N$ 是参数量，$D$ 是训练 token 数。$3.14\times10^{23}$ 次浮点运算约等于 3,640 PF-days，也就是一台每秒千万亿次的机器连续算 3,640 天。GPT-2 1.5B 只要几十 PF-days。</p>
+
+<h3>第三步：把数据洗干净</h3>
+
+<p>GPT-2 用的 WebText 只有 40GB，喂不饱 175B 的模型。最大的现成来源是 Common Crawl，将近一万亿个词，但质量参差不齐。作者做了三件事（Section 2.2，Appendix A）：</p>
+
+<ol style="margin:1rem 0 1rem 1.5rem">
+<li><strong>按“像不像好文本”筛</strong>：以 WebText、维基百科和书籍为正例、原始 Common Crawl 为负例，训练一个逻辑回归分类器给网页打分，再按分数随机保留；</li>
+<li><strong>模糊去重</strong>：用 MinHashLSH 删掉高度相似的文档，平均又减了 10%；</li>
+<li><strong>混入高质量语料</strong>：扩充版 WebText2、两个书籍语料、英文维基百科。</li>
+</ol>
+
+<p>第 1 步的保留规则论文直接写了出来，可以还原成几行代码：</p>
+
+<pre><code>import numpy as np
+
+def keep(document_score, alpha=9):
+    # Appendix A: "We kept each document in our dataset iff
+    #              np.random.pareto(α) > 1 − document_score"
+    return np.random.pareto(alpha) > 1 - document_score
+
+# score≈1 的文档几乎必留；score 低的文档也有小概率被留下，保住多样性</code></pre>
+<p class="code-cap">按论文 Appendix A 的原文条件写成的示意代码（官方没有公开数据处理代码）。<code>pareto(9)</code> 的取值大多很小，所以只有分数接近 1 的文档才会稳定通过；$\alpha = 9$ 是按 WebText 自己的分数分布挑出来的。</p>
+
+<p>最后一步更有意思：采样<strong>不按大小</strong>，而按作者心中的质量（Table 2.2）。过滤后的 Common Crawl 有 4100 亿 token，但只占 60% 的采样，训练结束时一遍都没读完（0.44 遍）；维基百科只有 30 亿 token，却被读了 3.4 遍。论文的原话是：</p>
+
+<blockquote>
+“This essentially accepts a small amount of overfitting in exchange for higher quality training data.”
+<span class="zh">这实质上是用一点点过拟合，换取更高质量的训练数据。（Section 2.2）</span>
+</blockquote>
+
+<figure>
+<img src="illustrated/02-model-and-data.png" alt="模型与数据">
+<figcaption>图解 02：Table 2.1 的 8 种规模、Table 2.2 的数据配比，以及 Common Crawl 的清洗流程</figcaption>
+</figure>
+
+<h3>第四步：怎么打分</h3>
+
+<p>不微调，就没有分类头。GPT-3 做选择题的办法是：把每个候选答案分别接在上下文后面，比较模型给哪个答案的概率最高（按 token 数做长度归一化）。对 ARC、OpenBookQA、RACE 这几个数据集，作者发现再做一次归一化更好：</p>
+
+$$\text{score}(c)=\frac{P(c \mid \text{context})}{P(c \mid \text{answer\_context})}$$
+
+<p>人话：$c$ 是候选答案，$\text{answer\_context}$ 是一个不含题目信息的通用前缀，比如 “Answer: ”。分母衡量的是“这个答案本身有多常见”，除掉它，就不会偏向那些平时就很常见的词。这和统计里的点互信息（PMI）是一个思路：看的是题目让这个答案的概率<strong>提高了多少</strong>，而不是它本来就有多高。</p>
+
+<p>生成类任务则用宽度为 4 的 beam search，按各数据集的标准用 F1、BLEU 或完全匹配打分。few-shot 的示例每道题都从训练集里随机抽，K 的取值在开发集上挑选。</p>
+
+<h2>五、效果：在哪里赢，在哪里输</h2>
+
+<h3>闭卷问答：不查资料，打败了查资料的模型</h3>
+
+<p>最有说服力的结果是 TriviaQA（Table 3.3）。“闭卷”是指不能检索外部文档，只能靠参数里记住的知识回答：</p>
+
+<table>
+<tr><th>系统</th><th>Natural Questions</th><th>WebQuestions</th><th>TriviaQA</th></tr>
+<tr><td>RAG（微调 + 检索，开卷）</td><td>44.5</td><td>45.5</td><td>68.0</td></tr>
+<tr><td>T5-11B+SSM（微调，闭卷）</td><td>36.6</td><td>44.7</td><td>60.5</td></tr>
+<tr><td>GPT-3 zero-shot</td><td>14.6</td><td>14.4</td><td>64.3</td></tr>
+<tr><td>GPT-3 one-shot</td><td>23.0</td><td>25.3</td><td>68.0</td></tr>
+<tr class="hl"><td>GPT-3 few-shot</td><td>29.9</td><td>41.5</td><td>71.2</td></tr>
+</table>
+
+<p>GPT-3 zero-shot 已经比微调过的 T5-11B 高 14.2 个点；one-shot 追平了 RAG，而 RAG 不仅在这个数据集上微调过，还能在 2100 万篇文档的向量索引里检索。<strong>一个没见过任何 TriviaQA 训练题、也不能查资料的模型，赢了能查资料还专门练过的模型。</strong></p>
+
+<p>但同一张表也显示了另一面：WebQuestions 和 Natural Questions 从 zero-shot 到 few-shot 涨幅很大，作者认为这说明这两个数据集的提问方式或答案风格对 GPT-3 来说比较“陌生”，需要靠示例来适应。</p>
+
+<h3>LAMBADA：示例在“教格式”</h3>
+
+<p>LAMBADA 要求预测一段话的最后一个词。普通语言模型有个老问题：它不知道“必须是最后一个词”，常常给出一个合理的“续写”而不是结尾。GPT-2 当年靠停用词过滤来补救。GPT-3 换了个办法，用 few-shot 把题目写成填空：</p>
+
+<pre><code>Alice was friends with Bob. Alice went to visit her friend ___. → Bob
+George bought some baseball equipment, a ball, a glove, and a ___. →</code></pre>
+<p class="code-cap">Section 3.1.2 的填空格式。</p>
+
+<p>结果从 zero-shot 的 76.2% 涨到 few-shot 的 86.4%，比此前 SOTA（68.0%）高了 18 个点以上。有意思的是，同样的格式让最小的模型<strong>下降</strong>了近 20%，却让 175B <strong>提升</strong>了 10%。示例在这里教的不是知识，而是“答案应该长什么样”，而只有足够大的模型才看得懂这层意思。</p>
+
+<h3>自造任务：它真的在当场学</h3>
+
+<p>有人会说，问答和补全都可能是背出来的。作者为此专门造了一批训练数据里不太可能出现的任务（Table 3.9、3.10），例如把字母顺序轮转过的单词还原、去掉单词里插入的随机符号、做五位数加法：</p>
+
+<table>
+<tr><th>任务（175B）</th><th>zero-shot</th><th>one-shot</th><th>few-shot</th></tr>
+<tr><td>两位数加法</td><td>76.9</td><td>99.6</td><td>100.0</td></tr>
+<tr><td>三位数减法</td><td>48.3</td><td>78.7</td><td>94.2</td></tr>
+<tr><td>五位数加法</td><td>0.7</td><td>3.5</td><td>9.3</td></tr>
+<tr class="hl"><td>去掉插入的符号（RI）</td><td>8.26</td><td>45.4</td><td>67.2</td></tr>
+<tr><td>字母轮转还原（CL）</td><td>3.66</td><td>21.7</td><td>37.9</td></tr>
+<tr><td>倒写单词还原（RW）</td><td>0.09</td><td>0.48</td><td>0.44</td></tr>
+</table>
+
+<p>拼字任务 zero-shot 几乎完全做不了，给出示例后大幅提升，作者据此认为模型“确实是在测试时学会这些任务的”。为了排除背题，他们在训练数据里搜索三位数加法题，2000 道里只找到 17 道（0.8%）；错题也常常是“忘了进一位”，像是在真的计算。</p>
+
+<p>规模的作用在这里格外明显：13B 模型连两位数加减法都只能做对一半，175B 接近 100%。Figure 1.2 把这件事画成了“上下文学习曲线”：横轴是示例数 K，175B 的曲线一路陡升，13B 和 1.3B 几乎是平的。<strong>模型越大，越会从例子里学。</strong></p>
+
+<figure>
+<img src="illustrated/03-in-context-learning.png" alt="上下文学习：拼字与算术">
+<figcaption>图解 03：Table 3.9、3.10 的原始数值，以及 Figure 1.2 的形状示意</figcaption>
+</figure>
+
+<h3>弱项：比较两句话，几乎在瞎猜</h3>
+
+<p>GPT-3 也有明显做不好的任务。SuperGLUE 总分 71.8，比微调的 BERT-Large（69.0）略高，但离 SOTA（89.0）很远（Table 3.8）。拆开看更清楚：</p>
+
+<table>
+<tr><th>任务</th><th>GPT-3 few-shot</th><th>微调 SOTA</th><th>考的是什么</th></tr>
+<tr><td>COPA</td><td>92.0</td><td>94.8</td><td>因果推理</td></tr>
+<tr><td>ReCoRD</td><td>90.2</td><td>92.5</td><td>完形阅读</td></tr>
+<tr><td>RTE</td><td>69.0</td><td>92.5</td><td>一句话能否推出另一句</td></tr>
+<tr class="hl"><td>WiC</td><td>49.4</td><td>76.1</td><td>同一个词在两句里意思是否相同</td></tr>
+<tr><td>RACE-h</td><td>46.8</td><td>90.0</td><td>高中英语阅读选择题</td></tr>
+</table>
+
+<p>WiC 的 49.4% 等于随机猜。作者试了很多种写法都没用，并且注意到一个规律：GPT-3 在<strong>需要比较两段文字</strong>的任务上普遍很弱，WiC、RTE、CB、对抗性推理数据集 ANLI 都是如此；比 175B 小的模型在 ANLI 上全部接近随机。作者的猜测是单向模型的结构限制：只能从左往右读，很难“回头对照”。</p>
+
+<figure>
+<img src="illustrated/04-key-results.png" alt="关键结果：强项与弱项">
+<figcaption>图解 04：few-shot GPT-3 与微调 SOTA 的距离，强项和弱项各一栏</figcaption>
+</figure>
+
+<h3>新闻：人已经分不出来了</h3>
+
+<p>作者还做了一个人类实验（Section 3.9.4）：从新闻网站挑 25 个真实标题和副标题，让不同大小的模型写正文，再请大约 80 位美国受试者判断是人写的还是机器写的。</p>
+
+<p>结果是 Table 3.11：一个故意做差的对照模型，被认出来的比例是 86%；GPT-3 175B 写的文章，只有 <strong>52%</strong>，而随机猜就是 50%。换成约 500 词的长文章，结果仍然是 52%。最难分辨的一篇（Figure 3.14），只有 12% 的人判断对了。论文在“社会影响”一节把这称为一个“令人担忧的里程碑”。</p>
+
+<h3>一个诚实的 bug</h3>
+
+<p>训练数据来自网络，测试题也可能早就在网上。作者原本打算在训练前删掉所有和测试集有 13-gram 重叠的内容，结果：</p>
+
+<blockquote>
+“Unfortunately, a bug in the filtering caused us to ignore some overlaps, and due to the cost of training it was not feasible to retrain the model.”
+<span class="zh">不幸的是，过滤代码里的一个 bug 让我们漏掉了一些重叠，而训练成本太高，无法重新训练。（Section 2.2）</span>
+</blockquote>
+
+<p>他们没有回避，而是为每个测试集构造一个“干净子集”，比较两边的分数（Section 4）。大多数测试集即使重叠率很高，分数也几乎不变；PIQA 和 Winograd 有下降迹象，结果被标上星号；维基百科类的语言建模测试集和 CBT 几乎整个都在训练数据里，干脆不报告。这一节后来成了大模型论文的标准配置。</p>
+
+<figure>
+<img src="illustrated/05-news-and-contamination.png" alt="新闻生成与数据污染">
+<figcaption>图解 05：人类分辨机器新闻的准确率（Table 3.11），以及数据污染的检查与处理</figcaption>
+</figure>
+
+<h2>六、它为什么重要</h2>
+
+<p><strong>从技术上看</strong>，GPT-3 把“提示”从 GPT-2 的一个有趣现象，变成了一种可以和微调正面比较的使用方式。zero-shot、one-shot、few-shot 这套分类，以及“in-context learning”这个词，都是这篇论文定下来的。今天你在对话框里给模型贴两个例子再提要求，用的就是这里的 few-shot。</p>
+
+<p><strong>从方法论上看</strong>，它系统地测了 8 个规模、三种设置、二十多个数据集，把“规模”变成了可以画曲线的变量。Figure 1.3 汇总了 42 个以准确率计分的基准：zero-shot 随规模平稳上升，few-shot 上升得更快，<strong>两者的差距本身在随规模变大</strong>。这说明上下文学习是一种会随规模增长的能力，而不只是模型变大后的副产品。它同时确立了数据污染分析这种自我审查的做法。</p>
+
+<p><strong>从产业上看</strong>，它改变了“一个任务一个模型”的格局。论文发布几周后，OpenAI 开放了 GPT-3 API：用户不需要训练任何东西，只要写提示。这篇论文也获得了 NeurIPS 2020 的最佳论文奖。</p>
+
+<figure>
+<img src="illustrated/06-limits-and-impact.png" alt="局限与影响">
+<figcaption>图解 06：作者自述的局限、偏见与滥用分析，以及从 GPT-1 到 GPT-3 的路线</figcaption>
+</figure>
+
+<h2>七、它没解决的问题</h2>
+
+<p>论文第 5 节用了整整两页写局限，这在当时并不常见。几处最重要的：长文本会语义重复、自相矛盾；常识物理仍然很差，比如答不好“奶酪放进冰箱会化吗”；比较类任务接近随机；预训练读的文本远多于一个人一生能读到的；推理成本很高。最根本的一条是对训练目标本身的怀疑：</p>
+
+<blockquote>
+“Our current objective weights every token equally and lacks a notion of what is most important to predict and what is less important.”
+<span class="zh">现在的训练目标对每个 token 一视同仁，不知道什么最重要、什么不那么重要。（Section 5）</span>
+</blockquote>
+
+<p>作者自己给出的方向是“从人类那里学习目标函数”和“用强化学习微调”。两年后，这两条合在一起，成了 InstructGPT 的 RLHF。偏见分析（Section 6.2）也很直白：在 388 个职业里，83% 更可能被接上男性词；在提示里加上“competent”（能干的）之后，偏向反而更强。</p>
+
+<p>我再补充三点。第一，<strong>few-shot 的分数对提示写法很敏感，而这部分工作是手工的</strong>：K 在开发集上挑，WiC 试了“很多种不同的写法”，二分类要给选项起“有意义的名字”，部分数据集还要额外做概率归一化。这些都合理，但“不针对任务做任何调整”的说法要打个折扣。第二，<strong>结论很难复现</strong>：模型权重、训练代码、训练数据都没有公开，外界只能通过 API 使用；大部分结果报告在开发集上，因为模型太大，放不进测试服务器。第三，事后看，<strong>175B 并没有训练充分</strong>：所有模型都只训练了 3000 亿 token，两年后的 Chinchilla 研究表明，同样的算力用更小的模型、更多的数据效果更好。也就是说，GPT-3 证明了规模的价值，却没有找到花算力的最优比例。</p>
+
+<div class="ps">附：Table 3.6 里 PIQA zero-shot 写的是 80.5，正文写的是 81.0%，两处不一致，应该是论文的笔误。本文和图解都没有用这个数字。</div>
+
+<h2>八、回到开头</h2>
+
+<p>回到“farduddle”：GPT-3 在参数一个没改的情况下，是怎么学会用这个词造句的？</p>
+
+<p>答案是它并没有在那一刻“学会造句”。造句、翻译、做加法、按格式填空，这些能力是在 3000 亿 token 的预训练里一点点积累起来的；那一刻它做的，是从输入里的几个例子<strong>认出</strong>你想要它做什么，再把积累的能力用上去。规模越大，认得越准。这就是 in-context learning：学习的大部分发生在训练时，被调用发生在你写下那几个例子的时候。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>示例也是输入</strong>：zero / one / few-shot 用的是同一个模型、同一组参数，只差输入里放了几个例子；“学习”体现在条件 $p_\theta(y\mid(x_1,y_1),\dots,(x_K,y_K),x)$ 里，而不是参数里。<br>
+2. <strong>规模让上下文学习变强</strong>：从 125M 到 175B，few-shot 的优势越来越大；175B few-shot 在 TriviaQA（71.2%）、LAMBADA（86.4%）上超过微调 SOTA，每个任务不到 8 个示例就在 SuperGLUE 上超过微调的 BERT-Large。<br>
+3. <strong>强弱同样鲜明</strong>：比较两句话的任务接近随机，长文本会自相矛盾，存在数据污染和社会偏见；作者自己指出下一步要从人类反馈中学习目标。</p>
+</div>
+
+<div class="golden">GPT-2 发现题目写在书里。<br>GPT-3 发现，给它看几道例题，它就知道你要考什么。</div>
+
+</body>
+</html>

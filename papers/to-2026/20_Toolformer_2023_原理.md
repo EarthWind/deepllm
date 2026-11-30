@@ -975,7 +975,7 @@ $$
 
 ### 前置阅读
 
-- [GPT-3：理解 in-context learning](./05_GPT3_2020_原理.md)
+- [GPT-3：理解 in-context learning](./05_GPT3_2020/05_GPT3_2020_原理.md)
 - [RAG：理解外部检索怎样补充参数知识](./07_RAG_2020_原理.md)
 - [Self-Instruct：理解模型生成并筛选自己的训练数据](./22_Self_Instruct_2023_原理.md)
 
