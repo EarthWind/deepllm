@@ -1,8 +1,8 @@
 # 2017—2025 Transformer / LLM 与基础模型必读论文导读
 
-这份导读默认从 `Attention Is All You Need` 发布之后开始统计，不重复介绍该论文本身。收录边界固定在 **2025 年 12 月 31 日**：年份原则上采用论文首个公开版本的年份，跨年发表的论文会写成 `2021/2022`。两处例外：`Sparsely-Gated MoE`（2017-01）略早于 Transformer，`RLHF` 与它同日公开，因与后文关系紧密而收录；更早的前置论文单列在 3.8 节，不编号。目标不是机械罗列“所有论文”，而是筛出到 2025 年底仍然最值得通读原文、并且能串起 Transformer、LLM 与基础模型演进的关键论文。
+这份导读默认从 `Attention Is All You Need` 发布之后开始统计，不重复介绍该论文本身。收录边界固定在 **2025 年 12 月 31 日**：年份原则上采用论文首个公开版本的年份，跨年发表的论文会写成 `2021/2022`。几处例外：`Sparsely-Gated MoE`（2017-01）略早于 Transformer，`RLHF` 与它同日公开，因与后文关系紧密而收录；`VAE`（2013）和 `GAN`（2014）作为图像生成系列的起点收录；更早的前置论文单列在 3.8 节，不编号。目标不是机械罗列“所有论文”，而是筛出到 2025 年底仍然最值得通读原文、并且能串起 Transformer、LLM 与基础模型演进的关键论文。
 
-全文分三层：前 15 篇是主线骨架，16—30 是进阶主线，31—90 是扩展阅读，91—121 是查漏补缺（3.7 节）。后者并不表示重要性更低，而是更依赖具体方向；例如做推理服务的人应把 `vLLM`、`GQA`、`GPTQ` 提到第一优先级，做视觉生成的人则应优先读 `CLIP`、`DDPM` 和 `Latent Diffusion`。
+全文分三层：前 15 篇是主线骨架，16—30 是进阶主线，31—90 是扩展阅读，91—121 是查漏补缺（3.7 节），122—174 是系列补充（3.9 节）。后者并不表示重要性更低，而是更依赖具体方向；例如做推理服务的人应把 `vLLM`、`GQA`、`GPTQ` 提到第一优先级，做视觉生成的人则应优先读 `CLIP`、`DDPM` 和 `Latent Diffusion`。
 
 筛选标准：
 
@@ -579,7 +579,7 @@
 
 以下 31 篇是对照目录后补入的，**目前都没有中文详解**；原有清单里的 47 号 `vLLM / PagedAttention` 同样待写。两组内均按首次公开时间排列。部分论文（如 `MMLU`、`LLaVA`）在第四部分的专题里已有条目，这里给出统一编号。
 
-按时间统一排列的精读系列见 [论文精读系列](paper_series_zh.md)。
+按主题细分、系列内按时间排列的精读系列见 [论文精读系列](paper_series_zh.md)。
 
 **优先补写**
 
@@ -635,6 +635,128 @@
 | 2015-03-09 | [Knowledge Distillation](https://arxiv.org/abs/1503.02531) — `Distilling the Knowledge in a Neural Network` | **优先**；现代蒸馏思想的来源，R1、Qwen3、Gemma 3 的前置 |
 | 2015-08-31 | [BPE](https://arxiv.org/abs/1508.07909) — `Neural Machine Translation of Rare Words with Subword Units` | **优先**；GPT 系列分词的基础 |
 | 2016-07-21 | [LayerNorm](https://arxiv.org/abs/1607.06450) — `Layer Normalization` | Transformer 的标准组件；接 98 号 |
+
+### 3.9 系列补充：53 篇，按精读系列分组
+
+为补齐精读系列（视频、图像生成、语音、量化等）而收录，**目前都没有中文详解**。编号按首次公开时间先后排列，分组与 [论文精读系列](paper_series_zh.md) 一致。部分论文在第四部分的专题里已有条目，这里给出统一编号。
+
+**S04 训练系统与优化器**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 124 | 2017-10-10 | [Mixed Precision Training](https://arxiv.org/abs/1710.03740) — `Mixed Precision Training` | 半精度训练 |
+| 126 | 2018-11-16 | [GPipe](https://arxiv.org/abs/1811.06965) — `GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism` | 流水线并行 |
+| 153 | 2023-04-21 | [PyTorch FSDP](https://arxiv.org/abs/2304.11277) — `PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel` | 全分片数据并行 |
+
+**S07 高效注意力与长上下文**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 127 | 2019-01-09 | [Transformer-XL](https://arxiv.org/abs/1901.02860) — `Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context` | 跨段记忆 |
+| 136 | 2021-08-27 | [ALiBi](https://arxiv.org/abs/2108.12409) — `Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation` | 线性位置偏置 |
+| 155 | 2023-10-03 | [Ring Attention](https://arxiv.org/abs/2310.01889) — `Ring Attention with Blockwise Transformers for Near-Infinite Context` | 跨设备环形注意力 |
+
+**S08 推理加速与服务（Inference）**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 159 | 2023-12-12 | [SGLang](https://arxiv.org/abs/2312.07104) — `SGLang: Efficient Execution of Structured Language Model Programs` | 前缀复用与结构化生成 |
+| 161 | 2024-01-18 | [DistServe](https://arxiv.org/abs/2401.09670) — `DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving` | prefill / decode 分离 |
+
+**S09 量化**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 144 | 2022-08-15 | [LLM.int8()](https://arxiv.org/abs/2208.07339) — `LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale` | 8-bit 推理与离群特征 |
+| 162 | 2024-02-05 | [KIVI](https://arxiv.org/abs/2402.02750) — `KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache` | KV cache 2-bit 量化 |
+| 165 | 2024-02-27 | [BitNet b1.58](https://arxiv.org/abs/2402.17764) — `The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits` | 三值权重 |
+
+**S10 参数高效微调**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 128 | 2019-02-02 | [Adapter](https://arxiv.org/abs/1902.00751) — `Parameter-Efficient Transfer Learning for NLP` | 插入小模块 |
+| 132 | 2021-01-01 | [Prefix-Tuning](https://arxiv.org/abs/2101.00190) — `Prefix-Tuning: Optimizing Continuous Prompts for Generation` | 学习连续前缀 |
+| 163 | 2024-02-14 | [DoRA](https://arxiv.org/abs/2402.09353) — `DoRA: Weight-Decomposed Low-Rank Adaptation` | 方向与幅度分解 |
+
+**S13 检索增强（RAG）**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 129 | 2020-02-10 | [REALM](https://arxiv.org/abs/2002.08909) — `REALM: Retrieval-Augmented Language Model Pre-Training` | 检索进入预训练 |
+| 137 | 2021-12-08 | [RETRO](https://arxiv.org/abs/2112.04426) — `Improving language models by retrieving from trillions of tokens` | 大规模语料检索 |
+| 167 | 2024-04-24 | [GraphRAG](https://arxiv.org/abs/2404.16130) — `From Local to Global: A Graph RAG Approach to Query-Focused Summarization` | 图结构摘要检索 |
+
+**S14 Agent 与代码**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 154 | 2023-07-25 | [WebArena](https://arxiv.org/abs/2307.13854) — `WebArena: A Realistic Web Environment for Building Autonomous Agents` | 真实网页任务 |
+| 168 | 2024-05-06 | [SWE-agent](https://arxiv.org/abs/2405.15793) — `SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering` | 代码 Agent 接口 |
+
+**S15 评测**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 142 | 2022-06-09 | [BIG-bench](https://arxiv.org/abs/2206.04615) — `Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models` | 协作式大规模评测 |
+| 157 | 2023-11-20 | [GPQA](https://arxiv.org/abs/2311.12022) — `GPQA: A Graduate-Level Google-Proof Q&A Benchmark` | 研究生级问答 |
+
+**S16 安全、可解释性与治理**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 138 | 2022-02-07 | [Red Teaming LMs with LMs](https://arxiv.org/abs/2202.03286) — `Red Teaming Language Models with Language Models` | 模型找模型的漏洞 |
+
+**S17 图像理解与视觉语言**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 150 | 2023-03-27 | [SigLIP](https://arxiv.org/abs/2303.15343) — `Sigmoid Loss for Language Image Pre-Training` | sigmoid 图文对比 |
+| 151 | 2023-04-14 | [DINOv2](https://arxiv.org/abs/2304.07193) — `DINOv2: Learning Robust Visual Features without Supervision` | 自监督视觉特征 |
+| 171 | 2024-09-18 | [Qwen2-VL](https://arxiv.org/abs/2409.12191) — `Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution` | 任意分辨率输入 |
+
+**S18 图像生成**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 122 | 2013-12-20 | [VAE](https://arxiv.org/abs/1312.6114) — `Auto-Encoding Variational Bayes` | 变分自编码 |
+| 123 | 2014-06-10 | [GAN](https://arxiv.org/abs/1406.2661) — `Generative Adversarial Networks` | 对抗生成 |
+| 125 | 2017-11-02 | [VQ-VAE](https://arxiv.org/abs/1711.00937) — `Neural Discrete Representation Learning` | 离散表示 |
+| 131 | 2020-10-06 | [DDIM](https://arxiv.org/abs/2010.02502) — `Denoising Diffusion Implicit Models` | 少步采样 |
+| 133 | 2021-02-24 | [DALL·E](https://arxiv.org/abs/2102.12092) — `Zero-Shot Text-to-Image Generation` | 自回归文生图 |
+| 141 | 2022-05-23 | [Imagen](https://arxiv.org/abs/2205.11487) — `Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding` | 文本编码器与级联扩散 |
+| 143 | 2022-07-26 | [Classifier-Free Guidance](https://arxiv.org/abs/2207.12598) — `Classifier-Free Diffusion Guidance` | 条件引导 |
+| 147 | 2022-10-06 | [Flow Matching](https://arxiv.org/abs/2210.02747) — `Flow Matching for Generative Modeling` | 流匹配训练 |
+| 149 | 2023-02-10 | [ControlNet](https://arxiv.org/abs/2302.05543) — `Adding Conditional Control to Text-to-Image Diffusion Models` | 空间条件控制 |
+| 166 | 2024-03-05 | [Stable Diffusion 3](https://arxiv.org/abs/2403.03206) — `Scaling Rectified Flow Transformers for High-Resolution Image Synthesis` | rectified flow + 多模态 DiT |
+
+**S19 视频理解与生成**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 134 | 2021-03-29 | [ViViT](https://arxiv.org/abs/2103.15691) — `ViViT: A Video Vision Transformer` | 视频 Transformer |
+| 139 | 2022-03-23 | [VideoMAE](https://arxiv.org/abs/2203.12602) — `VideoMAE: Masked Autoencoders are Data-Efficient Learners for Self-Supervised Video Pre-Training` | 掩码视频自监督 |
+| 140 | 2022-04-07 | [Video Diffusion Models](https://arxiv.org/abs/2204.03458) — `Video Diffusion Models` | 扩散模型进入视频 |
+| 146 | 2022-09-29 | [Make-A-Video](https://arxiv.org/abs/2209.14792) — `Make-A-Video: Text-to-Video Generation without Text-Video Data` | 不依赖成对文本视频数据 |
+| 152 | 2023-04-18 | [Video LDM](https://arxiv.org/abs/2304.08818) — `Align your Latents: High-Resolution Video Synthesis with Latent Diffusion Models` | 潜空间视频扩散 |
+| 156 | 2023-11-16 | [Video-LLaVA](https://arxiv.org/abs/2311.10122) — `Video-LLaVA: Learning United Visual Representation by Alignment Before Projection` | 图像视频统一理解 |
+| 158 | 2023-11-25 | [Stable Video Diffusion](https://arxiv.org/abs/2311.15127) — `Stable Video Diffusion: Scaling Latent Video Diffusion Models to Large Datasets` | 视频数据与训练阶段 |
+| 160 | 2023-12-21 | [VideoPoet](https://arxiv.org/abs/2312.14125) — `VideoPoet: A Large Language Model for Zero-Shot Video Generation` | 语言模型式视频生成 |
+| 164 | 2024-02-15 | [Sora 技术报告](https://openai.com/index/video-generation-models-as-world-simulators/) — `Video Generation Models as World Simulators` | 时空 patch 与规模（细节披露有限） |
+| 169 | 2024-08-12 | [CogVideoX](https://arxiv.org/abs/2408.06072) — `CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer` | 视频专家 Transformer |
+| 172 | 2024-10-17 | [Movie Gen](https://arxiv.org/abs/2410.13720) — `Movie Gen: A Cast of Media Foundation Models` | 音视频基础模型 |
+| 173 | 2024-12-03 | [HunyuanVideo](https://arxiv.org/abs/2412.03603) — `HunyuanVideo: A Systematic Framework For Large Video Generative Models` | 开放大视频模型 |
+| 174 | 2025-03-26 | [Wan](https://arxiv.org/abs/2503.20314) — `Wan: Open and Advanced Large-Scale Video Generative Models` | 开放视频生成模型 |
+
+**S20 语音与音频**
+
+| 编号 | 首次公开 | 论文 | 看什么 |
+|---:|:---:|---|---|
+| 130 | 2020-06-20 | [wav2vec 2.0](https://arxiv.org/abs/2006.11477) — `wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations` | 语音自监督 |
+| 135 | 2021-06-14 | [HuBERT](https://arxiv.org/abs/2106.07447) — `HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units` | 掩码预测离散单元 |
+| 145 | 2022-09-07 | [AudioLM](https://arxiv.org/abs/2209.03143) — `AudioLM: a Language Modeling Approach to Audio Generation` | 语言模型式音频生成 |
+| 148 | 2023-01-05 | [VALL-E](https://arxiv.org/abs/2301.02111) — `Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers` | 零样本语音合成 |
+| 170 | 2024-09-17 | [Moshi](https://arxiv.org/abs/2410.00037) — `Moshi: a speech-text foundation model for real-time dialogue` | 实时语音对话 |
 
 ### 3.1—3.6 这 60 篇怎么取舍
 
