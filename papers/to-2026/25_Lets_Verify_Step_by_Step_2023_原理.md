@@ -931,7 +931,7 @@ $$
 
 - [Chain-of-Thought：让模型显式生成中间推理](11_Chain_of_Thought_2022_原理.md)
 - [Self-Consistency：多路径采样与多数投票](18_Self_Consistency_2022_原理.md)
-- [InstructGPT：奖励模型与 PPO 管线](10_InstructGPT_2022_原理.md)
+- [InstructGPT：奖励模型与 PPO 管线](./10_InstructGPT_2022/10_InstructGPT_2022_原理.md)
 - [Tree of Thoughts：在思维状态空间中搜索](26_Tree_of_Thoughts_2023_原理.md)
 - [DeepSeek-R1：可验证奖励与推理强化学习](30_DeepSeek_R1_2025_原理.md)
 

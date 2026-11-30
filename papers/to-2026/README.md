@@ -15,7 +15,7 @@
 - `07_RAG_2020_原理.md`: `RAG` - 检索增强生成
 - `08_FLAN_2021_原理.md`: `FLAN` - 指令微调
 - `09_RoFormer_RoPE_2021_原理.md`: `RoFormer / RoPE` - 位置编码 / 长上下文
-- `10_InstructGPT_2022_原理.md`: `InstructGPT` - 对齐 / RLHF
+- `10_InstructGPT_2022/10_InstructGPT_2022_原理.md`: `InstructGPT` - 对齐 / RLHF
 - `11_Chain_of_Thought_2022_原理.md`: `Chain-of-Thought` - 推理提示
 - `12_Chinchilla_2022_原理.md`: `Chinchilla` - 扩展律 / 训练配方
 - `13_PaLM_2022_原理.md`: `PaLM` - 超大规模训练
