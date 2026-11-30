@@ -1,6 +1,6 @@
 # InstructGPT 原理：SFT、奖励模型与 PPO 如何把 GPT-3 变成指令助手
 
-![InstructGPT 的人类反馈对齐闭环](./images/instructgpt-hero.png)
+![InstructGPT 的人类反馈对齐闭环](../images/instructgpt-hero.png)
 
 > **论文**：[Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155)<br>
 > **作者**：Long Ouyang、Jeff Wu、Xu Jiang 等<br>
@@ -94,7 +94,7 @@ $$
 
 ## 2. 全流程：从“示范”到“比较”，再到“优化”
 
-![InstructGPT 三阶段训练流水线](./images/instructgpt-training-pipeline.svg)
+![InstructGPT 三阶段训练流水线](../images/instructgpt-training-pipeline.svg)
 
 三种数据不要混淆：
 
@@ -471,7 +471,7 @@ $$
 
 ### 6.2 PPO 中四个模型角色
 
-![InstructGPT PPO 中的 Policy、Reference、Reward 与 Value](./images/instructgpt-ppo-anatomy.svg)
+![InstructGPT PPO 中的 Policy、Reference、Reward 与 Value](../images/instructgpt-ppo-anatomy.svg)
 
 | 角色 | 是否生成回答 | 是否更新 | 作用 |
 |---|---:|---:|---|
@@ -597,7 +597,7 @@ $$
 
 ## 8. 可运行的目标函数实现
 
-仓库提供了无第三方依赖脚本：[instructgpt_objectives.py](./code/instructgpt_objectives.py)。
+仓库提供了无第三方依赖脚本：[instructgpt_objectives.py](../code/instructgpt_objectives.py)。
 
 它不训练语言模型，而是把最容易藏在大型 RLHF 框架里的数学拆成可独立验证的函数：
 
@@ -721,7 +721,7 @@ RM 在训练分布附近更可信。KL 把策略留在这个可信邻域，PPO c
 
 ## 10. 实验结果应该怎样读
 
-![InstructGPT 关键结果与适用边界](./images/instructgpt-results.svg)
+![InstructGPT 关键结果与适用边界](../images/instructgpt-results.svg)
 
 ### 10.1 人类偏好
 
@@ -953,7 +953,7 @@ RM 评估完整 response，只有生成结束后才得到序列级评分。KL �
 - [InstructGPT 原论文（arXiv）](https://arxiv.org/abs/2203.02155)
 - [OpenAI 研究介绍：Aligning language models to follow instructions](https://openai.com/index/instruction-following/)
 - [论文公开评估样本与 model card](https://github.com/openai/following-instructions-human-feedback)
-- 前置阅读：[GPT-3 原理](./05_GPT3_2020/05_GPT3_2020_原理.md)
-- 对照阅读：[FLAN 原理](./08_FLAN_2021_原理.md)
-- 后续反馈来源：[Constitutional AI 原理](./19_Constitutional_AI_2023_原理.md)
-- 后续偏好优化：[DPO 原理](./23_DPO_2023_原理.md)
+- 前置阅读：[GPT-3 原理](../05_GPT3_2020/05_GPT3_2020_原理.md)
+- 对照阅读：[FLAN 原理](../08_FLAN_2021_原理.md)
+- 后续反馈来源：[Constitutional AI 原理](../19_Constitutional_AI_2023_原理.md)
+- 后续偏好优化：[DPO 原理](../23_DPO_2023_原理.md)

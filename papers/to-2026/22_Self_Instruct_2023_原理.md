@@ -815,7 +815,7 @@ $$
 ### 本仓库相关论文
 
 - [FLAN：Instruction Tuning 的起点](08_FLAN_2021_原理.md)
-- [InstructGPT：SFT、奖励模型与 RLHF](10_InstructGPT_2022_原理.md)
+- [InstructGPT：SFT、奖励模型与 RLHF](./10_InstructGPT_2022/10_InstructGPT_2022_原理.md)
 - [Constitutional AI：用原则与 AI 反馈扩展对齐](19_Constitutional_AI_2023_原理.md)
 - [DPO：直接偏好优化](23_DPO_2023_原理.md)
 - [QLoRA：低成本微调指令模型](24_QLoRA_2023_原理.md)

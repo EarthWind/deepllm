@@ -660,7 +660,7 @@ OptionScorer = Callable[[str], tuple[float, float]]
 - 有害数据的访问控制与标注员保护；
 - 自动安全评估、人工 AB test 与 checkpoint 选择。
 
-Preference Model 与 PPO 的目标函数细节，可继续阅读本仓库的 [InstructGPT 原理](./10_InstructGPT_2022_原理.md) 及其[配套目标函数源码](./code/instructgpt_objectives.py)。
+Preference Model 与 PPO 的目标函数细节，可继续阅读本仓库的 [InstructGPT 原理](./10_InstructGPT_2022/10_InstructGPT_2022_原理.md) 及其[配套目标函数源码](./code/instructgpt_objectives.py)。
 
 ---
 
@@ -951,7 +951,7 @@ effective_at: ...
 
 ### 前置阅读
 
-- [InstructGPT：SFT、Reward Model 与 PPO](./10_InstructGPT_2022_原理.md)
+- [InstructGPT：SFT、Reward Model 与 PPO](./10_InstructGPT_2022/10_InstructGPT_2022_原理.md)
 - [Chain-of-Thought：为什么显式中间推理会改变大模型行为](./11_Chain_of_Thought_2022_原理.md)
 
 ### 读完接着看

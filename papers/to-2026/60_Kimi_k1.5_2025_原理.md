@@ -8,7 +8,7 @@
 > **本文依据**：[arXiv v4](https://arxiv.org/abs/2501.12599) · [论文 HTML](https://arxiv.org/html/2501.12599) · [论文 PDF](https://arxiv.org/pdf/2501.12599) · [官方仓库](https://github.com/MoonshotAI/Kimi-k1.5)  
 > **关键词**：Reasoning RL、Long-CoT、Online Policy Mirror Descent、Outcome Reward、Partial Rollout、Length Penalty、Long2short、多模态推理  
 > **配套代码**：[kimi_k1_5_rl_minimal.py](code/kimi_k1_5_rl_minimal.py)  
-> **前置阅读**：[InstructGPT](10_InstructGPT_2022_原理.md) · [Chain-of-Thought](11_Chain_of_Thought_2022_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [DPO](23_DPO_2023_原理.md) · [DeepSeekMath / GRPO](57_DeepSeekMath_2024_原理.md) · [测试时计算扩展](58_Scaling_Test_Time_Compute_2024_原理.md)
+> **前置阅读**：[InstructGPT](./10_InstructGPT_2022/10_InstructGPT_2022_原理.md) · [Chain-of-Thought](11_Chain_of_Thought_2022_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [DPO](23_DPO_2023_原理.md) · [DeepSeekMath / GRPO](57_DeepSeekMath_2024_原理.md) · [测试时计算扩展](58_Scaling_Test_Time_Compute_2024_原理.md)
 
 > [!IMPORTANT]
 > Kimi k1.5 是**未开放权重的专有模型**。论文和官方仓库没有披露参数量、完整训练 FLOPs、checkpoint、RL prompt 集或官方训练代码；官方仓库主要包含报告与图片。本文代码只验证公开公式和调度语义，不能复现模型或论文分数。
