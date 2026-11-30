@@ -1,6 +1,6 @@
 # 论文原理文档索引
 
-`transformer_llm_papers_guide_zh.md` 现收录 30 篇主论文与 60 篇扩展阅读（共 90 篇，时间边界为 2025-12-31）。本目录当前另有 90 篇独立详细原理文档，覆盖基础 / 迁移 / 检索 / 数据 / 治理 / 开放科学 / 对齐 / 真实性与整体评测 / 代码生成 / 仓库级软件工程评测 / 数学推理 / 自举推理 / 搜索决策 / 世界模型 / 浏览 Agent / 社会模拟 / 具身 Agent / 验证器 / 人类偏好评测 / 长上下文评测 / 多模态 / 计算机视觉 / 生成模型 / 科学机器学习 / 大模型系统 / 推理优化 / 离线强化学习 / AI 治理 / 机械可解释性 / 语音 / 视觉基础模型 / 神经符号推理 / 搜索增强推理 / 大规模推理强化学习 / 轻量多模态开放模型 / 推理能力边界评测 / 形式定理证明 / 零数据自博弈推理等方向。
+`transformer_llm_papers_guide_zh.md` 现收录 30 篇主论文、60 篇扩展阅读与 31 篇查漏补缺（共 121 篇，时间边界为 2025-12-31）。按时间排列的精读系列与完成进度见 [`paper_series_zh.md`](paper_series_zh.md)。本目录当前另有 90 篇独立详细原理文档，覆盖基础 / 迁移 / 检索 / 数据 / 治理 / 开放科学 / 对齐 / 真实性与整体评测 / 代码生成 / 仓库级软件工程评测 / 数学推理 / 自举推理 / 搜索决策 / 世界模型 / 浏览 Agent / 社会模拟 / 具身 Agent / 验证器 / 人类偏好评测 / 长上下文评测 / 多模态 / 计算机视觉 / 生成模型 / 科学机器学习 / 大模型系统 / 推理优化 / 离线强化学习 / AI 治理 / 机械可解释性 / 语音 / 视觉基础模型 / 神经符号推理 / 搜索增强推理 / 大规模推理强化学习 / 轻量多模态开放模型 / 推理能力边界评测 / 形式定理证明 / 零数据自博弈推理等方向。
 增强版已补充：`论文链接`、`代表公式 / 关键表达`、`前置阅读`、`读完接着看`。
 
 ## 文件列表
@@ -95,6 +95,43 @@
 - `88_Limits_of_RLVR_2025_原理.md`: `Limits of RLVR` - RLVR / pass@k / Reasoning Boundary / Coverage / Perplexity / Distillation
 - `89_DeepSeek_Prover_V2_2025_原理.md`: `DeepSeek-Prover-V2` - Lean 4 / Subgoal Decomposition / Recursive Proof Search / Cold Start / GRPO / Distillation
 - `90_Absolute_Zero_2025_原理.md`: `Absolute Zero` - Zero-data Self-play / Proposer–Solver / Deduction–Abduction–Induction / Code Executor / Learnability Reward / TRR++
+
+### 待写详解
+
+已列入导读、尚无独立文档，按编号排列：
+
+- `47`: `vLLM / PagedAttention`
+- `91`: `Sparsely-Gated MoE (2017)`
+- `92`: `RLHF (2017)`
+- `93`: `PPO (2017)`
+- `94`: `Multi-Query Attention (2019)`
+- `95`: `MMLU (2020)`
+- `96`: `Induction Heads (2022)`
+- `97`: `LLaVA (2023)`
+- `98`: `Pre-LN 分析 (2020)`
+- `99`: `GLU Variants (2020)`
+- `100`: `GShard (2020)`
+- `101`: `Flamingo (2022)`
+- `102`: `Emergent Abilities (2022)`
+- `103`: `Orca (2022)`
+- `104`: `Reward Model Overoptimization (2022)`
+- `105`: `SmoothQuant (2022)`
+- `106`: `DiT (2022)`
+- `107`: `BLIP-2 (2023)`
+- `108`: `Mirage (2023)`
+- `109`: `LIMA (2023)`
+- `110`: `phi-1 (2023)`
+- `111`: `YaRN (2023)`
+- `112`: `Sleeper Agents (2024)`
+- `113`: `DeepSeekMoE (2024)`
+- `114`: `Medusa (2024)`
+- `115`: `EAGLE (2024)`
+- `116`: `Instruction Hierarchy (2024)`
+- `117`: `FineWeb (2024)`
+- `118`: `Tülu 3 (2024)`
+- `119`: `NSA (2025)`
+- `120`: `Moonlight / Muon (2025)`
+- `121`: `Kimi K2 (2025)`
 
 ## 建议阅读顺序
 
