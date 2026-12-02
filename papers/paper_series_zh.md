@@ -18,7 +18,7 @@
 | 系列 | 主题 | 篇数 | ✅ | 📄 | ⬜ |
 |---|---|---:|---:|---:|---:|
 | **一、基础篇** | | | | | |
-| S01 | 语言模型主线 | 12 | 6 | 6 | 0 |
+| S01 | 语言模型主线 | 12 | 7 | 5 | 0 |
 | S02 | 基础架构 | 3 | 0 | 1 | 2 |
 | S03 | Transformer 之外的架构 | 18 | 0 | 1 | 17 |
 | **二、大模型训练篇** | | | | | |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **230** | **6** | **84** | **140** |
+| **合计** | | **230** | **7** | **83** | **140** |
 
 ## 一、基础篇
 
@@ -60,7 +60,7 @@
 |:---:|---:|---|---|:---:|
 | 2017-06-12 | 00 | ★ [Transformer](to-2026/00_Transformer_2017/00_Transformer_2017_原理.md) | 统一骨架 | ✅ 全套 |
 | 2018-01-18 | 31 | [ULMFiT](to-2026/31_ULMFiT_2018/31_ULMFiT_2018_原理.md) | 通用语言模型微调 | ✅ 全套 |
-| 2018-02-15 | 32 | [ELMo](to-2026/32_ELMo_2018/32_ELMo_2018_原理.md) | 上下文词表示 | 📄 仅导读 |
+| 2018-02-15 | 32 | [ELMo](to-2026/32_ELMo_2018/32_ELMo_2018_原理.md) | 上下文词表示 | ✅ 全套 |
 | 2018-06 | 02 | ★ [GPT-1](to-2026/02_GPT_2018/02_GPT_2018_原理.md) | 生成式预训练 | ✅ 全套 |
 | 2018-10-11 | 01 | ★ [BERT](to-2026/01_BERT_2018_原理.md) | 双向预训练 | 📄 仅导读 |
 | 2019-02 | 03 | ★ [GPT-2](to-2026/03_GPT2_2019/03_GPT2_2019_原理.md) | zero-shot 提示 | ✅ 全套 |
@@ -83,6 +83,7 @@
 | 05 | [GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md) | [故事版](to-2026/05_GPT3_2020/GPT3_2020_storytelling.html) | [图解](to-2026/05_GPT3_2020/illustrated/gpt3-illustrated.md) |
 | 10 | [InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md) | [故事版](to-2026/10_InstructGPT_2022/InstructGPT_2022_storytelling.html) | [图解](to-2026/10_InstructGPT_2022/illustrated/instructgpt-illustrated.md) |
 | 31 | [ULMFiT](to-2026/31_ULMFiT_2018/31_ULMFiT_2018_原理.md) | [故事版](to-2026/31_ULMFiT_2018/ULMFiT_2018_storytelling.html) | [图解](to-2026/31_ULMFiT_2018/illustrated/ulmfit-illustrated.md) |
+| 32 | [ELMo](to-2026/32_ELMo_2018/32_ELMo_2018_原理.md) | [故事版](to-2026/32_ELMo_2018/ELMo_2018_storytelling.html) | [图解](to-2026/32_ELMo_2018/illustrated/elmo-illustrated.md) |
 
 GPT 这条线只剩 GPT-4 没有做成全套；该技术报告对架构、数据和训练细节披露有限。
 
