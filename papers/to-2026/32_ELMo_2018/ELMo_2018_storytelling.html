@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep contextualized word representations — 深度解读：同一个 play，凭什么要用同一个向量？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+<!-- Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" integrity="sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr" crossorigin="anonymous"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});</script>
+</head>
+<body>
+
+<h1>同一个 play，凭什么要用同一个向量？</h1>
+<div class="meta">
+《Deep contextualized word representations》深度解读 · 故事版<br>
+Matthew E. Peters, Mark Neumann, Mohit Iyyer, Matt Gardner, Christopher Clark, Kenton Lee, Luke Zettlemoyer（AI2 / 华盛顿大学）· NAACL 2018 · arXiv 首发于 2018-02-15<br>
+论文：<a href="https://arxiv.org/abs/1802.05365">arXiv:1802.05365</a> · <a href="https://aclanthology.org/N18-1202/">ACL Anthology</a> · 本地：<a href="Deep_Contextualized_Word_Representations.pdf">PDF</a> · 官方代码：<a href="https://github.com/allenai/bilm-tf">allenai/bilm-tf</a>（TensorFlow 预训练与推理），后并入 AllenNLP<br>
+配套：<a href="32_ELMo_2018_原理.md">ELMo 原理导读</a> · <a href="../code/elmo_minimal.py">零依赖最小实现</a> · 上一篇：<a href="../31_ULMFiT_2018/ULMFiT_2018_storytelling.html">ULMFiT 故事版</a> · 下一篇：<a href="../02_GPT_2018/GPT_2018_storytelling.html">GPT-1 故事版</a>
+</div>
+
+<figure>
+<img src="../images/elmo-hero.png" alt="封面：左右两条语言流汇入同一个词，再分成多层表示">
+<figcaption>正向和反向两条语言流在同一个词上汇合，再按层取用</figcaption>
+</figure>
+
+<h2>一、两句话，一个词，一个向量</h2>
+
+<p>先看两句英文：</p>
+
+<p><code>Chico Ruiz made a spectacular play on Alusik's grounder.</code><br>
+<code>Olivia De Havilland signed to do a Broadway play for Garson.</code></p>
+
+<p>第一句是棒球场上的一次精彩防守，第二句是百老汇的一出戏。你读的时候几乎不用想，就知道两个 play 不是一回事。</p>
+
+<p>可在 2018 年以前，几乎所有 NLP 模型拿到这两个 play，查到的都是<strong>同一行向量</strong>。word2vec 也好，GloVe 也好，本质上都是一张大词典：一个词一行，训练完就固定下来。你去问 GloVe “play 跟谁最像”，它会回答 playing、game、games、played、players、football……词性混在一起，而且几乎都是体育义项，因为体育语料里 play 出现得最多。</p>
+
+<p>ELMo 这篇论文要做的事说起来只有一句：<strong>让词的向量取决于它所在的句子。</strong>它在六个差异很大的任务上都刷新了最好成绩，拿了 NAACL 2018 最佳论文，也把“预训练语言模型”从少数人的研究方向推到了整个 NLP 的主舞台。几个月后的 GPT-1 和 BERT，都站在它铺好的台阶上。</p>
+
+<h2>二、为什么一张词典不够用</h2>
+
+<p>静态词向量的问题，可以拆成两件事。论文开篇就把它们并列写出来了：</p>
+
+<blockquote>
+“They should ideally model both (1) complex characteristics of word use (e.g., syntax and semantics), and (2) how these uses vary across linguistic contexts (i.e., to model polysemy).”
+<span class="zh">理想的词表示应该同时刻画两件事：(1) 词的复杂用法特征，比如句法和语义；(2) 这些用法怎样随上下文变化，也就是一词多义。（Section 1）</span>
+</blockquote>
+
+<p>第一件事，静态词向量做得还行：它能学到 king 和 queen 很近、动词和名词分布不同。第二件事它从结构上就做不到。一个词只有一行参数，这一行只能是这个词所有用法的“平均”。打个比方，静态词向量像一张<strong>证件照</strong>：清晰、标准，但不管这个人是在球场上、在舞台上还是在会议室里，你拿到的都是同一张照片。</p>
+
+<p>当时也不是没人想过办法。有人给每个词学多个“义项向量”，但义项要预先定义个数，选哪个义项又是一个新问题。有人用字符或子词信息丰富词向量，解决了生僻词，却没解决多义。还有两条更接近 ELMo 的路线：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li><strong>CoVe</strong>（McCann et al., 2017）：用机器翻译模型的编码器来产生上下文化的词向量。问题是翻译需要平行语料，规模有限。</li>
+<li><strong>TagLM</strong>（Peters et al., 2017，也是 ELMo 一作的前作）：用预训练语言模型的顶层输出增强序列标注。它只取最后一层。</li>
+</ul>
+
+<p>两条路线有一个共同点：<strong>只用了网络最顶上的那一层</strong>。ELMo 的“Deep”，指的就是要打破这个习惯。</p>
+
+<h2>三、核心洞察：别只要答案，把整个思考过程都交出来</h2>
+
+<p>ELMo 的关键想法藏在名字的第一个词里。论文这样定义“深”：</p>
+
+<blockquote>
+“ELMo representations are deep, in the sense that they are a function of all of the internal layers of the biLM.”
+<span class="zh">ELMo 表示之所以“深”，是因为它是 biLM 所有内部层的函数。（Section 1）</span>
+</blockquote>
+
+<p>为什么要所有层？因为一个深层语言模型的不同层，在学不同的东西。低层更靠近字面和局部结构，擅长词性这类句法信息；高层看得更远，擅长判断词义。下游任务各有所需：词性标注要句法，阅读理解要语义，指代消解两样都要。与其由研究者替任务决定“只用顶层”，不如把每一层都交出去，让任务自己挑。</p>
+
+<p>这就像一位老师批改作业。只看最后答案，你知道学生对不对；把草稿纸也一起收上来，你还能看到他是怎样一步步想的。ELMo 把语言模型的“草稿纸”都交给了下游任务。</p>
+
+<h2>四、方法详解：三步拿到一个会随句子变化的向量</h2>
+
+<figure>
+<img src="../images/elmo-overview.svg" alt="ELMo 完整流程：字符 CNN、两层双向 LM、导出全部内部层、注入任务模型">
+<figcaption>ELMo 的完整流程：字符词形表示 → 两层双向语言模型 → 导出全部内部层 → 注入任务模型</figcaption>
+</figure>
+
+<h3>第一步：从字符开始认识一个词</h3>
+
+<p>ELMo 的输入不是查词表，而是把一个词拆成字符，用卷积网络“读”出来。官方模型用了 2048 个不同宽度的字符卷积核（宽度 1 到 7 个字符），后面接两层 Highway 网络，再投影到 512 维。</p>
+
+<p>这样做的好处是：<strong>任何词都能得到表示</strong>，哪怕它从没在训练集里出现过。unhelpful 没见过？它由 un、help、ful 这些熟悉的片段组成，卷积核能认出来。传统词向量遇到词表外的词，只能给一个统一的“未知”向量。</p>
+
+<pre><code>'char_cnn': {'activation': 'relu',
+  'embedding': {'dim': 16},
+  'filters': [[1, 32], [2, 32], [3, 64], [4, 128],
+              [5, 256], [6, 512], [7, 1024]],   # 宽度 1–7，共 2048 个卷积核
+  'max_characters_per_token': 50,
+  'n_characters': 261,
+  'n_highway': 2},
+'lstm': {
+  'cell_clip': 3,
+  'dim': 4096,              # LSTM 隐层 4096
+  'n_layers': 2,            # 两层 biLSTM
+  'proj_clip': 3,
+  'projection_dim': 512,    # 投影到 512 维
+  'use_skip_connections': True},  # 第一层到第二层的残差连接</code></pre>
+<p class="code-cap">allenai/bilm-tf <code>bin/train_elmo.py:24-45</code>（为便于阅读，filters 合并成两行）。这些数字与论文 Section 3.4 的描述一一对应。</p>
+
+<h3>第二步：从两个方向各学一遍语言模型</h3>
+
+<p>有了每个词的字符表示，ELMo 把它送进两层 LSTM 语言模型。正向模型从左往右读，根据前文预测下一个词：</p>
+
+$$p(t_1, t_2, \ldots, t_N) = \prod_{k=1}^{N} p(t_k \mid t_1, t_2, \ldots, t_{k-1})$$
+
+<p>反向模型从右往左读，根据后文预测前一个词。两个模型一起训练，目标是让两个方向的对数似然之和最大：</p>
+
+$$\sum_{k=1}^{N} \Big( \log p(t_k \mid t_1, \ldots, t_{k-1}; \Theta_x, \overrightarrow{\Theta}_{LSTM}, \Theta_s) + \log p(t_k \mid t_{k+1}, \ldots, t_N; \Theta_x, \overleftarrow{\Theta}_{LSTM}, \Theta_s) \Big)$$
+
+<p>用人话说：底部的字符表示 $\Theta_x$ 和顶部的 Softmax $\Theta_s$ 两个方向共用，中间的 LSTM 各练各的。这样，每个位置都会同时得到一份“左边说了什么”的摘要和一份“右边说了什么”的摘要。</p>
+
+<p>为什么用语言模型做预训练？因为它<strong>不需要任何标注</strong>。CoVe 依赖翻译平行语料，ELMo 只要单语文本就够。论文在 1B Word Benchmark（约 3000 万个句子）上训练了 10 个 epoch，正反向平均困惑度 39.7。</p>
+
+<h3>第三步：让每个任务自己调配各层的比例</h3>
+
+<p>对一个 2 层的 biLM，每个词位置 $k$ 能拿到 3 层表示：字符层 $\mathbf{h}_{k,0}$，以及两层 biLSTM 的输出 $\mathbf{h}_{k,1}$、$\mathbf{h}_{k,2}$（每层都是正反向拼接）。ELMo 的定义就是论文的公式 (1)：</p>
+
+$$\mathbf{ELMo}_k^{task} = E(R_k; \Theta^{task}) = \gamma^{task} \sum_{j=0}^{L} s_j^{task} \, \mathbf{h}_{k,j}^{LM}$$
+
+<p>这里 $s_j^{task}$ 是经过 softmax 归一化的层权重，三个数加起来等于 1；$\gamma^{task}$ 是一个标量，负责把整个向量放大或缩小到任务模型习惯的尺度。<strong>每个任务只需要学这 4 个数</strong>，就能决定怎样使用一个近亿参数的预训练模型。</p>
+
+<figure>
+<img src="../images/elmo-scalar-mix.svg" alt="Scalar Mix：三层表示按 softmax 权重加权求和，再乘以 gamma">
+<figcaption>“Deep” 的真正含义：不丢掉中间层，让任务学几个标量来决定读哪一层</figcaption>
+</figure>
+
+<p>你可以把它想成一张<strong>调音台</strong>。biLM 是录好的三条音轨：字符层像鼓点，第一层像贝斯，第二层像人声。每个任务拿到同样的三条音轨，只是推子推的位置不同。词性标注把“贝斯”推高一点，阅读理解把“人声”推高一点，$\gamma$ 则是总音量旋钮。</p>
+
+<p>官方代码几乎逐字实现了这个公式：</p>
+
+<pre><code>W = tf.get_variable(
+    '{}_ELMo_W'.format(name),
+    shape=(n_lm_layers, ),
+    initializer=tf.zeros_initializer,
+    regularizer=_l2_regularizer,     # λ‖w‖²，把权重往“平均”方向拉
+    trainable=True,
+)
+# normalize the weights
+normed_weights = tf.split(
+    tf.nn.softmax(W + 1.0 / n_lm_layers), n_lm_layers
+)
+...
+gamma = tf.get_variable(
+    '{}_ELMo_gamma'.format(name),
+    shape=(1, ),
+    initializer=tf.ones_initializer,
+    ...
+)
+weighted_lm_layers = sum_pieces * gamma</code></pre>
+<p class="code-cap">allenai/bilm-tf <code>bilm/elmo.py:68-79</code> 与 <code>bilm/elmo.py:102-109</code>（commit <code>7cffee2</code>）。层权重初始化为 0，softmax 后正好是平均；L2 正则项惩罚的是 softmax 之前的 $w$，所以 $\lambda$ 越大，权重越接近简单平均。</p>
+
+<p>还有一个容易忽略的细节：字符层只有 512 维，而 biLSTM 每层正反向拼起来是 1024 维。为了能直接加权求和，代码把字符层<strong>复制一份拼起来</strong>凑成 1024 维：</p>
+
+<pre><code>token_embeddings = lm_graph.embedding
+layers = [
+    tf.concat([token_embeddings, token_embeddings], axis=2)
+]
+n_lm_layers = len(lm_graph.lstm_outputs['forward'])
+for i in range(n_lm_layers):
+    layers.append(
+        tf.concat(
+            [lm_graph.lstm_outputs['forward'][i],
+             lm_graph.lstm_outputs['backward'][i]],
+            axis=-1
+        )
+    )</code></pre>
+<p class="code-cap">allenai/bilm-tf <code>bilm/model.py:118-131</code>。这就是论文里 $\mathbf{h}_{k,0}^{LM}$ 和 $\mathbf{h}_{k,j}^{LM} = [\overrightarrow{\mathbf{h}}_{k,j}; \overleftarrow{\mathbf{h}}_{k,j}]$ 的实现。</p>
+
+<p>γ 看起来只是个缩放系数，论文附录却专门强调了它的作用：没有 γ 时，只用顶层的设置在 SNLI 上远低于基线，在语义角色标注（SRL）上<strong>训练完全失败</strong>。原因是 biLM 内部表示和任务模型原有表示的数值分布差得太远，需要一个可学习的旋钮来对齐。</p>
+
+<h3>怎样插进已有模型</h3>
+
+<p>用法简单得出奇。先冻结 biLM 的参数，然后在任务模型的最底层，把原来的词向量 $\mathbf{x}_k$ 换成 $[\mathbf{x}_k; \mathbf{ELMo}_k^{task}]$，后面的结构一行都不用改。对 SNLI、SQuAD 这类在 RNN 之后还有注意力层的模型，在 RNN 输出处再拼一份 ELMo（用另一组层权重）还能再涨一点。</p>
+
+<p>这就像给电脑插一块外接显卡：主机不用拆，驱动装上就能用。下表把 ELMo 和同期几条路线放在一起对比：</p>
+
+<table>
+<tr><th></th><th>GloVe / word2vec</th><th>CoVe</th><th>TagLM</th><th>ELMo</th></tr>
+<tr><td>同一个词的向量</td><td>固定不变</td><td>随上下文变</td><td>随上下文变</td><td>随上下文变</td></tr>
+<tr><td>预训练信号</td><td>词共现</td><td>机器翻译（需平行语料）</td><td>语言模型</td><td>双向语言模型（只需单语文本）</td></tr>
+<tr><td>输入粒度</td><td>整词，有 OOV</td><td>整词</td><td>词 + 字符</td><td>纯字符，无输入 OOV</td></tr>
+<tr><td>取用哪些层</td><td>只有一层</td><td>顶层</td><td>顶层</td><td>所有层，任务学权重</td></tr>
+<tr><td>接入方式</td><td>查表</td><td>拼接特征</td><td>拼接特征</td><td>拼接特征，biLM 冻结</td></tr>
+</table>
+
+<h2>五、效果：六个任务，全部刷新</h2>
+
+<p>论文把 ELMo 加到六个任务各自最强的基线模型上，这六个基线结构差别很大：有的用注意力做阅读理解，有的是 8 层交错 biLSTM 做语义角色标注，有的是带聚类的指代消解系统。论文 Table 1 的结果如下：</p>
+
+<table>
+<tr><th>任务</th><th>此前最佳</th><th>基线</th><th>+ELMo</th><th>提升（绝对 / 相对误差下降）</th></tr>
+<tr class="hl"><td>SQuAD 阅读理解（F1）</td><td>84.4</td><td>81.1</td><td>85.8</td><td>4.7 / 24.9%</td></tr>
+<tr><td>SNLI 文本蕴含（Acc）</td><td>88.6</td><td>88.0</td><td>88.7 ± 0.17</td><td>0.7 / 5.8%</td></tr>
+<tr><td>SRL 语义角色标注（F1）</td><td>81.7</td><td>81.4</td><td>84.6</td><td>3.2 / 17.2%</td></tr>
+<tr><td>Coref 指代消解（平均 F1）</td><td>67.2</td><td>67.2</td><td>70.4</td><td>3.2 / 9.8%</td></tr>
+<tr><td>NER 命名实体（F1）</td><td>91.93 ± 0.19</td><td>90.15</td><td>92.22 ± 0.10</td><td>2.06 / 21%</td></tr>
+<tr><td>SST-5 细粒度情感（Acc）</td><td>53.7</td><td>51.4</td><td>54.7 ± 0.5</td><td>3.3 / 6.8%</td></tr>
+</table>
+
+<blockquote>
+“In every task considered, simply adding ELMo establishes a new state-of-the-art result, with relative error reductions ranging from 6 - 20% over strong base models.”
+<span class="zh">在所有考察的任务上，只是加上 ELMo 就创造了新的最好成绩，相对强基线的误差下降幅度在 6% 到 20% 之间。（Section 4）</span>
+</blockquote>
+
+<p>“相对误差下降”是什么意思？以 SQuAD 为例，基线 F1 是 81.1，离满分还差 18.9；加上 ELMo 后只差 14.2。<strong>剩下的错误少了将近四分之一</strong>。要知道，CoVe 加到同类模型上只带来了 1.8 个点，ELMo 带来了 4.7 个点。</p>
+
+<p>比单个数字更有说服力的，是<strong>六个任务一个不落</strong>。这六个任务覆盖了分类、序列标注、片段抽取和聚类，基线结构也完全不同。同一份冻结的 biLM，加进去都有效，说明它提供的是一种通用的语言能力，而不是对某个数据集的过拟合。</p>
+
+<figure>
+<img src="../images/elmo-results.svg" alt="六项任务的相对误差下降与原始分数变化">
+<figcaption>六项任务的相对误差下降（数据来自 Table 1）</figcaption>
+</figure>
+
+<h3>消融：为什么非要“深”</h3>
+
+<p>论文的 Table 2 正面回答了“为什么要所有层”。在三个开发集上，只用顶层已经比基线好很多；改成各层平均（$\lambda=1$）再涨一点；让任务自由学习层权重（$\lambda=0.001$）又涨一点：</p>
+
+<table>
+<tr><th>任务</th><th>基线</th><th>只用顶层</th><th>各层平均（λ=1）</th><th>学习权重（λ=0.001）</th></tr>
+<tr><td>SQuAD</td><td>80.8</td><td>84.7</td><td>85.0</td><td>85.2</td></tr>
+<tr><td>SNLI</td><td>88.1</td><td>89.1</td><td>89.3</td><td>89.5</td></tr>
+<tr><td>SRL</td><td>81.6</td><td>84.1</td><td>84.6</td><td>84.8</td></tr>
+</table>
+
+<p>更有意思的是论文的探测实验。他们直接拿 biLM 某一层的表示去做两个任务，不加任何复杂模型：做词义消歧（WSD）时，第二层（F1 69.0）比第一层（67.4）好；做词性标注时，第一层（97.3%）反而比第二层（96.8%）好。<strong>低层偏句法，高层偏语义</strong>，这正是“把所有层都交出去”的理由。而 CoVe 在两项探测上都落后于 biLM，词义消歧甚至不如“总是选 WordNet 第一个义项”的朴素基线（65.9）。</p>
+
+<p>再回到开头的 play。论文 Table 4 里，用 biLM 的上下文表示找最近邻，“精彩的 play”找到的是另一句里“全面出色的 play”（球场表现），“百老汇的 play”找到的是“在一部成功的 play 里拿到好角色”（戏剧）。词性和词义都分开了。</p>
+
+<h3>小数据时，收益更大</h3>
+
+<p>ELMo 对小数据格外友好。在 SRL 上，<strong>只用 1% 训练数据的 ELMo 模型，F1 和用 10% 数据的基线差不多</strong>。训练速度也快得多：基线模型要训练 486 个 epoch 才达到开发集最好成绩，加上 ELMo 后第 10 个 epoch 就超过了它，参数更新次数减少了 98%。</p>
+
+<h2>六、它为什么重要</h2>
+
+<p><strong>第一，它把“词向量”的定义改了。</strong>在 ELMo 之前，词向量是一张表；在 ELMo 之后，词向量是一个函数，输入是整句话，输出是这个位置的表示。今天我们说“embedding”，默认指的已经是后者。</p>
+
+<p><strong>第二，它确立了“预训练 + 迁移”的通用接口。</strong>不用改任务模型的结构，只要拼接一个向量就能涨点。这种低门槛让 ELMo 在 2018 年迅速成为各类 NLP 系统的标配组件，也让整个领域第一次真切体会到大规模无监督预训练的价值。</p>
+
+<p><strong>第三，它指出了“层”的重要性。</strong>不同层存着不同类型的信息，这个发现后来催生了一整个研究方向：探测（probing）预训练模型的每一层到底学到了什么。BERT 之后的很多可解释性工作，都在延续 ELMo 的 Section 5.3。</p>
+
+<h2>七、它没解决的问题</h2>
+
+<p>论文自己也承认，有些设置并不普适。在 SRL 和指代消解上，在任务 RNN 的输出处再加 ELMo 反而会掉分（Table 3 中 SRL 从 84.7 降到 84.3）。在领域数据上微调 biLM，能把 SNLI 的困惑度从 72.1 降到 16.8、准确率提升 0.6，但对情感分类几乎没用：收益是任务相关的。</p>
+
+<p>我想再补充几点。第一，<strong>它的“双向”是浅的</strong>：正向和反向两个 LSTM 各读各的，直到输出时才拼起来，每一层内部都没有真正同时看到左右两边。BERT 用掩码语言模型解决的正是这个问题。第二，<strong>它只迁移特征，不迁移模型</strong>：biLM 是冻结的，下游仍然需要一个精心设计的任务模型。同一时期的 ULMFiT 和稍后的 GPT 走的是另一条路，直接微调整个预训练网络。第三，<strong>LSTM 是天花板</strong>：4096 维隐层的两层 LSTM 必须逐词计算，很难继续放大，推理成本也不低。第四，<strong>和 CoVe 的对比并不完全公平</strong>：ELMo 赢在“深”，也赢在更大的单语语料，两者的贡献在论文里没有完全拆开。</p>
+
+<div class="ps">附：SNLI 上 ELMo 只带来 0.7 个点（相对误差下降 5.8%），是六个任务里最小的。原因之一是 ESIM 基线本身已经很强、离天花板很近；另一个原因可能是文本蕴含更依赖两句话之间的交互，而 ELMo 只给每个词单独提供表示，不负责建模句间关系。</div>
+
+<h2>八、回到开头</h2>
+
+<p>回到最开始的两句话。棒球场上的 play 和百老汇的 play，在 ELMo 里终于成了两个不同的向量。做到这一点，ELMo 没有去定义“play 有几个义项”，也没有标注任何一句话。它只是先让一个语言模型从左到右、从右到左读了几千万个句子，然后把这个模型每一层的“读后感”都交了出来，让下游任务自己挑。</p>
+
+<p>这个思路很快被更强的主干接手。几个月后，GPT-1 换上了 Transformer，BERT 让两个方向在每一层里真正交汇。它们都继承了 ELMo 的出发点：<strong>词的意义由上下文决定，而上下文可以从海量无标注文本里学到。</strong></p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>上下文化</strong>：词向量不再是查表得到的固定参数，而是预训练双向语言模型在当前句子上算出来的函数值；同一个 play 在不同句子里有不同表示。<br>
+2. <strong>深层混合</strong>：$\mathbf{ELMo}_k = \gamma \sum_j s_j \mathbf{h}_{k,j}$，任务只学几个标量就能按需组合字符层、低层（偏句法）和高层（偏语义）。<br>
+3. <strong>即插即用</strong>：冻结 biLM，把 ELMo 向量拼接到已有模型的输入，六个任务全部刷新最好成绩，相对误差最多下降约 25%，小数据时收益更大。</p>
+</div>
+
+<div class="golden">词的意思不在词典里，在句子里。<br>ELMo 把这句老话，变成了一个能插进任何模型的向量。</div>
+
+</body>
+</html>
