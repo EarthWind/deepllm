@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal Language Model Fine-tuning for Text Classification — 深度解读：NLP 的“ImageNet 时刻”，为什么先由一个 LSTM 拉开</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+<!-- Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" integrity="sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr" crossorigin="anonymous"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});</script>
+</head>
+<body>
+
+<h1>NLP 的“ImageNet 时刻”，为什么先由一个 LSTM 拉开？</h1>
+<div class="meta">
+《Universal Language Model Fine-tuning for Text Classification》深度解读 · 故事版<br>
+Jeremy Howard（fast.ai）, Sebastian Ruder（NUI Galway / Aylien）· ACL 2018 · arXiv 首发于 2018 年 1 月<br>
+论文：<a href="https://arxiv.org/abs/1801.06146">arXiv:1801.06146</a> · <a href="https://aclanthology.org/P18-1031/">ACL Anthology</a> · 本地：<a href="Universal_Language_Model_Fine-tuning_for_Text_Classification.pdf">PDF</a> · 官方模型与代码：<a href="http://nlp.fast.ai/ulmfit">nlp.fast.ai/ulmfit</a>（后并入 fastai 库）<br>
+配套：<a href="31_ULMFiT_2018_原理.md">ULMFiT 原理导读</a> · <a href="illustrated/ulmfit-illustrated.md">方法图解（7 张）</a> · <a href="../code/ulmfit_minimal.py">零依赖最小实现</a> · 下一篇：<a href="../02_GPT_2018/GPT_2018_storytelling.html">GPT-1 故事版</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：同一个 LM 主干，依次经历三种数据">
+<figcaption>图解 00：同一个 3 层 AWD-LSTM，先学通用语言，再学领域文本，最后学分类标签</figcaption>
+</figure>
+
+<h2>一、一个“老掉牙”的模型，打败了一屋子新架构</h2>
+
+<p>2018 年初，NLP 圈子正忙着比拼架构：多种注意力、双向 LSTM 加 CNN、精心设计的区域嵌入……每个数据集上都有专门调出来的冠军模型。</p>
+
+<p>这时，fast.ai 的 Jeremy Howard 和 Sebastian Ruder 交出了一篇论文。他们用的模型是一个<strong>普通的 3 层 LSTM</strong>：没有注意力，没有残差连接，唯一特别的是调得很仔细的 dropout。所有任务共用<strong>同一套结构、同一组超参</strong>。</p>
+
+<p>结果，这个 LSTM 在 6 个文本分类数据集上全部低于此前最佳，多数数据集的错误率下降了 18%–24%。在 IMDb 影评情感分类上，错误率从 5.9% 降到 4.6%。更夸张的是：<strong>只给 100 条标注样本</strong>，它就能达到从零训练用 10 倍数据的效果。</p>
+
+<p>论文的核心论断甚至带着点挑衅：</p>
+
+<blockquote>
+“We show that not the idea of LM fine-tuning but our lack of knowledge of how to train them effectively has been hindering wider adoption.”
+<span class="zh">阻碍语言模型微调普及的，不是这个想法本身，而是我们不知道怎样有效地训练它们。（Section 1）</span>
+</blockquote>
+
+<p>这篇文章想讲清楚：<strong>“怎样有效地训练”到底指什么？为什么这几个看似朴素的技巧，能让一个旧模型脱胎换骨？</strong></p>
+
+<h2>二、为什么非改不可：NLP 一直在“从头再来”</h2>
+
+<p>在计算机视觉领域，2018 年早已没人从零训练模型了。做目标检测、分割还是分类，第一步几乎都是拿一个在 ImageNet 上预训练好的网络，再微调到自己的任务上。几千张标注图片就能得到不错的效果。</p>
+
+<p>NLP 却还停留在“每个任务从头训练”的阶段。当时能迁移的只有<strong>预训练词向量</strong>（word2vec、GloVe），它只覆盖模型的第一层，其余参数全部随机初始化。往前走一步的 CoVe、ELMo 会把预训练模型各层的表示拼起来当作<strong>额外特征</strong>，但下游的主模型仍然要从零训练，预训练部分也被当作固定参数。</p>
+
+<p>那为什么不像 CV 一样直接微调整个模型？有人试过，结论并不乐观。Mou 等人（2016）发现，NLP 中的微调在不相关的任务之间迁移效果很差。Dai &amp; Le（2015）倒是做过语言模型微调，但需要<strong>数百万篇同领域文档</strong>才能有好结果，而且在 1 万条标注样本时就过拟合了。</p>
+
+<p>论文对失败原因的诊断很直接：语言模型在小数据集上容易过拟合，接上分类器微调时又会<strong>灾难性遗忘</strong>预训练学到的知识。而且 NLP 模型通常比 CV 模型浅得多，CV 那套“冻住大部分层、只调最后几层”的经验并不直接适用。</p>
+
+<p>打个比方：CoVe 和 ELMo 像给新员工配一位经验丰富的顾问，顾问的意见很有用，但每换一个岗位都要重新招人、从零培养。Dai &amp; Le 的做法是直接派老员工上岗，可这位老员工一换岗位就把以前学的全忘了。ULMFiT 要解决的，是<strong>怎么让老员工换岗时既学会新业务，又不忘老本事</strong>。</p>
+
+<h2>三、核心洞察：语言模型就是 NLP 的 ImageNet</h2>
+
+<p>ULMFiT 的第一个判断是：<strong>源任务应该选语言建模。</strong>论文把它称为 ImageNet 在 NLP 中的对应物，理由有三条：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li>它覆盖下游任务需要的很多语言现象：长程依赖、层级关系，甚至情感；</li>
+<li>它的数据在大多数领域和语言里几乎无限，而机器翻译、文本蕴含这类监督任务的数据很有限；</li>
+<li>预训练好的语言模型很容易再适应目标任务文本的特点。</li>
+</ul>
+
+<p>第二个判断更关键：<strong>光有好的预训练还不够，微调本身需要专门设计。</strong>于是 ULMFiT 把整个流程拆成三个阶段，每个阶段只处理一种分布变化：</p>
+
+$$\underbrace{p_{\text{wiki}}(x)}_{\text{① 通用语言}}\;\longrightarrow\;\underbrace{p_{\text{target}}(x)}_{\text{② 目标领域}}\;\longrightarrow\;\underbrace{p_{\text{target}}(y\mid x)}_{\text{③ 分类任务}}$$
+
+<p>先学说话，再学行话，最后学怎么判案。每一步的跨度都不大，模型就不需要在一次训练里同时应对领域变化和任务变化。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：三阶段迁移">
+<figcaption>图解 01：三个阶段共用同一个 AWD-LSTM 主干，只有分类头是新参数</figcaption>
+</figure>
+
+<h2>四、方法详解：三个阶段，三个技巧</h2>
+
+<h3>第一步：在 Wikipedia 上学说话</h3>
+
+<p>预训练语料是 WikiText-103：28,595 篇预处理过的 Wikipedia 文章，约 1.03 亿词。模型是 Merity 等人提出的 AWD-LSTM：嵌入 400 维，3 层 LSTM，每层 1150 个隐藏单元。</p>
+
+<p>AWD-LSTM 的长处不在结构，而在正则化。论文把各处 dropout 都列了出来：层输出 0.4，RNN 层间 0.3，输入嵌入 0.4，嵌入层 0.05，再加上对隐→隐权重矩阵做 0.5 的 DropConnect。这些 dropout 有多重要？Table 5 给了答案：把它们全部拿掉，换成同结构的普通 LM，小数据集 TREC-6 的错误率从 5.69 升到 7.41。</p>
+
+<p>预训练是三步里最贵的一步，但<strong>只需要做一次</strong>。之后任何分类任务都可以直接拿来用，这正是 ImageNet 模式的经济性所在。</p>
+
+<figure>
+<img src="illustrated/02-awd-lstm-pretraining.png" alt="通用预训练与 AWD-LSTM">
+<figcaption>图解 02：为什么选语言建模、AWD-LSTM 的 dropout 配置，以及预训练与 LM 质量的消融</figcaption>
+</figure>
+
+<h3>第二步：在目标文本上学行话</h3>
+
+<p>不管预训练语料多么多样，目标任务的文本几乎肯定来自另一种分布。Wikipedia 的行文和影评、新闻、提问句都不一样。所以第二步在目标任务的文本上<strong>继续做语言建模</strong>。这一步不需要标签，所以连测试集之外的无标注文本也能用上。</p>
+
+<p>但这里就开始出现“遗忘”的风险了。为此，论文提出两个技巧。</p>
+
+<p><strong>技巧一：判别式微调（Discriminative fine-tuning）。</strong>普通 SGD 对所有参数用同一个学习率：</p>
+
+$$\theta_t = \theta_{t-1} - \eta\cdot\nabla_\theta J(\theta)$$
+
+<p>ULMFiT 把参数按层分成 $\{\theta^1,\dots,\theta^L\}$，每层配一个自己的学习率：</p>
+
+$$\theta^l_t = \theta^l_{t-1} - \eta^l\cdot\nabla_{\theta^l} J(\theta)$$
+
+<p>依据来自 CV 里 Yosinski 等人的发现：网络底层学的是通用特征，顶层学的是任务相关特征。所以底层应该少改，顶层可以多改。具体取值是经验性的：先只微调最后一层，找到合适的 $\eta^L$，然后每往下一层就除以 2.6，即 $\eta^{l-1}=\eta^l/2.6$。</p>
+
+<p>这就像装修老房子：承重墙（底层）基本不动，隔断墙（中层）可以小改，软装（顶层）随便换。</p>
+
+<p><strong>技巧二：倾斜三角学习率（Slanted Triangular Learning Rates，STLR）。</strong>作者希望模型在训练初期<strong>快速</strong>跳到适合目标任务的参数区域，然后<strong>慢慢</strong>精修。固定学习率或一路退火的学习率都做不到这一点。于是他们设计了一个“先短后长”的三角形：</p>
+
+$$\text{cut}=\lfloor T\cdot \text{cut\_frac}\rfloor$$
+
+$$p=\begin{cases} t/\text{cut}, & t&lt;\text{cut}\\ 1-\dfrac{t-\text{cut}}{\text{cut}\cdot(1/\text{cut\_frac}-1)}, & \text{otherwise}\end{cases}$$
+
+$$\eta_t=\eta_{\max}\cdot\frac{1+p\,(\text{ratio}-1)}{\text{ratio}}$$
+
+<p>翻译成人话：在前 10%（cut_frac=0.1）的迭代里，学习率从 $\eta_{\max}/32$ 线性升到 $\eta_{\max}$；剩下 90% 的迭代再线性降回 $\eta_{\max}/32$（ratio=32）。默认 $\eta_{\max}=0.01$。</p>
+
+<p>对应的代码只有几行。下面摘自本仓库的零依赖实现，它附带自检：峰值恰好出现在第 10 步（T=100 时），起点恰好是 $\eta_{\max}/32$。</p>
+
+<pre><code>cut = min(max(int(total_steps * cut_fraction), 1), total_steps - 1)
+if step &lt; cut:
+    progress = step / cut                                         # 短而陡：线性升温
+else:
+    progress = 1.0 - (step - cut) / (cut * (1 / cut_fraction - 1)) # 长而缓：线性衰减
+
+return max_learning_rate * (1 + progress * (ratio - 1)) / ratio
+
+# 判别式学习率：自底向上，每层是上一层的 1/2.6
+return [top_learning_rate / layer_decay ** (num_groups - 1 - group)
+        for group in range(num_groups)]</code></pre>
+<p class="code-cap"><code>papers/to-2026/code/ulmfit_minimal.py:72-78</code> 与 <code>:40-43</code>。逐行对应论文 Eq. 3 与 “$\eta^{l-1}=\eta^l/2.6$”。运行 <code>python3 ulmfit_minimal.py</code> 会打印 5 个层组的学习率（0.01 → 0.00385 → 0.00148 → 0.00057 → 0.00022）和 STLR 的关键点。</p>
+
+<figure>
+<img src="illustrated/03-discr-and-stlr.png" alt="判别式微调与 STLR">
+<figcaption>图解 03：逐层学习率、按 Eq. 3 精确计算的 STLR 曲线，以及 Table 6 的消融</figcaption>
+</figure>
+
+<p>这两个技巧真的必要吗？Table 6 给了一个很有说服力的反例。在小数据集 TREC-6 上：</p>
+
+<table>
+<tr><th>LM 微调方式</th><th>IMDb</th><th>TREC-6</th><th>AG</th></tr>
+<tr><td>不微调 LM</td><td>6.99</td><td>6.38</td><td>6.09</td></tr>
+<tr><td>Full（普通微调）</td><td>5.86</td><td><strong>6.54</strong></td><td>5.61</td></tr>
+<tr><td>Full + discr</td><td>5.55</td><td>6.36</td><td>5.47</td></tr>
+<tr class="hl"><td>Full + discr + stlr</td><td>5.00</td><td>5.69</td><td>5.38</td></tr>
+</table>
+
+<p>普通微调在 TREC-6 上<strong>比不微调还差</strong>（6.54 对 6.38）：数据太少，模型一调就过拟合。加上判别式学习率和 STLR 之后，三个数据集都拿到了最低错误率。</p>
+
+<h3>第三步：接上分类头，一层一层解冻</h3>
+
+<p>最后一步是真正的分类任务。论文明确说这是<strong>整个迁移方法里最关键的一步</strong>：</p>
+
+<blockquote>
+“Overly aggressive fine-tuning will cause catastrophic forgetting, eliminating the benefit of the information captured through language modeling; too cautious fine-tuning will lead to slow convergence (and resultant overfitting).”
+<span class="zh">微调过于激进会导致灾难性遗忘，抹掉语言建模学到的信息；过于保守则收敛慢，并因此过拟合。（Section 3.3）</span>
+</blockquote>
+
+<p>ULMFiT 在这一步做了三件事。</p>
+
+<p><strong>其一，分类头和 Concat Pooling。</strong>在语言模型上面接两个线性块，每块是“BatchNorm → Dropout → Linear”，中间层 50 维、ReLU，最后一层 softmax。这两个块是整个模型里<strong>唯一从零学的参数</strong>。送进分类头的不是单个向量：影评里决定情感的可能只是中间一句“but the ending ruined everything”，只看最后一个时刻的隐藏状态会丢掉它。所以论文把三种视角拼在一起：</p>
+
+$$h_c=[\,h_T,\ \operatorname{maxpool}(H),\ \operatorname{meanpool}(H)\,],\qquad H=\{h_1,\dots,h_T\}$$
+
+<p>$h_T$ 是“读完全文的印象”，max-pool 捕捉“最强烈的信号”，mean-pool 是“整体基调”。</p>
+
+<p><strong>其二，渐进解冻（Gradual unfreezing）。</strong>如果一上来就同时训练所有层，随机初始化的分类头会产生很大、很嘈杂的梯度，沿着网络一路往下冲，把预训练好的底层也搅乱。ULMFiT 的做法是：第一个 epoch 只训练最后一层（新加的分类头）；下一个 epoch 再解冻下面一层，和已解冻的层一起训练；如此逐层向下，直到全部解冻，再训练到收敛。</p>
+
+<p>这像新任经理接手团队：第一周只调整自己的工作方式，第二周开始调整直接下属，第三周再往下推。等到全员都动起来时，最上层已经稳定，不会再把混乱一层层传下去。它和 Felbo 等人的 chain-thaw 不同：chain-thaw 每次只训练一层，渐进解冻则是不断把新层<strong>加入</strong>已解冻的集合。</p>
+
+<pre><code>stages = [UnfreezingStage(name="train classifier head",
+                          trainable_groups=(classifier_group,), epochs=1)]
+for depth in range(1, len(encoder_groups) + 1):
+    trainable = tuple(encoder_groups[-depth:]) + (classifier_group,)  # 每阶段多解冻一层
+    fully_unfrozen = depth == len(encoder_groups)
+    stages.append(UnfreezingStage(
+        name="fine-tune all layers" if fully_unfrozen else f"unfreeze top {depth} encoder group(s)",
+        trainable_groups=trainable,
+        epochs=final_epochs if fully_unfrozen else 1))
+
+def concat_pool(hidden_states):
+    last = list(hidden_states[-1])                                      # h_T
+    maximum = [max(state[i] for state in hidden_states) for i in range(hidden_size)]
+    mean = [sum(state[i] for state in hidden_states) / len(hidden_states) for i in range(hidden_size)]
+    return last + maximum + mean                                        # Eq. 4</code></pre>
+<p class="code-cap">节选自 <code>papers/to-2026/code/ulmfit_minimal.py:108-129</code> 与 <code>:146-152</code>（省略了参数校验，并压缩了换行）。在 fastai 库里，同样的流程通常写成 <code>learn.freeze_to(-2)</code>、<code>learn.freeze_to(-3)</code>、<code>learn.unfreeze()</code>，配合按层切片的学习率。</p>
+
+<p><strong>其三，BPT3C（BPTT for Text Classification）。</strong>IMDb 的影评动辄几百词，直接整篇反向传播太耗显存。BPT3C 把文档切成长度为 $b$ 的若干批，每批用上一批的最终隐藏状态初始化，同时记录所有隐藏状态供池化；梯度只回传到对最终预测有贡献的那些批。</p>
+
+<figure>
+<img src="illustrated/04-classifier-finetuning.png" alt="分类器微调">
+<figcaption>图解 04：Concat Pooling 与分类头、逐 epoch 的解冻计划、BPT3C，以及 Table 7 的消融</figcaption>
+</figure>
+
+<p>Table 7 把这些选择逐一做了对比，有两行特别值得看：</p>
+
+<table>
+<tr><th>分类器微调方式</th><th>IMDb</th><th>TREC-6</th><th>AG</th></tr>
+<tr><td>从零训练</td><td>9.93</td><td>13.36</td><td>6.81</td></tr>
+<tr><td>Full（一次解冻所有层）</td><td>6.87</td><td>6.86</td><td>5.81</td></tr>
+<tr><td>Last（只调最后一层，CV 常规做法）</td><td>6.49</td><td><strong>16.09</strong></td><td>8.38</td></tr>
+<tr><td>Chain-thaw</td><td>5.39</td><td>6.71</td><td>5.90</td></tr>
+<tr><td>Freez + cos（余弦退火）</td><td>5.70</td><td>6.38</td><td>5.29</td></tr>
+<tr class="hl"><td>ULMFiT（Freez + discr + stlr）</td><td>5.00</td><td>5.69</td><td>5.38</td></tr>
+</table>
+
+<p>第一，CV 里最常用的“只调最后一层”在 NLP 里严重欠拟合，TREC-6 上错误率甚至比从零训练还高，训练误差始终降不到 0。这印证了论文开头的判断：NLP 模型浅，不能照搬 CV 的经验。第二，每个基线都能在某个数据集上表现不错，chain-thaw 擅长小数据集，余弦退火在大数据集 AG 上甚至略胜一筹，但<strong>只有 ULMFiT 在三个数据集上都表现出色</strong>。论文据此说它是唯一“universal”的方法。</p>
+
+<h2>五、效果：6 个数据集，全部低于此前最佳</h2>
+
+<table>
+<tr><th>数据集</th><th>任务</th><th>此前最佳</th><th>ULMFiT</th><th>相对误差下降</th></tr>
+<tr class="hl"><td>AG</td><td>新闻主题 · 4 类</td><td>6.57</td><td>5.01</td><td>23.7%</td></tr>
+<tr class="hl"><td>IMDb</td><td>影评情感 · 2 类</td><td>5.9</td><td>4.6</td><td>22.0%</td></tr>
+<tr class="hl"><td>Yelp-bi</td><td>评论情感 · 2 类</td><td>2.64</td><td>2.16</td><td>18.2%</td></tr>
+<tr><td>TREC-6</td><td>问题分类 · 6 类</td><td>3.9</td><td>3.6</td><td>7.7%</td></tr>
+<tr><td>DBpedia</td><td>百科主题 · 14 类</td><td>0.84</td><td>0.80</td><td>4.8%</td></tr>
+<tr><td>Yelp-full</td><td>评论情感 · 5 类</td><td>30.58</td><td>29.98</td><td>2.0%</td></tr>
+</table>
+
+<p>测试错误率（%），越低越好。数值来自论文 Table 2–3。IMDb 上若对比迁移学习方法 CoVe（8.2），错误率下降 43.9%；对比同样做 LM 微调的 Dai &amp; Le（7.64），差距说明“通用语料预训练 + 新的微调技巧”这一组合确实起了作用。</p>
+
+<p>也要诚实看待这张表：TREC-6 测试集只有 500 条，论文自己指出那里的提升<strong>统计上不显著</strong>；DBpedia 和 Yelp-full 上的绝对差距也很小。真正大幅领先的是 AG、IMDb、Yelp-bi 这三个。</p>
+
+<figure>
+<img src="illustrated/06-key-results.png" alt="关键结果">
+<figcaption>图解 06：此前最佳 vs ULMFiT，以及相对误差下降</figcaption>
+</figure>
+
+<p>比 SOTA 数字更打动人的是<strong>低样本实验</strong>。论文从训练集里抽出平衡的小子集，比较 ULMFiT 与从零训练：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li>IMDb 上只用 100 条标注样本，效果相当于从零训练用 10 倍数据；如果允许用 5 万条无标注影评做 LM 微调，则相当于 <strong>100 倍</strong>；</li>
+<li>AG 上分别相当于 20 倍和 50 倍（后者使用 10 万条无标注新闻）。</li>
+</ul>
+
+<p>在真实业务里，标注 100 条影评可能只要一个下午，标注 1 万条则是一个小项目。这才是 ULMFiT 对实践者最直接的意义。</p>
+
+<p>论文还画出了微调过程中的验证误差曲线（Figure 4）：普通 Full 微调在 IMDb 上第一个 epoch 后就到了最低点，之后误差上升，模型开始过拟合并丢掉预训练知识；ULMFiT 则一直平稳，到很晚的 epoch 仍持平或继续下降。最后，把前向和反向两个语言模型各自训出的分类器取平均，还能再降 0.5–0.7 个点，IMDb 从 5.30 降到 4.58。</p>
+
+<figure>
+<img src="illustrated/05-sample-efficiency.png" alt="样本效率与稳定性">
+<figcaption>图解 05：等效数据倍数、微调曲线趋势（示意）与双向集成</figcaption>
+</figure>
+
+<h2>六、它为什么重要</h2>
+
+<p><strong>从技术上看</strong>，ULMFiT 是第一批令人信服地证明“预训练语言模型 + 整体微调”可行的工作。在它之前，NLP 的主流迁移方式是“特征式”：预训练模型只提供表示，下游模型从零训练。ULMFiT 示范了“微调式”：整个网络都继承、都更新，只新加一个很小的头。</p>
+
+<p><strong>从历史上看</strong>，它恰好站在一个转折点上。几个月后，OpenAI 的 GPT-1 走了几乎相同的路线，只是把 LSTM 换成 Transformer 解码器；GPT-1 论文在相关工作里也直接引用了 ULMFiT，并认为 LSTM 限制了它能利用的上下文长度。再往后，BERT 把单向语言模型换成双向的掩码语言模型，同样采用“预训练 + 整体微调”。可以说，ULMFiT 证明了这条路走得通，Transformer 则让它走得更远。</p>
+
+<p><strong>从方法论上看</strong>，它的几个技巧比 LSTM 本身活得更久。逐层递减的学习率（layer-wise learning rate decay）至今仍是微调 BERT、ViT 等模型的常用技巧；“先短暂预热、再长时间衰减”的学习率调度，几乎成了训练 Transformer 的标配；而“先在领域文本上继续预训练，再做任务微调”的中间阶段，后来被称为领域自适应预训练（domain-adaptive pretraining），在 2020 年前后被系统地研究和推广。</p>
+
+<p><strong>从实践上看</strong>，作者开源了预训练模型和代码，并把整套流程集成进 fastai 库。对没有大算力的团队来说，拿一个预训练好的 LM，在自己的数据上微调两次，就能得到接近 SOTA 的分类器，这在当时是非常现实的承诺。</p>
+
+<h2>七、它没解决的问题</h2>
+
+<p>论文在讨论部分坦率列出了几项局限和未来方向：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li><strong>只做了文本分类。</strong>论文认为扩展到序列标注很直接，但蕴含、问答这类需要建模句间交互的任务，可能需要新的预训练和微调方式。这恰好是 GPT-1 用“输入改写”、BERT 用“句对输入 + [SEP]”去解决的问题。</li>
+<li><strong>预训练还可以更大、更快。</strong>例如只预测高频词子集以加速训练，或者用多任务、句法监督增强语言模型。</li>
+<li><strong>可解释性不足。</strong>语言模型到底学到了什么、微调中这些知识怎样变化、不同任务又需要哪些信息，论文说还需要更多研究。</li>
+</ul>
+
+<p>我想再补充几点。第一，<strong>LSTM 是它的天花板</strong>：顺序计算让它难以扩展到更大模型和更长上下文，这正是 Transformer 很快接手的原因。第二，<strong>超参数并非真的“零调参”</strong>：dropout、各阶段的 epoch 数（论文脚注提到 TREC-6 的 LM 只微调 15 个 epoch，分类器默认 50 个 epoch）仍需按任务在验证集上调整，2.6 这个衰减系数也是经验值。第三，<strong>“多数数据集下降 18–24%”的说法需要配合原表来读</strong>：6 个数据集里只有 3 个落在这个区间，另外 3 个提升有限，其中 TREC-6 并不显著。</p>
+
+<div class="ps">附：Table 7 里有一个容易被忽略的细节。“Freez + cos”在大数据集 AG 上（5.29）略好于完整 ULMFiT（5.38），“Freez + discr”在 AG 上（6.04）甚至比单纯的“Freez”（5.81）还差。论文的说法是：discr 除了 AG 以外都能稳定提升，余弦退火在大数据上有竞争力，但在小数据上落后。也就是说，ULMFiT 不是在每个数据集上都最优，它的卖点是<strong>在所有数据集上都不翻车</strong>。</div>
+
+<h2>八、回到开头</h2>
+
+<p>回到最开始的问题：为什么拉开 NLP “ImageNet 时刻”的，是一个普通的 LSTM？</p>
+
+<p>因为那个时刻缺的不是更好的架构，而是一套<strong>可靠的迁移配方</strong>：先在通用语料上学语言，再在领域文本上学行话，最后小心地学任务；学的时候不同层用不同的步子，学习率先快后慢，分类头先动、底层后动。配方一旦成立，换上更强的主干只是时间问题。几个月后，Transformer 就接过了它。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>三阶段迁移</strong>：通用 LM 预训练 → 目标任务 LM 微调 → 分类器微调，分别应对 $p_{\text{wiki}}(x)\to p_{\text{target}}(x)\to p_{\text{target}}(y\mid x)$ 三种分布变化。<br>
+2. <strong>三个微调技巧</strong>：判别式学习率（$\eta^{l-1}=\eta^l/2.6$）管“各层改多少”，STLR 管“什么时候改多快”，渐进解冻管“先改哪一层”，合起来防止灾难性遗忘。<br>
+3. <strong>样本效率</strong>：100 条标注样本就能达到从零训练用 10–100 倍数据的效果；同一套结构和超参在 6 个分类数据集上全部低于此前最佳。</p>
+</div>
+
+<div class="golden">ULMFiT 没有发明新的网络，它发明的是“怎样微调”。<br>后来换上 Transformer 的 GPT 和 BERT，也是这样微调的。</div>
+
+</body>
+</html>
