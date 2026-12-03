@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding — 深度解读：把词遮起来，模型才学会看两边</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+<!-- Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" integrity="sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr" crossorigin="anonymous"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});</script>
+</head>
+<body>
+
+<h1>把词遮起来，模型才学会看两边</h1>
+<div class="meta">
+《BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding》深度解读 · 故事版<br>
+Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova（Google AI Language）· NAACL 2019 · arXiv 首发于 2018-10-11<br>
+论文：<a href="https://arxiv.org/abs/1810.04805">arXiv:1810.04805</a> · <a href="https://aclanthology.org/N19-1423/">ACL Anthology</a> · 本地：<a href="BERT_Pre-training_of_Deep_Bidirectional_Transformers.pdf">PDF</a>（arXiv v2）· 官方代码：<a href="https://github.com/google-research/bert">google-research/bert</a>（TensorFlow，含预训练模型）<br>
+配套：<a href="01_BERT_2018_原理.md">BERT 原理导读</a> · <a href="illustrated/bert-illustrated.md">方法图解（8 张）</a> · <a href="../../../code/BERT-pytorch/">BERT-pytorch 代码</a> · 上一篇：<a href="../02_GPT_2018/GPT_2018_storytelling.html">GPT-1 故事版</a> · 下一篇：<a href="../03_GPT2_2019/GPT2_2019_storytelling.html">GPT-2 故事版</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：GPT 与 BERT 的注意力可见矩阵对比">
+<figcaption>图解 00：同一句话里，GPT 的 [MASK] 只能看左边，BERT 的每个词在每一层都能看全句</figcaption>
+</figure>
+
+<h2>一、一道填空题</h2>
+
+<p>先做一道题：</p>
+
+<p><code>the man went to ___ store</code></p>
+
+<p>你大概会填 the。你是怎么想到的？左边的 went to 告诉你这里要一个限定词或者地点，右边的 store 告诉你后面跟着一个名词，两边一夹，答案就出来了。<strong>人读句子，从来都是左右一起看的。</strong></p>
+
+<p>可在 2018 年秋天以前，最强的预训练语言模型 OpenAI GPT 只能从左往右读：它在 the man went to 这个位置上，看不到右边的 store。ELMo 倒是从两个方向各读了一遍，但两个方向是分开训练的两个模型，直到最后一步才把结果拼起来。</p>
+
+<p>2018 年 10 月，Google 的四位作者发表了 BERT。办法几乎就是上面这道填空题：<strong>把句子里的一部分词遮起来，让模型用两边的上下文把它猜回来。</strong>这样训练出来的模型，在 11 项 NLP 任务上刷新了最好成绩，GLUE 一下子提高了 7.7 个点。此后几年里，“先拿 BERT 预训练、再在自己的数据上微调”几乎成了 NLP 的标准做法。</p>
+
+<h2>二、为什么非改不可：单向语言模型的天花板</h2>
+
+<p>BERT 出现时，“预训练 + 迁移”已经有两条成熟路线。论文开篇就把它们并列摆了出来：</p>
+
+<blockquote>
+“There are two existing strategies for applying pre-trained language representations to downstream tasks: feature-based and fine-tuning.”
+<span class="zh">把预训练语言表示用到下游任务上，现有两种策略：基于特征的，和基于微调的。（Section 1）</span>
+</blockquote>
+
+<p><strong>特征式</strong>的代表是 ELMo：预训练好的模型冻结，只把它算出的向量拼进各个任务自己设计的模型里。<strong>微调式</strong>的代表是 GPT：预训练好的整个网络拿来，只加一个输出层，所有参数在下游数据上一起训练。</p>
+
+<p>两条路线目标函数却是一样的：都是普通语言模型，也就是“给定前面的词，预测下一个词”。作者认为问题恰恰出在这里：</p>
+
+<blockquote>
+“The major limitation is that standard language models are unidirectional, and this limits the choice of architectures that can be used during pre-training.”
+<span class="zh">主要的限制在于，标准语言模型是单向的，这限制了预训练时能使用的结构。（Section 1）</span>
+</blockquote>
+
+<p>对 GPT 来说，单向意味着 Transformer 的每一层都要加因果 mask，第 $i$ 个词只能注意到它左边的词。生成文本时这是必须的，但做理解任务时就成了枷锁。论文特别点名了问答：答案在段落里的哪个位置，往往要看它右边的内容才能确定，这时只看左边“could be very harmful”。</p>
+
+<p>ELMo 呢？它确实用到了两个方向，但用的是一个左到右 LSTM 和一个右到左 LSTM <strong>各自独立训练</strong>，最后把两个向量拼在一起。论文管这叫“shallow concatenation”，浅层拼接：每个方向的每一层内部，仍然只见过一侧的上下文。</p>
+
+<p>打个比方。GPT 像是只看过上半句就要答题的考生；ELMo 像是两个考生，一个只看上半句，一个只看下半句，各写一个答案再拼起来。BERT 想要的是一个考生，<strong>从第一层开始就同时看着整句话思考</strong>。</p>
+
+<h2>三、核心洞察：双向的障碍是“抄答案”，那就把答案藏起来</h2>
+
+<p>既然双向这么好，为什么之前没人直接训练一个双向语言模型？论文用一句话说清了障碍：</p>
+
+<blockquote>
+“Unfortunately, standard conditional language models can only be trained left-to-right or right-to-left, since bidirectional conditioning would allow each word to indirectly ‘see itself’, and the model could trivially predict the target word in a multi-layered context.”
+<span class="zh">可惜，标准的条件语言模型只能从左到右或从右到左训练，因为双向条件会让每个词间接地“看见自己”，在多层结构里模型可以轻而易举地预测出目标词。（Section 3.1）</span>
+</blockquote>
+
+<p>“间接看见自己”是这样发生的：要预测第 3 个词，如果输入里还留着它，第 1 层的第 2 个位置已经注意过它；到了第 2 层，第 3 个位置再去注意第 2 个位置，答案就从旁边绕回来了。模型不用学任何语言知识，抄就行。</p>
+
+<figure>
+<img src="illustrated/03-masked-lm.png" alt="Masked LM：为什么普通 LM 不能双向、80/10/10 策略与 Table 8 消融">
+<figcaption>图解 03：左栏是“绕回答案”的示意；中栏是 80/10/10；右栏是不同遮盖比例的消融（Table 8）</figcaption>
+</figure>
+
+<p>BERT 的解法朴素得出人意料：<strong>既然问题是输入里有答案，那就把答案从输入里拿掉。</strong>随机挑出一些位置，把那里的词遮住，只让模型预测这些被遮住的词。被遮住的位置上，输入里没有原词，模型再怎么双向也抄不到。论文说这个做法在文献里有个更早的名字：</p>
+
+<blockquote>
+“We refer to this procedure as a ‘masked LM’ (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953).”
+<span class="zh">我们把这个过程称为“掩码语言模型”（MLM），文献里它常被叫作完形填空任务（Taylor, 1953）。（Section 3.1）</span>
+</blockquote>
+
+<p>完形填空，最早是 1953 年一位新闻学研究者用来测量文章可读性的方法。六十多年后，它成了训练语言模型的目标。</p>
+
+<h2>四、方法详解：排队、填空、判断下一句、换个输出层</h2>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：左边预训练（MLM + NSP），右边以 SQuAD 为例的微调">
+<figcaption>图解 01：预训练和微调用的是同一个网络，只换输出层（对应论文 Figure 1）</figcaption>
+</figure>
+
+<p>BERT 的模型本身没有新东西。论文直说它“almost identical to the original”，就是 2017 年 Transformer 的编码器部分。论文给了两种规模：$\text{BERT}_\text{BASE}$ 为 12 层、隐层 768 维、12 个注意力头，共 1.1 亿参数，特意做得和 GPT 一样大，方便对比；$\text{BERT}_\text{LARGE}$ 为 24 层、1024 维、16 个头，3.4 亿参数。真正的新东西在输入怎么排、训练什么任务、下游怎么接。</p>
+
+<h3>第一步：把一句或两句话排成一条序列</h3>
+
+<p>很多理解任务的输入是两段文本：问答是“问题 + 段落”，推理是“前提 + 假设”，复述判断是“句子 1 + 句子 2”。BERT 规定所有输入都排成同一种格式：</p>
+
+<p><code>[CLS] 句子 A [SEP] 句子 B [SEP]</code></p>
+
+<p>[CLS] 永远放在第一位，它在最后一层的输出向量 $C$ 用来代表整条序列，做分类；[SEP] 把两段隔开。这里的“句子”只是一段连续文本，可以很长，两段合计不超过 512 个 token。单句任务就只有 A。</p>
+
+<figure>
+<img src="illustrated/02-input-representation.png" alt="输入表示：token、segment、position 三个 embedding 相加，以及 Encoder 结构">
+<figcaption>图解 02：每个位置的输入是三个 embedding 之和（对应论文 Figure 2）</figcaption>
+</figure>
+
+<p>每个位置的输入向量由三部分相加：词片 embedding（WordPiece，3 万词表，playing 会被拆成 play 和 ##ing）、段落 embedding（这个词属于 A 还是 B）、位置 embedding（第几个位置）。三个向量逐元素相加，就是送进 Encoder 的输入。</p>
+
+<h3>第二步：遮住 15%，再猜回来</h3>
+
+<p>每条训练序列里，随机挑出 15% 的词片位置作为预测目标。挑出来之后并不全换成 [MASK]，而是：</p>
+
+<table>
+<tr><th>比例</th><th>怎么处理</th><th>附录 A.1 的例子（选中了 hairy）</th></tr>
+<tr><td>80%</td><td>换成 [MASK]</td><td><code>my dog is [MASK]</code></td></tr>
+<tr><td>10%</td><td>换成一个随机词</td><td><code>my dog is apple</code></td></tr>
+<tr><td>10%</td><td>保持不变</td><td><code>my dog is hairy</code></td></tr>
+</table>
+
+<p>不管哪种情况，标签都是原词 hairy，损失只在这 15% 的位置上算：</p>
+
+$$\mathcal{L}_{\text{MLM}} = -\sum_{i \in \mathcal{M}} \log p\big(x_i \mid \tilde{\mathbf{x}}\big)$$
+
+<p>其中 $\mathcal{M}$ 是被选中的位置集合，$\tilde{\mathbf{x}}$ 是处理过的整句输入。为什么要搞 80/10/10 这么麻烦？因为 [MASK] 这个符号只在预训练时出现，微调时的真实输入里根本没有它。如果预训练时目标位置全是 [MASK]，模型可能学会“只有看到 [MASK] 才认真想”，到了微调就水土不服。混进一些随机词和原词，模型就<strong>不知道哪些位置被动过手脚</strong>，只好给每个位置都保留一份好的上下文表示。随机词只占全部 token 的 1.5%（15% × 10%），论文认为它不会损害模型的语言理解。</p>
+
+<p>用代码写出来就是几行。下面是本仓库收录的 BERT-pytorch 实现里的对应函数：</p>
+
+<pre><code>for i, token in enumerate(tokens):
+    prob = random.random()
+    if prob &lt; 0.15:                      # 15% 的位置被选中
+        prob /= 0.15
+        if prob &lt; 0.8:                   # 其中 80% 换成 [MASK]
+            tokens[i] = self.vocab.mask_index
+        elif prob &lt; 0.9:                 # 10% 换成随机词
+            tokens[i] = random.randrange(len(self.vocab))
+        else:                            # 10% 保持原词
+            tokens[i] = self.vocab.stoi.get(token, self.vocab.unk_index)
+        output_label.append(self.vocab.stoi.get(token, self.vocab.unk_index))
+    else:
+        tokens[i] = self.vocab.stoi.get(token, self.vocab.unk_index)
+        output_label.append(0)           # 0 = 不计算损失</code></pre>
+<p class="code-cap">code/BERT-pytorch/bert_pytorch/dataset/dataset.py 的 <code>random_word</code>（按空格分词的简化实现；官方实现在 WordPiece 之后做遮盖）</p>
+
+<p>这个比例是试出来的吗？附录 C.2 做了对比（图解 03 右栏）。结果很有意思：<strong>微调时，各种比例的差距都很小</strong>，MNLI 准确率最高和最低只差 0.8。但如果把 BERT 冻结起来当特征用，只用 [MASK] 的版本在 NER 上掉到 94.0，比 80/10/10 低了 0.9，正好印证了“[MASK] 在下游不出现”的错配；只用随机词替换也明显更差。</p>
+
+<p>MLM 当然有代价：普通语言模型每个位置都在预测，MLM 每批只预测 15% 的词，信号少了很多。附录 C.1 的结论是：MLM 收敛确实稍慢，但准确率几乎从一开始就超过了从左到右的模型。</p>
+
+<h3>第三步：判断 B 是不是 A 的下一句</h3>
+
+<p>MLM 学的是词和上下文的关系，可很多任务考的是<strong>两句话之间的关系</strong>：这个回答对不对得上这个问题？这个假设能不能从前提推出？为此，BERT 加了第二个预训练任务，Next Sentence Prediction（NSP）：构造训练样本时，50% 的 B 是语料里真正紧跟在 A 后面的那段，50% 是随便抽来的一段。模型用 [CLS] 的输出 $C$ 做二分类。附录里的两个例子：</p>
+
+<pre><code>[CLS] the man went to [MASK] store [SEP] he bought a gallon [MASK] milk [SEP]
+→ IsNext
+
+[CLS] the man [MASK] to the store [SEP] penguin [MASK] are flight ##less birds [SEP]
+→ NotNext</code></pre>
+<p class="code-cap">附录 A.1：同一条输入上，MLM 和 NSP 两个任务同时训练</p>
+
+<p>这个任务对 BERT 来说并不难，最终准确率 97% 到 98%。但它要求语料是<strong>整篇文档</strong>，而不是打乱了顺序的句子集合。所以 BERT 用的是 BooksCorpus（8 亿词）和英文维基百科（25 亿词，只取正文），而不是 ELMo 用过的 Billion Word Benchmark。</p>
+
+<figure>
+<img src="illustrated/04-nsp-and-recipe.png" alt="NSP 例子、预训练语料、超参数与两段式序列长度">
+<figcaption>图解 04：NSP、语料与预训练超参数；底部是 BERT 与 GPT 在训练上的四处差异</figcaption>
+</figure>
+
+<p>预训练的规模在当时相当可观：每批 256 条长 512 的序列，训练 100 万步，相当于把 33 亿词的语料过了大约 40 遍；BASE 用了 16 块 TPU 芯片，LARGE 用了 64 块，各训 4 天。因为注意力的计算量随序列长度平方增长，作者用了一个省钱的办法：前 90% 的步数只用长度 128 的序列，最后 10% 才换成 512，让模型学会靠后位置的位置 embedding。</p>
+
+<h3>第四步：微调时只换一个输出层</h3>
+
+<p>预训练结束，下游任务就简单了。论文的说法是：</p>
+
+<blockquote>
+“For each task, we simply plug in the task-specific inputs and outputs into BERT and fine-tune all the parameters end-to-end.”
+<span class="zh">对每个任务，我们只需把任务的输入和输出接到 BERT 上，然后端到端地微调所有参数。（Section 3.2）</span>
+</blockquote>
+
+<figure>
+<img src="illustrated/05-fine-tuning.png" alt="微调：四类任务、问答头的计算、SQuAD 2.0 与 SWAG、微调超参数">
+<figcaption>图解 05：四类任务共用一个接口，橙色是唯一从零学起的参数（对应论文 Figure 4）</figcaption>
+</figure>
+
+<p>分类任务，在 $C$ 上接一个 $K \times H$ 的线性层；序列标注，在每个词的输出 $T_i$ 上接一个线性层；抽取式问答更省，整个任务只新增两个 $H$ 维向量：起点向量 $S$ 和终点向量 $E$。段落里第 $i$ 个词是答案起点的概率是</p>
+
+$$P_i = \frac{e^{S \cdot T_i}}{\sum_j e^{S \cdot T_j}}$$
+
+<p>终点同理，最后选 $S \cdot T_i + E \cdot T_j$ 最大且 $j \ge i$ 的片段。SQuAD 2.0 允许“段落里没有答案”，BERT 的处理也只多了一步：把“无答案”当成起止都落在 [CLS] 上的片段，和最好的真实片段比分数。</p>
+
+<p>这里最值得注意的是一个结构上的巧合。以前处理句对，常见做法是先分别编码两句话，再加一层“交叉注意力”让它们互相看。BERT 把两句话拼进同一条序列，<strong>自注意力本身就包含了两句之间的双向交叉注意力</strong>，这一层专门的结构就不需要了。</p>
+
+<p>微调也很便宜。论文说所有结果从同一个预训练检查点出发，在一块 Cloud TPU 上至多 1 小时、在 GPU 上几小时就能复现。超参数只需在一个很小的网格里搜：批大小 16 或 32，学习率 5e-5、3e-5、2e-5，训练 2 到 4 轮。</p>
+
+<p>把三种方法放在一起看：</p>
+
+<table>
+<tr><th></th><th>ELMo</th><th>OpenAI GPT</th><th>BERT</th></tr>
+<tr><td>主干</td><td>两层双向 LSTM</td><td>12 层 Transformer</td><td>12 / 24 层 Transformer</td></tr>
+<tr><td>预训练目标</td><td>左到右、右到左两个 LM</td><td>左到右 LM</td><td>MLM + NSP</td></tr>
+<tr><td>每层能看到</td><td>一侧（两个方向分开）</td><td>左侧</td><td>两侧</td></tr>
+<tr><td>下游用法</td><td>冻结，作为特征拼接</td><td>整体微调</td><td>整体微调</td></tr>
+<tr><td>任务专用结构</td><td>仍然需要</td><td>只加输出层</td><td>只加输出层</td></tr>
+</table>
+
+<h2>五、效果：GLUE 八项全胜，SQuAD 超过人类</h2>
+
+<figure>
+<img src="illustrated/07-key-results.png" alt="关键结果：GLUE 八项任务、SQuAD v1.1、SQuAD v2.0、SWAG">
+<figcaption>图解 07：GLUE 测试集逐项对比，以及 SQuAD 与 SWAG（Table 1–4）</figcaption>
+</figure>
+
+<p>先看 GLUE。这是当时最常用的综合评测，包含推理、复述、情感、语法可接受性等八个任务（论文排除了有问题的 WNLI）。结果如下：</p>
+
+<table>
+<tr><th>系统</th><th>MNLI</th><th>QQP</th><th>QNLI</th><th>SST-2</th><th>CoLA</th><th>STS-B</th><th>MRPC</th><th>RTE</th><th>平均</th></tr>
+<tr><td>此前最好</td><td>80.6</td><td>66.1</td><td>82.3</td><td>93.2</td><td>35.0</td><td>81.0</td><td>86.0</td><td>61.7</td><td>74.0</td></tr>
+<tr><td>OpenAI GPT</td><td>82.1</td><td>70.3</td><td>87.4</td><td>91.3</td><td>45.4</td><td>80.0</td><td>82.3</td><td>56.0</td><td>75.1</td></tr>
+<tr><td>BERT<sub>BASE</sub></td><td>84.6</td><td>71.2</td><td>90.5</td><td>93.5</td><td>52.1</td><td>85.8</td><td>88.9</td><td>66.4</td><td>79.6</td></tr>
+<tr class="hl"><td>BERT<sub>LARGE</sub></td><td>86.7</td><td>72.1</td><td>92.7</td><td>94.9</td><td>60.5</td><td>86.5</td><td>89.3</td><td>70.1</td><td>82.1</td></tr>
+</table>
+<p class="code-cap">Table 1，GLUE 测试集；MNLI 取 matched 部分。QQP、MRPC 为 F1，STS-B 为 Spearman 相关系数，其余为准确率</p>
+
+<p>两个细节值得多看一眼。第一，<strong>BASE 和 GPT 大小几乎一样，结构上主要差别就是注意力 mask</strong>，平均分却高了 4.5。第二，<strong>数据越少的任务，提升越大</strong>：只有 8500 条训练数据的 CoLA 从 45.4 涨到 60.5，2500 条的 RTE 从 56.0 涨到 70.1。在 GLUE 官方排行榜上，BERT<sub>LARGE</sub> 得分 80.5，GPT 是 72.8。</p>
+
+<p>问答任务更有说服力。SQuAD v1.1 上，BERT 单模型测试 F1 91.8，集成 93.2，都超过了排行榜上的人类表现 91.2（这两个成绩先在 TriviaQA 上微调过，不用它只低 0.1 到 0.4）。SQuAD v2.0 加入了“无答案”的问题，BERT 单模型 F1 83.1，比此前最好的系统高 5.1。常识推理数据集 SWAG 上，BERT<sub>LARGE</sub> 86.3，比 GPT 高 8.3，也超过了专家水平的 85.0。</p>
+
+<h3>消融：功劳到底是谁的</h3>
+
+<p>BERT 和 GPT 除了双向，还有不少差别：数据多了维基百科，批更大，微调学习率按任务挑。作者专门做了消融，在完全相同的数据和设置下，只换预训练目标：</p>
+
+<figure>
+<img src="illustrated/06-ablations.png" alt="消融：预训练任务、模型规模、特征式用法">
+<figcaption>图解 06：去掉 NSP、改成单向、改变规模、不微调只抽特征（Table 5–7）</figcaption>
+</figure>
+
+<table>
+<tr><th>BASE 结构，Dev 集</th><th>MNLI-m</th><th>QNLI</th><th>MRPC</th><th>SST-2</th><th>SQuAD</th></tr>
+<tr class="hl"><td>BERT（MLM + NSP）</td><td>84.4</td><td>88.4</td><td>86.7</td><td>92.7</td><td>88.5</td></tr>
+<tr><td>去掉 NSP</td><td>83.9</td><td>84.9</td><td>86.5</td><td>92.6</td><td>87.9</td></tr>
+<tr><td>改成从左到右，也去掉 NSP</td><td>82.1</td><td>84.3</td><td>77.5</td><td>92.1</td><td>77.8</td></tr>
+<tr><td>上一行 + 随机初始化的 BiLSTM</td><td>82.1</td><td>84.1</td><td>75.7</td><td>91.6</td><td>84.9</td></tr>
+</table>
+<p class="code-cap">Table 5</p>
+
+<p>去掉 NSP，QNLI 掉了 3.5；再把 MLM 换成从左到右的语言模型，MRPC 掉了 9 个点，SQuAD 掉了 10 个点。SQuAD 的下跌最好理解：单向模型里，每个词的表示都看不到右边，而判断“答案从哪开始、到哪结束”恰恰需要右边。作者还“good faith”地给单向模型补了一个 BiLSTM，SQuAD 回升了一些，但仍远不如双向预训练，GLUE 反而更差了。</p>
+
+<p>规模的消融同样清楚：从 3 层到 24 层，MNLI、MRPC、SST-2 一路上升，连只有 3600 条训练样本的 MRPC 也不例外。这在当时并不显然。之前 ELMo 的作者试过把 biLM 从两层加到四层，下游效果有好有坏。BERT 的解释是：特征式方法里下游模型要从头学，而微调时只新增极少的随机参数，大模型的表示可以直接被利用。</p>
+
+<p>最后，BERT 不微调也能用。在 NER 上把 BERT<sub>BASE</sub> 冻结，拼接最后四层的输出当特征，F1 96.1，只比整体微调低 0.3。</p>
+
+<h2>六、它为什么重要</h2>
+
+<p><strong>第一，它让“预训练 + 微调”成为默认做法。</strong>ELMo 和 GPT 已经证明了预训练有用，但 BERT 是第一个在句子级和词级任务上同时大幅领先、而且只靠加一个输出层的模型。论文自己的第二条贡献写得很直接：预训练表示减少了对“heavily-engineered task-specific architectures”的需要。此后很长一段时间里，NLP 论文的基线就是“BERT + 一个线性层”。</p>
+
+<p><strong>第二，它开辟了 Encoder-only 这一支。</strong>Transformer 原本是编码器加解码器。GPT 取了解码器做生成，BERT 取了编码器做理解。之后的 RoBERTa、ALBERT、ELECTRA、DeBERTa，以及后来做检索用的 Sentence-BERT、DPR，都是在这一支上长出来的。今天 RAG 系统里给文档算向量的模型，大多数仍是 BERT 的后代。</p>
+
+<p><strong>第三，它说明了“目标函数”和“结构”一样重要。</strong>BERT 的网络和 GPT 几乎一样，差别在训练什么。一个看似简单的填空目标，就把双向这条路打通了。后来的 T5、BART、UL2 把各种“遮住再恢复”的目标做成了一整套设计空间。</p>
+
+<h2>七、它没解决的问题</h2>
+
+<p>论文自己承认了几处局限：[MASK] 在微调时不出现，造成预训练与微调的不一致，80/10/10 只是缓解；MLM 每批只预测 15% 的词，可能需要更多训练步数才能收敛；LARGE 在小数据集上微调有时不稳定，需要多跑几次随机重启挑最好的。</p>
+
+<p>后续工作又补上了几处。第一，<strong>NSP 的作用被质疑</strong>：RoBERTa 发现，换成从文档里连续取满整条序列、去掉 NSP，效果持平甚至更好；论文里“去掉 NSP 会掉分”的结论，可能和它当时的输入构造方式有关。第二，<strong>被遮住的词之间是独立预测的</strong>：同一句里遮了两个词，模型猜第二个时并不知道第一个的答案，XLNet 正是针对这一点和 [MASK] 错配提出了排列语言模型。第三，<strong>训练效率</strong>：只从 15% 的位置学习，ELECTRA 改成让模型判断每个位置是否被替换过，用同样的算力学到更多。第四，<strong>它不会写</strong>：没有从左到右的生成能力，也最多只能处理 512 个 token。当后来 GPT 系列把模型做到上千亿参数、让“生成”本身成为通用接口时，大模型的主线又回到了单向的解码器上。</p>
+
+<div class="ps">附：BERT 的成绩在多大程度上来自“双向”，又有多少来自“更多数据、更大批量”？论文的 Table 5 给出了最干净的回答：同样的数据和设置下，单向版本在 MRPC、SQuAD 上分别低 9 和 10 个点，所以双向的贡献是实打实的。但 RoBERTa 一年后也证明，原版 BERT 其实<strong>训练不足</strong>，同样结构训得更久、数据更多，还能再涨不少。两件事并不矛盾：目标函数决定了上限，训练配方决定能走多近。</div>
+
+<h2>八、回到开头</h2>
+
+<p>回到那道填空题：<code>the man went to ___ store</code>。我们能填出 the，是因为同时看着 went to 和 store。BERT 做的事，就是把这个再自然不过的阅读习惯，变成了一个可以在几十亿词上训练的目标：遮住一些词，让模型用两边的上下文把它们找回来。</p>
+
+<p>它没有发明新的网络，也没有用到任何人工标注的预训练数据。它只是找到了一种不让模型“抄答案”的出题方式。这道题出得足够好，以至于一个模型做完几十亿道之后，换一个输出层，就能去考阅读理解、文本推理、情感分析，而且考得比专门为每门课设计的模型都好。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>MLM 打通了深层双向</strong>：随机遮住 15% 的词片，按 80/10/10 替换，只预测被选中的位置；模型在每一层都能同时看左右两边，又不会“看见答案”。<br>
+2. <strong>一个模型，一个输出层</strong>：输入统一成 <code>[CLS] A [SEP] B [SEP]</code>，分类用 $C$，标注用 $T_i$，问答只加起止两个向量，所有参数整体微调；11 项任务刷新最好成绩，GLUE 80.5。<br>
+3. <strong>收益来自双向，并随规模增长</strong>：同样设置下单向版本在 SQuAD 上低 10 个点；从 3 层到 24 层持续变好，小数据任务也受益。</p>
+</div>
+
+<div class="golden">把要猜的词藏起来，模型才敢放心看两边。<br>BERT 用一道完形填空，让 Transformer 学会了读懂整句话。</div>
+
+</body>
+</html>
