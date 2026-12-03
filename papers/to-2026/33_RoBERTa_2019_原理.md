@@ -8,7 +8,7 @@
 > **关键词**：BERT、Masked Language Model、动态掩码、Next Sentence Prediction、大批量预训练、byte-level BPE、复现实验<br>
 > **原文与实现**：[arXiv 摘要](https://arxiv.org/abs/1907.11692) · [论文 PDF](https://arxiv.org/pdf/1907.11692) · [fairseq 官方 RoBERTa](https://github.com/facebookresearch/fairseq/tree/main/examples/roberta) · [模型接口源码](https://github.com/facebookresearch/fairseq/blob/main/fairseq/models/roberta/hub_interface.py)<br>
 > **本文代码**：[零依赖 RoBERTa 训练机制最小实现](code/roberta_minimal.py)<br>
-> **前置阅读**：[BERT 原理导读](01_BERT_2018_原理.md)
+> **前置阅读**：[BERT 原理导读](01_BERT_2018/01_BERT_2018_原理.md)
 
 RoBERTa 最容易被误解成“BERT 换了一个更强的结构”。事实上，它最有影响力的判断恰好相反：**在比较一种新预训练方法是否更好之前，应先确认旧方法已经被充分训练。**
 
