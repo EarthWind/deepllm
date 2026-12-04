@@ -38,7 +38,7 @@
 - `30_DeepSeek_R1_2025_原理.md`: `DeepSeek-R1` - Reasoning Model / 强化学习
 - `31_ULMFiT_2018/31_ULMFiT_2018_原理.md`: `ULMFiT` - 通用语言模型微调 / 迁移学习
 - `32_ELMo_2018/32_ELMo_2018_原理.md`: `ELMo` - 深层上下文词表示 / 特征式迁移
-- `33_RoBERTa_2019_原理.md`: `RoBERTa` - BERT 预训练配方 / 动态掩码 / 充分训练
+- `33_RoBERTa_2019/33_RoBERTa_2019_原理.md`: `RoBERTa` - BERT 预训练配方 / 动态掩码 / 充分训练
 - `34_BART_2019_原理.md`: `BART` - 去噪序列到序列预训练 / 理解与生成统一
 - `35_Sentence_BERT_2019_原理.md`: `Sentence-BERT` - 共享权重双塔 / 句向量 / 语义检索
 - `36_DPR_2020_原理.md`: `DPR` - 问题 / 段落双编码器 / in-batch negatives / 稠密检索

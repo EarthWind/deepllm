@@ -8,7 +8,7 @@
 > **关键词**：Pretraining Corpus、Data Mixture、Common Crawl、MinHashLSH、Deduplication、Decontamination、Bits per Byte、Data Governance<br>
 > **原文与资料**：[arXiv 摘要](https://arxiv.org/abs/2101.00027) · [论文 PDF](https://arxiv.org/pdf/2101.00027) · [官方复现仓库](https://github.com/EleutherAI/the-pile) · [The Pile Datasheet](https://arxiv.org/abs/2201.07311) · [Hugging Face 数据卡](https://huggingface.co/datasets/EleutherAI/pile)<br>
 > **本文代码**：[The Pile 数据混合、MinHash、去污染与 BPB 的零依赖实现](code/pile_minimal.py)<br>
-> **前置阅读**：[GPT-2 原理](./03_GPT2_2019/03_GPT2_2019_原理.md) · [Scaling Laws 原理](06_Scaling_Laws_2020_原理.md) · [RoBERTa 原理](33_RoBERTa_2019_原理.md)
+> **前置阅读**：[GPT-2 原理](./03_GPT2_2019/03_GPT2_2019_原理.md) · [Scaling Laws 原理](06_Scaling_Laws_2020_原理.md) · [RoBERTa 原理](33_RoBERTa_2019/33_RoBERTa_2019_原理.md)
 
 The Pile 没有提出新的 Transformer Block，也没有发明新的训练损失。它解决的是一个更底层的问题：**当语言模型需要数百 GiB 文本时，训练语料能否不再只是来源不透明的一大包网页，而成为可列举、可重建、可重混合、可按领域评测的数据产品？**
 
@@ -1604,5 +1604,5 @@ The Pile 可以压缩成九句话：
 
 1. [Scaling Laws 原理与代码](06_Scaling_Laws_2020_原理.md)：数据量、参数量与训练计算怎样共同限制 loss
 2. [Chinchilla 原理与代码](12_Chinchilla_2022_原理.md)：为什么 compute-optimal 训练重新强调 token 预算
-3. [RoBERTa 原理与实现](33_RoBERTa_2019_原理.md)：数据规模、训练时长和动态 masking 怎样改变同一架构
+3. [RoBERTa 原理与实现](33_RoBERTa_2019/33_RoBERTa_2019_原理.md)：数据规模、训练时长和动态 masking 怎样改变同一架构
 4. [Mamba 原理与实现](29_Mamba_2023_原理.md)：后来模型怎样把 The Pile 作为统一语言建模基准
