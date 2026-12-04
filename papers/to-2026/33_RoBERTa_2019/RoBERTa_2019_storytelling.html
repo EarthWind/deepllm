@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoBERTa: A Robustly Optimized BERT Pretraining Approach — 深度解读：BERT 没有输，只是没训够</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>BERT 没有输，只是没训够</h1>
+<div class="meta">
+《RoBERTa: A Robustly Optimized BERT Pretraining Approach》深度解读 · 故事版<br>
+Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, Veselin Stoyanov（Facebook AI · 华盛顿大学）· arXiv 首发于 2019-07-26<br>
+论文：<a href="https://arxiv.org/abs/1907.11692">arXiv:1907.11692</a> · 本地：<a href="RoBERTa_A_Robustly_Optimized_BERT_Pretraining_Approach.pdf">PDF</a>（arXiv v1）· 官方代码：<a href="https://github.com/facebookresearch/fairseq/tree/main/examples/roberta">fairseq/examples/roberta</a>（PyTorch，含预训练模型）<br>
+配套：<a href="33_RoBERTa_2019_原理.md">RoBERTa 原理导读</a> · <a href="illustrated/roberta-illustrated.md">方法图解（8 张）</a> · <a href="../code/roberta_minimal.py">零依赖最小实现</a> · 前置：<a href="../01_BERT_2018/BERT_2018_storytelling.html">BERT 故事版</a> · 上一篇：<a href="../03_GPT2_2019/GPT2_2019_storytelling.html">GPT-2 故事版</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：BERT 与 RoBERTa 的预训练配方逐行对照">
+<figcaption>图解 00：同一个 24 层 Encoder，两套预训练配方。蓝色两行没变，橙色七行全改了</figcaption>
+</figure>
+
+<h2>一、一场说不清输赢的比赛</h2>
+
+<p>2019 年夏天，BERT 发表还不到一年，就已经被一连串新模型超过了。6 月，CMU 和 Google 发布了 XLNet，在 20 个任务上超过 BERT，GLUE 排行榜的第一名也换了人。XLNet 的卖点是一个新的预训练目标：排列语言模型，既保留双向上下文，又避开了 BERT 的 [MASK] 符号在微调时不出现的问题。</p>
+
+<p>看上去，这是“更好的目标函数打败了更差的目标函数”。但 Facebook AI 的一组研究者注意到，两者的训练条件差得很远。RoBERTa 论文第 5 节把账算得很清楚：</p>
+
+<blockquote>
+“For example, the recently proposed XLNet architecture (Yang et al., 2019) is pretrained using nearly 10 times more data than the original BERT (Devlin et al., 2019). It is also trained with a batch size eight times larger for half as many optimization steps, thus seeing four times as many sequences in pretraining compared to BERT.”
+<span class="zh">比如最近提出的 XLNet，预训练数据几乎是原版 BERT 的 10 倍；批量大 8 倍、步数少一半，所以预训练时看过的序列是 BERT 的 4 倍。（Section 5）</span>
+</blockquote>
+
+<p>数据多 10 倍，看过的样本多 4 倍。这样比出来的输赢，有多少归功于新目标，又有多少只是因为“吃得多”？没人知道。</p>
+
+<p>RoBERTa 想回答的就是这个问题。它的做法很老派：<strong>不提新模型，先把 BERT 老老实实复现一遍，然后把训练中的每个选择拆开，一项一项地测。</strong>测完的结论让很多人意外：BERT 根本没有输，它只是没训够。</p>
+
+<h2>二、为什么比较这么难</h2>
+
+<p>论文摘要的第二句就点出了难处：</p>
+
+<blockquote>
+“Training is computationally expensive, often done on private datasets of different sizes, and, as we will show, hyperparameter choices have significant impact on the final results.”
+<span class="zh">训练的计算开销很大，常常在大小不一的私有数据集上进行；而且我们会证明，超参数选择对最终结果影响很大。（Abstract）</span>
+</blockquote>
+
+<p>这三件事叠在一起，就成了一个陷阱：</p>
+
+<p><strong>训练太贵</strong>，所以每篇论文都只能调很少几组超参数，基线往往直接照搬原论文的设置，没人有算力替别人的方法重新调参。<strong>数据私有、大小不一</strong>，所以新方法的收益和“多用了数据”的收益混在一起，拆不开。<strong>超参数影响大</strong>，所以一个没调好的基线可能被低估很多，而新方法总是作者自己精心调过的。</p>
+
+<p>打个比方：两位厨师比赛，一位用的是自家菜园的有机食材，炖了八个小时；另一位用超市的菜，按别人写的菜谱做了半小时。前者赢了，你很难说是他的菜谱更好。要公平，就得让两人用同样的食材、同样的时间，或者至少先看看第二位厨师在好食材和充足时间下能做到什么程度。</p>
+
+<p>RoBERTa 做的就是后一件事。</p>
+
+<h2>三、核心洞察：先复现，再一次只动一个变量</h2>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：§4 受控消融、§5 RoBERTa 配方、§5 放大数据与步数">
+<figcaption>图解 01：§4 在 BERT<sub>BASE</sub> 上做受控消融，§5 把有效的改动累加起来，再放大数据和步数</figcaption>
+</figure>
+
+<p>作者在 Facebook 自家的序列建模工具 FAIRSEQ 里重新实现了 BERT，保持结构不变，先用和原论文一样的 BERT<sub>BASE</sub>（12 层、768 维、1.1 亿参数）和一样的 16GB 语料（BookCorpus 加英文维基），一次只改一个训练选择，看下游任务的分数怎么变。每组实验跑 5 个随机种子，报告中位数，避免把运气当成效果。</p>
+
+<p>论文的核心判断写在摘要里：</p>
+
+<blockquote>
+“We find that BERT was significantly undertrained, and can match or exceed the performance of every model published after it.”
+<span class="zh">我们发现 BERT 明显训练不足；训练充分后，它能追平或超过此后发表的每一个模型。（Abstract）</span>
+</blockquote>
+
+<p>注意这句话的分量。它不是说“我们提出了一个比 XLNet 更好的模型”，而是说“XLNet 们要超越的那个基线，本身还远没有到它的上限”。如果这是真的，那么过去一年里很多“新方法带来的提升”，就需要重新打个问号。</p>
+
+<p>接下来是逐项检查的四个选择，以及两个此前被低估的因素。</p>
+
+<h2>四、方法详解：四个被重新检查的选择</h2>
+
+<h3>第一个：掩码在什么时候决定</h3>
+
+<p>BERT 的 MLM 要随机遮住 15% 的词让模型猜。原版实现是在<strong>数据预处理时</strong>一次性把掩码生成好、存下来。这样一来，同一条句子每次被读到，遮的都是同样那几个词。为了缓解，BERT 把数据复制了 10 份，每份用不同的掩码：</p>
+
+<blockquote>
+“To avoid using the same mask for each training instance in every epoch, training data was duplicated 10 times so that each sequence is masked in 10 different ways over the 40 epochs of training. Thus, each training sequence was seen with the same mask four times during training.”
+<span class="zh">为了避免每个 epoch 都对同一样本使用同一个掩码，训练数据被复制了 10 份，于是在 40 个 epoch 里，每条序列有 10 种不同的遮法。也就是说，每条训练序列会以同一个掩码被看到 4 次。（Section 4.1）</span>
+</blockquote>
+
+<p>RoBERTa 的改法是<strong>动态掩码</strong>：不预先生成，每次把序列送进模型时现场随机遮。选多少、怎么替换（80% 换成 [MASK]、10% 换随机词、10% 不变）都不变，变的只是“什么时候决定”。</p>
+
+<figure>
+<img src="illustrated/02-dynamic-masking.png" alt="静态掩码与动态掩码的 epoch 色条对比和 Table 1 结果">
+<figcaption>图解 02：静态掩码 10 种遮法轮流用，动态掩码每个 epoch 都不同；右侧是 Table 1</figcaption>
+</figure>
+
+<p>代码上，两者只差一行：静态掩码的随机种子只取决于“第几份拷贝”，动态掩码的种子取决于“第几次读到”。</p>
+
+<pre><code>def dynamic_mask(tokens, vocabulary, *, sample_id, epoch, base_seed=1907):
+    """RoBERTa 风格：同一样本每次（此处用 epoch 表示）生成新掩码。"""
+    return corrupt_for_mlm(tokens, vocabulary,
+                           seed=stable_seed(base_seed, sample_id, epoch))
+
+def static_mask(tokens, vocabulary, *, sample_id, epoch,
+                duplicate_count=10, base_seed=1907):
+    """BERT 数据复制近似：预先生成有限个 pattern，再循环复用。"""
+    pattern_id = epoch % duplicate_count
+    return corrupt_for_mlm(tokens, vocabulary,
+                           seed=stable_seed(base_seed, sample_id, pattern_id))</code></pre>
+<p class="code-cap">papers/to-2026/code/roberta_minimal.py（本仓库的零依赖示意实现，省略了参数检查；官方实现见 fairseq 的 MaskTokensDataset）</p>
+
+<p>效果如何？</p>
+
+<table>
+<tr><th>BERT<sub>BASE</sub>，开发集</th><th>SQuAD 2.0（F1）</th><th>MNLI-m</th><th>SST-2</th></tr>
+<tr><td>原论文报告</td><td>76.3</td><td>84.3</td><td>92.8</td></tr>
+<tr><td>复现 · 静态掩码</td><td>78.3</td><td>84.3</td><td>92.5</td></tr>
+<tr class="hl"><td>复现 · 动态掩码</td><td>78.7</td><td>84.0</td><td>92.9</td></tr>
+</table>
+<p class="code-cap">Table 1；5 个随机种子的中位数，原论文数字取自 XLNet 论文报告的 BERT 结果</p>
+
+<p>先看第二行：静态掩码的复现和原版 BERT 基本一样，说明复现本身是可信的，后面的比较有了地基。再看第三行：动态掩码只是持平或略好，差距都在半个点以内。但它不用把数据复制 10 份，而且论文强调，训练越久、数据越多，这一点越重要：</p>
+
+<blockquote>
+“This becomes crucial when pretraining for more steps or with larger datasets.”
+<span class="zh">当预训练步数更多、数据集更大时，这一点就变得至关重要。（Section 4.1）</span>
+</blockquote>
+
+<p>道理不难理解：如果要训 500K 步、把数据过上几十遍，静态掩码要么复制更多份（存储翻倍），要么让模型反复做同一道填空题。动态掩码让每一遍都是新题。</p>
+
+<h3>第二个：输入怎么拼，以及要不要 NSP</h3>
+
+<p>BERT 有两个预训练任务：MLM 之外还有 NSP（Next Sentence Prediction），判断两段文字是否原本相邻。BERT 原论文的消融说，去掉 NSP 会让 QNLI、MNLI 和 SQuAD 掉分。但 XLNet、SpanBERT 等工作对此提出了质疑。RoBERTa 设计了四种输入格式来把这件事弄清楚：</p>
+
+<figure>
+<img src="illustrated/03-input-format-nsp.png" alt="四种输入格式示意与 Table 2 结果">
+<figcaption>图解 03：SEGMENT-PAIR、SENTENCE-PAIR 保留 NSP；FULL-SENTENCES、DOC-SENTENCES 去掉 NSP（Table 2）</figcaption>
+</figure>
+
+<table>
+<tr><th>BASE，书 + 维基，1M 步</th><th>SQuAD 1.1/2.0</th><th>MNLI-m</th><th>SST-2</th><th>RACE</th></tr>
+<tr><td>SEGMENT-PAIR + NSP（BERT 原版）</td><td>90.4/78.7</td><td>84.0</td><td>92.9</td><td>64.2</td></tr>
+<tr><td>SENTENCE-PAIR + NSP</td><td>88.7/76.2</td><td>82.9</td><td>92.1</td><td>63.0</td></tr>
+<tr class="hl"><td>FULL-SENTENCES（无 NSP）</td><td>90.4/79.1</td><td>84.7</td><td>92.5</td><td>64.8</td></tr>
+<tr class="hl"><td>DOC-SENTENCES（无 NSP）</td><td>90.6/79.7</td><td>84.7</td><td>92.7</td><td>65.6</td></tr>
+</table>
+<p class="code-cap">Table 2，开发集；SQuAD 为 F1，其余为准确率</p>
+
+<p>这张表读出了三件事。</p>
+
+<p><strong>第一，单句输入明显更差。</strong>SENTENCE-PAIR 每段只有一句话，远短于 512，虽然调大了批量让总 token 数持平，四个任务还是全部掉分。作者的解释是模型学不到长距离依赖：句子太短，根本没机会看到远处的词。</p>
+
+<p><strong>第二，去掉 NSP 不掉分，反而略涨。</strong>FULL-SENTENCES 和 DOC-SENTENCES 都不用 NSP，结果都持平或超过 BERT 原版。这和 BERT 原论文的结论正好相反：</p>
+
+<blockquote>
+“We find that this setting outperforms the originally published BERT<sub>BASE</sub> results and that removing the NSP loss matches or slightly improves downstream task performance, in contrast to Devlin et al. (2019).”
+<span class="zh">我们发现这种设置超过了原版 BERT<sub>BASE</sub> 的结果，而且去掉 NSP 损失后下游任务表现持平或略有提升，这与 Devlin 等人（2019）的结论相反。（Section 4.2）</span>
+</blockquote>
+
+<p>那 BERT 当初为什么得出了相反的结论？作者给出了一个推测：</p>
+
+<blockquote>
+“It is possible that the original BERT implementation may only have removed the loss term while still retaining the SEGMENT-PAIR input format.”
+<span class="zh">可能原版 BERT 只去掉了损失项，却仍保留了 SEGMENT-PAIR 的输入格式。（Section 4.2）</span>
+</blockquote>
+
+<p>也就是说，BERT 那次“去掉 NSP”的实验里，输入还是两段拼在一起，其中一半的 B 段是从别的文档随机抽来的。不再要求模型判断相邻与否，却仍然塞给它一半不相干的拼接，这样的输入当然不如连续文本。<strong>掉分的原因可能不是“少了 NSP”，而是“输入里混进了噪声”。</strong></p>
+
+<p><strong>第三，选 FULL-SENTENCES。</strong>DOC-SENTENCES 不跨文档，分数最高，但到了文档末尾序列会变短，批量大小也得跟着变，不方便和其他工作对比。所以 RoBERTa 最终用的是 FULL-SENTENCES：连续的整句一直往里塞，塞满 512 为止，跨文档时插一个分隔符。</p>
+
+<h3>第三个：批量开多大</h3>
+
+<p>机器翻译领域早有经验：批量开大、学习率相应调高，训练又快又好。RoBERTa 把这个问题放到 BERT 上，用的是一个很干净的设计：<strong>固定计算量</strong>。BERT 原版是 256 条序列 × 100 万步；同样的计算量，也可以切成 2K × 125K 步，或者 8K × 31K 步。</p>
+
+<figure>
+<img src="illustrated/04-large-batch-bpe.png" alt="算力相同的三种批量切法、Table 3 结果、字节级 BPE 对比">
+<figcaption>图解 04：三块矩形面积相同，代表同样多的计算；右侧是 30K 字符级 BPE 和 50K 字节级 BPE 的对比</figcaption>
+</figure>
+
+<table>
+<tr><th>批量</th><th>步数</th><th>学习率</th><th>困惑度 ↓</th><th>MNLI-m</th><th>SST-2</th></tr>
+<tr><td>256</td><td>1M</td><td>1e-4</td><td>3.99</td><td>84.7</td><td>92.7</td></tr>
+<tr class="hl"><td>2K</td><td>125K</td><td>7e-4</td><td>3.68</td><td>85.2</td><td>92.9</td></tr>
+<tr><td>8K</td><td>31K</td><td>1e-3</td><td>3.77</td><td>84.6</td><td>92.8</td></tr>
+</table>
+<p class="code-cap">Table 3，BASE，书 + 维基；困惑度在留出的训练数据上计算，每种设置单独调学习率</p>
+
+<p>2K 批量把 MLM 困惑度从 3.99 降到 3.68，MNLI 也涨了 0.5。8K 的下游分数和 256 差不多，但困惑度仍然更低。更重要的是工程上的好处：大批量更容易在很多 GPU 上做数据并行，步数少了，墙钟时间就短了。后面的实验，RoBERTa 统一用 8K。</p>
+
+<p>大批量也要配套调优化器。论文在实现细节里提到两件小事：训练对 Adam 的 $\epsilon$ 很敏感，调一调有时能更好更稳；大批量时把 $\beta_2$ 从 0.999 改成 0.98 更稳定。这类细节在论文里只占一两句，但复现时一旦漏掉，可能就训不起来。</p>
+
+<h3>第四个：用什么词表</h3>
+
+<p>BERT 用的是 30K 的字符级 BPE（WordPiece），先用启发式规则做预分词。RoBERTa 改用 GPT-2 提出的<strong>字节级 BPE</strong>：基本单元不是 Unicode 字符，而是 256 个字节，词表 50K，不需要任何预处理，也不会出现“未知词”。</p>
+
+<p>有意思的是，这一项<strong>不是为了涨分</strong>。论文坦白说，早期实验里两种编码差别很小，字节级 BPE 在部分任务上甚至略差。作者还是选了它：</p>
+
+<blockquote>
+“Nevertheless, we believe the advantages of a universal encoding scheme outweighs the minor degredation in performance and use this encoding in the remainder of our experiments.”
+<span class="zh">尽管如此，我们认为通用编码方案的好处超过了这一点性能损失，所以后续实验都用这种编码。（Section 4.4）</span>
+</blockquote>
+
+<p>代价是参数变多：词表从 30K 扩到 50K，BASE 多了约 1500 万参数，LARGE 多了约 2000 万。RoBERTa<sub>LARGE</sub> 的 3.55 亿参数比 BERT<sub>LARGE</sub> 的 3.4 亿多出来的部分，基本就来自这里。</p>
+
+<h2>五、把选择拧紧，再加数据、加时间</h2>
+
+<p>四项改进合起来就是 RoBERTa 的配方：动态掩码、FULL-SENTENCES 不要 NSP、大批量、字节级 BPE。论文名里的 RoBERTa，意思是 <strong>Ro</strong>bustly optimized <strong>BERT</strong> <strong>a</strong>pproach。</p>
+
+<p>但作者还没完。他们还想测两个此前被忽视的因素：<strong>数据有多少</strong>，以及<strong>在数据上训练多少遍</strong>。为此他们自己收集了一个新语料 CC-News：从 CommonCrawl 新闻里抽了 6300 万篇英文文章，过滤后 76GB，规模和别人用的私有数据相当。再加上开源的 OpenWebText（38GB）和 Stories（31GB），总共 160GB 出头，是 BERT 的 10 倍。</p>
+
+<figure>
+<img src="illustrated/05-data-and-steps.png" alt="五个语料的大小与 Table 4 逐行累加的结果">
+<figcaption>图解 05：左侧是五个语料的大小；右侧每根柱子叠加了左边那根的所有改动（Table 4）</figcaption>
+</figure>
+
+<p>这次换成 BERT<sub>LARGE</sub> 的结构（24 层、1024 维、16 头），批量 8K，逐行累加：</p>
+
+<table>
+<tr><th>RoBERTa（LARGE）</th><th>数据</th><th>步数</th><th>SQuAD 1.1/2.0</th><th>MNLI-m</th><th>SST-2</th></tr>
+<tr><td>书 + 维基</td><td>16GB</td><td>100K</td><td>93.6/87.3</td><td>89.0</td><td>95.3</td></tr>
+<tr><td>+ 更多数据</td><td>160GB</td><td>100K</td><td>94.0/87.7</td><td>89.3</td><td>95.6</td></tr>
+<tr><td>+ 训得更久</td><td>160GB</td><td>300K</td><td>94.4/88.7</td><td>90.0</td><td>96.1</td></tr>
+<tr class="hl"><td>+ 训得再久</td><td>160GB</td><td>500K</td><td>94.6/89.4</td><td>90.2</td><td>96.4</td></tr>
+<tr><td>BERT<sub>LARGE</sub></td><td>13GB</td><td>1M（批量 256）</td><td>90.9/81.8</td><td>86.6</td><td>93.7</td></tr>
+<tr><td>XLNet<sub>LARGE</sub> + 数据</td><td>126GB</td><td>500K（批量 2K）</td><td>94.5/88.8</td><td>89.8</td><td>95.6</td></tr>
+</table>
+<p class="code-cap">Table 4，开发集；BERT、XLNet 结果取自各自原论文</p>
+
+<p>第一行最值得看。<strong>同样的书 + 维基，RoBERTa 训 100K 步，SQuAD 2.0 已经是 87.3，比 BERT<sub>LARGE</sub> 的 81.8 高 5.5 分。</strong>结构一样、目标一样、数据差不多，差别只在训练配方。100K 步用 1024 张 V100 训了大约一天。</p>
+
+<p>后面几行说明，加数据有用，训得更久还有用。到 500K 步，三个指标都超过了用 126GB 数据训练的 XLNet<sub>LARGE</sub>。而且曲线还没有走平：</p>
+
+<blockquote>
+“We note that even our longest-trained model does not appear to overfit our data and would likely benefit from additional training.”
+<span class="zh">我们注意到，即使是训练最久的模型，也看不出对数据过拟合，继续训练很可能还会更好。（Section 5）</span>
+</blockquote>
+
+<p>这正是“BERT 训练不足”的直接证据：原版 BERT 停下的地方，离上限还远。</p>
+
+<h2>六、效果：同样的模型，追平所有后来者</h2>
+
+<figure>
+<img src="illustrated/07-key-results.png" alt="GLUE 开发集与测试集、SQuAD、RACE 结果">
+<figcaption>图解 07：GLUE 开发集逐项对比与官方榜（Table 5），SQuAD 与 RACE（Table 6–7）</figcaption>
+</figure>
+
+<p>最终模型在 160GB 数据上训练 500K 步，然后在三个基准上评测。</p>
+
+<p><strong>GLUE 开发集</strong>上，单任务、单模型，RoBERTa 在全部 9 个任务上都是最好：</p>
+
+<table>
+<tr><th>开发集</th><th>MNLI</th><th>QNLI</th><th>QQP</th><th>RTE</th><th>SST</th><th>MRPC</th><th>CoLA</th><th>STS</th></tr>
+<tr><td>BERT<sub>LARGE</sub></td><td>86.6</td><td>92.3</td><td>91.3</td><td>70.4</td><td>93.2</td><td>88.0</td><td>60.6</td><td>90.0</td></tr>
+<tr><td>XLNet<sub>LARGE</sub></td><td>89.8</td><td>93.9</td><td>91.8</td><td>83.8</td><td>95.6</td><td>89.2</td><td>63.6</td><td>91.8</td></tr>
+<tr class="hl"><td>RoBERTa</td><td>90.2</td><td>94.7</td><td>92.2</td><td>86.6</td><td>96.4</td><td>90.9</td><td>68.0</td><td>92.4</td></tr>
+</table>
+<p class="code-cap">Table 5，开发集，5 次运行的中位数；RoBERTa 另报 WNLI 91.3</p>
+
+<p>在 <strong>GLUE 官方排行榜</strong>上，RoBERTa 平均 88.5，略高于 XLNet 的 88.4，是当时的最高分，在 MNLI、QNLI、RTE、STS-B 4 个任务上第一。作者特别指出，榜上其他高分提交大多用了多任务微调，而 RoBERTa 只用单任务微调。</p>
+
+<p>测试集提交也有一些针对榜单的处理，读结果时要心里有数：QNLI 测试改成了榜上通行的成对排序做法；WNLI 换成 SuperGLUE 的格式、用 margin ranking 损失；RTE、STS、MRPC 从 MNLI 微调好的模型起步；每个任务集成 5 到 7 个模型。开发集的结果则是纯分类、单模型，可以和 BERT 直接比。</p>
+
+<figure>
+<img src="illustrated/06-recipe-and-finetuning.png" alt="预训练超参数、微调超参数与各基准的专门处理">
+<figcaption>图解 06：附录的预训练与微调超参数（Table 9–10），以及各基准的专门处理</figcaption>
+</figure>
+
+<p><strong>SQuAD</strong> 上，RoBERTa 只用 SQuAD 自己的训练数据，不像 BERT 和 XLNet 那样额外加入问答数据，所有层也用同一个学习率。SQuAD 2.0 开发集 F1 89.4，比 XLNet 高 0.6；SQuAD 1.1 开发集 94.6，与 XLNet 的 94.5 持平。测试集上 F1 89.8，在不用外部数据的系统里排第一。</p>
+
+<p><strong>RACE</strong> 是一个从中国初高中英语考试里收集来的阅读理解数据集，文章长，需要推理的题多。RoBERTa 测试准确率 83.2，初中 86.5、高中 81.3，两档都是当时最好，比 XLNet<sub>LARGE</sub> 高 1.5，比 BERT<sub>LARGE</sub> 高 11.2。</p>
+
+<h2>七、它为什么重要</h2>
+
+<p>RoBERTa 没有提出新的网络、新的目标函数，但它改变了人们读这个领域论文的方式。论文在 GLUE 结果之后写了一句很克制、分量却很重的话：</p>
+
+<blockquote>
+“This raises questions about the relative importance of model architecture and pre-training objective, compared to more mundane details like dataset size and training time that we explore in this work.”
+<span class="zh">这让人重新思考：模型结构和预训练目标，与本文研究的数据集大小、训练时长这类更平凡的细节相比，到底哪个更重要。（Section 5.1）</span>
+</blockquote>
+
+<p>第一，它<strong>立起了一条更硬的基线</strong>。此后提出新预训练方法的论文，再拿“原版 BERT”当对手就不够有说服力了，至少要和同等数据、同等算力下的 RoBERTa 比。RoBERTa 的权重随论文在 fairseq 里开源，很快成为英文 Encoder 的常用起点，例如本系列的 <a href="../35_Sentence_BERT_2019_原理.md">Sentence-BERT</a> 也提供了基于 RoBERTa 的版本。</p>
+
+<p>第二，它<strong>把 NSP 从标准配方里拿掉了</strong>。BERT 原论文认为 NSP 对句对任务很重要，RoBERTa 用对照实验说明，真正起作用的是连续的长文本输入，而不是这个二分类任务本身。</p>
+
+<p>第三，它<strong>把“训练预算”变成了比较时必须控制的变量</strong>。数据量、批量、步数，这些以前写在附录里的数字，被证明能左右结论。这个思路和差不多同一时期出现的 Scaling Laws 研究一脉相承：模型的表现很大程度上取决于你给它多少数据、多少计算。</p>
+
+<p>第四，它是一份<strong>可执行的工程清单</strong>。动态掩码、整句打包、大批量配 $\beta_2=0.98$、字节级 BPE，每一项都写清了做法和效果，后来训练 Encoder 模型的人可以直接照着做。</p>
+
+<h2>八、它没解决的问题</h2>
+
+<p>论文对自己的边界说得很清楚，有几处值得记住。</p>
+
+<p><strong>数据量和多样性混在一起。</strong>从 16GB 到 160GB，同时变的还有文本来源：新闻、网页、故事。论文脚注 9 承认，分数的提升到底来自“更多”还是“更杂”，这里没有拆开。</p>
+
+<p><strong>没有研究结构。</strong>脚注 7 说明，更大的结构等结构上的变化留给了未来。RoBERTa 只回答了“同一结构能训到多好”，没有回答“换个结构会不会更好”。</p>
+
+<p><strong>对其他方法也不完全公平。</strong>作者在脚注 2 里写得很诚实：</p>
+
+<blockquote>
+“It is possible that these other methods could also improve with more tuning. We leave this exploration to future work.”
+<span class="zh">其他方法如果多调一调，也可能会更好。我们把这部分探索留给未来。（Introduction，脚注 2）</span>
+</blockquote>
+
+<p>RoBERTa 给 BERT 调了参，却没有给 XLNet 调。所以它证明的是“BERT 被低估了”，而不是“MLM 一定比排列语言模型好”。</p>
+
+<p><strong>算力门槛很高。</strong>最终模型 500K 步、8K 批量，是 1024 张 V100 训练约 5 天的量级（按 100K 步约一天推算）。“把基线训足”这件事本身，大多数实验室做不起。</p>
+
+<p><strong>MLM 本身的问题还在。</strong>[MASK] 在微调时不出现，每批只从 15% 的位置学习，被遮住的词之间独立预测，这些 BERT 的老问题 RoBERTa 一个都没动。后来的 ELECTRA、DeBERTa 等工作，才继续在目标函数和结构上做文章。</p>
+
+<div class="ps">附：大批量还能开到多大？论文提到 You 等人（2019）已经把 BERT 的批量开到 32K 条序列，并说大批量训练的极限留待未来研究。字节级 BPE 和字符级 BPE 的细致对比，论文也说留给了未来。</div>
+
+<h2>九、回到开头</h2>
+
+<p>回到那场比赛。XLNet 赢了 BERT，是因为新目标更好吗？RoBERTa 的回答是：先别急着下结论，你们比的不是同一件事。把 BERT 放到同样的数据和训练量下，它不但追了上来，还在多个基准上反超。</p>
+
+<p>这篇论文没有新公式，最核心的方法是控制变量：一次只改一个设置，把每个改动的效果单独测出来。它提醒我们，深度学习里的很多“进步”，可能藏在附录的超参数表里，而不是正文的结构图里。比较两个方法之前，先确认两边都训够了。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>BERT 不是输了，是没训够</strong>：结构和 MLM 目标都不换，只改训练配方，同样的 16GB 数据上 SQuAD 2.0 就从 81.8 涨到 87.3；加到 160GB、训 500K 步后，GLUE、SQuAD、RACE 全面追平或超过 XLNet。<br>
+2. <strong>四项配方改动</strong>：动态掩码（每次读取都重新遮）、FULL-SENTENCES 并去掉 NSP、同等算力下用 8K 大批量（配 $\beta_2=0.98$）、50K 字节级 BPE；再加 10 倍数据和更长训练。<br>
+3. <strong>比较之前先控制变量</strong>：数据量、批量、步数这些“平凡的细节”足以左右结论，评价新方法前，要先把基线训到位。</p>
+</div>
+
+<div class="golden">别急着换模型，先把手上的模型训够。<br>RoBERTa 没有改 BERT 的结构，只靠充分训练，就追平了此后的新方法。</div>
+
+</body>
+</html>

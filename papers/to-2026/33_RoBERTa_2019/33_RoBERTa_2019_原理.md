@@ -1,14 +1,14 @@
 # RoBERTa 原理与实现：不换 BERT 架构，怎样靠训练配方把性能榨出来
 
-![RoBERTa 概念图：同一 Transformer 编码器接受更大规模、更充分且动态扰动的预训练](images/roberta-hero.png)
+![RoBERTa 概念图：同一 Transformer 编码器接受更大规模、更充分且动态扰动的预训练](../images/roberta-hero.png)
 
 > **论文**：RoBERTa: A Robustly Optimized BERT Pretraining Approach<br>
 > **作者**：Yinhan Liu、Myle Ott、Naman Goyal、Jingfei Du、Mandar Joshi、Danqi Chen、Omer Levy、Mike Lewis、Luke Zettlemoyer、Veselin Stoyanov<br>
 > **首次公开**：2019 年 7 月 26 日<br>
 > **关键词**：BERT、Masked Language Model、动态掩码、Next Sentence Prediction、大批量预训练、byte-level BPE、复现实验<br>
 > **原文与实现**：[arXiv 摘要](https://arxiv.org/abs/1907.11692) · [论文 PDF](https://arxiv.org/pdf/1907.11692) · [fairseq 官方 RoBERTa](https://github.com/facebookresearch/fairseq/tree/main/examples/roberta) · [模型接口源码](https://github.com/facebookresearch/fairseq/blob/main/fairseq/models/roberta/hub_interface.py)<br>
-> **本文代码**：[零依赖 RoBERTa 训练机制最小实现](code/roberta_minimal.py)<br>
-> **前置阅读**：[BERT 原理导读](01_BERT_2018/01_BERT_2018_原理.md)
+> **本文代码**：[零依赖 RoBERTa 训练机制最小实现](../code/roberta_minimal.py)<br>
+> **前置阅读**：[BERT 原理导读](../01_BERT_2018/01_BERT_2018_原理.md)
 
 RoBERTa 最容易被误解成“BERT 换了一个更强的结构”。事实上，它最有影响力的判断恰好相反：**在比较一种新预训练方法是否更好之前，应先确认旧方法已经被充分训练。**
 
@@ -50,7 +50,7 @@ RoBERTa 最容易被误解成“BERT 换了一个更强的结构”。事实上�
 
 ### 1.2 什么真正变了
 
-![RoBERTa 保留 BERT 编码器、重做预训练配方](images/roberta-overview.svg)
+![RoBERTa 保留 BERT 编码器、重做预训练配方](../images/roberta-overview.svg)
 
 **读图要点：**
 
@@ -126,7 +126,7 @@ RoBERTa 没有先假设 NSP 一定有害，而是把 **NSP 是否存在** 和 **
 
 ## 3. 动态 masking：换的是采样时机，不是 80/10/10
 
-![BERT 静态掩码与 RoBERTa 动态掩码的差别](images/roberta-masking.svg)
+![BERT 静态掩码与 RoBERTa 动态掩码的差别](../images/roberta-masking.svg)
 
 ### 3.1 BERT 的“静态”并不是每句永远只有一个 mask
 
@@ -261,7 +261,7 @@ $$
 
 论文把后两种 batch 简写为 `2K`、`8K`，把最后的更新数写成约 `31K`。
 
-![RoBERTa 的语料构成、大批量等预算消融与最终训练预算](images/roberta-training.svg)
+![RoBERTa 的语料构成、大批量等预算消融与最终训练预算](../images/roberta-training.svg)
 
 **读图要点：**
 
@@ -442,7 +442,7 @@ for step in (0, 15_000, 30_000, 265_000, 500_000):
 
 ## 10. 累积结果：数据与训练时长都没有饱和
 
-![RoBERTa 的累积训练改进与 GLUE、SQuAD、RACE 结果](images/roberta-results.svg)
+![RoBERTa 的累积训练改进与 GLUE、SQuAD、RACE 结果](../images/roberta-results.svg)
 
 ### 10.1 Table 4 是一张累积消融表
 
