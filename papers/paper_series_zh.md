@@ -1,13 +1,13 @@
 # 论文精读系列（按主题细分）
 
-全部 230 篇（含 2026 年 40 篇）按主题分成 **7 个大类、24 个系列**；每个系列内部按首次公开日期从早到晚排列，已做成全套的论文留在各自位置上。
+全部 260 篇（含 2026 年必读清单 40 篇）按主题分成 **7 个大类、24 个系列**；每个系列内部按首次公开日期从早到晚排列，已做成全套的论文留在各自位置上。
 
 ## 规则
 
 - **归属唯一**：每篇编号论文只属于一个主系列，计数不重复；与别的系列也相关时，在那边列为“相关”。
 - **排序**：按首次公开日期，同日按编号。日期取 arXiv v1；不在 arXiv 的取正式公开时间，只核实到月份的写到月。
-- **编号**：沿用导读编号（`00`—`229`），只作标识。新增论文取下一个编号，按日期插入所属系列即可。`175`—`214` 是 [2026 年必读清单](2026/llm_must_read_papers_zh.md) 中的 40 篇，`215`—`229` 是补充的 Transformer 之外的架构论文。
-- **★**：LLM 主线论文，共 84 篇，时间有限时优先。
+- **编号**：沿用导读编号（`00`—`259`），只作标识。新增论文取下一个编号，按日期插入所属系列即可。`175`—`214` 是 [2026 年必读清单](2026/llm_must_read_papers_zh.md) 中的 40 篇，`215`—`229` 是补充的 Transformer 之外的架构论文，`230`—`259` 是补充的大模型技术报告。
+- **★**：LLM 主线论文，共 86 篇，时间有限时优先。
 - **状态**：✅ 全套 = PDF、原理导读、方法图解、故事版都已入库；📄 仅导读；⬜ 未开始。
 - **全套目录**：`NN_名称_年份/`，内含论文 PDF、`NN_名称_年份_原理.md`、`名称_年份_storytelling.html`、`illustrated/`。公众号文件目前未入库。
 - **2026 论文**：日期沿用 [2026 年必读清单](2026/llm_must_read_papers_zh.md) 的首个公开版本日期；公开时间短，尚未经过长期检验。
@@ -25,7 +25,7 @@
 | S04 | 规模规律与数据 | 8 | 0 | 3 | 5 |
 | S05 | 训练系统与优化器 | 6 | 0 | 2 | 4 |
 | S06 | MoE 混合专家 | 5 | 0 | 2 | 3 |
-| S07 | 大模型技术报告 | 15 | 0 | 10 | 5 |
+| S07 | 大模型技术报告 | 45 | 0 | 10 | 35 |
 | **三、效率篇** | | | | | |
 | S08 | 高效注意力与长上下文 | 11 | 0 | 4 | 7 |
 | S09 | 推理加速与服务（Inference） | 7 | 0 | 1 | 6 |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **230** | **10** | **80** | **140** |
+| **合计** | | **260** | **10** | **80** | **170** |
 
 ## 一、基础篇
 
@@ -192,19 +192,49 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 
 | 首次公开 | 编号 | 论文 | 一句话 | 状态 |
 |:---:|---:|---|---|:---:|
+| 2021-12-08 | 230 | [Gopher](https://arxiv.org/abs/2112.11446) | 2800 亿参数与大规模能力分析 | ⬜ 未开始 |
 | 2022-04-05 | 13 | ★ [PaLM](to-2026/13_PaLM_2022_原理.md) | 超大规模训练 | 📄 仅导读 |
+| 2022-05-02 | 231 | [OPT](https://arxiv.org/abs/2205.01068) | 复现 GPT-3 级别的开放模型与训练日志 | ⬜ 未开始 |
+| 2022-10-05 | 232 | [GLM-130B](https://arxiv.org/abs/2210.02414) | 中英双语千亿模型与 INT4 推理 | ⬜ 未开始 |
+| 2022-11-09 | 233 | [BLOOM](https://arxiv.org/abs/2211.05100) | 开放协作的多语言 176B 模型 | ⬜ 未开始 |
 | 2023-02-27 | 15 | ★ [LLaMA](to-2026/15_LLaMA_2023_原理.md) | 开放基础模型 | 📄 仅导读 |
+| 2023-05-17 | 234 | [PaLM 2](https://arxiv.org/abs/2305.10403) | 更小模型 + 更多数据 + 多语言 | ⬜ 未开始 |
+| 2023-07-18 | 235 | ★ [Llama 2](https://arxiv.org/abs/2307.09288) | 开放的对话模型与 RLHF 全流程 | ⬜ 未开始 |
+| 2023-09-19 | 236 | [Baichuan 2](https://arxiv.org/abs/2309.10305) | 中文开放基础模型 | ⬜ 未开始 |
+| 2023-09-28 | 237 | [Qwen](https://arxiv.org/abs/2309.16609) | 通义千问第一代 | ⬜ 未开始 |
 | 2023-10-10 | 48 | ★ [Mistral 7B](to-2026/48_Mistral_7B_2023_原理.md) | 小模型工程设计 | 📄 仅导读 |
+| 2023-11-28 | 238 | [Falcon](https://arxiv.org/abs/2311.16867) | 以网页数据为主的开放模型 | ⬜ 未开始 |
 | 2023-12-19 | 28 | [Gemini](to-2026/28_Gemini_2023_原理.md) | 原生多模态 | 📄 仅导读 |
+| 2024-01-05 | 239 | [DeepSeek LLM](https://arxiv.org/abs/2401.02954) | 超参数与规模规律的重新拟合 | ⬜ 未开始 |
 | 2024-02-01 | 39 | [OLMo](to-2026/39_OLMo_2024_原理.md) | 全开放语言模型 | 📄 仅导读 |
+| 2024-03-07 | 240 | [Yi](https://arxiv.org/abs/2403.04652) | 数据质量优先的开放模型 | ⬜ 未开始 |
+| 2024-03-08 | 241 | [Gemini 1.5](https://arxiv.org/abs/2403.05530) | 百万 token 上下文的多模态 MoE | ⬜ 未开始 |
+| 2024-03-13 | 242 | [Gemma](https://arxiv.org/abs/2403.08295) | Gemini 技术下的轻量开放模型 | ⬜ 未开始 |
+| 2024-03-26 | 243 | [InternLM2](https://arxiv.org/abs/2403.17297) | 中文开放模型的完整训练流程 | ⬜ 未开始 |
+| 2024-04-09 | 244 | [MiniCPM](https://arxiv.org/abs/2404.06395) | 小模型与 WSD 学习率调度 | ⬜ 未开始 |
+| 2024-04-22 | 245 | [Phi-3](https://arxiv.org/abs/2404.14219) | 能在手机上跑的小模型 | ⬜ 未开始 |
 | 2024-05-07 | 49 | ★ [DeepSeek-V2](to-2026/49_DeepSeek_V2_2024_原理.md) | MLA + MoE | 📄 仅导读 |
+| 2024-06-17 | 246 | [Nemotron-4 340B](https://arxiv.org/abs/2406.11704) | 合成数据驱动的对齐 | ⬜ 未开始 |
+| 2024-06-18 | 247 | [ChatGLM](https://arxiv.org/abs/2406.12793) | GLM-130B 到 GLM-4 的模型家族 | ⬜ 未开始 |
+| 2024-07-15 | 248 | [Qwen2](https://arxiv.org/abs/2407.10671) | 全尺寸开放模型族 | ⬜ 未开始 |
 | 2024-07-31 | 59 | ★ [The Llama 3 Herd of Models](to-2026/59_Llama3_2024_原理.md) | 开放模型全流程 | 📄 仅导读 |
+| 2024-07-31 | 249 | [Gemma 2](https://arxiv.org/abs/2408.00118) | 蒸馏训练的小模型 | ⬜ 未开始 |
+| 2024-11-04 | 250 | [Hunyuan-Large](https://arxiv.org/abs/2411.02265) | 开放的大型 MoE | ⬜ 未开始 |
+| 2024-12-12 | 251 | [Phi-4](https://arxiv.org/abs/2412.08905) | 以合成数据为核心的小模型 | ⬜ 未开始 |
+| 2024-12-19 | 252 | [Qwen2.5](https://arxiv.org/abs/2412.15115) | 18T token 预训练与多阶段后训练 | ⬜ 未开始 |
 | 2024-12-27 | 50 | ★ [DeepSeek-V3](to-2026/50_DeepSeek_V3_2024_原理.md) | 低成本超大 MoE | 📄 仅导读 |
+| 2024-12-31 | 253 | [OLMo 2](https://arxiv.org/abs/2501.00656) | 全开放模型的第二代训练配方 | ⬜ 未开始 |
 | 2025-03-25 | 87 | [Gemma 3](to-2026/87_Gemma_3_2025_原理.md) | 轻量多模态开放模型 | 📄 仅导读 |
 | 2025-05-14 | 62 | ★ [Qwen3](to-2026/62_Qwen3_2025_原理.md) | 混合思考 | 📄 仅导读 |
 | 2025-07-28 | 121 | ★ [Kimi K2](https://arxiv.org/abs/2507.20534) | 面向 Agent 的开放 MoE | ⬜ 未开始 |
+| 2025-08-08 | 254 | [GLM-4.5](https://arxiv.org/abs/2508.06471) | Agent、推理、代码一体的 MoE | ⬜ 未开始 |
+| 2025-08-08 | 255 | [gpt-oss](https://arxiv.org/abs/2508.10925) | OpenAI 的开放权重推理模型 | ⬜ 未开始 |
+| 2025-12-02 | 256 | [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556) | DeepSeek 稀疏注意力 + 大规模 RL | ⬜ 未开始 |
 | 2026-01-06 | 175 | ★ [MiMo-V2-Flash](https://arxiv.org/abs/2601.02780) | 混合注意力 + MTP + 多教师蒸馏 | ⬜ 未开始 |
 | 2026-02-02 | 177 | ★ [Kimi K2.5](https://arxiv.org/abs/2602.02276) | 视觉 Agent 与并行 Agent Swarm | ⬜ 未开始 |
+| 2026-02-17 | 257 | [GLM-5](https://arxiv.org/abs/2602.15763) | 从 vibe coding 到 Agent 工程 | ⬜ 未开始 |
+| 2026-04-26 | 258 | ★ [DeepSeek-V4](https://arxiv.org/abs/2606.19348) | 高效的百万 token 上下文 | ⬜ 未开始 |
+| 2026-07-02 | 259 | [Gemma 4](https://arxiv.org/abs/2607.02770) | Gemma 系列第四代 | ⬜ 未开始 |
 | 2026-10-28 | 212 | [Nemotron 3.5 Super / Lightning](https://arxiv.org/abs/2610.38095) | 混合 Mamba–Transformer MoE 的完整后训练与部署 | ⬜ 未开始 |
 | 2026-11-16 | 213 | ★ [K2-Horizon](https://arxiv.org/abs/2611.21003) | 0.9B—375B 全开源模型族 | ⬜ 未开始 |
 
@@ -528,7 +558,7 @@ KV cache、注意力核与更长的窗口。
 
 阅读时区分三个问题：能否预测世界、预测能否帮助决策、策略能否迁移到新的任务、环境和机器人本体。
 
-## 主线时间轴（★ 84 篇）
+## 主线时间轴（★ 86 篇）
 
 跨系列按时间读时用这一张，括号内是所属系列，**加粗**的已做成全套。
 
@@ -538,7 +568,7 @@ KV cache、注意力核与更长的窗口。
 - **2020**：Scaling Laws（S04） -> Pre-LN 分析（S02） -> GLU Variants（S02） -> RAG（S14） -> **GPT-3**（S01） -> Linear Transformers（S03） -> GShard（S06） -> Learning to Summarize from Human Feedback（S12） -> MMLU（S16）
 - **2021**：Switch Transformer（S06） -> RoFormer / RoPE（S02） -> LoRA（S11） -> Codex / HumanEval（S15） -> FLAN（S12） -> Training Verifiers（S13） -> S4（S03）
 - **2022**：Chain-of-Thought（S13） -> **InstructGPT**（S01） -> Self-Consistency（S13） -> Chinchilla（S04） -> PaLM（S07） -> FlashAttention（S08） -> Emergent Abilities（S04） -> Orca（S09） -> Induction Heads（S17） -> ReAct（S15） -> Reward Model Overoptimization（S12） -> GPTQ（S10） -> Speculative Decoding（S09） -> Constitutional AI（S12）
-- **2023**：Toolformer（S15） -> LLaMA（S07） -> GPT-4 Technical Report（S01） -> LLaVA（S18） -> Mirage（S04） -> GQA（S08） -> QLoRA（S11） -> DPO（S12） -> Let's Verify Step by Step（S13） -> YaRN（S08） -> vLLM / PagedAttention（S09） -> Mistral 7B（S07） -> SWE-bench（S15） -> Mamba（S03）
+- **2023**：Toolformer（S15） -> LLaMA（S07） -> GPT-4 Technical Report（S01） -> LLaVA（S18） -> Mirage（S04） -> GQA（S08） -> QLoRA（S11） -> DPO（S12） -> Let's Verify Step by Step（S13） -> Llama 2（S07） -> YaRN（S08） -> vLLM / PagedAttention（S09） -> Mistral 7B（S07） -> SWE-bench（S15） -> Mamba（S03）
 - **2024**：Mixtral（S06） -> DeepSeekMoE（S06） -> DeepSeekMath（S13） -> DeepSeek-V2（S07） -> Mamba-2（S03） -> FineWeb（S04） -> The Llama 3 Herd of Models（S07） -> Scaling LLM Test-Time Compute Optimally（S13） -> Tülu 3（S12） -> Gated DeltaNet（S03） -> DeepSeek-V3（S07）
 - **2025**：DeepSeek-R1（S13） -> s1（S13） -> NSA（S08） -> Moonlight / Muon（S05） -> DAPO（S13） -> Limits of RLVR（S13） -> Qwen3（S07） -> Kimi K2（S07） -> Kimi Linear（S03）
-- **2026**：MiMo-V2-Flash（S07） -> Kimi K2.5（S07） -> Qwen3-Coder-Next（S15） -> Nemotron 3 Super（S03） -> RACES（S13） -> Qwen3.8-Next 架构设计（S03） -> DeepSeek-V4.1-Flash（S08） -> MiMo-V2.6（S13） -> K2-Horizon（S07）
+- **2026**：MiMo-V2-Flash（S07） -> Kimi K2.5（S07） -> Qwen3-Coder-Next（S15） -> Nemotron 3 Super（S03） -> DeepSeek-V4（S07） -> RACES（S13） -> Qwen3.8-Next 架构设计（S03） -> DeepSeek-V4.1-Flash（S08） -> MiMo-V2.6（S13） -> K2-Horizon（S07）
