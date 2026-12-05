@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer — 深度解读：先统一考卷，再比一遍所有做法</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>先统一考卷，再比一遍所有做法</h1>
+<div class="meta">
+《Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer》深度解读 · 故事版<br>
+Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael Matena, Yanqi Zhou, Wei Li, Peter J. Liu（Google）· arXiv 首发于 2019-10-23 · JMLR 21 (2020)<br>
+论文：<a href="https://arxiv.org/abs/1910.10683">arXiv:1910.10683</a> · <a href="https://www.jmlr.org/papers/v21/20-074.html">JMLR</a> · 本地：<a href="Exploring_the_Limits_of_Transfer_Learning_with_a_Unified_Text-to-Text_Transformer.pdf">PDF</a>（arXiv v4，即 JMLR 版）· 官方代码：<a href="https://github.com/google-research/text-to-text-transfer-transformer">google-research/text-to-text-transfer-transformer</a>（TensorFlow / Mesh TensorFlow，含预训练模型）<br>
+配套：<a href="04_T5_2020_原理.md">T5 原理导读</a> · <a href="illustrated/t5-illustrated.md">方法图解（10 张）</a> · 前置：<a href="../01_BERT_2018/BERT_2018_storytelling.html">BERT 故事版</a> · 上一篇：<a href="../33_RoBERTa_2019/RoBERTa_2019_storytelling.html">RoBERTa 故事版</a> · 下一篇：<a href="../05_GPT3_2020/GPT3_2020_storytelling.html">GPT-3 故事版</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：五个实验维度各自的结论与四个关键成绩">
+<figcaption>图解 00：T5 把迁移学习拆成五个维度逐一比较，右侧橙色是每个维度最后选定的做法</figcaption>
+</figure>
+
+<h2>一、一年里冒出来的十几种做法</h2>
+
+<p>2018 年底到 2019 年秋，NLP 的预训练方法几乎每个月都在翻新。ELMo、GPT、BERT 之后，又来了 XLNet、RoBERTa、SpanBERT、MASS、UniLM、ALBERT。它们有的换预训练目标，有的换架构，有的换数据，有的只是训得更久。每一篇都在排行榜上超过了前一篇。</p>
+
+<p>问题是，这些“超过”很难拆开看。一个新模型往往同时改了目标、加了数据、调了结构、延长了训练，最后只报告一个总分。到底是哪一项起了作用？Google 的这组作者在引言里写得很直接：</p>
+
+<blockquote>
+“The rapid rate of progress and diversity of techniques in this burgeoning field can make it difficult to compare different algorithms, tease apart the effects of new contributions, and understand the space of existing methods for transfer learning.”
+<span class="zh">这个新兴领域进展太快、技术太多样，于是很难比较不同算法、拆分出新贡献各自的作用，也很难看清现有迁移学习方法的全貌。（Introduction）</span>
+</blockquote>
+
+<p>上一篇 <a href="../33_RoBERTa_2019/RoBERTa_2019_storytelling.html">RoBERTa</a> 只解决了其中一小块：它证明 BERT 训够了就不输 XLNet。T5 想做的范围大得多：<strong>把架构、目标、数据、迁移方式、规模这几个维度都放到同一个框架里，一项一项比。</strong>作者特意说明，这篇论文的目标不是提出新方法：</p>
+
+<blockquote>
+“We emphasize that our goal is not to propose new methods but instead to provide a comprehensive perspective on where the field stands.”
+<span class="zh">我们强调，我们的目标不是提出新方法，而是给出一个全面的视角，看清这个领域现在走到了哪里。（Introduction）</span>
+</blockquote>
+
+<p>要做这样的比较，先得解决一个更基础的问题：不同的任务连“考卷格式”都不一样。</p>
+
+<h2>二、为什么比较这么难：每个任务的考卷都不一样</h2>
+
+<p>BERT 做分类，要在 [CLS] 上接一个分类头；做抽取式问答，要预测答案的起止位置；它做不了翻译和摘要，因为没有解码器。GPT 能生成，但它的单向注意力看不到后文。每换一种任务，就要换一种输出层、一种损失，有时还要换一种模型。</p>
+
+<p>这样一来，比较“哪种预训练目标更好”时，你其实同时在比较“哪种输出头更合适”。比较“哪种架构更好”时，又因为有的架构根本做不了某些任务，比较本身就不完整。</p>
+
+<p>打个比方：想知道几个学生谁的语文更好，结果一个考的是选择题，一个考的是作文，一个只做了阅读理解。分数摆在一起，没法比。要公平，第一步是给所有人发同一种考卷。</p>
+
+<h2>三、核心洞察：所有任务都写成“文本进、文本出”</h2>
+
+<figure>
+<img src="illustrated/01-text-to-text.png" alt="Text-to-text：五个任务都写成带前缀的输入字符串和输出字符串">
+<figcaption>图解 01：翻译、分类、回归、摘要都加一个任务前缀，答案直接写成字符串</figcaption>
+</figure>
+
+<p>T5 的考卷格式很简单：</p>
+
+<blockquote>
+“The basic idea underlying our work is to treat every text processing problem as a “text-to-text” problem, i.e. taking text as input and producing new text as output.”
+<span class="zh">我们工作的基本想法，是把每个文本处理问题都当成“文本到文本”的问题：输入一段文本，输出一段新文本。（Introduction）</span>
+</blockquote>
+
+<p>翻译就写成 <code>translate English to German: That is good.</code>，目标是 <code>Das ist gut.</code>。判断语法是否通顺写成 <code>cola sentence: The course is jumping well.</code>，目标是 <code>not acceptable</code>。自然语言推理写成 <code>mnli premise: … hypothesis: …</code>，目标是 <code>entailment</code>。摘要写成 <code>summarize: …</code>，目标是摘要本身。开头那几个词就是<strong>任务前缀</strong>，告诉模型这次要做什么。</p>
+
+<p>这样做的好处，论文一句话说完：</p>
+
+<blockquote>
+“Crucially, the text-to-text framework allows us to directly apply the same model, objective, training procedure, and decoding process to every task we consider.”
+<span class="zh">关键在于，text-to-text 框架让我们能对所有任务直接使用同一个模型、同一个目标、同一套训练流程和同一种解码方式。（Introduction）</span>
+</blockquote>
+
+<p>一些任务不那么“像文本”，需要改写一下。STS-B 要预测 1 到 5 分的相似度，是回归任务。作者发现分数大多按 0.2 递增标注，就把分数四舍五入到 0.2，再写成字符串，比如 2.57 写成 “2.6”，相当于 21 类分类。Winograd 类的指代消解，把有歧义的代词用星号标出来，让模型直接输出它指代的名词，比如 “The city councilmen”。</p>
+
+<p>你也许会担心：分类任务的输出不受约束，模型会不会胡乱生成一个不存在的标签？论文的处理很干脆：</p>
+
+<blockquote>
+“In this case, we always count the model’s output as wrong, though we never observed this behavior in any of our trained models.”
+<span class="zh">这种情况下，我们一律把模型的输出算作错误；不过在我们训练的所有模型里，都没有出现过这种情况。（Section 2.4）</span>
+</blockquote>
+
+<p>统一考卷之后，剩下的就是控制变量。作者先定一个基线，然后每次只改一个因素，其余全部固定。他们也承认这种做法的局限：</p>
+
+<blockquote>
+“This “coordinate ascent” approach might miss second-order effects (for example, some particular unsupervised objective may work best on a model larger than our baseline setting), but performing a combinatorial exploration of all of the factors in our study would be prohibitively expensive.”
+<span class="zh">这种“坐标上升”的做法可能漏掉二阶效应（比如某种无监督目标也许在比基线更大的模型上才最好），但把所有因素组合起来逐一探索，代价高到无法承受。（Section 3）</span>
+</blockquote>
+
+<h2>四、基线：一个刻意训得不多的模型</h2>
+
+<figure>
+<img src="illustrated/02-baseline.png" alt="受控基线：12+12 层 Encoder–Decoder、训练配置与 Table 1 基线表现">
+<figcaption>图解 02：基线是两个 BERT<sub>BASE</sub> 大小的栈拼成的 Encoder–Decoder，后面所有消融都和它比</figcaption>
+</figure>
+
+<p>基线就是原版 Transformer 的 Encoder–Decoder：编码器、解码器各 12 块，768 维，12 个注意力头，合计约 2.2 亿参数，大约是 BERT<sub>BASE</sub> 的两倍，因为它有两个栈。与 2017 年的原版相比只差三处：LayerNorm 去掉偏置、放到每个子层的输入端，位置信息改用相对位置偏置，也就是加到注意力分数上的一个可学习标量。</p>
+
+<p>训练量是刻意压低的。基线预训练 $2^{19}$ 步，每批约 $2^{16}$ 个 token，总共约 $2^{35} \approx 34\text{B}$ 个 token。作为对比，BERT 大约用了 137B，RoBERTa 大约 2.2T。之所以训得这么少，是因为后面有上百组实验要跑，每组都得算得起。</p>
+
+<p>为了判断哪些差异是真的，作者把基线从头训了 10 次，算出每项指标的标准差，多数任务的标准差不到基线分数的 1%。他们还训了一个不做预训练、直接在任务上训练的对照组。预训练带来的差距很大：SQuAD 精确匹配从 50.31 升到 80.88，GLUE 从 66.22 升到 83.28。只有 WMT 英法翻译几乎不受影响（39.77 对 39.82），因为它本身的训练数据已经足够多。</p>
+
+<h2>五、逐项比较：五个维度各选一个答案</h2>
+
+<h3>第一个维度：架构</h3>
+
+<figure>
+<img src="illustrated/03-architectures.png" alt="架构对比：三种掩码、五种结构与 Table 2 结果">
+<figcaption>图解 03：区分架构的关键是注意力掩码；Encoder–Decoder 加去噪目标在 7 项上都最好</figcaption>
+</figure>
+
+<p>不同架构的差别，归根结底是注意力掩码不同：编码器的每个位置能看到全部输入，语言模型只能看左边，Prefix LM 在输入部分能看全部、在输出部分只能看左边。</p>
+
+<p>比较架构时有个麻烦：参数量和计算量没法同时对齐。12+12 层的 Encoder–Decoder 参数量约等于 24 层的语言模型，但计算量只相当于 12 层的语言模型，因为编码器只处理输入、解码器只处理输出，而语言模型要把输入和输出拼在一起处理。作者于是比较了五种结构，用 $P$ 表示一个 12 层栈的参数、$M$ 表示计算量，标清每种结构各占多少。</p>
+
+<p>结果（Table 2）：</p>
+
+<blockquote>
+“For all tasks, the encoder-decoder architecture with the denoising objective performed best.”
+<span class="zh">在所有任务上，Encoder–Decoder 架构配去噪目标都是最好的。（Section 3.2.4）</span>
+</blockquote>
+
+<table>
+<tr><th>结构（去噪目标）</th><th>参数</th><th>计算</th><th>GLUE</th><th>SQuAD</th><th>SuperGLUE</th></tr>
+<tr class="hl"><td>Encoder–Decoder</td><td>2P</td><td>M</td><td>83.28</td><td>80.88</td><td>71.36</td></tr>
+<tr><td>Enc-Dec，编解码共享参数</td><td>P</td><td>M</td><td>82.81</td><td>80.63</td><td>70.73</td></tr>
+<tr><td>Enc-Dec，各 6 层</td><td>P</td><td>M/2</td><td>80.88</td><td>77.59</td><td>68.42</td></tr>
+<tr><td>语言模型</td><td>P</td><td>M</td><td>74.70</td><td>61.14</td><td>55.02</td></tr>
+<tr><td>Prefix LM</td><td>P</td><td>M</td><td>81.82</td><td>78.94</td><td>68.11</td></tr>
+</table>
+
+<p>有几个细节值得注意。编解码共享参数只掉了一点，参数却少了一半。共享参数的 Encoder–Decoder 仍然好过 Prefix LM，说明单独的 cross-attention（解码器专门去查编码器的输出）确实有用。纯因果语言模型最差，SQuAD 只有 61.14，因为它读输入时也只能看左边。</p>
+
+<h3>第二个维度：预训练目标</h3>
+
+<figure>
+<img src="illustrated/04-objectives.png" alt="预训练目标：span corruption 的样本构造与四步探索">
+<figcaption>图解 04：上方是基线目标怎样造样本；下方是四步探索，每列只比一个选择</figcaption>
+</figure>
+
+<p>T5 基线用的目标，是 BERT 掩码语言模型的一个变体：随机丢掉 15% 的 token，<strong>连续被丢的几个词合成一段，换成一个 sentinel 标记</strong>（论文里写作 <code>&lt;X&gt;</code>、<code>&lt;Y&gt;</code>），目标只写被丢的片段。例句 “Thank you for inviting me to your party last week.” 丢掉 for、inviting、last 之后：</p>
+
+<pre><code>def span_corrupt(tokens, noise_mask):
+    """noise_mask[i] 为 True 表示第 i 个 token 被丢弃；返回 (inputs, targets)。"""
+    sentinels = (f"&lt;extra_id_{k}&gt;" for k in range(100))
+    inputs, targets = [], []
+    prev = False
+    for tok, noisy in zip(tokens, noise_mask):
+        if noisy and not prev:          # 一段连续噪声的开头：两边都放同一个 sentinel
+            s = next(sentinels)
+            inputs.append(s)
+            targets.append(s)
+        if noisy:
+            targets.append(tok)         # 被丢的 token 只出现在目标里
+        else:
+            inputs.append(tok)
+        prev = noisy
+    targets.append(next(sentinels))     # 结尾再放一个 sentinel，标记目标结束
+    return inputs, targets
+
+tokens = "Thank you for inviting me to your party last week .".split()
+mask = [t in ("for", "inviting", "last") for t in tokens]
+# inputs : Thank you &lt;extra_id_0&gt; me to your party &lt;extra_id_1&gt; week .
+# targets: &lt;extra_id_0&gt; for inviting &lt;extra_id_1&gt; last &lt;extra_id_2&gt;</code></pre>
+<p class="code-cap">按论文 Figure 2 写的最小示例，sentinel 用官方词表里的名字 <code>&lt;extra_id_k&gt;</code>；注释里的输出已实际运行核对。官方实现还要负责随机选位置、控制片段长度和打包序列。</p>
+
+<p>和 BERT 相比，这个目标的输入更短（一段只占一个位置），目标也短（只写被丢的词，不用复述全文），训练更省算力。</p>
+
+<p>作者没有直接认定它最好，而是分四步比了一遍（Table 4–7）。第一步比大方向：BERT 式去噪的 GLUE 是 82.96，Prefix LM 是 80.69，把句子打乱再还原只有 73.17。第二步比怎样破坏：BERT 式、只用 [MASK] 还原全文的 MASS 式、片段换 sentinel、直接删掉，四者差别都不大。第三步比破坏多少：10% 到 25% 影响有限，到 50% 时 GLUE 和 SQuAD 才明显下降。第四步比片段多长：平均长度 3 在多数非翻译任务上略好于逐词随机破坏，序列也更短。</p>
+
+<p>这一节最有用的结论，不是“哪个目标最好”，而是“它们差不多”：</p>
+
+<blockquote>
+“This implies that choosing among the denoising objectives we considered here should mainly be done according to their computational cost.”
+<span class="zh">这意味着，在我们考虑的这些去噪目标之间做选择时，主要应该看计算成本。（Section 3.3.5）</span>
+</blockquote>
+
+<h3>第三个维度：预训练数据</h3>
+
+<figure>
+<img src="illustrated/05-c4-data.png" alt="C4 的清洗规则、换语料实验与重复数据实验">
+<figcaption>图解 05：左边是 C4 的清洗规则，中间比较不同语料，右边看数据反复使用的代价</figcaption>
+</figure>
+
+<p>要比较数据，先得有一份足够大、来源公开的语料。作者从 2019 年 4 月的 Common Crawl 出发，用一串启发式规则清洗：只留以句末标点结尾的行，丢掉少于 3 句的页面和少于 5 个词的行，删掉含脏词、含 “lorem ipsum”、含花括号（多半是代码）的页面，三句片段去重，再用 langdetect 只留英文。洗完约 750GB，取名 <strong>C4</strong>（Colossal Clean Crawled Corpus），随论文公开。</p>
+
+<p>然后换语料比（Table 8）。不做清洗的 C4 有 6.1TB，每项都比清洗后的 C4 差。有意思的是，几个小而“对口”的语料在个别任务上更好：用维基百科加多伦多图书语料预训练，MultiRC 的精确匹配从 25.78 跳到 50.93，因为 MultiRC 最大的数据来源就是小说；只留新闻网站的 RealNews-like，让新闻阅读理解 ReCoRD 从 68.16 升到 73.72。作者的评价是：</p>
+
+<blockquote>
+“The main lesson behind these findings is that pre-training on in-domain unlabeled data can improve performance on downstream tasks. This is unsurprising but also unsatisfying if our goal is to pre-train a model that can rapidly adapt to language tasks from arbitrary domains.”
+<span class="zh">这些发现的主要教训是：在领域内的无标注数据上预训练，能提升下游任务表现。这并不意外，但如果我们的目标是预训练一个能快速适应任意领域任务的模型，这个结论并不令人满意。（Section 3.4.1）</span>
+</blockquote>
+
+<p>对口的语料通常也小。WebText-like 要从 12 个月的 Common Crawl 里筛，最后只有 17GB，约为 C4 的 1/40。小语料的代价在 Table 9 里：只取 C4 的前 $2^{23}$ 个 token 反复训练，相当于重复 4096 遍，GLUE 从 83.28 掉到 76.34，训练 loss 却明显更低，作者推测模型开始记忆预训练数据。重复 64 遍时影响还不大。所以结论是：能用大语料就用大语料。</p>
+
+<h3>第四个维度：迁移方式</h3>
+
+<figure>
+<img src="illustrated/06-training-strategy.png" alt="训练策略：部分参数微调、多任务混合比例与多任务预训练">
+<figcaption>图解 06：省参数的微调方法都不如全参数微调；多任务预训练后再微调与基线相当</figcaption>
+</figure>
+
+<p>预训练之后怎么用到下游任务上，也有很多做法。只训练插进去的小 Adapter 模块，或者从顶层开始逐层解冻，都比全参数微调差（Table 10）。Adapter 的问题在于维度要和任务大小匹配：SQuAD 用很小的 Adapter 就接近基线，WMT 英法翻译用同样大小的 Adapter 只有 17.88 BLEU，比基线低了 20 多分。</p>
+
+<p>Text-to-text 格式还带来一个便利：多任务学习就是把各个数据集按比例混进同一批次，连无监督的去噪任务也可以当作其中一个任务。难点在于比例怎么定。均等混合最差，小任务很快过拟合，大任务又训不够；按样本数比例混合，再给每个数据集设一个上限，会好一些，但仍然都不如“先预训练、再微调”（Table 11）。</p>
+
+<p>最后的折中办法（Table 12）是：先在多任务混合上预训练，再分别微调。它的成绩（GLUE 83.11）和基线（83.28）相当，好处是预训练全程都能看到下游任务的表现。最终的 T5 用的就是这种方式。</p>
+
+<h3>第五个维度：规模</h3>
+
+<figure>
+<img src="illustrated/07-scaling.png" alt="4 倍算力怎么花：Table 13 七种配置与 Table 15">
+<figcaption>图解 07：多给 4 倍算力，加大模型比只多训更好；集成是另一条路</figcaption>
+</figure>
+
+<p>论文在这一节提了一个很实际的问题：</p>
+
+<blockquote>
+“You were just given 4× more compute. How should you use it?”
+<span class="zh">现在多给你 4 倍算力，你打算怎么用？（Section 3.6）</span>
+</blockquote>
+
+<table>
+<tr><th>用法（都是约 4 倍算力）</th><th>GLUE</th><th>SuperGLUE</th><th>CNNDM</th></tr>
+<tr><td>基线（1 倍）</td><td>83.28</td><td>71.36</td><td>19.24</td></tr>
+<tr><td>模型不变，步数 ×4</td><td>85.33</td><td>74.72</td><td>19.33</td></tr>
+<tr><td>模型不变，批量 ×4</td><td>84.60</td><td>74.64</td><td>19.42</td></tr>
+<tr class="hl"><td>模型 ×2，步数 ×2</td><td>86.18</td><td>77.18</td><td>19.66</td></tr>
+<tr class="hl"><td>模型 ×4，步数不变</td><td>85.91</td><td>78.04</td><td>19.73</td></tr>
+<tr><td>4 个模型集成</td><td>84.77</td><td>71.74</td><td>20.10</td></tr>
+</table>
+
+<p>多训和加大批量差不多；加大模型更好，而且“大 2 倍训 2 倍久”和“大 4 倍”差别不大，说明两者可以互补。集成是另一条路，在摘要和翻译上胜过其他所有做法，但在 SuperGLUE 上几乎没用。</p>
+
+<h2>六、把答案合起来：T5</h2>
+
+<figure>
+<img src="illustrated/08-final-recipe.png" alt="最终配方：六处改动与五种模型规模">
+<figcaption>图解 08：从基线到最终 T5 的六处改动，以及从 6000 万到 110 亿参数的五种规模</figcaption>
+</figure>
+
+<p>最后，作者把各维度的结论拼在一起：目标换成平均长度 3 的 span corruption；预训练 100 万步、每批 2048 条长 512 的序列，总共约 1 万亿 token，约是基线的 32 倍，C4 足够大，不用重复数据；改用多任务混合预训练，再逐任务微调；翻译和摘要用 beam search。模型做了五种规模：Small 6000 万、Base 2.2 亿、Large 7.7 亿、3B 约 28 亿、11B 约 110 亿参数。3B 和 11B 主要加大 FFN 的宽度（11B 的 FFN 内部维度达到 65536），因为 TPU 最擅长这种大矩阵乘法。</p>
+
+<p>这里有一个容易忽略的对照实验（Table 15）。规模这么大，成绩好会不会只是因为训得多？作者把基线配方也训到 1 万亿 token，和同样大小的 T5-Base 比。T5-Base 在全部 7 项上都更高，GLUE 85.97 对 84.80，SQuAD 85.44 对 83.01：</p>
+
+<blockquote>
+“This suggests that scale is not the only factor that contributes to T5’s success.”
+<span class="zh">这说明规模并不是 T5 成功的唯一因素。（Section 3.7）</span>
+</blockquote>
+
+<h2>七、效果：24 项里赢了 18 项</h2>
+
+<figure>
+<img src="illustrated/09-key-results.png" alt="关键结果：T5-11B 与此前最好、五种规模的变化">
+<figcaption>图解 09：T5-11B 在 GLUE、SuperGLUE、SQuAD、CNN/DM 上超过此前最好，翻译三项都没赢</figcaption>
+</figure>
+
+<table>
+<tr><th>基准</th><th>此前最好（截至 2019-10-24）</th><th>T5-11B</th></tr>
+<tr class="hl"><td>GLUE 平均（测试集）</td><td>89.4（ALBERT）</td><td>90.3</td></tr>
+<tr class="hl"><td>SuperGLUE 平均（测试集）</td><td>84.6（RoBERTa）</td><td>88.9（人类 89.8）</td></tr>
+<tr class="hl"><td>SQuAD 精确匹配（验证集）</td><td>90.1（ALBERT）</td><td>91.26</td></tr>
+<tr class="hl"><td>CNN/DM ROUGE-2</td><td>20.30</td><td>21.55</td></tr>
+<tr><td>WMT 英德 BLEU</td><td>33.8</td><td>32.1</td></tr>
+<tr><td>WMT 英法 BLEU</td><td>43.8</td><td>43.4</td></tr>
+<tr><td>WMT 英罗 BLEU</td><td>38.5</td><td>28.1</td></tr>
+</table>
+
+<p>论文统计，在它考察的 24 项任务里，T5 拿下了 18 项的最好成绩。SuperGLUE 是一个专门设计得很难的基准，T5 把纪录从 84.6 提到 88.9，离人类的 89.8 只差 0.9。GLUE 上的 90.3 是单个模型的成绩，而此前榜首的 ALBERT 每个任务要集成 6 到 17 个模型。规模的作用也很清楚：同一配方下，SuperGLUE 从 Small 的 63.3 一路涨到 11B 的 88.9。</p>
+
+<p>超过人类的地方，作者反而很谨慎：</p>
+
+<blockquote>
+“Interestingly, on the reading comprehension tasks (MultiRC and ReCoRD) we exceed human performance by a large margin, suggesting the evaluation metrics used for these tasks may be biased towards machine-made predictions.”
+<span class="zh">有意思的是，在阅读理解任务（MultiRC 和 ReCoRD）上我们大幅超过了人类，这说明这些任务的评测指标可能偏向机器生成的预测。（Section 3.7）</span>
+</blockquote>
+
+<p>翻译一项都没赢，英罗差了 10 个 BLEU。论文给出的解释是：T5 只用英文做预训练，而这些任务的最好结果用了回译、跨语言预训练这类专门技术。</p>
+
+<h2>八、它为什么重要</h2>
+
+<p>第一，<strong>text-to-text 成了通用接口</strong>。把任务写成“前缀 + 输入 → 输出字符串”之后，加一个新任务只需要加一种数据格式，不用改模型。后来的 <a href="../08_FLAN_2021_原理.md">FLAN</a> 把任务前缀换成自然语言指令，在大量任务上做指令微调；今天的大模型用提示词完成各种任务，也是同一个思路：输入是文本，输出也是文本。</p>
+
+<p>第二，<strong>它提供了一张系统的对照表</strong>。架构、目标、数据、迁移方式、规模，每个维度都有在同一基线下测出的数字。很多后来的工作直接引用这些结论：去噪目标之间差别不大，所以挑便宜的；数据要干净、要够大，重复太多次有害；多给算力时，加大模型通常划算。</p>
+
+<p>第三，<strong>C4 和模型都公开了</strong>。C4 成了此后几年最常用的英文预训练语料之一，T5 的各个规模也成了常见的 Encoder–Decoder 起点。<a href="../16_Switch_Transformer_2021_原理.md">Switch Transformer</a> 直接在 T5 的骨架和目标上引入了 MoE；后来的 mT5、Flan-T5 也都是在它的基础上扩展出来的。</p>
+
+<h2>九、它没解决的问题</h2>
+
+<p><strong>坐标上升可能漏掉组合效应。</strong>每次只改一个因素，前提是各因素之间互不影响。作者自己举的例子是：某个目标可能在更大的模型上才显出优势。论文的大部分结论都是在 2.2 亿参数、34B token 的基线上得出的，放到 110 亿参数是否依然成立，并没有逐项验证。</p>
+
+<p><strong>去噪目标的效率不高。</strong>作者在展望里直说：</p>
+
+<blockquote>
+“We suspect that this simplistic technique may not be a very efficient way to teach the model general-purpose knowledge.”
+<span class="zh">我们怀疑，这种简单的技术并不是教模型通用知识的高效方式。（Section 4.2）</span>
+</blockquote>
+
+<p>训到 1 万亿 token 才拿到这些成绩，代价很高。同期的 ELECTRA 改成判断每个 token 是否被替换过，就是想在这一点上提高效率。</p>
+
+<p><strong>只覆盖英文。</strong>词表只包含英、德、法、罗四种语言，预训练只用英文，所以翻译吃了亏：</p>
+
+<blockquote>
+“We were disappointed to find that English-only pre-training did not achieve state-of-the-art results on the translation tasks we studied.”
+<span class="zh">我们很失望地发现，只用英文预训练，在我们研究的翻译任务上没能达到最好成绩。（Section 4.2）</span>
+</blockquote>
+
+<p><strong>“统一”不等于“理解指令”。</strong>任务前缀只是区分任务的标签，作者发现换个说法影响不大，但模型并不懂前缀的意思；遇到训练时没见过的任务前缀，它不会凭字面去做。让模型真正听懂自然语言指令，要等到 FLAN、InstructGPT 这一类工作。</p>
+
+<div class="ps">附：论文的 C4 只用了一个月的 Common Crawl，清洗规则也全是启发式的，比如“含花括号就丢掉整页”。后续对 C4 的审计（Dodge 等，2021）发现，脏词表过滤会不成比例地删掉非裔美国人英语等方言文本和涉及少数群体的网页，这也是后来的语料工作更重视数据审计的原因之一。另外，原文 Table 10 里 Adapter d = 2048 一行与 d = 128 一行的数字完全相同，疑为排版错误，本文和图解都没有引用这一行。</div>
+
+<h2>十、回到开头</h2>
+
+<p>回到那一年里冒出来的十几种做法。它们之所以难比，是因为每篇论文都在不同的考卷上作答。T5 先做了一件看似不起眼的事：把所有任务都改成同一种考卷，然后才有条件一项一项地比。</p>
+
+<p>比完的答案大多很朴素：标准的 Encoder–Decoder、去噪目标、干净且足够大的数据、全参数微调、更大的模型。论文没有发明哪个新组件，但它把“哪些选择真正重要”测清楚了，再把这些选择和规模合在一起，拿下了 18 项纪录。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>先统一格式，再比较</strong>：所有任务都写成“任务前缀 + 输入 → 输出字符串”，模型、损失、解码就都一样，各种迁移学习做法才能在同一个基线上逐项比较。<br>
+2. <strong>比出来的答案大多朴素</strong>：Encoder–Decoder 最好；去噪目标之间差别不大，按算力选平均长度 3 的 span corruption；数据要干净、要大，重复太多次有害；全参数微调最好，多任务预训练后再微调与之相当。<br>
+3. <strong>规模最关键，但不是全部</strong>：110 亿参数、1 万亿 token 的 T5 在 24 项任务里拿下 18 项；同样训 1 万亿 token，T5-Base 仍全面超过只加训练量的基线（Table 15）。</p>
+</div>
+
+<div class="golden">先给所有任务发同一张考卷，再一项一项地比。<br>T5 没有发明新组件，它测清了哪些选择真正重要。</div>
+
+</body>
+</html>

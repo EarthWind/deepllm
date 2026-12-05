@@ -18,7 +18,7 @@
 | 系列 | 主题 | 篇数 | ✅ | 📄 | ⬜ |
 |---|---|---:|---:|---:|---:|
 | **一、基础篇** | | | | | |
-| S01 | 语言模型主线 | 12 | 9 | 3 | 0 |
+| S01 | 语言模型主线 | 12 | 10 | 2 | 0 |
 | S02 | 基础架构 | 3 | 0 | 1 | 2 |
 | S03 | Transformer 之外的架构 | 18 | 0 | 1 | 17 |
 | **二、大模型训练篇** | | | | | |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **230** | **9** | **81** | **140** |
+| **合计** | | **230** | **10** | **80** | **140** |
 
 ## 一、基础篇
 
@@ -65,7 +65,7 @@
 | 2018-10-11 | 01 | ★ [BERT](to-2026/01_BERT_2018/01_BERT_2018_原理.md) | 双向预训练 | ✅ 全套 |
 | 2019-02 | 03 | ★ [GPT-2](to-2026/03_GPT2_2019/03_GPT2_2019_原理.md) | zero-shot 提示 | ✅ 全套 |
 | 2019-07-26 | 33 | [RoBERTa](to-2026/33_RoBERTa_2019/33_RoBERTa_2019_原理.md) | 充分训练的 BERT | ✅ 全套 |
-| 2019-10-23 | 04 | ★ [T5](to-2026/04_T5_2020_原理.md) | 统一任务格式 | 📄 仅导读 |
+| 2019-10-23 | 04 | ★ [T5](to-2026/04_T5_2020/04_T5_2020_原理.md) | 统一任务格式 | ✅ 全套 |
 | 2019-10-29 | 34 | [BART](to-2026/34_BART_2019_原理.md) | 去噪预训练 | 📄 仅导读 |
 | 2020-05-28 | 05 | ★ [GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md) | 上下文学习 | ✅ 全套 |
 | 2022-03-04 | 10 | ★ [InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md) | SFT + RM + PPO | ✅ 全套 |
@@ -81,6 +81,7 @@
 | 01 | [BERT](to-2026/01_BERT_2018/01_BERT_2018_原理.md) | [故事版](to-2026/01_BERT_2018/BERT_2018_storytelling.html) | [图解](to-2026/01_BERT_2018/illustrated/bert-illustrated.md) |
 | 02 | [GPT-1](to-2026/02_GPT_2018/02_GPT_2018_原理.md) | [故事版](to-2026/02_GPT_2018/GPT_2018_storytelling.html) | [图解](to-2026/02_GPT_2018/illustrated/gpt1-illustrated.md) |
 | 03 | [GPT-2](to-2026/03_GPT2_2019/03_GPT2_2019_原理.md) | [故事版](to-2026/03_GPT2_2019/GPT2_2019_storytelling.html) | [图解](to-2026/03_GPT2_2019/illustrated/gpt2-illustrated.md) |
+| 04 | [T5](to-2026/04_T5_2020/04_T5_2020_原理.md) | [故事版](to-2026/04_T5_2020/T5_2020_storytelling.html) | [图解](to-2026/04_T5_2020/illustrated/t5-illustrated.md) |
 | 05 | [GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md) | [故事版](to-2026/05_GPT3_2020/GPT3_2020_storytelling.html) | [图解](to-2026/05_GPT3_2020/illustrated/gpt3-illustrated.md) |
 | 10 | [InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md) | [故事版](to-2026/10_InstructGPT_2022/InstructGPT_2022_storytelling.html) | [图解](to-2026/10_InstructGPT_2022/illustrated/instructgpt-illustrated.md) |
 | 31 | [ULMFiT](to-2026/31_ULMFiT_2018/31_ULMFiT_2018_原理.md) | [故事版](to-2026/31_ULMFiT_2018/ULMFiT_2018_storytelling.html) | [图解](to-2026/31_ULMFiT_2018/illustrated/ulmfit-illustrated.md) |
@@ -533,7 +534,7 @@ KV cache、注意力核与更长的窗口。
 
 - **2017**：Sparsely-Gated MoE（S06） -> **Transformer**（S01） -> RLHF（S12） -> PPO（S12）
 - **2018**：**GPT-1**（S01） -> **BERT**（S01）
-- **2019**：**GPT-2**（S01） -> Megatron-LM（S05） -> ZeRO（S05） -> T5（S01） -> Multi-Query Attention（S08）
+- **2019**：**GPT-2**（S01） -> Megatron-LM（S05） -> ZeRO（S05） -> **T5**（S01） -> Multi-Query Attention（S08）
 - **2020**：Scaling Laws（S04） -> Pre-LN 分析（S02） -> GLU Variants（S02） -> RAG（S14） -> **GPT-3**（S01） -> Linear Transformers（S03） -> GShard（S06） -> Learning to Summarize from Human Feedback（S12） -> MMLU（S16）
 - **2021**：Switch Transformer（S06） -> RoFormer / RoPE（S02） -> LoRA（S11） -> Codex / HumanEval（S15） -> FLAN（S12） -> Training Verifiers（S13） -> S4（S03）
 - **2022**：Chain-of-Thought（S13） -> **InstructGPT**（S01） -> Self-Consistency（S13） -> Chinchilla（S04） -> PaLM（S07） -> FlashAttention（S08） -> Emergent Abilities（S04） -> Orca（S09） -> Induction Heads（S17） -> ReAct（S15） -> Reward Model Overoptimization（S12） -> GPTQ（S10） -> Speculative Decoding（S09） -> Constitutional AI（S12）
