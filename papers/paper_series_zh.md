@@ -18,7 +18,7 @@
 | 系列 | 主题 | 篇数 | ✅ | 📄 | ⬜ |
 |---|---|---:|---:|---:|---:|
 | **一、基础篇** | | | | | |
-| S01 | 语言模型主线 | 12 | 10 | 2 | 0 |
+| S01 | 语言模型主线 | 12 | 11 | 1 | 0 |
 | S02 | 基础架构 | 3 | 0 | 1 | 2 |
 | S03 | Transformer 之外的架构 | 18 | 0 | 1 | 17 |
 | **二、大模型训练篇** | | | | | |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **286** | **10** | **80** | **196** |
+| **合计** | | **286** | **11** | **79** | **196** |
 
 ## 一、基础篇
 
@@ -66,7 +66,7 @@
 | 2019-02 | 03 | ★ [GPT-2](to-2026/03_GPT2_2019/03_GPT2_2019_原理.md) | zero-shot 提示 | ✅ 全套 |
 | 2019-07-26 | 33 | [RoBERTa](to-2026/33_RoBERTa_2019/33_RoBERTa_2019_原理.md) | 充分训练的 BERT | ✅ 全套 |
 | 2019-10-23 | 04 | ★ [T5](to-2026/04_T5_2020/04_T5_2020_原理.md) | 统一任务格式 | ✅ 全套 |
-| 2019-10-29 | 34 | [BART](to-2026/34_BART_2019/34_BART_2019_原理.md) | 去噪预训练 | 📄 仅导读 |
+| 2019-10-29 | 34 | [BART](to-2026/34_BART_2019/34_BART_2019_原理.md) | 去噪预训练 | ✅ 全套 |
 | 2020-05-28 | 05 | ★ [GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md) | 上下文学习 | ✅ 全套 |
 | 2022-03-04 | 10 | ★ [InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md) | SFT + RM + PPO | ✅ 全套 |
 | 2023-03-15 | 56 | ★ [GPT-4 Technical Report](to-2026/56_GPT4_2023_原理.md) | 闭源前沿标杆 | 📄 仅导读 |
@@ -87,6 +87,7 @@
 | 31 | [ULMFiT](to-2026/31_ULMFiT_2018/31_ULMFiT_2018_原理.md) | [故事版](to-2026/31_ULMFiT_2018/ULMFiT_2018_storytelling.html) | [图解](to-2026/31_ULMFiT_2018/illustrated/ulmfit-illustrated.md) |
 | 32 | [ELMo](to-2026/32_ELMo_2018/32_ELMo_2018_原理.md) | [故事版](to-2026/32_ELMo_2018/ELMo_2018_storytelling.html) | [图解](to-2026/32_ELMo_2018/illustrated/elmo-illustrated.md) |
 | 33 | [RoBERTa](to-2026/33_RoBERTa_2019/33_RoBERTa_2019_原理.md) | [故事版](to-2026/33_RoBERTa_2019/RoBERTa_2019_storytelling.html) | [图解](to-2026/33_RoBERTa_2019/illustrated/roberta-illustrated.md) |
+| 34 | [BART](to-2026/34_BART_2019/34_BART_2019_原理.md) | [故事版](to-2026/34_BART_2019/BART_2019_storytelling.html) | [图解](to-2026/34_BART_2019/illustrated/bart-illustrated.md) |
 
 GPT 这条线只剩 GPT-4 没有做成全套；该技术报告对架构、数据和训练细节披露有限。
 
