@@ -1089,6 +1089,6 @@ KL 锚定长期 SFT reference；clipping 控制当前 rollout 上单次 policy u
 - 后续开放式 RLHF：[InstructGPT 原理](./10_InstructGPT_2022/10_InstructGPT_2022_原理.md)
 - 后续 AI 反馈：[Constitutional AI 原理](./19_Constitutional_AI_2023_原理.md)
 - 后续直接偏好优化：[DPO 原理](./23_DPO_2023_原理.md)
-- 摘要预训练对照：[BART 原理](./34_BART_2019_原理.md)
+- 摘要预训练对照：[BART 原理](./34_BART_2019/34_BART_2019_原理.md)
 
 > 本文封面由生成式图像工具制作；四张技术 SVG 根据论文正文、附录与官方数据说明重新绘制，并非论文原图。图中近似值保留论文原图/正文的有效精度。最小代码用于验证目标函数和张量语义，不代表完整语言模型训练复现。
