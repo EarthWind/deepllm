@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <rect width="1536" height="1024" fill="#FFFFFF"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#EA580C"/></marker></defs>
+  <!-- broken: scattered fragments, two missing pieces -->
+  <rect x="438" y="402" width="72" height="72" rx="12" fill="#2563EB" transform="rotate(-8 474 438)"/>
+  <rect x="528" y="440" width="72" height="72" rx="12" fill="none" stroke="#EA580C" stroke-width="6" stroke-dasharray="14 10"/>
+  <rect x="456" y="510" width="72" height="72" rx="12" fill="#2563EB" transform="rotate(10 492 546)"/>
+  <rect x="560" y="548" width="72" height="72" rx="12" fill="#2563EB" transform="rotate(-14 596 584)"/>
+  <rect x="420" y="602" width="72" height="72" rx="12" fill="none" stroke="#EA580C" stroke-width="6" stroke-dasharray="14 10"/>
+  <!-- arrow -->
+  <path d="M672,512 L782,512" stroke="#EA580C" stroke-width="12" stroke-linecap="round" marker-end="url(#a)"/>
+  <!-- repaired: one solid block -->
+  <rect x="812" y="402" width="306" height="220" rx="28" fill="#2563EB"/>
+  <text x="965" y="545" text-anchor="middle" font-family="Noto Sans CJK SC, DejaVu Sans, sans-serif" font-size="96" font-weight="800" fill="#FFFFFF">BART</text>
+</svg>
