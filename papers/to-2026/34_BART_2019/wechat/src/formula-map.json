@@ -1,3 +1,0 @@
-{
- "\\mathcal L = -\\sum_{t=1}^{T}\\log p_\\theta\\big(x_t \\mid x_{<t},\\, C(x)\\big)": "<i>L</i> = − Σ<sub style=\"font-size:0.75em;\">t=1</sub><sup style=\"font-size:0.75em;\">T</sup> log <i>p</i><sub style=\"font-size:0.75em;\">θ</sub>( <i>x</i><sub style=\"font-size:0.75em;\">t</sub> | <i>x</i><sub style=\"font-size:0.75em;\">&lt;t</sub>, C(<i>x</i>) )"
-}
