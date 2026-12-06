@@ -1723,5 +1723,5 @@ MT-Bench 与 Chatbot Arena 共同回答了开放聊天模型评测的两个难�
 - [HELM](./64_HELM_2022_原理.md)：为什么模型评测需要场景与多指标矩阵。
 - [TruthfulQA](./63_TruthfulQA_2021_原理.md)：为什么人类偏好与真实性不是同一目标。
 - [InstructGPT](./10_InstructGPT_2022/10_InstructGPT_2022_原理.md)：人类偏好如何进入模型训练。
-- [GPT-4 Technical Report](./56_GPT4_2023_原理.md)：论文所用强 Judge 的能力与披露边界。
+- [GPT-4 Technical Report](./56_GPT4_2023/56_GPT4_2023_原理.md)：论文所用强 Judge 的能力与披露边界。
 - [Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference](https://arxiv.org/abs/2403.04132)：Arena 后续平台与统计研究，阅读时应与本文 2023 快照区分。

@@ -69,7 +69,7 @@
 | 2019-10-29 | 34 | [BART](to-2026/34_BART_2019/34_BART_2019_原理.md) | 去噪预训练 | ✅ 全套 |
 | 2020-05-28 | 05 | ★ [GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md) | 上下文学习 | ✅ 全套 |
 | 2022-03-04 | 10 | ★ [InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md) | SFT + RM + PPO | ✅ 全套 |
-| 2023-03-15 | 56 | ★ [GPT-4 Technical Report](to-2026/56_GPT4_2023_原理.md) | 闭源前沿标杆 | 📄 仅导读 |
+| 2023-03-15 | 56 | ★ [GPT-4 Technical Report](to-2026/56_GPT4_2023/56_GPT4_2023_原理.md) | 闭源前沿标杆 | 📄 仅导读 |
 
 相关：[RLHF](https://arxiv.org/abs/1706.03741)（S12）、[PPO](https://arxiv.org/abs/1707.06347)（S12）、[Learning to Summarize from Human Feedback](to-2026/51_Learning_to_Summarize_from_Human_Feedback_2020_原理.md)（S12）、[Codex / HumanEval](to-2026/52_Codex_HumanEval_2021_原理.md)（S15）
 
@@ -361,7 +361,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2025-08-08 | 255 | [gpt-oss](https://arxiv.org/abs/2508.10925) | OpenAI 的开放权重推理模型 | ⬜ 未开始 |
 | 2025-12-19 | 281 | [GPT-5 System Card](https://arxiv.org/abs/2601.03267) | 快速模型与深度推理的路由（系统卡） | ⬜ 未开始 |
 
-相关：[GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md)（S01）、[InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md)（S01）、[GPT-4 Technical Report](to-2026/56_GPT4_2023_原理.md)（S01）
+相关：[GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md)（S01）、[InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md)（S01）、[GPT-4 Technical Report](to-2026/56_GPT4_2023/56_GPT4_2023_原理.md)（S01）
 
 **其他**
 
@@ -591,7 +591,7 @@ KV cache、注意力核与更长的窗口。
 | 2026-03-04 | 183 | [Phi-4-reasoning-vision-15B](https://arxiv.org/abs/2603.03975) | 紧凑型多模态推理 | ⬜ 未开始 |
 | 2026-06-09 | 190 | [ARM](https://arxiv.org/abs/2606.11188) | 离散表示统一理解、生成与编辑 | ⬜ 未开始 |
 
-相关：[GPT-4 Technical Report](to-2026/56_GPT4_2023_原理.md)（S01）、[Gemini](to-2026/28_Gemini_2023_原理.md)（S07）、[Gemma 3](to-2026/87_Gemma_3_2025_原理.md)（S07）、[Kimi K2.5](https://arxiv.org/abs/2602.02276)（S07）
+相关：[GPT-4 Technical Report](to-2026/56_GPT4_2023/56_GPT4_2023_原理.md)（S01）、[Gemini](to-2026/28_Gemini_2023_原理.md)（S07）、[Gemma 3](to-2026/87_Gemma_3_2025_原理.md)（S07）、[Kimi K2.5](https://arxiv.org/abs/2602.02276)（S07）
 
 ### S19 图像与 3D 生成
 

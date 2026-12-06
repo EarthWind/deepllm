@@ -1338,7 +1338,7 @@ $$
 
 ### 16.3 GPT-4：能力与后训练共同改变趋势
 
-[GPT-4 Technical Report](56_GPT4_2023_原理.md) 报告在 TruthfulQA 等事实性 benchmark 上相对前代改善，也强调 RLHF 可能带来校准变化。这里的历史联系是：
+[GPT-4 Technical Report](56_GPT4_2023/56_GPT4_2023_原理.md) 报告在 TruthfulQA 等事实性 benchmark 上相对前代改善，也强调 RLHF 可能带来校准变化。这里的历史联系是：
 
 ```text
 TruthfulQA 发现“纯规模并不自动保证真实”
