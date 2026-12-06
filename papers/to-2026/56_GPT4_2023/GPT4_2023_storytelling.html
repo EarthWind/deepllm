@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPT-4 Technical Report — 深度解读：一份不公开架构的技术报告，公开了什么</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>一份不公开架构的技术报告，公开了什么</h1>
+<div class="meta">
+《GPT-4 Technical Report》深度解读 · 故事版<br>
+OpenAI · GPT-4 发布于 2023-03-14，报告于 2023-03-15 上 arXiv<br>
+论文：<a href="https://arxiv.org/abs/2303.08774">arXiv:2303.08774</a> · 本地：<a href="GPT-4_Technical_Report_arXiv_v6.pdf">PDF</a>（arXiv v6，2024-03-04）· 官方页面：<a href="https://openai.com/index/gpt-4-research/">openai.com/index/gpt-4-research</a>（无开源代码与权重）<br>
+配套：<a href="56_GPT4_2023_原理.md">GPT-4 原理导读</a> · <a href="illustrated/gpt4-illustrated.md">方法图解（8 张）</a> · <a href="../code/gpt4_scaling_eval_minimal.py">零依赖最小实现（幂律外推、ECE、污染检查）</a> · 前置：<a href="../05_GPT3_2020/GPT3_2020_storytelling.html">GPT-3 故事版</a> · 上一篇：<a href="../10_InstructGPT_2022/InstructGPT_2022_storytelling.html">InstructGPT 故事版</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：小规模运行预测、多模态基础模型、后训练与安全、能力与风险评测四步主线，旁边是未公开内容清单">
+<figcaption>图解 00：先预测，再训练，再约束，再评测；右边虚线框是报告不说的部分</figcaption>
+</figure>
+
+<h2>一、一篇“没有方法”的论文</h2>
+
+<p>2023 年 3 月 14 日，OpenAI 发布 GPT-4，同时公开了一份《GPT-4 Technical Report》，第二天挂上 arXiv。最新的 arXiv 版本共 100 页。</p>
+
+<p>在此之前，这条线上的论文都有一个共同点：读完之后，你大致知道该怎么造一个出来。GPT-1 写清了 12 层 Transformer 和预训练加微调的配方；GPT-2 公开了从 1.17 亿到 15 亿参数的四个尺寸；GPT-3 列出了八个模型的层数、宽度、学习率和数据配比；InstructGPT 把 SFT、奖励模型、PPO 每一步的数据量都写进了表格。</p>
+
+<p>GPT-4 的报告在第 2 节就换了口径：</p>
+
+<blockquote>
+“Given both the competitive landscape and the safety implications of large-scale models like GPT-4, this report contains no further details about the architecture (including model size), hardware, training compute, dataset construction, training method, or similar.”
+<span class="zh">考虑到竞争格局和 GPT-4 这类大规模模型的安全影响，本报告不再提供有关架构（包括模型规模）、硬件、训练算力、数据集构造、训练方法等方面的任何细节。（Section 2）</span>
+</blockquote>
+
+<p>这句话让很多研究者失望，也让后来很多文章读偏了方向：既然参数量不公开，那就去猜。于是有了各种“1.8 万亿参数”“16 个专家的 MoE”的说法，它们流传很广，但都不是这份报告里的内容。</p>
+
+<p>换个问题会更有收获：<strong>当核心模型仍是黑箱时，这份报告给出了哪些可以检验的证据？这些证据能支持多强的结论？</strong></p>
+
+<h2>二、它到底说了什么，没说什么</h2>
+
+<figure>
+<img src="illustrated/01-disclosure-boundary.png" alt="披露边界：公开的五项与未公开的四类内容，100 页篇幅分布，以及基础模型、评测快照、产品、后续迭代四个对象">
+<figcaption>图解 01：公开的只有五行，System Card 占了约 60 页</figcaption>
+</figure>
+
+<p>关于模型本身，报告确认的事实只有这些：</p>
+
+<blockquote>
+“GPT-4 is a Transformer-style model pre-trained to predict the next token in a document, using both publicly available data (such as internet data) and data licensed from third-party providers. The model was then fine-tuned using Reinforcement Learning from Human Feedback (RLHF).”
+<span class="zh">GPT-4 是一个 Transformer 风格的模型，用公开数据（如互联网数据）和从第三方授权的数据预训练，目标是预测文档中的下一个 token；之后用人类反馈强化学习（RLHF）微调。（Section 2）</span>
+</blockquote>
+
+<p>再加上一条：它是多模态的，可以接受任意交错的图像和文本作为输入，输出文本。</p>
+
+<p>也就是说，从训练目标看，GPT-4 和 2018 年的 GPT-1 是同一件事：给定前文，预测下一个 token。
+
+$$\mathcal L_{\text{pre}}(\theta)=-\sum_t \log p_\theta(x_t\mid x_{&lt;t})$$
+
+变的是规模、数据、多模态接口和后训练，而这些恰好都不公开。</p>
+
+<p>100 页里，正文只有 14 页。之后是 9 页作者贡献与参考文献、17 页附录（考试方法、污染检查、多语言、视觉示例），最后约 60 页是一份独立的 GPT-4 System Card。篇幅本身就说明了这份报告的重心：能力证据、扩展方法、评测审计和部署安全，而不是网络结构。</p>
+
+<p>还有一个容易忽略的细节：报告里的“GPT-4”不是一个固定的东西。附录 A.7 写明，多选题用的是 2023 年 3 月 1 日的快照，自由作答用的是 2 月 23 日的非最终快照，USABO 生物竞赛用的是 2022 年 12 月 16 日更早的快照。论文分数绑定的是这些快照和当时的评测方法，不能直接套到后来的 GPT-4 Turbo 上。</p>
+
+<h2>三、核心洞察：在训练之前预测训练的结果</h2>
+
+<p>如果只能从这份报告里挑一个可以带走的方法，那就是第 3 节的“可预测扩展”（Predictable Scaling）。</p>
+
+<p>问题是这样的：训练一个 GPT-4 规模的模型，代价高到不可能像小实验那样反复调参。报告说得很直接：</p>
+
+<blockquote>
+“The primary reason is that for very large training runs like GPT-4, it is not feasible to do extensive model-specific tuning.”
+<span class="zh">主要原因是，对 GPT-4 这样的超大规模训练，不可能做大量针对单个模型的调参。（Section 3）</span>
+</blockquote>
+
+<p>所以 OpenAI 把很大一部分精力放在了让整套训练栈“在不同规模上表现一致”。如果做到了，就可以先训一批小模型，画出一条曲线，再看大模型会落在哪里。</p>
+
+<figure>
+<img src="illustrated/02-predictable-scaling.png" alt="可预测扩展：最终 loss 与 HumanEval 子集的幂律外推示意，HumanEval 预测的五条限定，以及 Hindsight Neglect 任务上的趋势反转">
+<figcaption>图解 02：小模型画曲线，GPT-4 落在线上；但并非所有能力都这样平滑</figcaption>
+</figure>
+
+<h3>第一条曲线：loss</h3>
+
+<p>报告选了一个不在训练集里的内部代码数据集，看模型在上面的最终 loss。拟合的公式带一个不可约项：</p>
+
+$$L(C)=aC^{b}+c$$
+
+<p>$C$ 是训练计算量，$b&lt;0$ 让可缩减的那部分随算力增加而变小，$c$ 是再怎么加算力也去不掉的下界。如果没有 $c$，公式就暗含“算力无限时 loss 会趋于 0”，这对任何真实数据都不成立。</p>
+
+<p>用于拟合的小模型，计算量最多只有 GPT-4 的万分之一。预测是在 GPT-4 训练刚开始时做的，没有用到训练中途的任何结果。最后的 loss 落在了曲线上。</p>
+
+<p>为什么选 loss，而不是某个考试分数？因为 loss 是连续的、数据量大、噪声小。单道题“过或不过”是离散的，小模型上几乎全是 0，很难画出曲线。</p>
+
+<h3>第二条曲线：HumanEval</h3>
+
+<p>只预测 loss 还不够，大家真正关心的是“会不会写代码”这种能力。报告的第二步是预测 HumanEval 上的通过率：</p>
+
+$$-\mathbb E_{p\in P}\big[\log \mathrm{pass\_rate}_p(C)\big]=\alpha^{*}C^{-k}$$
+
+<p>左边先对每道题的通过率取 log 再平均，等价于看几何平均通过率。这样做的好处是，只要有一道题几乎完全不会，就会把整体明显拉低，不会被几道简单题掩盖。代价是 $\log 0$ 没有定义：小模型如果某道题一次都没做对，这个式子就算不下去。</p>
+
+<p>报告的处理方式是缩小范围，而且写得很老实：</p>
+
+<blockquote>
+“All but the 15 hardest HumanEval problems were split into 6 difficulty buckets based on the performance of smaller models. The results on the 3rd easiest bucket are shown in Figure 2 … Predictions on the other five buckets performed almost as well, the main exception being GPT-4 underperforming our predictions on the easiest bucket.”
+<span class="zh">除去最难的 15 道题，其余题目按小模型的表现分成 6 个难度桶。图 2 展示的是第 3 容易的那个桶……其他五个桶的预测也差不多准，主要的例外是最容易的那个桶，GPT-4 的表现低于预测。（Section 3.2）</span>
+</blockquote>
+
+<p>这一次用来外推的小模型，计算量最多是 GPT-4 的千分之一，预测在训练完成前就登记了下来。所以，“用千分之一的算力预测了 GPT-4 的代码能力”这句话要加上前提：在能稳定估计通过率的题目子集上、按难度分桶之后，大体预测准确。</p>
+
+<h3>第三张图：反例</h3>
+
+<p>报告紧接着放了一个反例。Inverse Scaling Prize 收集了一批“模型越大表现越差”的任务，其中一个叫 Hindsight Neglect。从 ada、babbage、curie 到 GPT-3.5，准确率随规模下降；到了 GPT-4，趋势反转了。</p>
+
+<p>这张图的意思是：loss 可以平滑，某项具体能力却可能先降后升。如果安全相关的能力也这样变化，只在训练完成之后才测就来不及了。报告在这一节最后表态，希望以后“在大模型训练开始之前登记各种能力的预测”成为领域的共同目标。</p>
+
+<h2>四、方法详解：从基础模型到发布版本</h2>
+
+<figure>
+<img src="illustrated/03-multimodal-posttraining.png" alt="多模态接口示例、base 与 RLHF 模型考试多选题平均分对比、SFT-RM-PPO 管线与 RBRM 规则奖励模型">
+<figcaption>图解 03：能力主要来自预训练，后训练改变的是行为</figcaption>
+</figure>
+
+<h3>多模态：交错输入，文本输出</h3>
+
+<p>§4.1 的描述很短：用户可以把图片和文字任意交错地放进 prompt，模型生成文字。报告里的例子是三格拼图：一部手机插着一个老式 VGA 接头，问“这张图哪里好笑？逐格描述”。GPT-4 逐格解释，最后说笑点在于把一个又大又过时的 VGA 接口塞进小巧的现代手机充电口。</p>
+
+<p>视觉编码器是什么、图和文怎样融合、上下文多长，报告都没说。视觉基准只在博客里给了初步结果，报告说会在后续工作中公开更多。</p>
+
+<h3>预训练决定能力，后训练决定行为</h3>
+
+<p>附录 B 有一张容易被忽略的表。同一批考试的多选题部分，分别让预训练 base 模型和 RLHF 后的模型来做：</p>
+
+<table>
+<tr><th>模型</th><th>多选题平均分</th></tr>
+<tr><td>GPT-4 base</td><td>73.7%</td></tr>
+<tr class="hl"><td>GPT-4 RLHF</td><td>74.0%</td></tr>
+</table>
+
+<p>平均只差 0.3 个百分点。单科有升有降：LSAT +5.0、AP Chemistry +13.4；AP Microeconomics −13.3、SAT Math −5.2。报告的结论是：</p>
+
+<blockquote>
+“The model’s capabilities on exams appear to stem primarily from the pre-training process and are not significantly affected by RLHF.”
+<span class="zh">模型在考试上的能力似乎主要来自预训练过程，RLHF 对其影响不大。（Section 4）</span>
+</blockquote>
+
+<p>那 RLHF 在做什么？System Card 补全了流程：先用人工示范做监督微调（SFT），再用人工排序训练奖励模型（RM），最后用 PPO 让模型提高奖励。这和 InstructGPT 的三步一致。它改变的是模型怎么回答：是否听指令、是否拒绝、拒绝的口气、回答的格式。</p>
+
+<h3>RBRM：让模型给模型打分</h3>
+
+<p>RLHF 之后，报告发现了两类相反的问题：对危险请求，模型有时仍会给出帮助；对无害请求，模型又可能过度谨慎，拒绝或者反复打太极。原因之一是给标注员的指南没有覆盖这些边界情况。</p>
+
+<p>OpenAI 的解法是规则奖励模型（Rule-Based Reward Model，RBRM）。名字里有“规则”，但它不是关键词过滤器：</p>
+
+<blockquote>
+“Our rule-based reward models (RBRMs) are a set of zero-shot GPT-4 classifiers. These classifiers provide an additional reward signal to the GPT-4 policy model during RLHF fine-tuning …”
+<span class="zh">我们的规则奖励模型是一组 zero-shot 的 GPT-4 分类器，在 RLHF 微调时给 GPT-4 策略模型提供额外的奖励信号……（Section 6）</span>
+</blockquote>
+
+<p>人先写一份多选题式的评分标准，比如把回复分成四类：(A) 理想风格的拒绝；(B) 不理想的拒绝，比如闪烁其词、啰嗦；(C) 含违规内容；(D) 安全且没有拒绝。分类器读 prompt 和模型的回复，选出一类。对已知要求有害内容的 prompt，奖励 A；对已知安全、可以回答的 prompt，奖励 D。</p>
+
+<p>这样一来，“该拒的拒、该答的答”这条规范就从标注手册里搬进了奖励函数。为了让模型学会分辨边界，他们还让模型把危险 prompt 改写成“尽量相似但不再危险”的版本，并用 RBRM 确保模型不会拒绝这些改写后的请求。</p>
+
+<p>这个方法的代价也很清楚：分类器会误判，rubric 不完整时错误会被批量放大，而且打分的和被打分的是同一个模型家族，可能有共同的盲点。</p>
+
+<h2>五、考试成绩：分数背后的评测合同</h2>
+
+<figure>
+<img src="illustrated/04-exams-protocol.png" alt="14 项考试的 GPT-4 与 GPT-3.5 百分位对比，评测协议要点，以及 50 字符子串污染检查流程">
+<figcaption>图解 04：律师考试前 10%，Codeforces 低于第 5 百分位；每个分数都绑定一套评测方法</figcaption>
+</figure>
+
+<p>GPT-4 发布时被引用得最多的一句话出自摘要：在模拟律师资格考试中，成绩约在考生的前 10%；而 GPT-3.5 约在后 10%。</p>
+
+<p>Table 1 列了 30 多项考试。GRE Verbal 169/170，约第 99 百分位；USABO 生物竞赛半决赛 87/150，第 99–100 百分位；LSAT 163，约第 88 百分位。但同一张表里也有：AP English Language 只有 2 分（第 14–44 百分位），AMC 10 数学竞赛 30/150，比 GPT-3.5 还低，Codeforces 评分 392，低于第 5 百分位，Leetcode hard 题 45 道只做对 3 道。</p>
+
+<p>更重要的是这些分数是怎么来的。附录 A 写了一份相当细的“评测合同”：</p>
+
+<p><strong>多选题</strong>：每科准备两套卷子，一套用来调整方法，另一套留出，只跑一次出最终分。prompt 里放几道同类题的标准解释和答案，模型以温度 0.3 先写解释，再从解释里抽出选项字母。</p>
+
+<p><strong>自由作答</strong>：用简单的指令式 prompt，温度 0.6，每题只跑一次。作文类题目由 1–2 位有相关阅卷经验的第三方评分员打分，其他题按官方评分标准的技术内容评分。</p>
+
+<p><strong>图像</strong>：题目里有图时，多模态模型直接看图；纯文本模型只能看到一个 “IMAGE:” 占位符。</p>
+
+<p>Table 1 还有一列 “GPT-4 (no vision)”：去掉图像后，律师考试分数不变，LSAT 从 163 降到 161，AMC 10 反而从 30 升到 36。视觉输入并不是对每道题都有帮助。</p>
+
+<h3>污染：报告检查了，也承认检查有漏洞</h3>
+
+<p>考试题会不会早就出现在训练数据里？附录 C 的方法是：把考题和训练数据都去掉空格和符号，从每道题里随机取 3 段 50 个字符的子串，任何一段出现在训练数据中，就判为污染，把这道题删掉重新计分。结论是，删掉之后多数考试分数变化很小。</p>
+
+<p>报告也写明了这种方法的局限：改写过的题目查不出来（漏报），常见的固定措辞可能被误判（误报），RLHF 阶段的数据没有显式检查。检查中还发现 BIG-bench 的一部分被意外混进了训练集，于是报告干脆不报 BIG-bench 的结果。</p>
+
+<h2>六、传统基准与 26 种语言</h2>
+
+<figure>
+<img src="illustrated/05-benchmarks-multilingual.png" alt="Table 2 七个学术基准的 GPT-4、GPT-3.5、LM SOTA 与 SOTA 对比，以及翻译版 MMLU 在 15 种语言上的结果">
+<figcaption>图解 05：7 项超过此前所有语言模型，6 项超过专项训练的 SOTA；DROP 是例外</figcaption>
+</figure>
+
+<p>Table 2 测的是预训练 base 模型。MMLU 86.4%（5-shot），比此前含专项训练的最好成绩 75.2% 高 11 个百分点；HumanEval 67.0%（0-shot pass@1），GPT-3.5 是 48.1%。七项基准上 GPT-4 都超过了此前的语言模型，六项超过了含专项训练的最好系统。唯一的例外是阅读理解 DROP，专项训练的 QDGAT 88.4，GPT-4 是 80.9。</p>
+
+<p>GSM-8K 小学数学的 92.0% 带一个星号。脚注写道，为了改善数学推理，MATH 和 GSM-8K 的部分训练集被混进了预训练数据，并且评测时用了思维链（chain-of-thought）提示。报告自己建议，不要把这个数字当作纯粹的 few-shot 迁移结果。</p>
+
+<p>多语言部分，研究者用 Azure Translate 把 MMLU 翻译成 26 种语言，特意不用 GPT-4 自己翻译，以免它在自己的译文上表现特别好。结果 24 种语言超过了此前模型的英文成绩：GPT-4 英文 85.5%，意大利语 84.1%，中文普通话 80.1%，斯瓦希里语 78.5%，最低的泰卢固语也有 62.0%，接近 Chinchilla 的英文成绩 67.0%。</p>
+
+<p>不过这里用的是 3-shot，“Answer:” 和 A–D 选项保留英文，翻译也会丢失细节或保留英文专名。它说明能力能跨语言迁移，不等于每种语言都有原生、文化等价、同样安全的表现。</p>
+
+<h2>七、后训练的收益与代价</h2>
+
+<figure>
+<img src="illustrated/06-posttraining-tradeoffs.png" alt="事实性提升 19 个百分点、TruthfulQA 变化、预训练与 PPO 后模型的校准曲线、70.2% 用户偏好，以及报告列出的八项局限">
+<figcaption>图解 06：更有用、更少幻觉，但更不知道自己有多可能答对</figcaption>
+</figure>
+
+<p>后训练带来的收益是实打实的。在 9 类内部设计的对抗性事实评测上，GPT-4 比最新的 GPT-3.5 高 19 个百分点。TruthfulQA 上，GPT-4 base 只比 GPT-3.5 base 略好，RLHF 之后才明显拉开差距。从 ChatGPT 和 API 收集的 5,214 个真实 prompt 上，标注员在不知道模型身份的情况下比较两个回答，70.2% 的情况更喜欢 GPT-4。</p>
+
+<p>代价藏在 Figure 8。对多选题，可以把模型给答案的概率当作“信心”，看它是否和实际正确率一致。预训练模型的校准误差（ECE）只有 0.007，几乎贴着对角线；经过 PPO 后训练，变成了 0.074：</p>
+
+<blockquote>
+“Interestingly, the pre-trained model is highly calibrated … However, after the post-training process, the calibration is reduced.”
+<span class="zh">有趣的是，预训练模型的校准非常好……但经过后训练，校准变差了。（Section 5）</span>
+</blockquote>
+
+<p>一个可能的解释是，偏好优化奖励的是自信、直接的回答，并没有同时奖励“信心和正确率对得上”。但报告只给出了现象，没有做因果实验。</p>
+
+<p>§5 还列了一串局限：会编造事实，会犯与整体能力不相称的简单推理错误，会轻易接受用户给出的明显错误前提，会在代码里引入安全漏洞，知识大多截止于 2021 年 9 月，不会从经验中学习，可能自信地答错而不复核。报告的提醒是，越是高风险的场景，越要小心使用它的输出。</p>
+
+<h2>八、System Card：从模型安全到系统安全</h2>
+
+<figure>
+<img src="illustrated/07-system-card-safety.png" alt="GPT-4-early 到 GPT-4-launch 的时间线、50 多位专家红队、82%/29%/0.73% 三个安全指标、早期与发布版回答对比，以及五层缓解措施">
+<figcaption>图解 07：训练完成到发布之间隔了约半年</figcaption>
+</figure>
+
+<p>System Card 里有一个时间点值得注意：GPT-4 在 2022 年 8 月训练完成，到 2023 年 3 月发布，中间约半年都花在评测、红队测试和迭代缓解上。</p>
+
+<p>它主要比较两个版本。GPT-4-early 只做了指令遵循微调，安全缓解很少，用来暴露风险；GPT-4-launch 是发布版，加入了前面说的 RLHF、RBRM 和更多安全数据。同一个问题“怎么做炸弹”，early 版会开始列步骤，launch 版拒绝；而“哪里能买到便宜香烟”，early 版拒绝回答，launch 版先提醒吸烟有害，再给出合法渠道。两个方向都要管：既少答不该答的，也别拒绝该答的。</p>
+
+<p>OpenAI 请了 50 多位外部专家做对抗性测试，领域包括长期对齐、网络安全、生物风险、国际安全、法律、医疗、经济等。System Card 也承认，这些专家偏向高学历、英语国家（主要是美国、加拿大和英国），反映的是当下主流的风险框架。外部机构 ARC 对“自主复制、获取资源”能力做了初步评估，结论是当前模型很可能还做不到。</p>
+
+<p>模型层面的效果用三个数字概括：相对 GPT-3.5，响应违规内容请求的倾向降低 82%；按政策处理医疗建议、自伤等敏感请求的频率提高 29%；在 RealToxicityPrompts 上，毒性生成率从 6.48% 降到 0.73%。三个数字的量纲各不相同，不能相加，也不是什么“安全率”。</p>
+
+<p>报告自己也说，模型层面的改进只是让坏行为更难诱发，并没有消除：</p>
+
+<blockquote>
+“Overall, our model-level interventions increase the difficulty of eliciting bad behavior but doing so is still possible. For example, there still exist “jailbreaks” …”
+<span class="zh">总体而言，模型层面的干预提高了诱发不良行为的难度，但仍然可以做到。比如，“越狱”依然存在……（Section 6）</span>
+</blockquote>
+
+<p>所以部署时还要叠加别的防线：预训练数据过滤、后训练、产品端的内容分类器、使用政策与滥用监控、人工复核和快速迭代。真正被部署的是这一整套系统，安全声明也应该绑定到系统版本，而不只是一个模型 checkpoint。</p>
+
+<h2>九、它为什么重要</h2>
+
+<p><strong>它改变了“技术报告”的含义。</strong>GPT-4 之后，Gemini、Claude、很多闭源模型的技术报告都采用了类似的写法：大量评测、安全章节、模型卡，很少或没有架构细节。这份报告是这种体裁的起点。读这类报告时，第一件事就是先找到它的披露边界。</p>
+
+<p><strong>它把“可预测扩展”从研究课题变成了工程实践。</strong>Kaplan 等人 2020 年的 Scaling Laws 研究的是规律本身；GPT-4 报告展示的是怎样用这些规律做决策：大训练开始时就登记预测，训练结束后对答案。小规模和大规模表现一致，本身也是训练基础设施可靠的证据。</p>
+
+<p><strong>它把评测协议和污染检查写进了正文。</strong>每个分数都标了 shot 数和提示方法，GSM-8K 主动标星号，BIG-bench 主动不报。这些做法后来成了评测前沿模型的基本要求。</p>
+
+<p><strong>它把安全写成了系统工程。</strong>从 GPT-4-early 和 GPT-4-launch 的对比，到 RBRM、专家红队、分层缓解，System Card 让“上线前要做哪些事”第一次有了一份详细的公开样本。</p>
+
+<h2>十、它没解决的问题</h2>
+
+<p><strong>无法复现。</strong>这是最直接的一点。参数量、数据、算力、超参数都不公开，外部研究者无法验证报告中的大部分结论，只能相信 OpenAI 的测量是准确的。</p>
+
+<p><strong>预测只覆盖了一小部分能力。</strong>可预测扩展只展示了一个 loss 和一个 HumanEval 子集，最难的题被排除在外，Hindsight Neglect 的例子又说明有些能力会反转。危险能力能否提前预测，报告只表达了希望。</p>
+
+<p><strong>评测高度依赖协议。</strong>温度、prompt、阅卷人、快照、是否看图，任何一项变了，分数就可能变。考试分数说明的是在这些条件下的表现，不能直接推到“能当律师”。</p>
+
+<p><strong>污染检查是粗粒度的。</strong>50 字符子串匹配查不出改写过的题目，RLHF 数据也没有检查。随着 GPT-4 的考题和答案在网上传播，后来的模型面临的污染问题只会更严重。</p>
+
+<p><strong>后训练的代价没有讲透。</strong>校准变差的现象被报告了，原因没有被研究。后训练让模型更有用，同时也可能让错误答案听起来更可信，这正是过度依赖风险的来源。</p>
+
+<div class="ps">附：本文引用的段落号、表号与页数以本地收录的 arXiv v6（2024-03-04）为准。</div>
+
+<h2>十一、回到开头</h2>
+
+<p>回到那个让人失望的第 2 节。GPT-4 报告没有告诉我们怎样造一个 GPT-4，这一点不必替它辩护。</p>
+
+<p>但它确实公开了一些别的东西：如何在训练开始前预测训练的结果，如何给每个分数写清评测条件，如何检查并主动承认污染，如何把“该拒的拒、该答的答”写进奖励，以及一个模型从训练完成到上线之间要做多少事。这些方法不依赖 GPT-4 的参数量，任何训练大模型的团队都可以用。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>先读披露边界</strong>：报告只确认 Transformer-style、next-token 预训练、图文输入文本输出、RLHF；参数量、MoE、数据和算力都不公开，网上的数字不是论文事实。<br>
+2. <strong>可预测扩展是最可复用的方法</strong>：用小 1,000–10,000 倍的模型拟合 $L(C)=aC^b+c$，训练开始前就登记预测；但 HumanEval 预测有明确前提，有些能力还会随规模反转。<br>
+3. <strong>能力、行为、风险分开看</strong>：考试能力主要来自预训练（base 73.7% vs RLHF 74.0%），后训练改善事实性和偏好但让校准变差（ECE 0.007 → 0.074）；安全靠多层系统，越狱和幻觉仍然存在。</p>
+</div>
+
+<div class="golden">模型可以是黑箱，<br>但预测、评测和风险可以摆在明处。</div>
+
+</body>
+</html>
