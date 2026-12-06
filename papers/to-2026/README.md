@@ -60,7 +60,7 @@
 - `53_Training_Verifiers_2021_原理.md`: `Training Verifiers` - GSM8K / outcome verifier / best-of-N / test-time compute
 - `54_WebGPT_2021_原理.md`: `WebGPT` - 文本浏览器 / 引用证据 / 人类反馈 / reward-model best-of-N
 - `55_STaR_2022_原理.md`: `STaR` - 自生成 rationale / outcome filtering / rationalization / 迭代自训练
-- `56_GPT4_2023_原理.md`: `GPT-4 Technical Report` - 多模态输入 / 可预测扩展 / 评测协议 / RLHF 与 RBRM / 系统安全 / 披露边界
+- `56_GPT4_2023/56_GPT4_2023_原理.md`: `GPT-4 Technical Report` - 多模态输入 / 可预测扩展 / 评测协议 / RLHF 与 RBRM / 系统安全 / 披露边界
 - `57_DeepSeekMath_2024_原理.md`: `DeepSeekMath` - 数学网页迭代筛选 / 代码底座 / Continued Pretraining / CoT-PoT-Tool SFT / GRPO
 - `58_Scaling_Test_Time_Compute_2024_原理.md`: `Scaling LLM Test-Time Compute Optimally` - 难度条件路由 / PRM 搜索 / Best-of-N / 串行修订 / 预训练与推理 FLOPs 交换
 - `59_Llama3_2024_原理.md`: `The Llama 3 Herd of Models` - 15.6T Token 数据治理 / 405B 稠密扩展 / 四维并行 / 六轮后训练 / 长上下文与系统安全

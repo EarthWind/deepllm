@@ -522,7 +522,7 @@
 | 53 | [Training Verifiers (2021)](https://arxiv.org/abs/2110.14168) — `Training Verifiers to Solve Math Word Problems` · [中文详解](53_Training_Verifiers_2021_原理.md) | 把生成候选与验证答案分开，预示 verifier 和 test-time sampling 的推理路线。 | GSM8K、solution verifier、采样后排序。 |
 | 54 | [WebGPT (2021)](https://arxiv.org/abs/2112.09332) — `Browser-assisted Question-answering with Human Feedback` · [中文详解](54_WebGPT_2021_原理.md) | 把浏览、引用和人类偏好结合，是联网问答 Agent 与可追溯回答的重要前身。 | 行为克隆、浏览环境、引用支持、reward model。 |
 | 55 | [STaR (2022)](https://arxiv.org/abs/2203.14465) — `Self-Taught Reasoner: Bootstrapping Reasoning With Reasoning` · [中文详解](55_STaR_2022_原理.md) | 用模型生成并筛选 rationale，再反复微调，开创推理轨迹自举路线。 | rationale filtering、rationalization、迭代自训练。 |
-| 56 | [GPT-4 Technical Report (2023)](https://arxiv.org/abs/2303.08774) · [中文详解](56_GPT4_2023_原理.md) | 历史与评测价值很高，但架构、数据和训练细节披露有限，不适合作为可复现方法论文读。 | 多模态能力、可预测扩展、风险评测，以及“没有披露什么”。 |
+| 56 | [GPT-4 Technical Report (2023)](https://arxiv.org/abs/2303.08774) · [中文详解](56_GPT4_2023/56_GPT4_2023_原理.md) | 历史与评测价值很高，但架构、数据和训练细节披露有限，不适合作为可复现方法论文读。 | 多模态能力、可预测扩展、风险评测，以及“没有披露什么”。 |
 | 57 | [DeepSeekMath (2024)](https://arxiv.org/abs/2402.03300) · [中文详解](57_DeepSeekMath_2024_原理.md) | 系统展示数学数据工程，并首次提出后来用于 R1 的 GRPO。 | 数学语料筛选、continued pretraining、GRPO。 |
 | 58 | [Scaling LLM Test-Time Compute Optimally (2024)](https://arxiv.org/abs/2408.03314) · [中文详解](58_Scaling_Test_Time_Compute_2024_原理.md) | 把推理时计算当作可分配预算，说明何时搜索/验证比单纯增大模型更有效。 | 难度自适应预算、PRM 搜索、best-of-N 基线。 |
 | 59 | [Llama 3 (2024)](https://arxiv.org/abs/2407.21783) — `The Llama 3 Herd of Models` · [中文详解](59_Llama3_2024_原理.md) | 是开放前沿模型在预训练、后训练、多语言、工具和安全上的完整经验总结。 | 15T token 级训练、数据过滤、SFT/RLHF/DPO、安全评测。 |

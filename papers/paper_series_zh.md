@@ -18,7 +18,7 @@
 | 系列 | 主题 | 篇数 | ✅ | 📄 | ⬜ |
 |---|---|---:|---:|---:|---:|
 | **一、基础篇** | | | | | |
-| S01 | 语言模型主线 | 12 | 11 | 1 | 0 |
+| S01 | 语言模型主线 | 12 | 12 | 0 | 0 |
 | S02 | 基础架构 | 3 | 0 | 1 | 2 |
 | S03 | Transformer 之外的架构 | 18 | 0 | 1 | 17 |
 | **二、大模型训练篇** | | | | | |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **286** | **11** | **79** | **196** |
+| **合计** | | **286** | **12** | **78** | **196** |
 
 ## 一、基础篇
 
@@ -69,7 +69,7 @@
 | 2019-10-29 | 34 | [BART](to-2026/34_BART_2019/34_BART_2019_原理.md) | 去噪预训练 | ✅ 全套 |
 | 2020-05-28 | 05 | ★ [GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md) | 上下文学习 | ✅ 全套 |
 | 2022-03-04 | 10 | ★ [InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md) | SFT + RM + PPO | ✅ 全套 |
-| 2023-03-15 | 56 | ★ [GPT-4 Technical Report](to-2026/56_GPT4_2023_原理.md) | 闭源前沿标杆 | 📄 仅导读 |
+| 2023-03-15 | 56 | ★ [GPT-4 Technical Report](to-2026/56_GPT4_2023/56_GPT4_2023_原理.md) | 闭源前沿标杆 | ✅ 全套 |
 
 相关：[RLHF](https://arxiv.org/abs/1706.03741)（S12）、[PPO](https://arxiv.org/abs/1707.06347)（S12）、[Learning to Summarize from Human Feedback](to-2026/51_Learning_to_Summarize_from_Human_Feedback_2020_原理.md)（S12）、[Codex / HumanEval](to-2026/52_Codex_HumanEval_2021_原理.md)（S15）
 
@@ -88,8 +88,9 @@
 | 32 | [ELMo](to-2026/32_ELMo_2018/32_ELMo_2018_原理.md) | [故事版](to-2026/32_ELMo_2018/ELMo_2018_storytelling.html) | [图解](to-2026/32_ELMo_2018/illustrated/elmo-illustrated.md) |
 | 33 | [RoBERTa](to-2026/33_RoBERTa_2019/33_RoBERTa_2019_原理.md) | [故事版](to-2026/33_RoBERTa_2019/RoBERTa_2019_storytelling.html) | [图解](to-2026/33_RoBERTa_2019/illustrated/roberta-illustrated.md) |
 | 34 | [BART](to-2026/34_BART_2019/34_BART_2019_原理.md) | [故事版](to-2026/34_BART_2019/BART_2019_storytelling.html) | [图解](to-2026/34_BART_2019/illustrated/bart-illustrated.md) |
+| 56 | [GPT-4 Technical Report](to-2026/56_GPT4_2023/56_GPT4_2023_原理.md) | [故事版](to-2026/56_GPT4_2023/GPT4_2023_storytelling.html) | [图解](to-2026/56_GPT4_2023/illustrated/gpt4-illustrated.md) |
 
-GPT 这条线只剩 GPT-4 没有做成全套；该技术报告对架构、数据和训练细节披露有限。
+S01 已全部做成全套。GPT-4 技术报告对架构、数据和训练细节披露有限，图解与故事版只讲报告公开的证据。
 
 ### S02 基础架构
 
@@ -361,7 +362,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2025-08-08 | 255 | [gpt-oss](https://arxiv.org/abs/2508.10925) | OpenAI 的开放权重推理模型 | ⬜ 未开始 |
 | 2025-12-19 | 281 | [GPT-5 System Card](https://arxiv.org/abs/2601.03267) | 快速模型与深度推理的路由（系统卡） | ⬜ 未开始 |
 
-相关：[GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md)（S01）、[InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md)（S01）、[GPT-4 Technical Report](to-2026/56_GPT4_2023_原理.md)（S01）
+相关：[GPT-3](to-2026/05_GPT3_2020/05_GPT3_2020_原理.md)（S01）、[InstructGPT](to-2026/10_InstructGPT_2022/10_InstructGPT_2022_原理.md)（S01）、[GPT-4 Technical Report](to-2026/56_GPT4_2023/56_GPT4_2023_原理.md)（S01）
 
 **其他**
 
@@ -591,7 +592,7 @@ KV cache、注意力核与更长的窗口。
 | 2026-03-04 | 183 | [Phi-4-reasoning-vision-15B](https://arxiv.org/abs/2603.03975) | 紧凑型多模态推理 | ⬜ 未开始 |
 | 2026-06-09 | 190 | [ARM](https://arxiv.org/abs/2606.11188) | 离散表示统一理解、生成与编辑 | ⬜ 未开始 |
 
-相关：[GPT-4 Technical Report](to-2026/56_GPT4_2023_原理.md)（S01）、[Gemini](to-2026/28_Gemini_2023_原理.md)（S07）、[Gemma 3](to-2026/87_Gemma_3_2025_原理.md)（S07）、[Kimi K2.5](https://arxiv.org/abs/2602.02276)（S07）
+相关：[GPT-4 Technical Report](to-2026/56_GPT4_2023/56_GPT4_2023_原理.md)（S01）、[Gemini](to-2026/28_Gemini_2023_原理.md)（S07）、[Gemma 3](to-2026/87_Gemma_3_2025_原理.md)（S07）、[Kimi K2.5](https://arxiv.org/abs/2602.02276)（S07）
 
 ### S19 图像与 3D 生成
 
@@ -712,7 +713,7 @@ KV cache、注意力核与更长的窗口。
 - **2020**：Scaling Laws（S04） -> Pre-LN 分析（S02） -> GLU Variants（S02） -> RAG（S14） -> **GPT-3**（S01） -> Linear Transformers（S03） -> GShard（S06） -> Learning to Summarize from Human Feedback（S12） -> MMLU（S16）
 - **2021**：Switch Transformer（S06） -> RoFormer / RoPE（S02） -> LoRA（S11） -> Codex / HumanEval（S15） -> FLAN（S12） -> Training Verifiers（S13） -> S4（S03）
 - **2022**：Chain-of-Thought（S13） -> **InstructGPT**（S01） -> Self-Consistency（S13） -> Chinchilla（S04） -> PaLM（S07） -> FlashAttention（S08） -> Emergent Abilities（S04） -> Orca（S09） -> Induction Heads（S17） -> ReAct（S15） -> Reward Model Overoptimization（S12） -> GPTQ（S10） -> Speculative Decoding（S09） -> Constitutional AI（S12）
-- **2023**：Toolformer（S15） -> LLaMA（S07） -> GPT-4 Technical Report（S01） -> LLaVA（S18） -> Mirage（S04） -> GQA（S08） -> QLoRA（S11） -> DPO（S12） -> Let's Verify Step by Step（S13） -> Llama 2（S07） -> YaRN（S08） -> vLLM / PagedAttention（S09） -> Mistral 7B（S07） -> SWE-bench（S15） -> Mamba（S03）
+- **2023**：Toolformer（S15） -> LLaMA（S07） -> **GPT-4 Technical Report**（S01） -> LLaVA（S18） -> Mirage（S04） -> GQA（S08） -> QLoRA（S11） -> DPO（S12） -> Let's Verify Step by Step（S13） -> Llama 2（S07） -> YaRN（S08） -> vLLM / PagedAttention（S09） -> Mistral 7B（S07） -> SWE-bench（S15） -> Mamba（S03）
 - **2024**：Mixtral（S06） -> DeepSeekMoE（S06） -> DeepSeekMath（S13） -> DeepSeek-V2（S07） -> Mamba-2（S03） -> FineWeb（S04） -> The Llama 3 Herd of Models（S07） -> Scaling LLM Test-Time Compute Optimally（S13） -> Tülu 3（S12） -> Gated DeltaNet（S03） -> DeepSeek-V3（S07）
 - **2025**：DeepSeek-R1（S13） -> s1（S13） -> NSA（S08） -> Moonlight / Muon（S05） -> DAPO（S13） -> Limits of RLVR（S13） -> Qwen3（S07） -> Kimi K2（S07） -> Kimi Linear（S03）
 - **2026**：MiMo-V2-Flash（S07） -> Kimi K2.5（S07） -> Qwen3-Coder-Next（S15） -> Nemotron 3 Super（S03） -> DeepSeek-V4（S07） -> RACES（S13） -> Qwen3.8-Next 架构设计（S03） -> DeepSeek-V4.1-Flash（S08） -> MiMo-V2.6（S13） -> K2-Horizon（S07）
