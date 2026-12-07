@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSeek LLM — 深度解读：训练之前，先把规律重新量一遍</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>训练之前，先把规律重新量一遍</h1>
+<div class="meta">
+《DeepSeek LLM: Scaling Open-Source Language Models with Longtermism》深度解读 · 故事版<br>
+DeepSeek-AI · 2024-01-05 上 arXiv（7B / 67B 权重于 2023 年 11 月先行开放）<br>
+论文：<a href="https://arxiv.org/abs/2401.02954">arXiv:2401.02954</a> · 本地：<a href="DeepSeek_LLM_Scaling_Open-Source_Language_Models_with_Longtermism_arXiv_v1.pdf">PDF</a>（arXiv v1）· 官方仓库：<a href="https://github.com/deepseek-ai/DeepSeek-LLM">github.com/deepseek-ai/DeepSeek-LLM</a><br>
+配套：<a href="239_DeepSeek_LLM_2024_原理.md">DeepSeek LLM 原理导读</a> · <a href="illustrated/deepseek-llm-illustrated.md">方法图解（8 张）</a> · <a href="../code/deepseek_llm_scaling_minimal.py">零依赖代码（缩放律公式与 IsoFLOP 拟合）</a> · 前置：<a href="../15_LLaMA_2023_原理.md">LLaMA 导读</a> · <a href="../12_Chinchilla_2022_原理.md">Chinchilla 导读</a> · 下一步：<a href="../49_DeepSeek_V2_2024_原理.md">DeepSeek-V2 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：四个问题与四个答案——超参数缩放律、M 表示模型规模、最优分配指数 0.5243、数据质量改变分配">
+<figcaption>图解 00：模型照搬 LLaMA，贡献在第 3 节的四个问题</figcaption>
+</figure>
+
+<h2>一、一份“没什么新架构”的技术报告</h2>
+
+<p>2023 年 11 月底，一家此前在大模型圈名气不大的公司开放了两个模型：DeepSeek LLM 7B 和 67B。一个多月后，2024 年 1 月 5 日，配套的论文挂上了 arXiv。</p>
+
+<p>如果只翻到第 2.2 节看架构，很容易失望。Pre-Norm、RMSNorm、SwiGLU、RoPE，67B 加了 GQA，全是 LLaMA 用过的东西。论文自己也说得很直接：</p>
+
+<blockquote>
+“The micro design of DeepSeek LLM largely follows the design of LLaMA.”
+<span class="zh">DeepSeek LLM 的微观设计基本沿用 LLaMA。（Section 2.2）</span>
+</blockquote>
+
+<p>那它凭什么值得读？答案在副标题里的一个词：<strong>Longtermism</strong>，长期主义。</p>
+
+<p>当时的开源社区有一个默认的打法：跟着 LLaMA，训练 7B、13B、34B、70B 这几个固定尺寸，把数据和对齐做好就行。至于“同样的算力，模型该多大、数据该多少、学习率该设多少”，大家直接沿用 OpenAI 和 DeepMind 的结论。</p>
+
+<p>DeepSeek 的团队在动手训练之前停了下来，问了一个问题：<strong>前人的结论，真的靠得住吗？</strong></p>
+
+<h2>二、两份互相矛盾的“标准答案”</h2>
+
+<p>2020 年，OpenAI 的 Kaplan 等人发表了 Scaling Laws。结论之一是：算力增加时，大部分应该花在把模型做大上。按他们拟合的指数，算力翻 10 倍，模型应该放大约 5.4 倍，数据只需要多约 1.9 倍。GPT-3 就是这个思路的产物：1750 亿参数，只训练了 3000 亿 token。</p>
+
+<p>2022 年，DeepMind 的 Chinchilla 论文给出了不同的答案：模型和数据应该大致同比例增长，大约每个参数配 20 个 token。按这个标准，GPT-3 严重“欠训练”了。Chinchilla 用 700 亿参数、1.4 万亿 token，打败了 2800 亿参数的 Gopher。</p>
+
+<p>两份工作都很严谨，结论却差了一大截：模型规模指数一个是 0.73，一个是 0.49。后来的开源社区大多相信 Chinchilla，但没有人说清楚，OpenAI 当年到底错在哪里。</p>
+
+<p>DeepSeek 的论文给出了三个怀疑：</p>
+
+<p><strong>第一，超参数。</strong>缩放律实验要在不同算力下训练很多模型。每个模型的学习率和 batch size 调到最优了吗？如果没有，拟合出来的“最优分配”里就混进了调参误差。前人的论文对这一点交代得都不够。</p>
+
+<p><strong>第二，模型规模的度量。</strong>大家都用参数量 $N$，算力用 $C\approx 6ND$ 估算。但这个公式漏掉了一些东西，在小模型上偏差可能很大。</p>
+
+<p><strong>第三，数据。</strong>这一条是后来意外发现的，放到最后讲。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：数据、缩放律、预训练、对齐、评测五列，缩放律一列输出超参数与 loss 预测给预训练">
+<figcaption>图解 01：缩放律研究夹在数据和预训练之间，决定了怎样训练</figcaption>
+</figure>
+
+<h2>三、第一步：先把学习率和 batch size 的规律找出来</h2>
+
+<p>如果要比较不同算力下的“最优模型”，前提是每个模型都训练得足够好。所以 DeepSeek 做的第一件事，是研究超参数本身怎样随算力变化。</p>
+
+<p>他们先在 1e17 FLOPs 的小预算上做网格搜索：固定一个模型，扫一遍 batch size 和学习率。结果有点出人意料：在相当宽的范围内，最终的 loss 都差不多。最优超参数不是一个尖锐的点，而是一片平坦的区域。</p>
+
+<p>既然是一片区域，就需要一个定义。论文的做法是：<strong>误差不超过最小值 0.25% 的配置，都算“近似最优”</strong>。然后在 1e17 到 2e19 的算力范围内训练大量模型，对这些近似最优点拟合幂律：</p>
+
+$$\eta_{opt}=0.3118\cdot C^{-0.1250},\qquad B_{opt}=0.2920\cdot C^{0.3271}$$
+
+<p>算力越大，batch 越大，学习率越小。方向和经验一致，但现在有了具体的数字。他们又在 1e20 FLOPs 上做了一次网格搜索验证，公式给出的点正好落在最优区域中间。</p>
+
+<figure>
+<img src="illustrated/03-hyperparameter-scaling.png" alt="超参数缩放律：batch 随算力上升、学习率随算力下降的对数图，7B 与 67B 的实际取值落在外推线附近">
+<figcaption>图解 03：两条幂律，以及 7B / 67B 的实际取值</figcaption>
+</figure>
+
+<p>这组公式有多准？可以自己检验。把 7B 的配置代进去：每 token 约 $4.2\times10^{10}$ FLOPs，训练 2T token，总算力约 $8.5\times10^{22}$。公式给出的学习率是 $4.25\times10^{-4}$，论文表 2 写的是 $4.2\times10^{-4}$；batch size 约 2252 条 4096 长的序列，实际用的是 2304。67B 也类似，学习率 3.12e-4 对 3.2e-4。</p>
+
+<p>也就是说，表 2 里那几个看起来平平无奇的数字，是从一组小实验外推出来的，并不是拍脑袋定的。</p>
+
+<div class="ps">这里的“自己检验”是按论文公式代入计算的，不是论文原文。配套代码 <code>deepseek_llm_scaling_minimal.py</code> 会打印完整的对照。</div>
+
+<h2>四、第二步：模型有多大，不能只数参数</h2>
+
+<p>这是整篇论文最容易被跳过、却最见功力的一节。</p>
+
+<p>$C\approx 6ND$ 的来历是这样的：每个参数、每个 token，前向算 2 次浮点运算，反向算 4 次。对标准 Transformer，每层的参数是注意力投影 $4d^2$ 加 FFN $8d^2$，共 $12d^2$，乘以 6 就是 $72d^2$。</p>
+
+<p>问题出在注意力上。$QK^\top$ 和 $AV$ 这两次矩阵乘法没有参数，不出现在 $N$ 里；但每个 token 都要和序列里的所有位置做点积，计算量和序列长度 $l_{seq}$ 成正比。当模型很宽时，这部分可以忽略；当模型很窄、序列又很长时，它就占了不小的比例。</p>
+
+<p>另一个问题出在词表上。Chinchilla 用全部参数，包括词表矩阵。词表矩阵很大（10 万词 × 宽度），但它对模型“有多聪明”的贡献有限。</p>
+
+<p>DeepSeek 的办法是换一个量：<strong>非嵌入 FLOPs/token</strong>，记作 $M$。</p>
+
+$$M = 72\,n_{layer}\,d_{model}^2 + 12\,n_{layer}\,d_{model}\,l_{seq}$$
+
+<p>加上注意力，去掉词表。这样算力就能精确地写成 $C=MD$，不需要那个近似的 6。</p>
+
+<figure>
+<img src="illustrated/04-model-scale-m.png" alt="三种模型规模表示的公式，以及表 3：小模型上 6N1/M 为 0.43、6N2/M 为 1.32，大模型上两者都接近 0.93">
+<figcaption>图解 04：模型越小，6N 和 M 差得越远</figcaption>
+</figure>
+
+<p>差别有多大？论文的表 3 给了答案。一个 8 层、512 宽的小模型：用 Kaplan 的口径，计算量被低估到 M 的 43%；用 Chinchilla 的口径，被高估到 132%。到了 80 层、8192 宽，两种口径都在 92%–94% 左右，差别就不大了。</p>
+
+<p>为什么这件事这么要紧？因为缩放律的用法是<strong>用小模型拟合，往大模型外推</strong>。如果曲线最左边的那些点横坐标就量错了 50%，拟合出来的斜率必然有偏差，外推几个数量级之后，偏差会被放大。论文附录做了对照：用同一批实验，按三种口径分别拟合，$6N_1$ 高估了大模型的表现，$6N_2$ 低估了，只有 $M$ 预测得最准。</p>
+
+<p>这也可以解释为什么不同团队的结论不一样：大家用的“尺子”就不一样。</p>
+
+<h2>五、第三步：重新求一次最优分配</h2>
+
+<p>有了准确的超参数和准确的尺子，接下来才是正题：给定算力，模型和数据怎么分？</p>
+
+<p>方法沿用 Chinchilla 的 IsoFLOP：选 8 个算力预算，从 1e17 到 3e20；每个预算下设计大约 10 种分配，模型大则数据少，模型小则数据多；每个模型都用公式 (1) 的超参数训练，在一亿 token 的独立验证集上测 loss。</p>
+
+<p>每个预算会画出一条 U 形曲线：模型太小，学不动；模型太大，数据不够。谷底就是这个预算下的最优分配。把 8 个谷底连起来，拟合幂律：</p>
+
+$$M_{opt}=0.1715\cdot C^{0.5243},\qquad D_{opt}=5.8316\cdot C^{0.4757}$$
+
+<figure>
+<img src="illustrated/05-isoflop-allocation.png" alt="IsoFLOP 示意：八条 U 形曲线与谷底连线；右侧为公式 4、图 5 预测示意与 7B/67B 对照">
+<figcaption>图解 05：每个预算找一个谷底，谷底连成幂律（U 形曲线为示意）</figcaption>
+</figure>
+
+<p>两个指数相加正好是 1，两个系数相乘约等于 1，自洽。0.5243 比 Chinchilla 的 0.49 略大一点：新增的算力，稍微多分一些给模型。</p>
+
+<p>更有说服力的是预测。作者用这些小实验的最优 loss 拟合了一条 loss–算力曲线，然后去看 7B 和 67B 落在哪里。两个模型都落在了曲线上。<strong>最大 3e20 FLOPs 的实验，准确预测了算力大约 1000 倍的模型。</strong></p>
+
+<p>顺便可以做一个有意思的计算（论文没有做）：按公式 (4)，67B 的算力对应的最优数据量约 1.5T，实际用了 2T，很接近；7B 的最优数据量只有约 0.47T，实际用了 2T，多了 4 倍。这并不矛盾。小模型主要拿去部署，多喂数据虽然不是“训练算力最优”，却能让同样大小的模型更强、推理更便宜。后来 LLaMA 3 把 8B 模型训练到 15T token，走的是同一个方向。</p>
+
+<h2>六、最意外的发现：数据决定了答案</h2>
+
+<p>DeepSeek 的数据在开发过程中迭代了好几版，质量一版比一版好。作者顺手在不同版本的数据上重做了缩放律实验，结果发现了一件事：</p>
+
+<figure>
+<img src="illustrated/06-data-quality.png" alt="表 4：早期数据 a=0.450、当前数据 0.524、OpenWebText2 0.578，与 Chinchilla 0.49、OpenAI 0.73 对比；右侧为 10 倍算力下模型放大倍数">
+<figcaption>图解 06：同一个方法，换一份数据，指数就变了</figcaption>
+</figure>
+
+<p>早期内部数据，模型指数 0.450；当前内部数据，0.524；OpenWebText2，0.578。三份数据的质量排序是早期 &lt; 当前 &lt; OpenWebText2（OpenWebText2 规模小，处理得更精细）。<strong>数据越好，指数越大，新增的算力越应该给模型。</strong></p>
+
+<blockquote>
+“The higher the data quality, the more the increased compute budget should be allocated to model scaling.”
+<span class="zh">数据质量越高，新增的算力就越应该分配给模型规模。（Section 3）</span>
+</blockquote>
+
+<p>作者的直觉解释是：高质量的数据逻辑清楚、规律性强，模型充分学过之后就没多少新东西可学了，这时候继续加数据，不如把模型做大。噪声多的数据则相反，需要更多 token 才能把信号从噪声里学出来。</p>
+
+<p>回到开头那个问题：OpenAI 的 0.73 和 Chinchilla 的 0.49，到底谁对？这个发现给了一个新的视角：<strong>也许都对，只是数据不一样</strong>。按论文表 4 的标注，OpenAI 用的是 OpenWebText2 这类经过筛选的高质量网页数据（Kaplan 原文写作 WebText2）；Chinchilla 用的是 MassiveText，规模大得多。DeepSeek 用 OpenWebText2 拟合出 0.578，虽然还没到 0.73（实验设置还有别的差异），但方向是一致的。</p>
+
+<p>这个结论只有三个数据点，“质量”也没有严格的量化定义，作者自己也说要继续观察。但它带来的提醒很实用：<strong>缩放律不能跨数据集照搬</strong>。换了数据，就得重新拟合。</p>
+
+<h2>七、训练配方里的一个小设计</h2>
+
+<p>讲完缩放律，再回头看一个容易被忽略的工程选择：学习率调度。</p>
+
+<figure>
+<img src="illustrated/02-multistep-lr.png" alt="表 2 规格与 multi-step 学习率曲线：80% 前保持峰值，之后降到 31.6%，90% 后降到 10%">
+<figcaption>图解 02：效果与 cosine 持平，但第一阶段可以复用</figcaption>
+</figure>
+
+<p>大多数模型用 cosine 调度：学习率从峰值开始，沿余弦曲线一路平滑地降下来。DeepSeek 改成了 multi-step：前 80% 的 token 保持峰值不变，然后降到 31.6%，到 90% 再降到 10%。31.6% 是 $1/\sqrt{10}$，两次下降在对数刻度上等距。</p>
+
+<p>论文在 1.6B 参数的模型上比较过，两种调度最终的 loss 基本一样。那为什么要换？因为 cosine 的每一步都依赖总步数。如果训练到 2T 之后想续到 3T，cosine 的整条曲线都变了，只能从头来。multi-step 的第一阶段是常数，可以直接从 2T 那次训练的第一阶段末尾接着跑。</p>
+
+<p>这个设计和长期主义是一回事：今天训练的模型，明天还能接着用。它在缩放律实验里也帮了大忙，不同算力预算的模型可以共享第一阶段，省下大量算力。后来流行的 WSD（Warmup-Stable-Decay）调度，思路几乎一样。</p>
+
+<h2>八、做出来的模型怎么样</h2>
+
+<p>按缩放律给出的配置，DeepSeek 训练了两个模型，都用 2T 中英双语 token。对比对象是同样用 2T token 训练的 LLaMA-2。</p>
+
+<figure>
+<img src="illustrated/07-alignment-results.png" alt="对齐流程、表 5 Base 对比、MT-Bench 与 held-out 评测">
+<figcaption>图解 07：对齐流程与主要评测结果</figcaption>
+</figure>
+
+<p>Base 模型上，67B 和 LLaMA-2 70B 在英文常识和知识题上基本打平（MMLU 71.3 对 69.0，TriviaQA 78.9 对 79.5），在代码、数学、推理上明显领先（HumanEval 42.7 对 28.7，GSM8K 63.4 对 58.4，BBH 68.7 对 62.9），中文就更不用说了（CMMLU 70.8 对 53.1）。</p>
+
+<p>有个细节值得注意：67B 对 70B 的优势，比 7B 对 7B 的优势更大。论文的解释是小模型容量有限，同时学中英两种语言时“语言冲突”更严重。</p>
+
+<p>对齐用了约 150 万条指令，其中有用数据 120 万（数学占了 46.6%），安全数据 30 万。先 SFT，再 DPO。67B Chat 在 MT-Bench 上 DPO 前 8.35、DPO 后 8.76，超过了 GPT-3.5-turbo 的 8.39；中文的 AlignBench 上仅次于两个版本的 GPT-4。</p>
+
+<h2>九、几条“不刷榜”的经验</h2>
+
+<p>论文最后的讨论部分，有几段话比分数更值得读。</p>
+
+<p><strong>多选题数据。</strong>在对齐阶段加入 2000 万道中文多选题，7B 的 MMLU 从 49.4 涨到 60.9，C-Eval 从 47.0 涨到 71.3。看起来是巨大的提升。但同时，生成式的 TriviaQA 一分没涨，内部的中文问答还略降了。模型只是更会做选择题了，用户在聊天时并不会觉得它更聪明。<strong>DeepSeek 最后决定，预训练和微调都不用多选题数据。</strong></p>
+
+<blockquote>
+“…including it would result in overfitting to benchmarks and would not contribute to achieving true intelligence in the model.”
+<span class="zh">加入多选题数据会导致对基准的过拟合，对模型真正的智能没有帮助。（Section 5.5）</span>
+</blockquote>
+
+<p><strong>新题检验。</strong>为了避免数据污染，作者找了训练截止后才出现的题：2023 年 7 月到 11 月的 LeetCode 周赛、匈牙利高中数学考试、谷歌刚发布的 IFEval。结果发现，有些小模型在常规基准上和 67B 不相上下，比如 ChatGLM3 6B 的 MBPP 是 52.4、GSM8K 是 72.3；换到新题上，差距就拉开了，LeetCode 只有 2.4，67B 是 17.5。</p>
+
+<p><strong>重复问题。</strong>数学 SFT 数据越多，小模型越容易陷入无限重复。7B 的解决办法是两阶段 SFT：第二阶段去掉数学和代码，只用对话数据，重复率从 2.0% 降到 1.4%，代码和数学分数几乎不掉。</p>
+
+<p><strong>System prompt。</strong>给 67B 加上 system prompt，MT-Bench 从 8.35 升到 8.58；给 7B 加上，反而从 7.15 降到 7.11。大模型能理解提示的意图，小模型理解不了，反而被干扰。</p>
+
+<p>论文的结论里有一句话：“We avoid benchmark decoration and dark secrets in all training stages.”（我们在所有训练阶段都避免了对基准的粉饰和不可告人的技巧。）这几段讨论就是这句话的注脚。</p>
+
+<div class="ps">附：本文引用的表号、公式号以本地收录的 arXiv v1（2024-01-05）为准。“按公式自己算”的数字不是论文原文结论。</div>
+
+<h2>十、它的历史位置</h2>
+
+<p>回头看，这篇论文的结论部分像一份路线图：</p>
+
+<p>“我们很快会发布代码和 MoE 的技术报告”：两周后有了 DeepSeekMoE，三周后有了 DeepSeek-Coder。</p>
+
+<p>“我们的初步实验表明，强化学习能提升模型的复杂推理能力”：一个月后，DeepSeekMath 提出了 GRPO；一年后，DeepSeek-R1 用它训练出了推理模型。</p>
+
+<p>而 67B 本身成了 DeepSeek-V2 的对照基线：V2 宣称训练成本降低 42.5%、KV cache 减少 93.3%，比较的就是这个稠密模型。</p>
+
+<p>方法论上的遗产比模型更持久。用 FLOPs/token 而不是参数量来度量模型，在 MoE 时代变得尤其重要：一个 MoE 模型可能有 6710 亿总参数，每个 token 只激活 370 亿，“参数量”这个词本身已经不能说明它有多大的计算量了。</p>
+
+<h2>十一、它没解决的问题</h2>
+
+<p><strong>数据是黑箱。</strong>论文说了去重、过滤、重混三步，但过滤规则、最终配比都没公开。偏偏论文自己的结论是“数据质量决定缩放律”。</p>
+
+<p><strong>超参数只考虑了算力。</strong>同样的算力、不同的模型/数据分配，最优超参数是否一样？论文观察到“略有不同”，但没有展开。</p>
+
+<p><strong>数据质量的结论只有三个点。</strong>而且“质量”是内部评估，没有可复现的定义。</p>
+
+<p><strong>架构选择缺少对照。</strong>67B 加深到 95 层而不是加宽 FFN，论文说“效果更好”，没有给实验。</p>
+
+<p><strong>评测框架是内部的。</strong>基准分数与其他论文的数字不完全可比。</p>
+
+<h2>十二、回到开头</h2>
+
+<p>回到那个没有新架构的第 2.2 节。DeepSeek LLM 确实没有发明新的网络结构。</p>
+
+<p>它做的是另一件事：在花大价钱训练之前，先用小实验把规律重新量一遍。学习率和 batch size 怎么定，模型规模用什么尺子量，算力怎么在模型和数据之间分，换了数据还成不成立。这些问题前人都碰过，但没有人把它们放在一起、在同一套数据上认真做一遍。</p>
+
+<p>这种“先把尺子校准，再往前走”的习惯，后来贯穿了整个 DeepSeek 系列。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>先拟合超参数，再拟合分配</strong>：$\eta_{opt}=0.3118\,C^{-0.125}$、$B_{opt}=0.2920\,C^{0.3271}$ 保证每个实验点都近似最优；按公式代入 7B / 67B，与表 2 的实际取值基本吻合。<br>
+2. <strong>量对模型规模</strong>：用非嵌入 FLOPs/token $M$ 代替参数量，小模型上 $6N$ 的偏差可达 ±50%；在此基础上得到 $M_{opt}\propto C^{0.5243}$，并用 3e20 的实验预测了约 1000 倍算力的模型。<br>
+3. <strong>数据决定分配</strong>：数据质量越高，新增算力越该给模型（0.450 → 0.524 → 0.578），这可能是 Kaplan 与 Chinchilla 结论不同的原因；缩放律不能跨数据集照搬。</p>
+</div>
+
+<div class="golden">扩大规模之前，<br>先确认往哪个方向扩。</div>
+
+</body>
+</html>
