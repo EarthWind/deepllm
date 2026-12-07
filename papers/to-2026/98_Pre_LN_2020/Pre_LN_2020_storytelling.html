@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre-LN 分析 — 深度解读：LayerNorm 挪一步，warm-up 就不用了</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>LayerNorm 挪一步，warm-up 就不用了</h1>
+<div class="meta">
+《On Layer Normalization in the Transformer Architecture》深度解读 · 故事版<br>
+Ruibin Xiong、Yunchang Yang、Di He 等（中科院计算所、北京大学、微软亚洲研究院、南开大学）· 2020-02-12 上 arXiv · ICML 2020<br>
+论文：<a href="https://arxiv.org/abs/2002.04745">arXiv:2002.04745</a> · 本地：<a href="On_Layer_Normalization_in_the_Transformer_Architecture_arXiv_v2.pdf">PDF</a>（arXiv v2，ICML 版）<br>
+配套：<a href="98_Pre_LN_2020_原理.md">Pre-LN 分析原理导读</a> · <a href="illustrated/pre-ln-illustrated.md">方法图解（8 张）</a> · <a href="../code/pre_ln_minimal.py">零依赖代码（初始化时的隐状态与梯度尺度）</a> · 前置：<a href="../00_Transformer_2017/00_Transformer_2017_原理.md">Transformer 导读</a> · <a href="../03_GPT2_2019/03_GPT2_2019_原理.md">GPT-2 导读</a> · 下一步：<a href="../15_LLaMA_2023_原理.md">LLaMA 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：LN 位置、最后一个 LN 的输入尺度、梯度尺度、学习率调度四步因果链">
+<figcaption>图解 00：从 LN 的位置一路推到学习率调度</figcaption>
+</figure>
+
+<h2>一、一个人人都在用、却没人说清楚的技巧</h2>
+
+<p>2017 年的 Transformer 论文里有一个不起眼的公式：学习率先在前 4000 步线性上升，再按步数的平方根倒数下降。前一半叫 <strong>warm-up</strong>，热身。</p>
+
+<p>之后几年，几乎每个训练 Transformer 的人都照抄了这一步。BERT 热身 1 万步，GPT 系列也热身。没人敢省，因为省了就会出事：训练发散，或者效果差一大截。</p>
+
+<p>可它到底在防什么？当时流行的说法有好几种，最有影响力的一种来自 2019 年的 RAdam 论文：Adam 在训练刚开始时，二阶矩的估计样本太少、方差太大，自适应学习率不可靠，所以要先用小学习率熬过这段时间。</p>
+
+<p>2020 年 2 月，微软亚洲研究院和北大等单位的一组作者给出了另一个答案。他们的论文标题很平淡，《On Layer Normalization in the Transformer Architecture》，但结论很干脆：<strong>问题不在优化器，而在 LayerNorm 放的位置。</strong></p>
+
+<h2>二、先确认问题是真的</h2>
+
+<p>作者先在 IWSLT14 德译英上做了一组对照实验：6 层编码器 + 6 层解码器的原始 Transformer，分别用 Adam 和 SGD 训练，有无 warm-up、不同的最大学习率、不同的热身步数，组合起来跑。</p>
+
+<figure>
+<img src="illustrated/02-warmup-experiment.png" alt="warm-up 实验：Adam 无 warm-up BLEU 8.45，有 4000 步 warm-up 约 34，500 步时 2.77 和 31.16">
+<figcaption>图解 02：同样的模型，warm-up 的有无和长短决定了成败</figcaption>
+</figure>
+
+<p>结果几乎没有悬念。用 Adam、不做 warm-up，BLEU 最高只有 8.45；做 4000 步 warm-up，能到 34 左右。更麻烦的是热身步数本身也很敏感：最大学习率 1e-3、只热身 500 步，BLEU 只有 2.77。</p>
+
+<p>关键证据在 SGD 那一组。SGD 没有自适应学习率，按 RAdam 的解释，它不该需要 warm-up。但实验里 SGD 不热身，15 个 epoch 后 BLEU 只比 0 高一点点。作者在相关工作一节写道：</p>
+
+<blockquote>
+“This may indicate that Adam is not the prerequisite for the necessity of the warm-up stage.”
+<span class="zh">这或许说明，warm-up 之所以必要，并不以使用 Adam 为前提。（Section 2）</span>
+</blockquote>
+
+<p>既然不是优化器的问题，那就要往模型本身找原因。</p>
+
+<h2>三、两种放 LayerNorm 的方法</h2>
+
+<p>Transformer 的每个子层（自注意力或前馈网络）外面都包着两样东西：残差连接和 LayerNorm。顺序有两种排法。</p>
+
+<figure>
+<img src="illustrated/01-post-vs-pre.png" alt="Post-LN 与 Pre-LN 结构对比：Post-LN 的 LayerNorm 在主干上，Pre-LN 的在残差分支里并有 Final LayerNorm">
+<figcaption>图解 01：LN 挡在主干上，还是放进分支里</figcaption>
+</figure>
+
+<p>原始 Transformer 和 BERT 用的是 <strong>Post-LN</strong>：子层的输出先加回残差，再过 LayerNorm，写成 <code>x = LN(x + F(x))</code>。LayerNorm 挡在信息流的主干上，每一层都要经过两次。</p>
+
+<p>另一种叫 <strong>Pre-LN</strong>：先对输入做 LayerNorm，再送进子层，最后加回残差，写成 <code>x = x + F(LN(x))</code>。主干变成了一条从输入直通输出的恒等路径，LayerNorm 只在分支里。因为最后一层的输出没被归一化过，所以要在 softmax 之前补一个 Final LayerNorm。</p>
+
+<p>需要说清楚的是，Pre-LN 不是这篇论文发明的。Google 的 tensor2tensor 代码库里早就有，Baevski 和 Auli 2018 年的语言模型、OpenAI 2019 年的 Sparse Transformer 和 GPT-2 都用了它。大家知道它“好像更稳”，但为什么更稳，没人给出过解释。这篇论文要补的就是这个解释。</p>
+
+<h2>四、LayerNorm 会把梯度除掉一块</h2>
+
+<p>作者选择分析训练的第一步，也就是<strong>初始化时刻</strong>，因为 warm-up 管的正是最开始那几千步。为了能把期望算出来，他们做了几个简化：单头注意力，所有矩阵都是 $d\times d$，并且把 $W^Q$、$W^K$ 初始化为零，这样注意力变成均匀平均，计算就好处理了。</p>
+
+<figure>
+<img src="illustrated/03-gradient-theory.png" alt="理论链条：引理 1 ReLU 能量减半，引理 2 隐状态尺度，引理 3 LN 的 Jacobian，定理 1 最后一层梯度">
+<figcaption>图解 03：三个引理串成定理 1</figcaption>
+</figure>
+
+<p>整个证明的核心是一个很朴素的事实（引理 3）：LayerNorm 会把输入除以它的标准差。输入放大 10 倍，输出不变，所以输出对输入的导数缩小 10 倍。精确地说，LN 的 Jacobian 的谱范数是 $\sqrt d/\lVert x\rVert_2$。<strong>穿过 LayerNorm 的梯度，会被除以输入的尺度。</strong>作者的原话是：</p>
+
+<blockquote>
+“The main idea is that the layer normalization will normalize the gradients.”
+<span class="zh">核心想法是：LayerNorm 也会把梯度归一化。（Section 3.3）</span>
+</blockquote>
+
+<p>那么，两种结构里，最后一个 LayerNorm 的输入有多大（引理 2）？</p>
+
+<p><strong>Post-LN</strong>：每层末尾的 LN 把向量拉回长度 $\sqrt d$。进入下一层后，前馈网络再加上约 $d/2$ 的能量（ReLU 砍掉了一半），所以最后一个 LN 的输入的平方范数期望恒为 $\tfrac32 d$，和层数无关。</p>
+
+<p><strong>Pre-LN</strong>：主干上没有 LN，每一层都往残差流里“加东西”：注意力分支贡献约 $d$，前馈分支贡献约 $d/2$。层数越多，最后的向量越长，平方范数随层数<strong>线性增长</strong>。</p>
+
+<p>把两件事合起来就是定理 1：Post-LN 最后一层前馈网络的梯度上界是 $O(d\sqrt{\ln d})$，与层数无关；Pre-LN 的则是 $O(d\sqrt{\ln d/L})$，多了一个 $1/\sqrt L$。12 层的 Pre-LN，最后一层的梯度大约只有 Post-LN 的 $1/\sqrt{12}\approx 0.29$。</p>
+
+<p>作者还在附录里分析了其他层：Post-LN 的梯度越靠近输出越大，Pre-LN 各层大致相同。这部分他们自己称为“初步分析”，只给出了上界和趋势。</p>
+
+<h2>五、理论和实测对得上吗</h2>
+
+<p>简化过的理论能不能代表真实的模型？作者回到 IWSLT 上的真实 Transformer，用 10 个随机种子测了初始化时的梯度。</p>
+
+<figure>
+<img src="illustrated/04-gradient-measurement.png" alt="左：原文测量结果，Post-LN 最后一层梯度约 1.6；右：本仓库代码复现，Post-LN 恒定约 3.5，Pre-LN 从 2.13 降到 1.05">
+<figcaption>图解 04：原文实测（左）与本仓库代码复现（右）</figcaption>
+</figure>
+
+<p>结果和理论一致。从 6-6 层到 14-14 层，Post-LN 最后一层 $W^2$ 的梯度范数始终在 1.6 左右，Pre-LN 随层数增加而下降。逐层看，Post-LN 的梯度随层号增大而增大，Pre-LN 各层几乎一样。</p>
+
+<p>还有两个观察很重要。第一，Post-LN 经过 Adam 的 warm-up 之后，各层的梯度都变得很小了。第二，作者试着用一个固定的小学习率 1e-4 从头训练 Post-LN，不做 warm-up，也能训下去，27 个 epoch 验证 loss 到 4.3 左右，只是慢得多。</p>
+
+<p>本仓库的零依赖代码按论文的简化设定手写了前向和反向传播，复现了定理 1 的趋势：Post-LN 最后一层的梯度在 2 到 12 层之间稳定在 3.5 左右，Pre-LN 从 2.13 降到 1.05，乘以 $\sqrt L$ 后基本恒定。但它<strong>没有复现</strong>逐层的趋势：在单位置、随机标签的玩具模型里，残差和前馈网络的 Jacobian 抵消了附录里那个衰减因子。这也说明，逐层的结论确实依赖真实模型和具体的测量方式。</p>
+
+<div class="ps">右图和这段复现数字来自本仓库的 <code>pre_ln_minimal.py</code>，不是论文数据。绝对值和论文不同（模型更小、损失和测量方式也不同），比较的是随层数变化的趋势。</div>
+
+<h2>六、warm-up 到底在防什么</h2>
+
+<figure>
+<img src="illustrated/06-warmup-mechanism.png" alt="左：Post-LN warm-up 4000 步与 Pre-LN 恒定学习率的调度曲线；右：原文的解释链">
+<figcaption>图解 06：更新幅度约等于学习率乘以梯度</figcaption>
+</figure>
+
+<p>到这里，故事可以串起来了。参数每一步的更新幅度，大致是学习率乘以梯度。Post-LN 在初始化时，输出层附近的梯度很大，如果一上来就用大学习率，更新就会过猛，训练变得不稳定。warm-up 的作用，就是在梯度被训练“压下来”之前，先用小步长走一段。</p>
+
+<p>Pre-LN 不存在这个问题：它最后一层的梯度本来就被 Final LayerNorm 除掉了 $\sqrt L$，各层也比较均匀，所以第一步就可以用最大学习率。</p>
+
+<p>要注意的是，论文用的词是“hypothesize”，假设。理论只覆盖了初始化时刻，证据是梯度尺度和上面那两个旁证（小学习率能训、warm-up 后梯度变小）。训练过程中的动态，论文没有刻画。</p>
+
+<h2>七、把 warm-up 去掉试试</h2>
+
+<p>理论说 Pre-LN 不需要 warm-up，那就直接去掉。作者在机器翻译和 BERT 预训练上做了对比：Post-LN 按惯例做 warm-up，Pre-LN 从最大学习率直接开始。</p>
+
+<figure>
+<img src="illustrated/05-results.png" alt="翻译：Pre-LN 第 9 个 epoch 达到 Post-LN 第 15 个 epoch 的水平；BERT：验证 loss 1.69 时约 500k 对 700k 步，提速约 40%">
+<figcaption>图解 05：效果持平，收敛更快</figcaption>
+</figure>
+
+<p><strong>翻译</strong>。IWSLT14 上，去掉 warm-up 的 Pre-LN 最终 BLEU 约 34，验证 loss 约 4，和 Post-LN 持平。但它更快：第 9 个 epoch 的效果就相当于 Post-LN 的第 15 个。WMT14 英译德（Transformer base，两组学习率 7e-4 和 1.5e-3）上也是同样的情况。</p>
+
+<p>作者还专门对照了 RAdam。RAdam 确实能让 Post-LN 不做 warm-up 也训练得很好；但换到 Pre-LN 上，RAdam 和 Adam 几乎没有区别。用论文的话说：</p>
+
+<blockquote>
+“…the change of the position of layer normalization “dominates” the change of the optimizer.”
+<span class="zh">改变 LayerNorm 的位置，其影响“压过”了更换优化器。（Section 4.2）</span>
+</blockquote>
+
+<p><strong>BERT 预训练</strong>。这是更有说服力的一组。Post-LN 按 BERT 原文的配置，热身 1 万步、最大学习率 1e-4；Pre-LN 不热身，学习率从 3e-4 开始线性衰减。作者也试过给 Post-LN 用 3e-4，结果优化发散了。</p>
+
+<p>验证 loss 降到 1.69，Pre-LN 大约用了 50 万步，Post-LN 大约 70 万步，提速约 40%。注意这个差距：20 万步，远远大于 warm-up 本身的 1 万步。所以 Pre-LN 的好处不只是省掉了热身那一段，更重要的是：</p>
+
+<blockquote>
+“…the Pre-LN Transformer is easier to optimize using larger learning rates.”
+<span class="zh">Pre-LN Transformer 用更大的学习率也更容易优化。（Section 4.2）</span>
+</blockquote>
+
+<p>下游的 MRPC 和 RTE 微调（每个 checkpoint 跑 6 个随机种子）也显示 Pre-LN 收敛更快。</p>
+
+<div class="ps">原文笔误：§4.2 写的是“Post-LN 在 50 万步达到 1.69，Pre-LN 在 70 万步达到相近的值”，与同段“Pre-LN 更快”“提速 40%”矛盾。按上下文和图 5a，应为 Pre-LN 约 50 万步、Post-LN 约 70 万步，本文已按此更正。</div>
+
+<h2>八、几个容易误读的地方</h2>
+
+<p><strong>它没有发明 Pre-LN。</strong>前面说过，GPT-2 在它之前就用了。它的贡献是理论解释和系统的对照实验。</p>
+
+<p><strong>它没有证明 Pre-LN 效果更好。</strong>论文的结论是“持平但更快、更好调”。后来的 Admin、DeepNet 等工作认为，Post-LN 一旦训练成功，最终效果可能更好，只是更难训。</p>
+
+<p><strong>它的理论只管初始化。</strong>定理 1 只针对最后一层前馈网络的一个矩阵，而且只描述第一步。其他层是初步分析，训练过程中的变化没有涉及。</p>
+
+<p><strong>用了 Pre-LN 也不一定能完全去掉 warm-up。</strong>论文的实验规模最大是 BERT-base。今天的大模型训练大多仍保留一段较短的 warm-up，因为巨大的 batch、优化器状态的冷启动等其他因素也会造成早期不稳定。</p>
+
+<h2>九、它的历史位置</h2>
+
+<figure>
+<img src="illustrated/07-norm-lineage.png" alt="归一化位置的演化时间线：Transformer、BERT、GPT-2、本文、Admin、Sandwich-LN、DeepNet、LLaMA、Gemma 2 与 OLMo 2，以及四种放置方式">
+<figcaption>图解 07：从 Post-LN 到 Pre-RMSNorm</figcaption>
+</figure>
+
+<p>这篇论文之后，Pre-Norm 基本成了大模型的默认选择。2023 年的 LLaMA 用的是 Pre-Norm 加 RMSNorm（只除以均方根、不减均值的简化版 LayerNorm），此后的主流开源模型大多沿用这个组合。</p>
+
+<p>Post-LN 这条路线也没有断。Admin（2020）认为 Post-LN 难训的根源是对残差分支的依赖放大了参数扰动，提出了初始化修正；DeepNet（2022）放大残差、缩小初始化，让 Post-LN 训到了 1000 层。</p>
+
+<p>Pre-LN 自己的问题也逐渐暴露出来：主干的范数随深度一直增长，越深的层对残差流的相对贡献越小。这正是本文引理 2 揭示的那个现象的另一面。近几年，CogView 的 Sandwich-LN、Gemma 2 在子层前后都加归一化，OLMo 2 把归一化挪到子层输出端，都是在 Pre-Norm 的基础上再控制一次数值尺度。</p>
+
+<p>这些变体各有理由，但讨论它们时用的语言，基本都是这篇论文奠定的：<strong>归一化放在哪里，决定了数值和梯度的尺度沿深度怎样传递。</strong></p>
+
+<h2>十、它没解决的问题</h2>
+
+<p><strong>只分析了初始化。</strong>warm-up 管的是前几千步，但梯度在这几千步里怎样变化，理论没有回答。</p>
+
+<p><strong>简化设定较强。</strong>$W^Q=W^K=0$ 让注意力退化成均匀平均，这在真实训练里第一步之后就不成立了。</p>
+
+<p><strong>实验规模有限。</strong>最大是 BERT-base 和 Transformer base，没有到十亿参数以上。</p>
+
+<p><strong>Pre-LN 的代价没有讨论。</strong>隐状态范数随深度线性增长，在很深的模型里会让后面的层“说不上话”。这个问题后来由其他工作提出。</p>
+
+<h2>十一、回到开头</h2>
+
+<p>warm-up 是一个人人都用、却没人说清楚的技巧。这篇论文没有提出新的结构，Pre-LN 早就有人在用。它做的事情是把这个经验性的技巧和一个具体的结构选择联系起来：LayerNorm 放在主干上，输出层附近的梯度就大，所以得热身；放进分支里，梯度被自然地压小，热身就可以省掉。</p>
+
+<p>之后几年，几乎所有大模型都把归一化放到了子层的输入端。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>LayerNorm 会把梯度除以输入的尺度</strong>：$\lVert J_{LN}(x)\rVert_2=O(\sqrt d/\lVert x\rVert_2)$。Post-LN 最后一个 LN 的输入尺度恒定（$\tfrac32 d$），Pre-LN 的随深度线性增长。<br>
+2. <strong>所以初始化时的梯度不同</strong>：Post-LN 最后一层为 $O(d\sqrt{\ln d})$，与层数无关；Pre-LN 为 $O(d\sqrt{\ln d/L})$。Post-LN 输出层附近梯度大，直接用大学习率会不稳定，这是 warm-up 必需的原因（论文的假设）。<br>
+3. <strong>Pre-LN 可以去掉 warm-up</strong>：翻译效果持平、收敛更快；BERT 预训练提速约 40%，并能承受 3 倍的学习率。SGD 也需要 warm-up，说明原因不只在 Adam。</p>
+</div>
+
+<div class="golden">不是优化器需要热身，<br>是 LayerNorm 放错了地方。</div>
+
+</body>
+</html>
