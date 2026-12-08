@@ -25,7 +25,7 @@
 | S04 | 规模规律与数据 | 8 | 0 | 3 | 5 |
 | S05 | 训练系统与优化器 | 6 | 0 | 2 | 4 |
 | S06 | MoE 混合专家 | 5 | 0 | 2 | 3 |
-| S07 | 大模型技术报告 | 71 | 1 | 10 | 60 |
+| S07 | 大模型技术报告 | 71 | 2 | 9 | 60 |
 | **三、效率篇** | | | | | |
 | S08 | 高效注意力与长上下文 | 11 | 0 | 4 | 7 |
 | S09 | 推理加速与服务（Inference） | 7 | 0 | 1 | 6 |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **286** | **14** | **78** | **194** |
+| **合计** | | **286** | **15** | **77** | **194** |
 
 ## 一、基础篇
 
@@ -192,7 +192,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2024-01-08 | 27 | ★ [Mixtral](to-2026/27_Mixtral_2024_原理.md) | 开放 MoE | 📄 仅导读 |
 | 2024-01-11 | 113 | ★ [DeepSeekMoE](https://arxiv.org/abs/2401.06066) | 细粒度专家 | ⬜ 未开始 |
 
-相关：[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024_原理.md)（S07）、[DeepSeek-V3](to-2026/50_DeepSeek_V3_2024_原理.md)（S07）、[Kimi K2](https://arxiv.org/abs/2507.20534)（S07）
+相关：[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)（S07）、[DeepSeek-V3](to-2026/50_DeepSeek_V3_2024_原理.md)（S07）、[Kimi K2](https://arxiv.org/abs/2507.20534)（S07）
 
 ### S07 大模型技术报告
 
@@ -257,7 +257,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 首次公开 | 编号 | 论文 | 一句话 | 状态 |
 |:---:|---:|---|---|:---:|
 | 2024-01-05 | 239 | [DeepSeek LLM](to-2026/239_DeepSeek_LLM_2024/239_DeepSeek_LLM_2024_原理.md) | 超参数与规模规律的重新拟合 | ✅ 全套 |
-| 2024-05-07 | 49 | ★ [DeepSeek-V2](to-2026/49_DeepSeek_V2_2024_原理.md) | MLA + MoE | 📄 仅导读 |
+| 2024-05-07 | 49 | ★ [DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) | MLA + MoE | ✅ 全套 |
 | 2024-12-27 | 50 | ★ [DeepSeek-V3](to-2026/50_DeepSeek_V3_2024_原理.md) | 低成本超大 MoE | 📄 仅导读 |
 | 2025-12-02 | 256 | [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556) | DeepSeek 稀疏注意力 + 大规模 RL | ⬜ 未开始 |
 | 2026-04-26 | 258 | ★ [DeepSeek-V4](https://arxiv.org/abs/2606.19348) | 高效的百万 token 上下文 | ⬜ 未开始 |
@@ -396,6 +396,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 编号 | 论文 | 故事版 | 图解 |
 |---:|---|---|---|
 | 239 | [DeepSeek LLM](to-2026/239_DeepSeek_LLM_2024/239_DeepSeek_LLM_2024_原理.md) | [故事版](to-2026/239_DeepSeek_LLM_2024/DeepSeek_LLM_2024_storytelling.html) | [图解](to-2026/239_DeepSeek_LLM_2024/illustrated/deepseek-llm-illustrated.md) |
+| 49 | [DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) | [故事版](to-2026/49_DeepSeek_V2_2024/DeepSeek_V2_2024_storytelling.html) | [图解](to-2026/49_DeepSeek_V2_2024/illustrated/deepseek-v2-illustrated.md) |
 
 ## 三、效率篇
 
@@ -417,7 +418,7 @@ KV cache、注意力核与更长的窗口。
 | 2025-02-16 | 119 | ★ [NSA](https://arxiv.org/abs/2502.11089) | 原生稀疏注意力 | ⬜ 未开始 |
 | 2026-09-17 | 201 | ★ [DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969) | 百万上下文下的 KV cache 压缩 | ⬜ 未开始 |
 
-相关：[RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021_原理.md)（S02）、[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024_原理.md)（S07）
+相关：[RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021_原理.md)（S02）、[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)（S07）
 
 ### S09 推理加速与服务（Inference）
 
@@ -726,6 +727,6 @@ KV cache、注意力核与更长的窗口。
 - **2021**：Switch Transformer（S06） -> RoFormer / RoPE（S02） -> LoRA（S11） -> Codex / HumanEval（S15） -> FLAN（S12） -> Training Verifiers（S13） -> S4（S03）
 - **2022**：Chain-of-Thought（S13） -> **InstructGPT**（S01） -> Self-Consistency（S13） -> Chinchilla（S04） -> PaLM（S07） -> FlashAttention（S08） -> Emergent Abilities（S04） -> Orca（S09） -> Induction Heads（S17） -> ReAct（S15） -> Reward Model Overoptimization（S12） -> GPTQ（S10） -> Speculative Decoding（S09） -> Constitutional AI（S12）
 - **2023**：Toolformer（S15） -> LLaMA（S07） -> **GPT-4 Technical Report**（S01） -> LLaVA（S18） -> Mirage（S04） -> GQA（S08） -> QLoRA（S11） -> DPO（S12） -> Let's Verify Step by Step（S13） -> Llama 2（S07） -> YaRN（S08） -> vLLM / PagedAttention（S09） -> Mistral 7B（S07） -> SWE-bench（S15） -> Mamba（S03）
-- **2024**：Mixtral（S06） -> DeepSeekMoE（S06） -> DeepSeekMath（S13） -> DeepSeek-V2（S07） -> Mamba-2（S03） -> FineWeb（S04） -> The Llama 3 Herd of Models（S07） -> Scaling LLM Test-Time Compute Optimally（S13） -> Tülu 3（S12） -> Gated DeltaNet（S03） -> DeepSeek-V3（S07）
+- **2024**：Mixtral（S06） -> DeepSeekMoE（S06） -> DeepSeekMath（S13） -> **DeepSeek-V2**（S07） -> Mamba-2（S03） -> FineWeb（S04） -> The Llama 3 Herd of Models（S07） -> Scaling LLM Test-Time Compute Optimally（S13） -> Tülu 3（S12） -> Gated DeltaNet（S03） -> DeepSeek-V3（S07）
 - **2025**：DeepSeek-R1（S13） -> s1（S13） -> NSA（S08） -> Moonlight / Muon（S05） -> DAPO（S13） -> Limits of RLVR（S13） -> Qwen3（S07） -> Kimi K2（S07） -> Kimi Linear（S03）
 - **2026**：MiMo-V2-Flash（S07） -> Kimi K2.5（S07） -> Qwen3-Coder-Next（S15） -> Nemotron 3 Super（S03） -> DeepSeek-V4（S07） -> RACES（S13） -> Qwen3.8-Next 架构设计（S03） -> DeepSeek-V4.1-Flash（S08） -> MiMo-V2.6（S13） -> K2-Horizon（S07）
