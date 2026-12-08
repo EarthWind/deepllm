@@ -1,6 +1,6 @@
 # DeepSeek-V2 原理与实现：MLA 如何压缩 KV Cache，DeepSeekMoE 如何用 21B 激活 236B
 
-![DeepSeek-V2 主视觉：联合 latent 连接细粒度专家星群](./images/deepseek-v2-hero.png)
+![DeepSeek-V2 主视觉：联合 latent 连接细粒度专家星群](../images/deepseek-v2-hero.png)
 
 > **论文**：DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model<br>
 > **作者**：DeepSeek-AI<br>
@@ -8,7 +8,7 @@
 > **关键词**：Multi-head Latent Attention、DeepSeekMoE、KV Cache、Device-Limited Routing、YaRN、GRPO<br>
 > **原文**：[arXiv](https://arxiv.org/abs/2405.04434) · [HTML](https://arxiv.org/html/2405.04434) · [PDF](https://arxiv.org/pdf/2405.04434)<br>
 > **官方资源**：[GitHub](https://github.com/deepseek-ai/DeepSeek-V2) · [模型配置](https://huggingface.co/deepseek-ai/DeepSeek-V2/blob/main/config.json) · [模型主页](https://huggingface.co/deepseek-ai/DeepSeek-V2)<br>
-> **本文代码**：[零依赖 MLA + DeepSeekMoE 最小实现](./code/deepseek_v2_minimal.py)
+> **本文代码**：[零依赖 MLA + DeepSeekMoE 最小实现](../code/deepseek_v2_minimal.py)
 
 > 本文严格讨论 **DeepSeek-V2 Base / Chat (SFT) / Chat (RL)** 与论文附录中的 V2-Lite。后来的 DeepSeek-V2.5、DeepSeek-V3 与 DeepSeek-R1 是不同训练与架构阶段；特别是 **Multi-Token Prediction 属于 V3，不是 V2 论文组件**。
 
@@ -28,7 +28,7 @@ DeepSeek-V2 的题目里有三个形容词：Strong、Economical、Efficient。�
 
 ## 0. 一分钟抓住 DeepSeek-V2
 
-![DeepSeek-V2 架构总览](./images/deepseek-v2-overview.svg)
+![DeepSeek-V2 架构总览](../images/deepseek-v2-overview.svg)
 
 先记住 22 个结论：
 
@@ -299,7 +299,7 @@ MLA 的回答是：不共享最终内容 K/V，而是共享一个**可经不同�
 
 ## 5. Low-Rank KV Joint Compression：K 和 V 共用一份信息瓶颈
 
-![MLA 的显式路径与投影吸收路径](./images/deepseek-v2-mla.svg)
+![MLA 的显式路径与投影吸收路径](../images/deepseek-v2-mla.svg)
 
 ### 5.1 联合压缩
 
@@ -508,7 +508,7 @@ $$
 
 ## 9. KV Cache 账本：576 到底有多小
 
-![MHA、GQA、MQA 与 MLA 的缓存账本](./images/deepseek-v2-kv-cache.svg)
+![MHA、GQA、MQA 与 MLA 的缓存账本](../images/deepseek-v2-kv-cache.svg)
 
 论文 Table 1 的每 token 每层元素数：
 
@@ -577,7 +577,7 @@ $$
 
 ## 10. DeepSeekMoE：细粒度专家为什么不是“160 个完整模型”
 
-![DeepSeekMoE 的共享专家与 Top-6 路由](./images/deepseek-v2-moe.svg)
+![DeepSeekMoE 的共享专家与 Top-6 路由](../images/deepseek-v2-moe.svg)
 
 对 MoE 输入 $u_t$，输出为：
 
@@ -641,7 +641,7 @@ $$
 
 ## 11. Device-Limited Routing：专家稀疏不等于通信稀疏
 
-![设备受限路由与三级负载控制](./images/deepseek-v2-device-routing.svg)
+![设备受限路由与三级负载控制](../images/deepseek-v2-device-routing.svg)
 
 160 个路由专家均匀分布到 8 台设备：
 
@@ -789,7 +789,7 @@ $$
 
 ## 14. 预训练：8.1T token 与完整优化器配方
 
-![DeepSeek-V2 的预训练、长上下文与对齐时间线](./images/deepseek-v2-training.svg)
+![DeepSeek-V2 的预训练、长上下文与对齐时间线](../images/deepseek-v2-training.svg)
 
 ### 14.1 数据
 
@@ -878,7 +878,7 @@ YaRN 通过频率插值 / 外推改变位置编码行为，再用 32K 训练校�
 
 ## 16. 训练与推理效率：三个 headline 怎样正确归因
 
-![DeepSeek-V2 的效率与代表性基准结果](./images/deepseek-v2-results.svg)
+![DeepSeek-V2 的效率与代表性基准结果](../images/deepseek-v2-results.svg)
 
 ### 16.1 训练成本降低 42.5%
 
@@ -905,6 +905,19 @@ $$
 - 使用 MLA latent cache。
 
 因此 93.3% 是结构压缩与量化共同参与的部署结果，不应全部归功于低秩维度。
+
+论文没有给出这个数字的算式。按两边的部署形状可以核对出来（自己算，假设 DeepSeek 67B 的 KV 按 16 bit 存）：
+
+| 模型 | 每 token 缓存元素 | 每元素 | 每 token 字节 |
+|---|---:|---:|---:|
+| DeepSeek 67B（95 层，GQA 8 组，$d_h=128$） | $95\times2\times8\times128=194{,}560$ | 2 字节 | ≈ 380 KB |
+| DeepSeek-V2（60 层，MLA 576） | $60\times576=34{,}560$ | 0.75 字节（6 bit） | ≈ 25.3 KB |
+
+$$
+1-\frac{34{,}560\times0.75}{194{,}560\times2}\approx 93.3\%.
+$$
+
+结果与论文完全一致，也和图 1(b) 横轴（67B 接近 400 KB/token）吻合。若两边都按 16 bit 存，只看结构是 $1-34{,}560/194{,}560\approx82.2\%$；剩下的差距来自 6 bit 量化。
 
 ### 16.3 最大生成吞吐 5.76×
 
@@ -1127,7 +1140,7 @@ $$
 
 ## 22. 零依赖代码：验证 MLA 等价性与设备受限路由
 
-本文附带 [deepseek_v2_minimal.py](./code/deepseek_v2_minimal.py)，只使用 Python 标准库。
+本文附带 [deepseek_v2_minimal.py](../code/deepseek_v2_minimal.py)，只使用 Python 标准库。
 
 运行：
 
@@ -1366,13 +1379,13 @@ V2 已使用 GRPO，但先做 1.5M SFT，并使用 reasoning/helpful/safety rewa
 
 | 工作 | 主要机制 | 与 DeepSeek-V2 的关系 |
 |---|---|---|
-| [GQA](./44_GQA_2023_原理.md) | 分组共享 K/V | 同样降低 Cache，但共享最终 K/V；MLA 共享 latent |
-| [Mistral 7B](./48_Mistral_7B_2023_原理.md) | GQA + SWA + Rolling Cache | 压头维与长度维；V2 压缩每 token 表示宽度 |
-| [Mixtral](./27_Mixtral_2024_原理.md) | 8 experts、Top-2 | 较粗粒度、无独立 shared experts；V2 为 160 Top-6 + 2 shared |
-| [Switch Transformer](./16_Switch_Transformer_2021_原理.md) | Top-1 MoE | 稀疏专家与负载均衡的重要前置 |
-| [FlashAttention-2](./46_FlashAttention2_2023_原理.md) | Attention kernel 并行 | V2 MLA kernel 基于改进版 FA2 |
-| [ZeRO](./41_ZeRO_2019_原理.md) | 分片训练状态 | V2 训练使用 ZeRO-1 DP |
-| [DeepSeek-R1](./30_DeepSeek_R1_2025_原理.md) | 推理 RL / GRPO | GRPO 在 V2 已使用；R1 扩展训练路线与推理行为 |
+| [GQA](../44_GQA_2023_原理.md) | 分组共享 K/V | 同样降低 Cache，但共享最终 K/V；MLA 共享 latent |
+| [Mistral 7B](../48_Mistral_7B_2023_原理.md) | GQA + SWA + Rolling Cache | 压头维与长度维；V2 压缩每 token 表示宽度 |
+| [Mixtral](../27_Mixtral_2024_原理.md) | 8 experts、Top-2 | 较粗粒度、无独立 shared experts；V2 为 160 Top-6 + 2 shared |
+| [Switch Transformer](../16_Switch_Transformer_2021_原理.md) | Top-1 MoE | 稀疏专家与负载均衡的重要前置 |
+| [FlashAttention-2](../46_FlashAttention2_2023_原理.md) | Attention kernel 并行 | V2 MLA kernel 基于改进版 FA2 |
+| [ZeRO](../41_ZeRO_2019_原理.md) | 分片训练状态 | V2 训练使用 ZeRO-1 DP |
+| [DeepSeek-R1](../30_DeepSeek_R1_2025_原理.md) | 推理 RL / GRPO | GRPO 在 V2 已使用；R1 扩展训练路线与推理行为 |
 | [PagedAttention](https://arxiv.org/abs/2309.06180) | 分页 KV 管理 | MLA 减少每 token bytes，分页解决分配与碎片；两者可组合 |
 
 ### 26.1 MLA 与量化 / 分页是正交的

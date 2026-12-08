@@ -192,7 +192,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2024-01-08 | 27 | ★ [Mixtral](to-2026/27_Mixtral_2024_原理.md) | 开放 MoE | 📄 仅导读 |
 | 2024-01-11 | 113 | ★ [DeepSeekMoE](https://arxiv.org/abs/2401.06066) | 细粒度专家 | ⬜ 未开始 |
 
-相关：[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024_原理.md)（S07）、[DeepSeek-V3](to-2026/50_DeepSeek_V3_2024_原理.md)（S07）、[Kimi K2](https://arxiv.org/abs/2507.20534)（S07）
+相关：[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)（S07）、[DeepSeek-V3](to-2026/50_DeepSeek_V3_2024_原理.md)（S07）、[Kimi K2](https://arxiv.org/abs/2507.20534)（S07）
 
 ### S07 大模型技术报告
 
@@ -257,7 +257,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 首次公开 | 编号 | 论文 | 一句话 | 状态 |
 |:---:|---:|---|---|:---:|
 | 2024-01-05 | 239 | [DeepSeek LLM](to-2026/239_DeepSeek_LLM_2024/239_DeepSeek_LLM_2024_原理.md) | 超参数与规模规律的重新拟合 | ✅ 全套 |
-| 2024-05-07 | 49 | ★ [DeepSeek-V2](to-2026/49_DeepSeek_V2_2024_原理.md) | MLA + MoE | 📄 仅导读 |
+| 2024-05-07 | 49 | ★ [DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) | MLA + MoE | 📄 仅导读 |
 | 2024-12-27 | 50 | ★ [DeepSeek-V3](to-2026/50_DeepSeek_V3_2024_原理.md) | 低成本超大 MoE | 📄 仅导读 |
 | 2025-12-02 | 256 | [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556) | DeepSeek 稀疏注意力 + 大规模 RL | ⬜ 未开始 |
 | 2026-04-26 | 258 | ★ [DeepSeek-V4](https://arxiv.org/abs/2606.19348) | 高效的百万 token 上下文 | ⬜ 未开始 |
@@ -417,7 +417,7 @@ KV cache、注意力核与更长的窗口。
 | 2025-02-16 | 119 | ★ [NSA](https://arxiv.org/abs/2502.11089) | 原生稀疏注意力 | ⬜ 未开始 |
 | 2026-09-17 | 201 | ★ [DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969) | 百万上下文下的 KV cache 压缩 | ⬜ 未开始 |
 
-相关：[RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021_原理.md)（S02）、[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024_原理.md)（S07）
+相关：[RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021_原理.md)（S02）、[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)（S07）
 
 ### S09 推理加速与服务（Inference）
 

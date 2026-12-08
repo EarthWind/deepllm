@@ -99,7 +99,7 @@ V2 主干：MLA + DeepSeekMoE
          └─ 系统：DualPipe + warp-specialized All-to-All
 ```
 
-如果还不熟悉 MLA 的权重吸收推导，可先看 [DeepSeek-V2 详解](./49_DeepSeek_V2_2024_原理.md)。本文仍给出足够的自包含解释，但重点放在 V3 的增量贡献。
+如果还不熟悉 MLA 的权重吸收推导，可先看 [DeepSeek-V2 详解](./49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)。本文仍给出足够的自包含解释，但重点放在 V3 的增量贡献。
 
 ---
 
@@ -1443,7 +1443,7 @@ $1\times128$、$128\times128$、4 个 WGMMA 后提升等选择紧贴 H800。换�
 3. [RoFormer / RoPE](./09_RoFormer_RoPE_2021_原理.md)：解耦 RoPE 分支的前提。
 4. [Megatron-LM](./40_Megatron_LM_2019_原理.md)：张量并行与训练并行基础。
 5. [ZeRO](./41_ZeRO_2019_原理.md)：数据并行状态分片。
-6. [DeepSeek-V2](./49_DeepSeek_V2_2024_原理.md)：MLA、DeepSeekMoE、device-limited routing 与 GRPO 的直接前代。
+6. [DeepSeek-V2](./49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)：MLA、DeepSeekMoE、device-limited routing 与 GRPO 的直接前代。
 
 ### 读完接着看
 
