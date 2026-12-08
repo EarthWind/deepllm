@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLU Variants — 深度解读：给 FFN 加一道门</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>给 FFN 加一道门，SwiGLU 从这里来</h1>
+<div class="meta">
+《GLU Variants Improve Transformer》深度解读 · 故事版<br>
+Noam Shazeer（Google）· 2020-02-12 上 arXiv · 单作者、4 页正文、未投会议<br>
+论文：<a href="https://arxiv.org/abs/2002.05202">arXiv:2002.05202</a> · 本地：<a href="GLU_Variants_Improve_Transformer_arXiv_v1.pdf">PDF</a>（arXiv v1，唯一版本）<br>
+配套：<a href="99_GLU_Variants_2020_原理.md">GLU Variants 原理导读</a> · <a href="illustrated/glu-variants-illustrated.md">方法图解（8 张）</a> · <a href="../code/glu_variants_minimal.py">零依赖代码（八种 FFN、等参数换算、门控玩具实验）</a> · 前置：<a href="../00_Transformer_2017/00_Transformer_2017_原理.md">Transformer 导读</a> · <a href="../04_T5_2020/04_T5_2020_原理.md">T5 导读</a> · 同一天：<a href="../98_Pre_LN_2020/98_Pre_LN_2020_原理.md">Pre-LN 分析导读</a> · 下一步：<a href="../15_LLaMA_2023_原理.md">LLaMA 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：标准 ReLU FFN 与 SwiGLU FFN 的结构对比，以及四个关键数字">
+<figcaption>图解 00：左边一个 ReLU，右边两条路相乘；参数一样多</figcaption>
+</figure>
+
+<h2>一、没人动过的那一半</h2>
+
+<p>打开任何一个今天的开源大模型的代码，找到 FFN 那一段，你大概会看到这样三行：</p>
+
+<pre><code>gate = silu(x @ W_gate)
+up   = x @ W_up
+out  = (gate * up) @ W_down</code></pre>
+<p class="code-cap">LLaMA 式 FFN 的写法：三个矩阵，中间一次逐元素乘法</p>
+
+<p>可 2017 年 Transformer 原文里的 FFN 只有两个矩阵：$\max(0, xW_1)W_2$。多出来的那个矩阵、那次乘法，是从哪来的？</p>
+
+<p>答案是一篇 4 页的论文，单作者，没投任何会议。作者是 Noam Shazeer，Transformer 原文的八位作者之一。</p>
+
+<p>背景是这样的：2017 到 2020 年，大家花了大量精力改注意力（相对位置、稀疏注意力、各种线性化），FFN 却几乎没人动。它占了每层约三分之二的参数，但大家默认它就是“两个矩阵夹一个激活”，最多把 ReLU 换成 GELU（BERT、GPT-2 都这么做）。</p>
+
+<p>这篇论文换了一个思路：不换激活，换结构。</p>
+
+<h2>二、一道门是什么</h2>
+
+<p>门控线性单元（GLU）不是这篇论文发明的。它来自 Dauphin 等人 2016 年的门控卷积语言模型：把输入做两次线性变换，一份过 sigmoid 当“门”，另一份原样保留当“值”，两份逐元素相乘：</p>
+
+<p>$$\mathrm{GLU}(x) = \sigma(xW + b) \otimes (xV + c)$$</p>
+
+<p>门的取值在 0 到 1 之间，决定“值”的每一维放行多少。同一篇论文里还有一个更简单的版本：把 sigmoid 去掉，两路直接相乘，叫 Bilinear。</p>
+
+<p>Shazeer 的想法很直接：既然门路上的函数可以是 sigmoid，也可以是恒等，那为什么不能是 ReLU、GELU、Swish？于是得到三个新名字：</p>
+
+<table>
+<tr><th>名字</th><th>门路上的函数</th><th>FFN 写法（省略偏置）</th></tr>
+<tr><td>GLU</td><td>sigmoid</td><td>$(\sigma(xW)\otimes xV)W_2$</td></tr>
+<tr><td>Bilinear</td><td>恒等（无激活）</td><td>$(xW\otimes xV)W_2$</td></tr>
+<tr><td>ReGLU</td><td>ReLU</td><td>$(\max(0,xW)\otimes xV)W_2$</td></tr>
+<tr><td>GEGLU</td><td>GELU</td><td>$(\mathrm{GELU}(xW)\otimes xV)W_2$</td></tr>
+<tr class="hl"><td>SwiGLU</td><td>Swish（$\beta=1$，即 SiLU）</td><td>$(\mathrm{Swish}_1(xW)\otimes xV)W_2$</td></tr>
+</table>
+
+<p>五个变体共用一个模板：第一层拆成两条路，一路过激活，一路不过，相乘后再投影回去。论文同时也测了只换激活、不加门的三个基线：ReLU、GELU、Swish。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：统一模板中的激活槽位与门控槽位，以及八种 FFN 的对照表">
+<figcaption>图解 01：橙色是“激活选哪个”，蓝色是“要不要门”；论文比较的八种 FFN 都能放进这个模板</figcaption>
+</figure>
+
+<h2>三、先把账算平</h2>
+
+<p>门控 FFN 有三个矩阵（$W$、$V$、$W_2$），标准 FFN 只有两个。如果隐藏层宽度 $d_{ff}$ 不变，门控版本就多出 50% 参数，赢了也说不清是结构的功劳还是参数的功劳。</p>
+
+<p>论文的处理很简单：把 $d_{ff}$ 从 3072 缩到 2048，也就是乘 2/3。</p>
+
+<p>$$2 \times 768 \times 3072 = 3 \times 768 \times 2048 = 4{,}718{,}592$$</p>
+
+<p>参数一样多，每个 token 的矩阵乘加次数也一样多。逐元素的激活和乘法只有 $O(d_{ff})$，可以忽略。</p>
+
+<figure>
+<img src="illustrated/03-param-matching.png" alt="等参数：两种 FFN 的矩阵按比例画出，总长相同；LLaMA 的 d_ff 取整表">
+<figcaption>图解 03：色块长度按参数量画，两行一样长；右边是 LLaMA 沿用的 (2/3)·4d</figcaption>
+</figure>
+
+<p>这个 2/3 后来成了惯例。LLaMA 的 $d_{ff}$ 就是 $\frac23\cdot 4d$ 再向上取整到 256 的倍数：7B 的 $d=4096$ 算出 10922.7，取整得 11008，和公开配置一模一样；13B、65B 的 13824、22016 也都对得上。</p>
+
+<div class="ps">LLaMA 的取整规则来自其公开代码，表里的三组数字由本仓库的 <code>glu_variants_minimal.py</code> 第 2 节复现，不是本文论文的内容。</div>
+
+<h2>四、实验：一个平台，八种 FFN</h2>
+
+<p>所有实验都在 T5-base 上做：编码器、解码器各 12 层，$d_{model}=768$，12 个头。预训练任务是 C4 上的 span corruption（遮住一段段文字让模型补全），训练 524,288 步，batch 128，Adafactor 优化器。和 T5 原文唯一的不同是：预训练时不用 dropout。</p>
+
+<p>为了估计噪声，每种 FFN 还在 65,536 步上各训了 4 个模型，报告均值和标准差。下游任务则在 GLUE、SuperGLUE、SQuAD 的混合数据上微调 131,072 步，每种 FFN 只微调一次。</p>
+
+<p>一台 32 核 TPUv2，每步 0.15 秒。这是 2020 年的标准配置，不算大。</p>
+
+<h2>五、结果一：困惑度</h2>
+
+<p>表 1 是这篇论文最硬的证据。数字是 C4 留出集上的 log-perplexity，越低越好：</p>
+
+<table>
+<tr><th>FFN</th><th>65K 步（均值 ± 标准差）</th><th>524K 步</th></tr>
+<tr><td>ReLU（基线）</td><td>1.997 ± 0.005</td><td>1.677</td></tr>
+<tr><td>GELU</td><td>1.983 ± 0.005</td><td>1.679</td></tr>
+<tr><td>Swish</td><td>1.994 ± 0.003</td><td>1.683</td></tr>
+<tr><td>GLU</td><td>1.982 ± 0.006</td><td>1.663</td></tr>
+<tr><td>Bilinear</td><td>1.960 ± 0.005</td><td>1.648</td></tr>
+<tr class="hl"><td>GEGLU</td><td>1.942 ± 0.004</td><td><strong>1.633</strong></td></tr>
+<tr class="hl"><td>SwiGLU</td><td>1.944 ± 0.010</td><td>1.636</td></tr>
+<tr><td>ReGLU</td><td>1.953 ± 0.003</td><td>1.645</td></tr>
+</table>
+
+<figure>
+<img src="illustrated/05-perplexity-results.png" alt="表 1 的条形图：完整训练与 65K 步两种设置下，门控变体都低于 ReLU">
+<figcaption>图解 05：蓝色（门控）全部在灰色（ReLU）左边，橙色（只换激活）和灰色挤在一起</figcaption>
+</figure>
+
+<p>读这张表，有两件事最值得注意。</p>
+
+<p><strong>第一，只换激活几乎没用。</strong>完整训练后，GELU 是 1.679，Swish 是 1.683，都比 ReLU 的 1.677 还略差。曲线形状差别那么大，困惑度却几乎一样。</p>
+
+<p><strong>第二，加了门，全部变好。</strong>五个门控变体都低于 ReLU。连门路上什么激活都没有的 Bilinear 都低了 0.029。最好的 GEGLU 低了 0.044，换算成困惑度大约是 ReLU 的 0.957 倍。65K 步时，GEGLU 比 ReLU 低 0.055，约是运行间标准差（取 GEGLU 与 ReLU 中较大的 0.005）的 11 倍，远大于运行之间的噪声。</p>
+
+<figure>
+<img src="illustrated/04-variant-family.png" alt="五种门路函数与三种激活的曲线，以及各自的困惑度">
+<figcaption>图解 04：同样的函数，放在“激活”的位置没用，放在“门”的位置就有用</figcaption>
+</figure>
+
+<p>门路函数之间也有差别：sigmoid（原始 GLU）最弱，GELU、Swish 最好。论文没有解释原因。一个常见的猜测是 sigmoid 把门压在 0 到 1 之间，而 GELU、Swish 没有上界、还能取到略小于 0 的值，门的表达范围更宽。</p>
+
+<div class="ps">“门的取值范围更宽”只是读后的直观解释，论文没有做相关实验。</div>
+
+<h2>六、门到底在做什么</h2>
+
+<p>论文一句解释都没给。这里用一个二维的小例子帮助理解。</p>
+
+<p>标准 FFN 的一个隐单元输出 $\max(0, x\cdot w)$：它只看输入在 $w$ 方向上的投影，形状是一个半平面上的斜坡。要表示“特征 A 和特征 B 同时出现”这种组合，只能靠很多个这样的斜坡拼。</p>
+
+<p>Bilinear 的一个隐单元输出 $(x\cdot w)(x\cdot v)$：两个方向的投影相乘，一个单元就有二次交互。比如 $w=(1,1)$、$v=(1,-1)$ 时，输出正好是 $x_0^2-x_1^2$，一个马鞍面。</p>
+
+<figure>
+<img src="illustrated/02-gating-mechanism.png" alt="ReLU、Bilinear、SwiGLU 三个隐单元的响应面热力图，以及拟合 x0·x1 的玩具实验">
+<figcaption>图解 02：一个 ReLU 单元是斜坡，一个门控单元是两个线性函数相乘；右边是等参数的玩具实验</figcaption>
+</figure>
+
+<p>配套代码做了一个小实验：用 30 个参数拟合 $y=x_0x_1$。ReLU 网络（隐层 10）测试误差 0.073；Bilinear 和 SwiGLU（隐层 6）几乎为 0。原因很简单：$x_0x_1=\frac14[(x_0+x_1)^2-(x_0-x_1)^2]$，门控单元一两个就能精确写出来。</p>
+
+<div class="ps">这个玩具实验来自 <code>glu_variants_minimal.py</code> 第 3 节，只用来说明门控能直接表示乘法交互，不能推出语言模型上的结论。</div>
+
+<p>另一个角度是“动态放行”：门路的值随输入变化，接近 0 时那一维就被关掉。这相当于对每个 token 动态挑选用哪些隐单元，和后来 MoE 按 token 选专家的思路有几分相似，只是粒度细得多、也不稀疏。</p>
+
+<h2>七、结果二：下游任务</h2>
+
+<p>预训练困惑度低，下游任务好不好？表 2–4 给了 GLUE、SuperGLUE、SQuAD 的开发集结果：</p>
+
+<table>
+<tr><th>FFN</th><th>GLUE 平均</th><th>SuperGLUE 平均</th><th>SQuAD EM / F1</th></tr>
+<tr><td>ReLU</td><td>83.80</td><td>72.76</td><td>83.18 / 90.87</td></tr>
+<tr><td>GELU</td><td>83.86</td><td>72.98</td><td>83.09 / 90.79</td></tr>
+<tr><td>Swish</td><td>83.60</td><td>72.40</td><td>83.25 / 90.76</td></tr>
+<tr><td>GLU</td><td>84.20</td><td>73.95</td><td>82.88 / 90.69</td></tr>
+<tr><td>GEGLU</td><td>84.12</td><td>73.96</td><td>83.55 / 91.12</td></tr>
+<tr><td>Bilinear</td><td>83.79</td><td>73.81</td><td><strong>83.82</strong> / 91.06</td></tr>
+<tr class="hl"><td>SwiGLU</td><td>84.36</td><td><strong>74.56</strong></td><td>83.42 / 91.03</td></tr>
+<tr><td>ReGLU</td><td><strong>84.67</strong></td><td>73.66</td><td>83.53 / <strong>91.18</strong></td></tr>
+<tr><td>T5 原文</td><td>83.28</td><td>71.36</td><td>80.88 / 88.81</td></tr>
+</table>
+
+<figure>
+<img src="illustrated/06-downstream-results.png" alt="GLUE、SuperGLUE、SQuAD F1 三个面板的条形图，浅灰带为 ReLU 加减 T5 原文标准差">
+<figcaption>图解 06：浅灰带用 T5 原文的标准差估噪声；SuperGLUE 上门控的优势最清楚，SQuAD 上最弱</figcaption>
+</figure>
+
+<p>方向和困惑度一致，门控变体大多领先，但要打几个折扣：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li>每种 FFN 只微调了一次，本文没有自己的方差，只借用了 T5 原文报告的标准差。</li>
+<li>没有一个变体三项都第一：GLUE 是 ReGLU，SuperGLUE 是 SwiGLU，SQuAD F1 又是 ReGLU。</li>
+<li>差距大小不一：SuperGLUE 上 SwiGLU 比 ReLU 高 1.80，约 4 个标准差；SQuAD F1 上最好的只高 0.31，约 1.4 个标准差。</li>
+</ul>
+
+<p>最后一行 T5 原文明显更低，连 ReLU 基线都比它高。作者认为原因是 T5 原文在预训练时用了 dropout，而本文没有。</p>
+
+<h2>八、几个容易误读的地方</h2>
+
+<p><strong>“SwiGLU 是最好的变体。”</strong>本文里 GEGLU 的困惑度（1.633）其实略好于 SwiGLU（1.636），而 SwiGLU 在 65K 步时的标准差是 0.010，两者分不出高下。SwiGLU 后来更流行，主要是因为 PaLM、LLaMA 选了它。</p>
+
+<p><strong>“SwiGLU 好在 Swish。”</strong>只换成 Swish 反而略差于 ReLU；不用任何激活的 Bilinear 却明显更好。收益主要来自两路相乘的结构。</p>
+
+<p><strong>“多一个矩阵，当然更强。”</strong>$d_{ff}$ 缩到 2/3 之后参数严格相等，这正是这篇论文最重要的实验设计。</p>
+
+<p><strong>“完全没有额外开销。”</strong>参数和 FLOPs 相等，但训练时要多存一份 $d_{ff}$ 维的中间激活，kernel 融合方式也要改。论文说“没有明显的计算缺点”，指的是 FLOPs，没报告墙钟时间。</p>
+
+<h2>九、它的历史位置</h2>
+
+<figure>
+<img src="illustrated/07-lineage.png" alt="时间线：2016 年 GLU、2017 年 Swish、2019 年 T5、2020 年本文，之后 T5.1.1、PaLM、LLaMA、Gemma 等的采用">
+<figcaption>图解 07：一篇 5 页的论文，成了现代 LLM 的默认 FFN</figcaption>
+</figure>
+
+<p>论文出来后，Google 自己先用上了：T5.1.1 和 mT5 的 FFN 换成了 GEGLU。2021 年 Narang 等人把几十种 Transformer 改动放到统一的代码库里重新测，发现大多数改动都不能迁移，GLU 变体是少数稳定有效的。</p>
+
+<p>真正让它成为标配的是 2022 年的 PaLM 和 2023 年的 LLaMA。PaLM 用了 SwiGLU；LLaMA 用了 SwiGLU 加 $\frac23\cdot4d$ 的宽度，此后开源模型几乎全部跟进：Mistral、Qwen、DeepSeek 都是 SwiGLU，Gemma 用 GeGLU。到了 MoE 时代，每个专家本身也是一个 SwiGLU FFN。</p>
+
+<p>还有一个巧合：这篇论文和 <a href="../98_Pre_LN_2020/98_Pre_LN_2020_原理.md">Pre-LN 分析</a> 是同一天（2020 年 2 月 12 日）挂上 arXiv 的。今天常见的 decoder 块是 Pre-Norm（RMSNorm）、RoPE、SwiGLU 三件套，其中两件出自那一天。</p>
+
+<div class="ps">论文之后的采用情况（T5.1.1、Narang 等、PaLM、LLaMA、Gemma 等）是背景知识，不是本论文的内容。</div>
+
+<h2>十、它没做的事</h2>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li><strong>只有一个规模</strong>：所有实验都是 T5-base，约 2.2 亿参数。更大规模上的效果是后来 PaLM、LLaMA 间接验证的。</li>
+<li><strong>下游只跑一次</strong>：表 2–4 没有本文自己的方差。</li>
+<li><strong>没有解释</strong>：门控为什么有效、门路为什么 GELU / Swish 最好，一句都没讲。</li>
+<li><strong>只看质量，不看速度</strong>：没有实际训练和推理的时间对比。</li>
+</ul>
+
+<p>论文的最后一句话是这样的：</p>
+
+<blockquote>We offer no explanation as to why these architectures seem to work; we attribute their success, as all else, to divine benevolence.<span class="zh">我们无法解释这些架构为什么有效；我们把它们的成功，和其他一切一样，归功于神的眷顾。</span></blockquote>
+
+<h2>十一、回到开头</h2>
+
+<p>开头那三行代码里多出来的矩阵，现在有了来历：它是门控的第二条路，为了不多花参数，宽度缩到了 2/3。</p>
+
+<p>这篇论文没有理论，也只在一个规模上做了实验。但它的对照做得干净：参数相等、计算相等、训练设置完全沿用 T5，只改 FFN 一处。正因为干净，后人才敢直接照搬。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>门控 FFN</strong>：把第一层拆成两条线性路，一路过激活当门，一路当值，逐元素相乘再投影：$(\mathrm{act}(xW)\otimes xV)W_2$。门路用 Swish 就是 SwiGLU，用 GELU 就是 GEGLU。<br>
+2. <strong>等参数</strong>：三个矩阵时 $d_{ff}$ 乘 2/3，参数和 FLOPs 与基线严格相等；LLaMA 的 $\frac23\cdot4d$ 由此而来。<br>
+3. <strong>收益来自门，不来自激活</strong>：只换 GELU / Swish 困惑度几乎不变，加了门五个变体全部更好（1.677 → 1.633），下游任务方向一致但只跑了一次。</p>
+</div>
+
+<div class="golden">换激活没用，<br>加一道门才有用。</div>
+
+</body>
+</html>
