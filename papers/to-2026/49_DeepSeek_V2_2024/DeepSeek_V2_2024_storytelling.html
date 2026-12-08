@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSeek-V2 — 深度解读：存一个 latent，养一群专家</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>存一个 latent，养一群专家</h1>
+<div class="meta">
+《DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model》深度解读 · 故事版<br>
+DeepSeek-AI · 2024-05-07 上 arXiv（本文引用 v5，2024-06-19）<br>
+论文：<a href="https://arxiv.org/abs/2405.04434">arXiv:2405.04434</a> · 本地：<a href="DeepSeek-V2_A_Strong_Economical_and_Efficient_Mixture-of-Experts_Language_Model_arXiv_v5.pdf">PDF</a>（arXiv v5）· 官方仓库：<a href="https://github.com/deepseek-ai/DeepSeek-V2">github.com/deepseek-ai/DeepSeek-V2</a><br>
+配套：<a href="49_DeepSeek_V2_2024_原理.md">DeepSeek-V2 原理导读</a> · <a href="illustrated/deepseek-v2-illustrated.md">方法图解（8 张）</a> · <a href="../code/deepseek_v2_minimal.py">零依赖代码（MLA 吸收等价性与设备受限路由）</a> · 前置：<a href="../239_DeepSeek_LLM_2024/239_DeepSeek_LLM_2024_原理.md">DeepSeek LLM 导读</a> · <a href="../44_GQA_2023_原理.md">GQA 导读</a> · <a href="../27_Mixtral_2024_原理.md">Mixtral 导读</a> · 下一步：<a href="../50_DeepSeek_V3_2024_原理.md">DeepSeek-V3 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：一个 Transformer Block 里改了两处——注意力换成 MLA，FFN 换成 DeepSeekMoE">
+<figcaption>图解 00：骨架不变，只换注意力和 FFN 两个模块</figcaption>
+</figure>
+
+<h2>一、一个让同行头疼的价格</h2>
+
+<p>2024 年 5 月，DeepSeek 开放了 DeepSeek-V2 的权重，同时把 API 价格定得很低：每百万输入 token 约 1 元人民币。随后几周，国内几家大厂相继宣布降价，媒体管这叫“大模型价格战”。</p>
+
+<p>价格是商业决定，论文里一个字没提。但这个价格不是凭空定的，背后是论文里的三个数字。和上一代 DeepSeek 67B 相比，DeepSeek-V2：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li>训练成本降低 <strong>42.5%</strong>；</li>
+<li>部署时的 KV 缓存减少 <strong>93.3%</strong>；</li>
+<li>最大生成吞吐提高到 <strong>5.76 倍</strong>。</li>
+</ul>
+
+<p>而且模型更强。论文标题里的三个形容词 Strong、Economical、Efficient，对应的就是这几件事。</p>
+
+<p>做到这些靠的不是什么全新的网络，Transformer 的骨架一点没动。论文只换了两个零件：注意力和 FFN。</p>
+
+<blockquote>
+“By and large, DeepSeek-V2 is still in the Transformer architecture … However, for both the attention module and the FFN, we design and employ innovative architectures.”
+<span class="zh">总体上 DeepSeek-V2 仍是 Transformer 架构……但注意力模块和 FFN 我们都设计了新的结构。（Section 2）</span>
+</blockquote>
+
+<h2>二、两笔账</h2>
+
+<p>先看大模型的钱花在哪里。</p>
+
+<p><strong>训练时，钱花在算力上。</strong>一个 dense 模型，每个 token 都要经过全部参数。67B 的模型，每个 token 就要算 67B 参数的乘加。想让模型更聪明就得加参数，加参数就得多花算力。</p>
+
+<p><strong>推理时，钱花在显存上。</strong>生成文本是一个 token 一个 token 往外吐的。为了不重复计算，模型要把每个历史 token 在每一层算出的 Key 和 Value 存下来，这就是 KV 缓存。上下文越长、同时服务的用户越多，KV 缓存就越大。一张卡的显存被缓存占满，就没法再塞更多请求，吞吐就上不去。</p>
+
+<p>DeepSeek-V2 的两个改动，正好各管一笔账：注意力换成 <strong>MLA</strong>（Multi-head Latent Attention），管推理时的缓存；FFN 换成 <strong>DeepSeekMoE</strong>，管训练时的算力。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：架构（MLA + DeepSeekMoE）→ 8.1T 预训练 → YaRN 128K → SFT → GRPO，以及三个 headline 数字的归因">
+<figcaption>图解 01：两处结构改动，加一条常规的训练流水线</figcaption>
+</figure>
+
+<h2>三、KV 缓存：一笔越滚越大的账</h2>
+
+<p>标准的多头注意力（MHA）里，每一层、每个 token 要缓存 128 个头的 K 和 V。按 DeepSeek-V2 的形状算，每头 128 维，就是 $2\times128\times128=32{,}768$ 个数。乘上 60 层，再乘上 128K 的上下文，一条序列就要几百 GB。</p>
+
+<p>前人想过办法。2019 年 Shazeer 提出 MQA：所有头共用一份 K 和 V，缓存一下子缩到原来的 1/128。2023 年的 GQA 折中一下，把头分成几组，每组共用一份。LLaMA-2 70B、Mistral、DeepSeek 67B 都用了 GQA。</p>
+
+<p>但天下没有免费的午餐。论文附录 D.1 做了一组对照：三个 7B 的 dense 模型，只换注意力，都训练 1.33T token。</p>
+
+<table>
+<tr><th>7B dense</th><th>BBH</th><th>MMLU</th><th>C-Eval</th><th>CMMLU</th></tr>
+<tr><td>MQA</td><td>33.2</td><td>37.9</td><td>30.0</td><td>34.6</td></tr>
+<tr><td>GQA（8 组）</td><td>35.6</td><td>41.2</td><td>37.7</td><td>38.4</td></tr>
+<tr><td>MHA</td><td>37.0</td><td>45.2</td><td>42.9</td><td>43.5</td></tr>
+</table>
+
+<p>共享得越狠，缓存越小，能力也掉得越多。MHA 最强，但缓存最大。这像是一个只能二选一的题。</p>
+
+<h2>四、MLA：不存 K 和 V，存一个“压缩包”</h2>
+
+<p>MLA 的想法是：K 和 V 都是从同一个输入 $h_t$ 算出来的，信息有大量重叠。与其分别存 128 个头的 K 和 V，不如先把 $h_t$ 压成一个小向量，只存这个小向量。</p>
+
+$$c_t^{KV}=W^{DKV}h_t,\qquad k_t^C=W^{UK}c_t^{KV},\qquad v_t^C=W^{UV}c_t^{KV}$$
+
+<p>$h_t$ 是 5120 维，$c_t^{KV}$ 只有 512 维。需要 K 和 V 的时候，再用两个上投影矩阵 $W^{UK}$、$W^{UV}$ 展开成 128 个头。K 和 V 共用这一个 latent，所以叫“联合压缩”。</p>
+
+<p>Query 也做了同样的压缩，压到 1536 维。不过 Query 不进缓存，压它只是为了省训练时的激活显存。</p>
+
+<figure>
+<img src="illustrated/02-mla-compression.png" alt="MLA：左边显式路径 h→c^KV(512)→K/V，右边吸收路径把 W^UK 并进 Query、W^UV 并进输出">
+<figcaption>图解 02：缓存 512 维的 latent，推理时把上投影吸收进 Query 和输出</figcaption>
+</figure>
+
+<h2>五、一个结合律的小把戏</h2>
+
+<p>读到这里会有一个疑问：缓存是省了，但每生成一个新 token，都要把所有历史 token 的 $c^{KV}$ 重新展开成 K 和 V，这不是把省下的显存换成了大量重复计算吗？</p>
+
+<p>答案在附录 C 里的一句话：矩阵乘法满足结合律。看第 $i$ 个头的注意力打分：</p>
+
+$$q_{t,i}^{C\top}k_{j,i}^{C}=(W_i^{UQ}c_t^{Q})^\top(W_i^{UK}c_j^{KV})=\big(W_i^{UK\top}q_{t,i}^{C}\big)^\top c_j^{KV}$$
+
+<p>括号里的部分只和当前 token $t$ 有关。每生成一步，先把 Query 乘上 $W_i^{UK\top}$，得到一个 512 维的“吸收后 query”，然后直接和缓存里的 $c_j^{KV}$ 做点积。历史 token 的 K 从头到尾不用算出来。</p>
+
+<p>V 那边同理：先在 512 维的 latent 上按注意力权重加权求和，再乘 $W_i^{UV}$；而 $W_i^{UV}$ 又可以提前和输出矩阵 $W^O$ 合并。</p>
+
+<p>换个角度看会更清楚。推理时的 MLA 很像一个“特殊的 MQA”：128 个头共享同一份缓存，K 和 V 都是它。不同的是，MQA 共享的是 128 维的 K/V，每个头看到的完全一样；MLA 共享的是 512 维的 latent，每个头用自己的矩阵去读，看到的 K 和 V 仍然各不相同。</p>
+
+<div class="ps">吸收是严格的代数等价，不是近似。配套代码 <code>deepseek_v2_minimal.py</code> 会分别按显式路径和吸收路径算一遍注意力输出，打印两者的最大误差。</div>
+
+<h2>六、RoPE 带来的麻烦</h2>
+
+<p>事情还没完。DeepSeek 67B 用的是 RoPE 位置编码：给 Query 和 Key 各乘一个随位置变化的旋转矩阵。如果直接在 $k^C$ 上加 RoPE，打分就变成：</p>
+
+$$q_t^\top k_j=c_t^{Q\top}W^{UQ\top}\,R_{j-t}\,W^{UK}c_j^{KV}$$
+
+<p>旋转矩阵 $R_{j-t}$ 夹在中间，而且随历史位置 $j$ 变化。矩阵乘法不满足交换律，它挪不出去，$W^{UK}$ 就没法提前并进 Query 了。上一节的把戏失效，每一步都得重新算全部历史 K。</p>
+
+<blockquote>
+“RoPE is incompatible with low-rank KV compression.”
+<span class="zh">RoPE 和低秩 KV 压缩不兼容。（Section 2.1.3）</span>
+</blockquote>
+
+<p>论文的解法很朴素：既然位置信息和吸收冲突，那就让位置信息单独走一条路。每个头的 $q$ 和 $k$ 都拼成两段：</p>
+
+$$q_{t,i}=[q_{t,i}^C;\,q_{t,i}^R],\qquad k_{t,i}=[k_{t,i}^C;\,k_t^R]$$
+
+<p>前一段 128 维，不加 RoPE，照旧吸收；后一段 64 维，加 RoPE，专门承载位置。打分就是两段点积之和。关键是 $k_t^R$ 由所有 128 个头共用一份，所以缓存只多出 64 个数。</p>
+
+<figure>
+<img src="illustrated/03-decoupled-rope.png" alt="解耦 RoPE：q 和 k 都拼成 128 维内容通道 + 64 维位置通道，k^R 全头共享，缓存 512+64=576">
+<figcaption>图解 03：位置信息另走一条 64 维的共享通道</figcaption>
+</figure>
+
+<p>这个设计还有一个顺带的好处。后来把上下文从 4K 扩到 128K 时，YaRN 只需要作用在这条 64 维的 $k^R$ 上，内容通道不带位置，完全不用动。</p>
+
+<h2>七、576 到底有多小</h2>
+
+<p>算一下总账。MLA 每层每 token 缓存的是 $c^{KV}$ 的 512 维加 $k^R$ 的 64 维，一共 <strong>576</strong> 个数。</p>
+
+<table>
+<tr><th>注意力</th><th>每层每 token 缓存（按 V2 形状）</th><th>能力（论文表 1）</th></tr>
+<tr><td>MHA</td><td>32,768</td><td>强</td></tr>
+<tr><td>GQA（8 组）</td><td>2,048</td><td>中</td></tr>
+<tr><td>MQA</td><td>256</td><td>弱</td></tr>
+<tr class="hl"><td>MLA</td><td>576</td><td>更强</td></tr>
+</table>
+
+<p>576 相当于只有 2.25 组的 GQA，是 MHA 的 1.76%。比 MQA 大一点，但远小于 GQA。</p>
+
+<p>“更强”这两个字是有实验支撑的。附录 D.2 在两个规模的 MoE 模型上对比了 MLA 和 MHA：小模型（约 16B 总参数）缓存只有 MHA 的 14%，大模型（约 250B）只有 4%，四项难基准上 MLA 多数更高。大模型上 MMLU 从 57.5 到 59.0，BBH 从 46.6 到 50.7。</p>
+
+<figure>
+<img src="illustrated/04-kv-cache-ledger.png" alt="KV 缓存账本：MHA 32768、GQA 2048、MQA 256、MLA 576；消融表 8/9；93.3% 的核对">
+<figcaption>图解 04：每层每 token 只存 576 个数，能力还略强于 MHA</figcaption>
+</figure>
+
+<p>那开头的 93.3% 是怎么来的？论文没有给算式。我们按两边的部署形状核对了一下：DeepSeek 67B 有 95 层，GQA 8 组，每 token 缓存 $95\times2\times8\times128=194{,}560$ 个数，按 16 bit 存约 380 KB；DeepSeek-V2 有 60 层，每 token $60\times576=34{,}560$ 个数，部署时 KV 平均量化到 6 bit，约 25.3 KB。$1-25.3/380\approx93.3\%$，正好对上。</p>
+
+<p>如果两边都按 16 bit 存，只看结构的节省是 82.2%。也就是说，93.3% 里有一部分是量化的功劳，不能全记在 MLA 头上。</p>
+
+<div class="ps">这里的 380 KB、25.3 KB、82.2% 是按论文和公开配置自己算的，假设 DeepSeek 67B 的 KV 按 16 bit 存储，不是论文原文给出的数字。</div>
+
+<h2>八、FFN 那一半：160 个小专家</h2>
+
+<p>再看训练的账。DeepSeek-V2 的 FFN 用的是同年 1 月发表的 DeepSeekMoE 架构。</p>
+
+<p>混合专家（MoE）的思路早就有了：把一个大 FFN 换成很多个“专家”，每个 token 只挑其中几个来算。参数总量可以很大，每个 token 的计算量却不变。Mixtral 8x7B 就是 8 个专家选 2 个。</p>
+
+<p>DeepSeekMoE 在此基础上做了两件事。</p>
+
+<p><strong>一是把专家切得更细。</strong>DeepSeek-V2 每个 MoE 层有 160 个路由专家，每个都很小，中间维只有 1536；每个 token 选 6 个。专家变多变小，组合方式就多了：16 个选 2 个只有 120 种组合，160 个选 6 个约有 210 亿种。知识可以分得更细，每个专家更专一。</p>
+
+<p><strong>二是隔离出共享专家。</strong>另外有 2 个共享专家，不经路由，每个 token 都要经过。语法、常识这类通用知识交给它们，路由专家就不用每个都重复学一遍。</p>
+
+$$h_t'=u_t+\sum_{i=1}^{2}\mathrm{FFN}_i^{(s)}(u_t)+\sum_{i=1}^{160}g_{i,t}\,\mathrm{FFN}_i^{(r)}(u_t)$$
+
+<figure>
+<img src="illustrated/05-deepseekmoe.png" alt="DeepSeekMoE：2 个共享专家 + 160 个路由专家选 Top-6，右侧参数账 235.7B / 21.4B">
+<figcaption>图解 05：160 个小专家选 6 个，再加 2 个共享专家</figcaption>
+</figure>
+
+<p>参数账可以自己算一遍。一个专家是 SwiGLU，$3\times5120\times1536\approx23.6$M 参数。第 2 到第 60 层是 MoE，每层 162 个专家，合计约 225.5B；每个 token 只经过其中 8 个（2 共享 + 6 路由），约 11.1B。再加上全部激活的 MLA 注意力（约 9.0B）和词表、第 1 层 dense FFN 等（约 1.3B），总参数约 235.7B，每 token 激活约 21.4B。和论文的 236B / 21B 对得上。</p>
+
+<p>这就是训练省钱的来源：模型装下了两千多亿参数的知识，每个 token 的计算量却和一个 20B 级的 dense 模型差不多。</p>
+
+<h2>九、专家放在哪张卡上</h2>
+
+<p>MoE 有一个工程上的代价。236B 参数一张卡放不下，160 个路由专家被分到 8 张卡上，每张 20 个。一个 token 选中的 6 个专家可能散在 6 张不同的卡上，每次都要跨卡发送数据。专家切得越细，选得越多，通信就越重。</p>
+
+<p>论文的办法叫<strong>设备受限路由</strong>：每个 token 先按“每张卡上最高的亲和度”挑出 3 张卡，再只在这 3 张卡的 60 个专家里选 Top-6。这样每个 token 最多和 3 张卡通信。论文发现，只要 $M\ge3$，效果就和不加限制大致持平。</p>
+
+<p>负载均衡也要管。如果路由总是偏爱少数几个专家，其他专家学不到东西（路由坍缩），某张卡也会被挤爆、拖慢整步训练。论文设计了三个辅助损失，分别管三层：</p>
+
+<table>
+<tr><th>损失</th><th>系数</th><th>管什么</th></tr>
+<tr><td>专家级 $\mathcal L_{ExpBal}$</td><td>0.003</td><td>160 个专家被选中的频率均衡，防路由坍缩</td></tr>
+<tr><td>设备级 $\mathcal L_{DevBal}$</td><td>0.05</td><td>8 张卡的计算量均衡</td></tr>
+<tr><td>通信 $\mathcal L_{CommBal}$</td><td>0.02</td><td>每张卡接收的 token 数均衡</td></tr>
+</table>
+
+<p>辅助损失只能“鼓励”均衡，不能保证。所以训练时还有最后一道保险：给每张卡设一个平均算力预算，超出的部分丢掉亲和度最低的 token。约 10% 的训练序列永远不丢，评测时也不丢任何 token。</p>
+
+<figure>
+<img src="illustrated/06-device-routing-balance.png" alt="设备受限路由：8 张卡选 3 张再选 Top-6；三个均衡损失；token dropping 与训练并行">
+<figcaption>图解 06：先选 3 张卡，再在卡内选专家；三个损失各管一层均衡</figcaption>
+</figure>
+
+<p>训练系统上，因为每 token 激活的参数少，DeepSeek-V2 不需要张量并行，只用了 16 路流水并行、8 路专家并行和 ZeRO-1 数据并行。共享专家的计算还和专家并行的通信重叠起来，把等待时间藏掉。</p>
+
+<h2>十、训练与对齐</h2>
+
+<p>其余的训练流程比较常规。预训练用 8.1T token，比 DeepSeek 67B 的语料更大、中文更多，中文 token 比英文多约 12%。序列长度 4K，学习率沿用 DeepSeek LLM 的多段阶梯式衰减。</p>
+
+<p>预训练之后，用 YaRN 把上下文从 4K 扩到 128K：只训练了 1000 步、序列长 32K，在长到 128K 的大海捞针测试里依然表现良好（图 4）。</p>
+
+<p>对齐分两步。先用 150 万条数据做 SFT，其中 120 万条管有用、30 万条管安全。然后做强化学习，用的是 DeepSeekMath 提出的 <strong>GRPO</strong>：对同一个问题采样一组回答，用组内平均分当基线，不再需要一个和策略模型一样大的 critic。</p>
+
+$$A_i=\frac{r_i-\mathrm{mean}(\{r_1,\dots,r_G\})}{\mathrm{std}(\{r_1,\dots,r_G\})}$$
+
+<p>RL 分两个阶段：先用代码、数学的奖励模型做推理对齐，再用有用、安全、规则三个奖励模型做人类偏好对齐。论文观察到，数学和代码能力在更长的训练里会持续提升，所以单独先训一段。这个观察后来在 DeepSeek-R1 里被推到了极致。</p>
+
+<h2>十一、结果</h2>
+
+<figure>
+<img src="illustrated/07-results.png" alt="结果：对比 67B 的效率三项；表 2 与 LLaMA3 70B、Mixtral 8x22B 的基准；对齐后 MT-Bench 8.97 等">
+<figcaption>图解 07：比 67B 更强、更便宜、更快</figcaption>
+</figure>
+
+<p><strong>效率。</strong>每训练一万亿 token，DeepSeek 67B 需要 300.6K H800 GPU 时，DeepSeek-V2 只要 172.8K，省了 42.5%。在 8 张 H800 的单节点上，V2 的生成吞吐超过每秒 5 万 token，是 67B 的 5.76 倍。</p>
+
+<p><strong>Base 模型。</strong>只激活 21B 参数，MMLU 78.5，和 LLaMA3 70B 的 78.9 几乎一样；MATH 43.6 高于 LLaMA3 70B 和 Mixtral 8x22B；C-Eval 81.7、CMMLU 84.0，大幅领先两者。论文也承认英文知识类任务上略逊 LLaMA3 70B，因为 V2 的英文训练 token 不到对方的四分之一。</p>
+
+<p><strong>Chat 模型。</strong>RL 版本 MT-Bench 8.97，AlpacaEval 2.0（长度控制胜率）38.9，中文的 AlignBench 7.91，超过 GPT-4-0613，仅次于 GPT-4-1106-Preview。代价是对齐税：BBH 从 SFT 的 81.3 降到 RL 后的 79.7。</p>
+
+<div class="ps">附：本文引用的表号、公式号以本地收录的 arXiv v5 为准。所有基准分数都来自论文自己的评测框架，与其他论文的数字不完全可比。</div>
+
+<h2>十二、它的历史位置</h2>
+
+<p>放到时间线上看，DeepSeek-V2 是 DeepSeek 系列的转折点。</p>
+
+<p>它之前的 DeepSeek LLM（2024 年 1 月）还是 LLaMA 式的 dense 模型，贡献在于把缩放律重新量了一遍。同月的 DeepSeekMoE 在 16B 规模上验证了细粒度专家和共享专家；2 月的 DeepSeekMath 提出了 GRPO。V2 把这三条线第一次在 236B 的规模上合到一起，又加入了自己的 MLA。</p>
+
+<p>它之后的 DeepSeek-V3（2024 年 12 月）几乎原样继承了 MLA（同样是 512 + 64）和 DeepSeekMoE，把规模扩到 671B，再加上无辅助损失的负载均衡、多 token 预测和 FP8 训练。DeepSeek-R1 则在 V3 上把 GRPO 推成了大规模推理 RL。</p>
+
+<p>MLA 也走出了 DeepSeek。2025 年 Moonshot 的 Kimi K2 等模型直接采用了 MLA；也有工作研究怎样把已有的 MHA / GQA 模型转换成 MLA。从 2024 年 5 月开始，“缓存什么”成了设计注意力时绕不开的一个问题。</p>
+
+<h2>十三、它没解决的问题</h2>
+
+<p><strong>MLA 的消融不够细。</strong>论文证明了 MLA 比 MHA 强、缓存小，但 512 维和 64 维是怎么选的，压得更狠会怎样，没有给出系统的扫描。</p>
+
+<p><strong>三个辅助损失是调出来的。</strong>系数 0.003、0.05、0.02 没有消融，辅助损失本身也会干扰主任务的梯度。V3 后来换成了无辅助损失的均衡方法，某种程度上说明这套方案还有改进空间。</p>
+
+<p><strong>效率数字混在一起。</strong>5.76× 吞吐同时受 MLA、MoE、FP8、KV 量化和服务调度影响，论文没有逐项拆开。读者很容易把它全部归功于 MLA。</p>
+
+<p><strong>对齐税与数据去偏。</strong>RL 让 BBH 等基准下降；预训练数据去偏让 MMLU 道德类子集偏低。论文都如实报告了，但都只是“可接受的取舍”，没有解法。</p>
+
+<p><strong>数据仍然是黑箱。</strong>8.1T token 的来源、配比和过滤规则都没有公开。</p>
+
+<h2>十四、回到开头</h2>
+
+<p>回到那个让同行头疼的价格。DeepSeek-V2 没有发明新的网络骨架，它做的是把 Transformer 里最花钱的两个地方逐一拆开：推理时最贵的是缓存，就只存一个 576 维的 latent；训练时最贵的是算力，就让每个 token 只经过 160 个专家里的 6 个。</p>
+
+<p>两个改动都有前人的影子：低秩分解、MQA、MoE 都不新。新的是把它们和 RoPE、专家并行这些现实约束放在一起，一处一处地把账算平。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>缓存 latent，而不是缓存 K/V</strong>：MLA 把 K、V 联合压到 512 维，靠矩阵结合律在 latent 上直接算注意力；解耦 RoPE 让位置信息走 64 维共享通道。每层每 token 只存 576 个数，能力还略强于 MHA。<br>
+2. <strong>参数多、计算少</strong>：DeepSeekMoE 用 160 个细粒度路由专家选 6 个、加 2 个共享专家，236B 参数每 token 只激活 21B；设备受限路由和三级均衡损失把通信和负载控制住。<br>
+3. <strong>归因要分清</strong>：训练成本 −42.5% 主要靠 MoE；KV 缓存 −93.3% 主要靠 MLA，其中还有 6 bit 量化的贡献；5.76× 吞吐是结构与系统优化的综合结果。</p>
+</div>
+
+<div class="golden">最贵的地方，<br>就是最该动刀的地方。</div>
+
+</body>
+</html>
