@@ -1237,7 +1237,7 @@ Query 头仍是 32；只有 K/V 头是 8。
 | [GQA](./44_GQA_2023_原理.md) | KV 头维度 | Mistral 用 32 Q / 8 KV 的原生 GQA |
 | [FlashAttention](./14_FlashAttention_2022_原理.md) | Attention IO | 为不物化分数矩阵提供 kernel 基础 |
 | [FlashAttention-2](./46_FlashAttention2_2023_原理.md) | GPU 并行与工作划分 | 进一步提升现代 attention kernel 利用率 |
-| [RoPE](./09_RoFormer_RoPE_2021_原理.md) | 位置编码 | Rolling Cache 必须保留正确绝对位置语义 |
+| [RoPE](./09_RoFormer_RoPE_2021/09_RoFormer_RoPE_2021_原理.md) | 位置编码 | Rolling Cache 必须保留正确绝对位置语义 |
 | [Mixtral](./27_Mixtral_2024_原理.md) | 稀疏 FFN 参数激活 | 继承 Mistral 系列骨架，但 v0.1 为 dense 32K attention |
 | [vLLM / PagedAttention](https://arxiv.org/abs/2309.06180) | KV 内存管理与服务 | 分页解决碎片/共享；Rolling Buffer 解决局部窗口容量 |
 

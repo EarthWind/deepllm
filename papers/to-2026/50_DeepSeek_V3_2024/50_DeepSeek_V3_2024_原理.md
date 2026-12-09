@@ -1442,7 +1442,7 @@ $1\times128$、$128\times128$、4 个 WGMMA 后提升等选择紧贴 H800。换�
 
 1. [Transformer](../00_Transformer_2017/00_Transformer_2017_原理.md)：decoder block 与 attention 基础。
 2. [Switch Transformer](../16_Switch_Transformer_2021_原理.md)：稀疏 MoE、路由与负载均衡。
-3. [RoFormer / RoPE](../09_RoFormer_RoPE_2021_原理.md)：解耦 RoPE 分支的前提。
+3. [RoFormer / RoPE](../09_RoFormer_RoPE_2021/09_RoFormer_RoPE_2021_原理.md)：解耦 RoPE 分支的前提。
 4. [Megatron-LM](../40_Megatron_LM_2019_原理.md)：张量并行与训练并行基础。
 5. [ZeRO](../41_ZeRO_2019_原理.md)：数据并行状态分片。
 6. [DeepSeek-V2](../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)：MLA、DeepSeekMoE、device-limited routing 与 GRPO 的直接前代。

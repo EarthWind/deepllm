@@ -1,11 +1,13 @@
 # RoFormer / RoPE 原理：把绝对位置“旋转”成相对距离
 
-![RoPE 多频率旋转与相对位置关系](./images/rope-hero.png)
+![RoPE 多频率旋转与相对位置关系](../images/rope-hero.png)
 
 > **论文**：[RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864)<br>
 > **作者**：Jianlin Su、Yu Lu、Shengfeng Pan、Ahmed Murtadha、Bo Wen、Yunfeng Liu<br>
 > **首次提交**：2021 年 4 月（本文参考论文 v5）<br>
-> **关键词**：位置编码、相对位置、旋转矩阵、长上下文、KV Cache
+> **关键词**：位置编码、相对位置、旋转矩阵、长上下文、KV Cache<br>
+> **本地 PDF**：[RoFormer_Enhanced_Transformer_with_Rotary_Position_Embedding_arXiv_v5.pdf](./RoFormer_Enhanced_Transformer_with_Rotary_Position_Embedding_arXiv_v5.pdf)<br>
+> **配套**：[方法图解](./illustrated/roformer-rope-illustrated.md) · [故事版](./RoFormer_RoPE_2021_storytelling.html) · [PyTorch 最小实现](../code/rope_minimal.py)
 
 ## 0. 先说结论
 
@@ -110,7 +112,7 @@ $$
 
 位置每前进一步，指针就多转 $\theta$。Query 在位置 $m$，Key 在位置 $n$，它们分别转 $m\theta$ 和 $n\theta$。两个指针之间的夹角只与 $(n-m)\theta$ 有关。
 
-![Q/K 的绝对旋转在点积中合成为相对位移](./images/rope-relative-position.svg)
+![Q/K 的绝对旋转在点积中合成为相对位移](../images/rope-relative-position.svg)
 
 这里有一个容易忽略但非常重要的区分：
 
@@ -186,7 +188,7 @@ $$
 \lambda_i=\frac{2\pi}{\theta_i}
 $$
 
-![RoPE 将 head dimension 拆为多组快慢不同的二维相位时钟](./images/rope-frequency-spectrum.svg)
+![RoPE 将 head dimension 拆为多组快慢不同的二维相位时钟](../images/rope-frequency-spectrum.svg)
 
 以 $d_r=128,\ \text{base}=10000$ 为例：
 
@@ -310,7 +312,7 @@ hidden_states
                                                                × V
 ```
 
-![RoPE 在 Attention 与 KV Cache 数据流中的位置](./images/rope-attention-pipeline.svg)
+![RoPE 在 Attention 与 KV Cache 数据流中的位置](../images/rope-attention-pipeline.svg)
 
 因此 RoPE 不是一种完整 Attention 算法，也不是 FlashAttention 的替代品：
 
@@ -338,7 +340,7 @@ $$
 
 ## 6. 一份可运行的 PyTorch 实现
 
-仓库中提供了完整脚本：[rope_minimal.py](./code/rope_minimal.py)。它包含：
+仓库中提供了完整脚本：[rope_minimal.py](../code/rope_minimal.py)。它包含：
 
 - 论文式相邻通道配对；
 - 全量或 partial rotary；
@@ -764,6 +766,6 @@ $\mathbf R_0=\mathbf I$，所以位置 0 的 Q/K 不旋转。这只是坐标原�
 - [RoFormer 论文（arXiv）](https://arxiv.org/abs/2104.09864)
 - [RoFormer 作者代码与伪代码](https://github.com/ZhuiyiTechnology/roformer)
 - [作者早期中文推导：Transformer 升级之路（二）](https://kexue.fm/archives/8265)
-- 本仓库前置阅读：[Transformer 原理](./00_Transformer_2017/00_Transformer_2017_原理.md)
-- 下一篇建议：[FlashAttention 原理](./14_FlashAttention_2022_原理.md)
-- 架构落地案例：[LLaMA 原理](./15_LLaMA_2023_原理.md)
+- 本仓库前置阅读：[Transformer 原理](../00_Transformer_2017/00_Transformer_2017_原理.md)
+- 下一篇建议：[FlashAttention 原理](../14_FlashAttention_2022_原理.md)
+- 架构落地案例：[LLaMA 原理](../15_LLaMA_2023_原理.md)
