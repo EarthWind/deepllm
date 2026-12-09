@@ -19,7 +19,7 @@
 |---|---|---:|---:|---:|---:|
 | **一、基础篇** | | | | | |
 | S01 | 语言模型主线 | 12 | 12 | 0 | 0 |
-| S02 | 基础架构 | 3 | 2 | 1 | 0 |
+| S02 | 基础架构 | 3 | 3 | 0 | 0 |
 | S03 | Transformer 之外的架构 | 18 | 0 | 1 | 17 |
 | **二、大模型训练篇** | | | | | |
 | S04 | 规模规律与数据 | 8 | 0 | 3 | 5 |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **286** | **17** | **76** | **193** |
+| **合计** | | **286** | **18** | **75** | **193** |
 
 ## 一、基础篇
 
@@ -94,13 +94,13 @@ S01 已全部做成全套。GPT-4 技术报告对架构、数据和训练细节�
 
 ### S02 基础架构
 
-Transformer 的零件：归一化、前馈、位置编码。替代与混合路线见 S03。
+Transformer 的零件：归一化、前馈、位置编码。替代与混合路线见 S03。S02 已全部做成全套。
 
 | 首次公开 | 编号 | 论文 | 一句话 | 状态 |
 |:---:|---:|---|---|:---:|
 | 2020-02-12 | 98 | ★ [Pre-LN 分析](to-2026/98_Pre_LN_2020/98_Pre_LN_2020_原理.md) | Pre-LN 为什么好训 | ✅ 全套 |
 | 2020-02-12 | 99 | ★ [GLU Variants](to-2026/99_GLU_Variants_2020/99_GLU_Variants_2020_原理.md) | SwiGLU 出处 | ✅ 全套 |
-| 2021-04-20 | 09 | ★ [RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021/09_RoFormer_RoPE_2021_原理.md) | 旋转位置编码 | 📄 仅导读 |
+| 2021-04-20 | 09 | ★ [RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021/09_RoFormer_RoPE_2021_原理.md) | 旋转位置编码 | ✅ 全套 |
 
 相关：[Transformer](to-2026/00_Transformer_2017/00_Transformer_2017_原理.md)（S01）、[Mamba](to-2026/29_Mamba_2023_原理.md)（S03）
 
@@ -110,6 +110,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 |---:|---|---|---|
 | 98 | [Pre-LN 分析](to-2026/98_Pre_LN_2020/98_Pre_LN_2020_原理.md) | [故事版](to-2026/98_Pre_LN_2020/Pre_LN_2020_storytelling.html) | [图解](to-2026/98_Pre_LN_2020/illustrated/pre-ln-illustrated.md) |
 | 99 | [GLU Variants](to-2026/99_GLU_Variants_2020/99_GLU_Variants_2020_原理.md) | [故事版](to-2026/99_GLU_Variants_2020/GLU_Variants_2020_storytelling.html) | [图解](to-2026/99_GLU_Variants_2020/illustrated/glu-variants-illustrated.md) |
+| 09 | [RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021/09_RoFormer_RoPE_2021_原理.md) | [故事版](to-2026/09_RoFormer_RoPE_2021/RoFormer_RoPE_2021_storytelling.html) | [图解](to-2026/09_RoFormer_RoPE_2021/illustrated/roformer-rope-illustrated.md) |
 
 **前置论文（选读，不编号）**：早于 Transformer，优先 `BPE` 和 `Knowledge Distillation`。
 
@@ -726,7 +727,7 @@ KV cache、注意力核与更长的窗口。
 - **2018**：**GPT-1**（S01） -> **BERT**（S01）
 - **2019**：**GPT-2**（S01） -> Megatron-LM（S05） -> ZeRO（S05） -> **T5**（S01） -> Multi-Query Attention（S08）
 - **2020**：Scaling Laws（S04） -> Pre-LN 分析（S02） -> **GLU Variants**（S02） -> RAG（S14） -> **GPT-3**（S01） -> Linear Transformers（S03） -> GShard（S06） -> Learning to Summarize from Human Feedback（S12） -> MMLU（S16）
-- **2021**：Switch Transformer（S06） -> RoFormer / RoPE（S02） -> LoRA（S11） -> Codex / HumanEval（S15） -> FLAN（S12） -> Training Verifiers（S13） -> S4（S03）
+- **2021**：Switch Transformer（S06） -> **RoFormer / RoPE**（S02） -> LoRA（S11） -> Codex / HumanEval（S15） -> FLAN（S12） -> Training Verifiers（S13） -> S4（S03）
 - **2022**：Chain-of-Thought（S13） -> **InstructGPT**（S01） -> Self-Consistency（S13） -> Chinchilla（S04） -> PaLM（S07） -> FlashAttention（S08） -> Emergent Abilities（S04） -> Orca（S09） -> Induction Heads（S17） -> ReAct（S15） -> Reward Model Overoptimization（S12） -> GPTQ（S10） -> Speculative Decoding（S09） -> Constitutional AI（S12）
 - **2023**：Toolformer（S15） -> LLaMA（S07） -> **GPT-4 Technical Report**（S01） -> LLaVA（S18） -> Mirage（S04） -> GQA（S08） -> QLoRA（S11） -> DPO（S12） -> Let's Verify Step by Step（S13） -> Llama 2（S07） -> YaRN（S08） -> vLLM / PagedAttention（S09） -> Mistral 7B（S07） -> SWE-bench（S15） -> Mamba（S03）
 - **2024**：Mixtral（S06） -> DeepSeekMoE（S06） -> DeepSeekMath（S13） -> **DeepSeek-V2**（S07） -> Mamba-2（S03） -> FineWeb（S04） -> The Llama 3 Herd of Models（S07） -> Scaling LLM Test-Time Compute Optimally（S13） -> Tülu 3（S12） -> Gated DeltaNet（S03） -> **DeepSeek-V3**（S07）

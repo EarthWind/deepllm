@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoFormer / RoPE — 深度解读：把位置转成角度</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>把位置转成角度</h1>
+<div class="meta">
+《RoFormer: Enhanced Transformer with Rotary Position Embedding》深度解读 · 故事版<br>
+Jianlin Su、Yu Lu、Shengfeng Pan、Ahmed Murtadha、Bo Wen、Yunfeng Liu（追一科技）· 2021-04-20 上 arXiv（本文引用 v5，2023-11-08）<br>
+论文：<a href="https://arxiv.org/abs/2104.09864">arXiv:2104.09864</a> · 本地：<a href="RoFormer_Enhanced_Transformer_with_Rotary_Position_Embedding_arXiv_v5.pdf">PDF</a>（arXiv v5）· 官方仓库：<a href="https://github.com/ZhuiyiTechnology/roformer">github.com/ZhuiyiTechnology/roformer</a><br>
+配套：<a href="09_RoFormer_RoPE_2021_原理.md">RoFormer / RoPE 原理导读</a> · <a href="illustrated/roformer-rope-illustrated.md">方法图解（8 张）</a> · <a href="../code/rope_minimal.py">PyTorch 最小实现</a> · 前置：<a href="../00_Transformer_2017/00_Transformer_2017_原理.md">Transformer 导读</a> · 下一步：<a href="../15_LLaMA_2023_原理.md">LLaMA 导读</a> · <a href="../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md">DeepSeek-V2 导读（解耦 RoPE）</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：用旋转编码绝对位置，点积只依赖相对距离">
+<figcaption>图解 00：绝对位置进去，相对位置出来</figcaption>
+</figure>
+
+<h2>一、一个没有方向感的注意力</h2>
+
+<p>把一句话里的词打乱顺序，再喂给一个不加任何位置信息的自注意力层，得到的每个输出，只是跟着输入一起换了位置，数值本身一个都不变。</p>
+
+<p>这是自注意力的天性：它只看“谁和谁像”，不看“谁在谁前面”。“狗咬人”和“人咬狗”在它眼里是同一组词。所以从 2017 年的第一篇 Transformer 论文开始，每个模型都要额外告诉注意力：这个词在第几个位置。</p>
+
+<p>怎么告诉，就是“位置编码”问题。到 2021 年，这个问题已经有了五六种答案，但它们有一个共同点：<strong>都是加法</strong>。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：加法式位置编码家族与 RoPE 的乘法式思路">
+<figcaption>图解 01：此前的做法都在“加”，RoPE 改成“转”</figcaption>
+</figure>
+
+<h2>二、加法的几种写法</h2>
+
+<p>最早的做法最直接：给每个位置准备一个向量 $p_i$，加到词向量上，$x_i+p_i$。原版 Transformer 用正弦函数生成 $p_i$，BERT 和 GPT 干脆把它当参数学出来。这叫<strong>绝对位置编码</strong>。</p>
+
+<p>问题是，语言里真正要紧的往往是相对位置。“不”修饰的是它后面紧挨着的那个词，不管这两个词出现在第 3 位还是第 300 位。绝对编码让模型自己从 $p_3$ 和 $p_4$ 里推断出“相邻”这个关系。</p>
+
+<p>于是有了<strong>相对位置编码</strong>。Shaw 等人在 2018 年把一个“相对距离向量”加到 key 上；Transformer-XL 把注意力分数 $q^\top k$ 展开成四项，把其中的绝对位置换成相对位置；T5 更简单，直接在注意力分数上加一个按距离分桶学出来的偏置。</p>
+
+<p>这些方法都有效，但都是在注意力分数的展开式上修修补补：先把位置加进去，展开，再把不想要的项换掉。论文的评价是：它们“commonly add the position information to the context representations”。</p>
+
+<p>加法有一个隐藏的代价：相对位置的信息只能写进那张 $N\times N$ 的注意力分数矩阵里。如果一种注意力根本不显式算这张矩阵，比如线性注意力，这些方法就无处下手。</p>
+
+<h2>三、换一个问法</h2>
+
+<p>RoFormer 的作者没有去改展开式，而是先把想要的结果写成一个方程：</p>
+
+$$\langle f_q(x_m,m),\ f_k(x_n,n)\rangle = g(x_m,x_n,m-n)$$
+
+<p>意思是：给第 $m$ 个词的 query 和第 $n$ 个词的 key 各做一次变换，变换时只允许用到各自的绝对位置；但要求两者做内积以后，结果只依赖它们的<strong>差</strong> $m-n$。</p>
+
+<p>这个问题有没有解？如果有，就同时得到了两样东西：实现上，每个 token 只用知道自己的位置，像绝对编码一样简单；效果上，注意力看到的是相对位置。</p>
+
+<h2>四、钟表的启发</h2>
+
+<p>先看最简单的情况：向量只有两维。两维向量可以看成平面上的一根指针，或者一个复数。</p>
+
+<figure>
+<img src="illustrated/02-2d-rotation.png" alt="二维情形：query 和 key 分别旋转 mθ 和 nθ，夹角差只与 m−n 有关">
+<figcaption>图解 02：两根指针各转各的，夹角只取决于转了多少步之差</figcaption>
+</figure>
+
+<p>想象两根表针。第 $m$ 个词的 query 转 $m\theta$，第 $n$ 个词的 key 转 $n\theta$。两根指针的内积只取决于它们的长度和夹角；长度不变，夹角从原来的值变成了“原夹角 + $(m-n)\theta$”。绝对位置在内积里消失了，只剩下差。</p>
+
+<p>写成复数就是：</p>
+
+$$f_q(x_m,m)=(W_qx_m)\,e^{im\theta},\qquad f_k(x_n,n)=(W_kx_n)\,e^{in\theta}$$
+
+<p>论文第 3.4.1 节还反过来证明了，在合理的初始条件下，这几乎是唯一的解：变换不能改变向量的长度，而角度必须随位置均匀增加，即 $\varphi(m)=m\theta+\gamma$。取 $\gamma=0$，就是旋转。</p>
+
+<p>这就是 Rotary Position Embedding（RoPE）这个名字的来历：<strong>不是把位置加上去，而是把向量按位置转一个角度。</strong></p>
+
+<h2>五、推到高维：一组转速不同的钟</h2>
+
+<p>实际的 query 有几十到上百维。论文的做法是把 $d$ 维向量两两分组，变成 $d/2$ 个独立的平面，每个平面里各转各的，转速不同：</p>
+
+$$\theta_i = 10000^{-2(i-1)/d},\quad i=1,\dots,d/2$$
+
+<figure>
+<img src="illustrated/03-general-form.png" alt="一般形式：块对角旋转矩阵、多频率 θ_i、逐元素的高效实现">
+<figcaption>图解 03：d/2 个平面，每个平面一个转速</figcaption>
+</figure>
+
+<p>第一组转得最快，每走一个位置转 1 弧度；最后一组慢到要走几万个位置才转一圈。快的那几组对相邻词很敏感，慢的那几组能分辨出很远的距离。这和原版 Transformer 正弦位置编码的频率完全一样，只是用法从“加”变成了“转”。</p>
+
+<p>因为内积可以按平面拆开再相加，每个平面都只依赖 $m-n$，加起来也只依赖 $m-n$：</p>
+
+$$q_m^\top k_n = x_m^\top W_q^\top\, R_{\Theta,n-m}\, W_k x_n$$
+
+<p>旋转矩阵是正交的，不改变向量长度，所以数值上也很稳。实现时不需要真的构造这个稀疏的大矩阵，逐元素乘一下 cos 和 sin 就够了：</p>
+
+<pre><code>def rope(x, cos, sin):
+    # x: [..., d]，相邻两维 (x1, x2), (x3, x4) ... 为一组
+    x1, x2 = x[..., 0::2], x[..., 1::2]
+    out = torch.stack([x1 * cos - x2 * sin,
+                       x1 * sin + x2 * cos], dim=-1)
+    return out.flatten(-2)
+
+q, k = rope(q, cos[pos], sin[pos]), rope(k, cos[pos], sin[pos])
+scores = q @ k.transpose(-1, -2)   # 只依赖相对位置</code></pre>
+<p class="code-cap">论文式 (34) 的逐元素写法。注意 RoPE 只作用于 query 和 key，value 不旋转。</p>
+
+<div class="ps">很多开源实现（如 GPT-NeoX、LLaMA 的 Hugging Face 版本）不是把相邻两维配成一组，而是把前一半和后一半配对（rotate_half）。两种写法数学上等价，但同一份权重不能混用。</div>
+
+<h2>六、越远越弱？</h2>
+
+<p>论文还声称 RoPE 有“长程衰减”性质：两个词离得越远，它们之间的注意力内积越小，符合“远的词关系弱”的直觉。</p>
+
+<figure>
+<img src="illustrated/04-long-term-decay.png" alt="长程衰减：用 Abel 变换得到的上界随相对距离下降">
+<figcaption>图解 04：衰减的是一个上界，不是每一个注意力分数</figcaption>
+</figure>
+
+<p>证明用到一个求和技巧（Abel 变换），结论是：内积的绝对值被一个量控制住，而这个量随相对距离增加而下降。论文图 2 画的就是它：从近处的约 20，一路降到距离 250 处的个位数。</p>
+
+<p>这里要读仔细：下降的是一个<strong>上界</strong>，不是说每对 token 的分数都必然随距离变小。具体的 query 和 key 完全可以让远处的分数很高，模型需要的时候依然能看得很远。</p>
+
+<h2>七、线性注意力也能用</h2>
+
+<p>第三个性质最能体现“乘法”的好处。线性注意力（如 Performer）为了把复杂度从 $O(N^2)$ 降到 $O(N)$，不再计算完整的 $N\times N$ 分数矩阵，而是先把 key 和 value 乘起来。加法式的相对位置编码要往那张矩阵里写东西，在这里就失效了。</p>
+
+<figure>
+<img src="illustrated/05-linear-attention.png" alt="RoPE 与线性注意力：分子里对 φ(q)、φ(k) 做旋转，分母保持不变">
+<figcaption>图解 05：位置作用在向量上，而不是作用在分数矩阵上</figcaption>
+</figure>
+
+<p>RoPE 作用在每一个向量上，所以只要在线性注意力的特征映射之后再旋转一下就行。论文的做法是只在分子里旋转、分母保持不变，避免除以零。代价是权重不再严格归一化成概率，论文坦率地承认了这一点。在 Enwik8 上，加了 RoPE 的 Performer 收敛更快，损失也更低。</p>
+
+<h2>八、实验：并不惊艳</h2>
+
+<p>按今天的眼光，RoFormer 论文的实验规模很小：所有实验都在两台各有 4 张 V100 的服务器上完成。结果也不是一边倒。</p>
+
+<figure>
+<img src="illustrated/06-experiments.png" alt="实验：WMT 翻译、BERT 预训练收敛、GLUE、中文长文本 CAIL2019-SCM">
+<figcaption>图解 06：翻译小涨，预训练收敛更快，GLUE 有涨有跌，长文本更好</figcaption>
+</figure>
+
+<p>WMT 2014 英德翻译，BLEU 从 27.3 到 27.5。把 BERT 的位置编码换成 RoPE，掩码语言模型的训练损失下降得更快。</p>
+
+<p>GLUE 上则是有涨有跌：</p>
+
+<table>
+<tr><th>任务</th><th>BERT</th><th>RoFormer</th></tr>
+<tr class="hl"><td>MRPC</td><td>88.9</td><td>89.5</td></tr>
+<tr><td>SST-2</td><td>93.5</td><td>90.7</td></tr>
+<tr><td>QNLI</td><td>90.5</td><td>88.0</td></tr>
+<tr class="hl"><td>STS-B</td><td>85.8</td><td>87.0</td></tr>
+<tr class="hl"><td>QQP</td><td>71.2</td><td>86.4</td></tr>
+<tr><td>MNLI (m/mm)</td><td>84.6 / 83.4</td><td>80.2 / 79.8</td></tr>
+</table>
+
+<p>六项里赢三项、输三项，论文的措辞是“在六个数据集中的三个上显著超过 BERT”。如果只看这张表，很难预料这个方法后来会成为几乎所有大模型的标配。</p>
+
+<h2>九、中文长文本</h2>
+
+<p>论文真正想展示的是长文本。作者在约 34GB 的中文语料上，以 WoBERT（一个以词为单位的中文 BERT）为基础，把绝对位置编码换成 RoPE，分六个阶段预训练，最大长度在 128 到 1536 之间来回切换。最大长度为 1536 的两个阶段，准确率都是最高的。</p>
+
+<p>下游任务选的是 CAIL2019-SCM：判断三份法律案情描述中，哪两份更相似。案情大多超过 512 个字，而 BERT 类模型的绝对位置编码通常只训练到 512。</p>
+
+<table>
+<tr><th>模型</th><th>验证集</th><th>测试集</th></tr>
+<tr><td>BERT-512</td><td>64.13%</td><td>67.77%</td></tr>
+<tr><td>WoBERT-512</td><td>64.07%</td><td>68.10%</td></tr>
+<tr><td>RoFormer-512</td><td>64.13%</td><td>68.29%</td></tr>
+<tr class="hl"><td>RoFormer-1024</td><td>66.07%</td><td>69.79%</td></tr>
+</table>
+
+<p>截断到 512 时，三个模型差不多；把输入放宽到 1024，RoFormer 的测试准确率比 WoBERT 高了 1.7 个点（论文正文写的是 1.5%）。绝对位置编码有一个固定长度的表，超出就没有向量可用；RoPE 只是转角度，任何位置都能算。</p>
+
+<h2>十、从博客到所有大模型</h2>
+
+<p>RoPE 最早不是出现在论文里。2021 年 3 月，第一作者苏剑林在自己的博客“科学空间”上发表了推导，追一科技也开源了中文 RoFormer 模型。一个月后，论文上了 arXiv。</p>
+
+<figure>
+<img src="illustrated/07-lineage.png" alt="谱系：从正弦与学习式绝对位置，到相对位置编码，再到 RoPE 及后续的长上下文扩展">
+<figcaption>图解 07：一个中文博客里的推导，后来成了大模型的默认配置</figcaption>
+</figure>
+
+<p>之后的传播速度远超这篇论文本身的实验所能预示的。EleutherAI 很快做了复现并写了博客介绍它；2021 年的 GPT-J、后来的 GPT-NeoX、PaLM，再到 2023 年的 LLaMA 都采用了 RoPE。从那以后，开源大模型几乎清一色用 RoPE。</p>
+
+<p>它能流行，原因可能不在那几项 GLUE 分数，而在工程上：它不加任何参数，只在 query 和 key 进入点积之前做一次逐元素运算，和 KV Cache、FlashAttention 这类优化都能无缝配合；key 在缓存时已经带上了自己的位置，生成新 token 时只需旋转新的 query 和 key。</p>
+
+<p>RoPE 也成了后来长上下文研究的地基。位置插值（Position Interpolation）、NTK-aware 缩放、YaRN 都是在“怎么调整这组转速”上做文章。DeepSeek-V2 的 MLA 为了让 KV 压缩和 RoPE 共存，专门设计了“解耦 RoPE”，把位置信息放进单独的 64 维通道。</p>
+
+<h2>十一、它没解决的问题</h2>
+
+<p><strong>为什么收敛更快，没说清楚。</strong>这是论文第 4.5.5 节自己列出的局限：数学上把相对位置写成了旋转，但为什么比其他位置编码收敛更快，没有充分的解释。</p>
+
+<p><strong>为什么长文本更好，也没说清楚。</strong>长程衰减性质其他编码也有，论文承认没有找到 RoPE 在长文本上更好的可靠解释。</p>
+
+<p><strong>外推不是免费的。</strong>RoPE 能计算任何位置，不等于模型在没训练过的长度上表现好。超出训练长度后，那些转得慢的维度会转到训练中从未见过的角度。后来一整条“长度外推”的研究线，正是为了解决这个问题。</p>
+
+<p><strong>实验规模小，部分结果不利。</strong>GLUE 上输了一半，翻译只涨 0.2 BLEU。RoPE 的地位主要是后来的大模型实践确立的，而不是这篇论文的实验。</p>
+
+<p><strong>符号上有个小出入。</strong>论文第 3.2 节写 $\theta_i=10000^{-2(i-1)/d}$，第 3.3 节又写 $10000^{-2i/d}$，两者差一个下标偏移，实践中通常按前者实现。</p>
+
+<h2>十二、回到开头</h2>
+
+<p>回到那个没有方向感的注意力。此前的办法都是在输入或分数上“加”一点位置信息，再在展开式里一项一项地修。RoFormer 换了一个问法：能不能让每个 token 只知道自己在哪，却让注意力只看到彼此之间的距离？答案是把向量转一个角度。</p>
+
+<p>这个答案简单到只需要几行代码，数学上又干净到几乎是唯一解。或许正因为如此，它没能在论文的小实验里显出多大优势，却在之后几年里，被几乎每一个大模型放进了注意力层。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>乘法而不是加法</strong>：RoPE 按绝对位置 $m$ 把 query、key 在每个二维平面里旋转 $m\theta_i$，两者的内积就只依赖相对距离 $m-n$；value 不旋转，不增加任何参数。<br>
+2. <strong>一组不同转速的钟</strong>：$\theta_i=10000^{-2(i-1)/d}$，快的维度管近处、慢的维度管远处；旋转正交、保持长度，逐元素乘 cos/sin 就能实现，还能直接用于线性注意力。<br>
+3. <strong>价值主要在后来</strong>：论文的实验规模小、GLUE 有涨有跌，但它接口极小、和 KV Cache 天然兼容，成了 GPT-J、PaLM、LLaMA 以来大模型的默认位置编码，也是后续长上下文扩展的出发点。</p>
+</div>
+
+<div class="golden">不告诉它你在哪，<br>只告诉它你们隔多远。</div>
+
+</body>
+</html>
