@@ -558,7 +558,7 @@ python3 papers/to-2026/code/deepseek_llm_scaling_minimal.py
 - 缩放律：[Scaling Laws](../06_Scaling_Laws_2020_原理.md) · [Chinchilla](../12_Chinchilla_2022_原理.md)
 - 架构组件：[LLaMA](../15_LLaMA_2023_原理.md) · [GQA](../44_GQA_2023_原理.md) · [RoPE](../09_RoFormer_RoPE_2021_原理.md)
 - 对齐：[DPO](../23_DPO_2023_原理.md) · [MT-Bench / Chatbot Arena](../68_MT_Bench_Chatbot_Arena_2023_原理.md)
-- DeepSeek 后续：[DeepSeek-V2](../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) · [DeepSeek-V3](../50_DeepSeek_V3_2024_原理.md) · [DeepSeekMath](../57_DeepSeekMath_2024_原理.md) · [DeepSeek-R1](../30_DeepSeek_R1_2025_原理.md)
+- DeepSeek 后续：[DeepSeek-V2](../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) · [DeepSeek-V3](../50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) · [DeepSeekMath](../57_DeepSeekMath_2024_原理.md) · [DeepSeek-R1](../30_DeepSeek_R1_2025_原理.md)
 - 训练系统：[Megatron-LM](../40_Megatron_LM_2019_原理.md) · [ZeRO](../41_ZeRO_2019_原理.md) · [FlashAttention](../14_FlashAttention_2022_原理.md)
 
 ## 16. 参考资料

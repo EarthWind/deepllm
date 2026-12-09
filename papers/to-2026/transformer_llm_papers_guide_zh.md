@@ -511,7 +511,7 @@
 | 47 | [vLLM / PagedAttention (2023)](https://arxiv.org/abs/2309.06180) — `Efficient Memory Management for Large Language Model Serving with PagedAttention` | 把操作系统分页思想用于 KV cache，成为高吞吐 LLM 服务的重要基础设施。 | 连续批处理、KV 分页、碎片与共享。 |
 | 48 | [Mistral 7B (2023)](https://arxiv.org/abs/2310.06825) — `Mistral 7B` · [中文详解](48_Mistral_7B_2023_原理.md) | 用 GQA 与滑动窗口注意力证明小型开放模型也能以工程设计取得强性能。 | sliding-window attention、rolling buffer、模型尺寸与吞吐。 |
 | 49 | [DeepSeek-V2 (2024)](https://arxiv.org/abs/2405.04434) — `A Strong, Economical, and Efficient Mixture-of-Experts Language Model` · [中文详解](49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) | 提出 MLA 与 DeepSeekMoE，直接连接高效 KV cache、稀疏专家和后来的 V3/R1。 | latent KV 压缩、细粒度专家、共享专家。 |
-| 50 | [DeepSeek-V3 (2024)](https://arxiv.org/abs/2412.19437) — `DeepSeek-V3 Technical Report` · [中文详解](50_DeepSeek_V3_2024_原理.md) | 展示超大 MoE 的稳定、低成本训练，并引入无辅助损失负载均衡与多 token 预测。 | auxiliary-loss-free balancing、MTP、FP8 训练与系统协同。 |
+| 50 | [DeepSeek-V3 (2024)](https://arxiv.org/abs/2412.19437) — `DeepSeek-V3 Technical Report` · [中文详解](50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) | 展示超大 MoE 的稳定、低成本训练，并引入无辅助损失负载均衡与多 token 预测。 | auxiliary-loss-free balancing、MTP、FP8 训练与系统协同。 |
 
 ### 3.3 对齐、代码与推理模型
 
