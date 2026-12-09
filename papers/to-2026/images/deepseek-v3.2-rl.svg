@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="GRPO 规模化稳定器">
+  <title>GRPO 规模化稳定器</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title">把 GRPO 放大到 &gt;10% 预训练算力的四个稳定器</text>
+  <text x="52" y="91" class="sans sub">共同问题：采样策略 π_old 与被训练的 π_θ 不再一致（多次梯度更新 + 推理 / 训练框架差异）</text>
+
+  <g filter="url(#shadow)"><rect x="48" y="122" width="580" height="250" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="72" y="144" width="250" height="40" rx="11" fill="url(#cyan)"/><text x="197" y="170" text-anchor="middle" class="sans dark">① 无偏 KL 估计</text>
+  <text x="76" y="216" class="sans body">样本来自 π_old，却要估 KL(π_θ ‖ π_ref)。</text>
+  <text x="76" y="244" class="sans body">给 K3 估计乘上 π_θ / π_old，期望与梯度都无偏。</text>
+  <text x="76" y="276" class="mono">KL ≈ (π_θ/π_old)·(π_ref/π_θ − log(π_ref/π_θ) − 1)</text>
+  <text x="76" y="312" class="sans body">原 K3 在 π_θ ≪ π_ref 的 token 上梯度权重无界，</text>
+  <text x="76" y="340" class="sans body">噪声累积 → 训练不稳。数学等领域甚至可弱化或去掉 KL。</text>
+
+  <g filter="url(#shadow)"><rect x="652" y="122" width="580" height="250" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="676" y="144" width="290" height="40" rx="11" fill="url(#violet)"/><text x="821" y="170" text-anchor="middle" class="sans head" style="font-size:16px">② Off-Policy 序列屏蔽</text>
+  <text x="680" y="216" class="sans body">只屏蔽同时满足两条的整条序列：</text>
+  <text x="680" y="246" class="mono">Â &lt; 0  且  mean_t log(π_old/π_θ) &gt; δ</text>
+  <text x="680" y="282" class="sans body">π_old 直接取推理引擎返回的概率，所以同时覆盖</text>
+  <text x="680" y="310" class="sans body">“小批次陈旧”和“训推实现差异”两种偏离。</text>
+  <text x="680" y="342" class="sans body">正样本照学；离策略太远的负样本反而误导。</text>
+
+  <g filter="url(#shadow)"><rect x="48" y="396" width="580" height="250" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="72" y="418" width="250" height="40" rx="11" fill="url(#amber)"/><text x="197" y="444" text-anchor="middle" class="sans dark">③ Keep Routing</text>
+  <text x="76" y="490" class="sans body">MoE 里，同一输入在推理框架和训练框架中</text>
+  <text x="76" y="518" class="sans body">可能被路由到不同专家 → 被优化的参数子空间突变。</text>
+  <text x="76" y="554" class="sans body">做法：记录采样时的专家路由，训练时强制沿用，</text>
+  <text x="76" y="582" class="sans body">保证更新的正是生成这条样本的那些专家。</text>
+  <text x="76" y="618" class="sans small">自 DeepSeek-V3-0324 起一直在用，论文称对 MoE 的 RL 稳定性“至关重要”。</text>
+
+  <g filter="url(#shadow)"><rect x="652" y="396" width="580" height="250" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="676" y="418" width="290" height="40" rx="11" fill="#29445d" stroke="#45b6cb"/><text x="821" y="444" text-anchor="middle" class="sans head" style="font-size:16px">④ Keep Sampling Mask</text>
+  <text x="680" y="490" class="sans body">top-p / top-k 截断能避免把极低概率 token</text>
+  <text x="680" y="518" class="sans body">当作优化目标，但让 π_old 与 π_θ 的动作空间不同，</text>
+  <text x="680" y="546" class="sans body">违背重要性采样的前提。</text>
+  <text x="680" y="582" class="sans body">做法：保存采样时的截断掩码，训练时套到 π_θ 上。</text>
+  <text x="680" y="618" class="sans small">经验：top-p + 该掩码能在 RL 中保持语言一致性。</text>
+  <text x="52" y="690" class="sans small">基础算法仍是 GRPO：组内 G 个回答，优势 Â = R_i − mean(R)；奖励为规则结果奖励 + 长度惩罚 + 语言一致性，通用任务用带 rubric 的生成式 RM。</text>
+</svg>
