@@ -7,7 +7,7 @@
 > **时间**：arXiv v1 于 2025 年 4 月 30 日提交；本文按 2025 年 7 月 18 日的 v2 解读<br>
 > **关键词**：Formal Theorem Proving、Lean 4、Subgoal Decomposition、Recursive Proof Search、Cold Start、Expert Iteration、Curriculum Learning、GRPO、RLVR、Distillation、pass@k<br>
 > **配套代码**：[deepseek_prover_v2_minimal.py](./code/deepseek_prover_v2_minimal.py)（零依赖；演示 `have/sorry` 子目标抽取、两类 curriculum 构造、递归补洞、proof 合成、结构一致性奖励、GRPO 组内优势与 pass@k；不是 Lean kernel 或模型训练代码）<br>
-> **前置阅读**：[Codex / pass@k](52_Codex_HumanEval_2021_原理.md) · [STaR / 自举](55_STaR_2022_原理.md) · [DeepSeekMath / GRPO](57_DeepSeekMath_2024_原理.md) · [DeepSeek-V3](50_DeepSeek_V3_2024_原理.md) · [DeepSeek-R1](30_DeepSeek_R1_2025_原理.md) · [AlphaGeometry](84_AlphaGeometry_2024_原理.md)<br>
+> **前置阅读**：[Codex / pass@k](52_Codex_HumanEval_2021_原理.md) · [STaR / 自举](55_STaR_2022_原理.md) · [DeepSeekMath / GRPO](57_DeepSeekMath_2024_原理.md) · [DeepSeek-V3](50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) · [DeepSeek-R1](30_DeepSeek_R1_2025_原理.md) · [AlphaGeometry](84_AlphaGeometry_2024_原理.md)<br>
 > **一手资料**：[arXiv HTML](https://arxiv.org/html/2504.21801) · [论文 PDF](https://arxiv.org/pdf/2504.21801) · [官方仓库](https://github.com/deepseek-ai/DeepSeek-Prover-V2) · [7B 模型](https://huggingface.co/deepseek-ai/DeepSeek-Prover-V2-7B) · [671B 模型](https://huggingface.co/deepseek-ai/DeepSeek-Prover-V2-671B) · [ProverBench 数据](https://huggingface.co/datasets/deepseek-ai/DeepSeek-ProverBench)
 
 > [!IMPORTANT]

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSeek-V3 — 深度解读：557 万美元的账本</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>557 万美元的账本</h1>
+<div class="meta">
+《DeepSeek-V3 Technical Report》深度解读 · 故事版<br>
+DeepSeek-AI · 2024-12-27 上 arXiv（本文引用 v2，2025-02-18）<br>
+论文：<a href="https://arxiv.org/abs/2412.19437">arXiv:2412.19437</a> · 本地：<a href="DeepSeek-V3_Technical_Report_arXiv_v2.pdf">PDF</a>（arXiv v2）· 官方仓库：<a href="https://github.com/deepseek-ai/DeepSeek-V3">github.com/deepseek-ai/DeepSeek-V3</a><br>
+配套：<a href="50_DeepSeek_V3_2024_原理.md">DeepSeek-V3 原理导读</a> · <a href="illustrated/deepseek-v3-illustrated.md">方法图解（8 张）</a> · <a href="../code/deepseek_v3_minimal.py">零依赖代码（参数账本、动态 bias 路由、FP8 分块量化、MTP 对齐）</a> · 前置：<a href="../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md">DeepSeek-V2 导读</a> · <a href="../16_Switch_Transformer_2021_原理.md">Switch Transformer 导读</a> · 下一步：<a href="../30_DeepSeek_R1_2025_原理.md">DeepSeek-R1 导读</a> · <a href="../256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md">DeepSeek-V3.2 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：671B 总参数、37B 激活、14.8T token、2.788M H800 GPU 小时">
+<figcaption>图解 00：一份把成本写在第一页的技术报告</figcaption>
+</figure>
+
+<h2>一、一个被反复转述的数字</h2>
+
+<p>2024 年 12 月 26 日，DeepSeek 发布了 DeepSeek-V3。几天后，一个数字传遍了科技媒体：训练这个模型只花了 <strong>557.6 万美元</strong>。</p>
+
+<p>这个数字出自技术报告的表 1，算法很简单：</p>
+
+<table>
+<tr><th>阶段</th><th>H800 GPU 小时</th><th>按 2 美元 / 小时</th></tr>
+<tr><td>预训练</td><td>2664K</td><td>532.8 万</td></tr>
+<tr><td>上下文扩展</td><td>119K</td><td>23.8 万</td></tr>
+<tr><td>后训练</td><td>5K</td><td>1 万</td></tr>
+<tr class="hl"><td>合计</td><td>2788K</td><td>557.6 万</td></tr>
+</table>
+
+<p>报告紧接着写了一句常被省略的话：</p>
+
+<blockquote>
+“Note that the aforementioned costs include only the official training of DeepSeek-V3, excluding the costs associated with prior research and ablation experiments on architectures, algorithms, or data.”
+<span class="zh">上述成本只包括 DeepSeek-V3 的正式训练，不包括此前在架构、算法和数据上的研究与消融实验。（Section 1）</span>
+</blockquote>
+
+<p>所以 557 万美元不是“做出 DeepSeek-V3 一共花了多少钱”，而是“最后那一次训练跑了多少 GPU 小时”。但即便只看这一次，它也足够惊人：一个 671B 参数的模型，在 14.8T token 上训练，只用了 2048 张 H800 不到两个月。每训练 1T token 只要 18 万 GPU 小时，在这个集群上是 3.7 天。</p>
+
+<p>这本账是怎么算平的？报告给了四个答案，分别落在模型结构、训练目标、数值格式和集群调度上。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：继承 V2 的 MLA 与 DeepSeekMoE，新增无辅助损失均衡、MTP、FP8、DualPipe">
+<figcaption>图解 01：两项继承，四项新增</figcaption>
+</figure>
+
+<h2>二、先说继承的部分</h2>
+
+<p>V3 的骨架几乎原样来自半年前的 DeepSeek-V2，只是放大了：</p>
+
+<table>
+<tr><th></th><th>V2</th><th>V3</th></tr>
+<tr><td>总参数 / 每 token 激活</td><td>236B / 21B</td><td>671B / 37B</td></tr>
+<tr><td>层数 / 隐藏维度</td><td>60 / 5120</td><td>61 / 7168</td></tr>
+<tr><td>共享 + 路由专家</td><td>2 + 160，选 6</td><td>1 + 256，选 8</td></tr>
+<tr><td>MLA 每 token 每层缓存</td><td>512 + 64</td><td>512 + 64</td></tr>
+<tr><td>训练 token</td><td>8.1T</td><td>14.8T</td></tr>
+</table>
+
+<p>两个继承的模块各管一件事。<strong>MLA</strong> 把每个头的 K、V 联合压成一个 512 维的 latent，外加一个 64 维的位置 key，每个 token 每层只缓存 576 个数，管的是推理时的显存。<strong>DeepSeekMoE</strong> 把 FFN 拆成很多小专家，每个 token 只走其中一小部分，管的是训练时的算力：671B 参数里，一个 token 只经过 37B。</p>
+
+<figure>
+<img src="illustrated/02-mla-moe-architecture.png" alt="架构：61 层，MLA 注意力，前 3 层 dense FFN，其余为 1 共享 + 256 路由专家选 8">
+<figcaption>图解 02：骨架来自 V2，规模放大到 671B</figcaption>
+</figure>
+
+<p>真正新的东西，是让这个放大后的骨架在 2048 张卡上跑得又稳又便宜的四件事。</p>
+
+<h2>三、专家不均衡的老问题</h2>
+
+<p>MoE 有一个从诞生起就存在的毛病：路由器很容易偏心。少数专家接走大部分 token，其余专家闲着。闲着的专家学不到东西，忙的专家所在的 GPU 成了瓶颈。</p>
+
+<p>传统解法是加一个辅助损失（auxiliary loss）：专家用得越不均匀，损失越大。V2 用了三个这样的损失。问题在于，这些损失和语言建模的目标在抢同一个梯度。系数大了，模型为了均衡牺牲质量；系数小了，又压不住失衡。</p>
+
+<p>V3 换了一个思路：<strong>不让均衡进梯度。</strong></p>
+
+<figure>
+<img src="illustrated/03-aux-loss-free-routing.png" alt="无辅助损失均衡：bias 只影响 Top-K 选择，按负载加减更新；节点受限路由">
+<figcaption>图解 03：bias 只管“选谁”，不管“占多大权重”</figcaption>
+</figure>
+
+<p>每个专家多带一个偏置项 $b_i$。挑专家时，用“亲和度 + 偏置”排序取前 8；但真正乘到专家输出上的权重，仍然只用原始亲和度。偏置不靠反向传播学，而是像一个恒温器：每一步看一下整个 batch 里谁超载、谁空闲，超载的偏置减 $\gamma$，空闲的加 $\gamma$。前 14.3T token 里 $\gamma=0.001$，最后 500B token 设为 0。</p>
+
+<p>这样做的好处是，均衡由一个外部的闭环控制完成，语言建模的梯度不再被打扰。另外，均衡是在整个 batch 上统计的，而不是在每条序列里，专家可以按领域分工：代码 token 多去某几个专家，数学 token 多去另几个。论文图 9 显示，无辅助损失训练出的专家，确实呈现出更明显的领域偏好。</p>
+
+<p>名字叫“无辅助损失”，其实并非一点不剩：为防止单条序列内极端失衡，还保留了一个系数只有 0.0001 的序列级损失。论文的原话是“just to avoid extreme imbalance”。</p>
+
+<p>消融结果：在 15.7B 和 228.7B 两个规模的 MoE 上，无辅助损失版本在大多数基准上更好。大模型上 HumanEval 从 40.2 到 46.3，GSM8K 从 70.7 到 74.5；但 MMLU 从 68.3 降到 67.2，并非处处都赢。</p>
+
+<h2>四、只往 4 个节点送</h2>
+
+<p>256 个专家分布在 8 个节点的 64 张卡上。如果一个 token 选中的 8 个专家散落在 8 个节点上，它就要被发送 8 次，跨节点的 InfiniBand 带宽很快就不够用。</p>
+
+<p>V3 规定每个 token 最多发往 4 个节点：先给每个节点打分（取该节点上亲和度最高的几个专家之和），选出前 4 个节点，再在这 4 个节点的专家里挑 8 个。到了节点内部，再用带宽更高的 NVLink 转发。</p>
+
+<p>有了均衡策略和节点限制，V3 在训练和推理中都<strong>不丢 token</strong>。V2 在训练时还会丢掉超出专家容量的 token，V3 不需要了。</p>
+
+<h2>五、多看一步：MTP</h2>
+
+<p>第二件新事情是训练目标。普通语言模型每个位置只预测下一个 token。V3 在主模型后面串了一个额外的模块，让每个位置还要预测<strong>下下个</strong> token。</p>
+
+<figure>
+<img src="illustrated/04-multi-token-prediction.png" alt="MTP：主模型预测 t+1，MTP 模块结合 t+1 的 embedding 预测 t+2，共享 embedding 与输出头">
+<figcaption>图解 04：多一层未来监督，而不是一步吐两个 token</figcaption>
+</figure>
+
+<p>这个模块很轻：它拿主模型在位置 $i$ 的隐藏状态，拼上第 $i+1$ 个 token 的 embedding，过一个 Transformer 块，再用和主模型共享的输出头预测第 $i+2$ 个 token。embedding 和输出头都与主模型共享，不额外占多少参数。和一些并行预测多个 token 的做法不同，V3 的 MTP 是串行的，保留了完整的因果链。</p>
+
+<p>MTP 的损失乘一个系数加到总损失上：前 10T token 是 0.3，后 4.8T token 是 0.1。</p>
+
+<p>它为什么有用？论文的解释是，多预测一步让训练信号更密，也逼着模型提前“规划”表示。消融中，大模型加上 MTP 后 HumanEval 从 44.5 升到 53.7，GSM8K 从 72.3 到 74.0。</p>
+
+<p>推理时，MTP 模块可以直接扔掉，主模型照常工作。也可以留下来当投机解码的草稿：报告称第二个 token 的接受率在 85% 到 90% 之间，生成速度约提高到 1.8 倍。</p>
+
+<div class="ps">注意，“1.8 倍”是论文特定实现下的结果，而“扔掉 MTP 模块”不影响主模型能力。MTP 首先是一个训练技巧，其次才是加速手段。</div>
+
+<h2>六、用 8 位数字训练 671B 模型</h2>
+
+<p>第三件事是数值格式。2024 年之前，大模型训练基本都用 BF16。FP8 只有 8 位，在 H800 上矩阵乘的理论吞吐是 BF16 的两倍，但没人敢在这么大的模型上用它从头训练：精度太低，误差会一路累积。</p>
+
+<figure>
+<img src="illustrated/05-fp8-training.png" alt="FP8 训练：三类 GEMM 用 FP8，敏感模块保留高精度；1×128 和 128×128 细粒度缩放；每 128 个元素提升到 FP32 累加">
+<figcaption>图解 05：不是“整个模型全八位”，而是在对的地方用八位</figcaption>
+</figure>
+
+<p>V3 的做法可以拆成三条。</p>
+
+<p><strong>只在矩阵乘里用 FP8。</strong>线性层前向、反向求输入梯度、反向求权重梯度这三类矩阵乘用 FP8；embedding、输出头、MoE 门控、归一化、注意力这些对精度敏感的部分保留 BF16 或 FP32。主权重、权重梯度和优化器状态也保持高精度。</p>
+
+<p><strong>缩放粒度做细。</strong>FP8 的表示范围很窄，一个异常大的数（outlier）就能让整张矩阵的缩放因子失真。V3 对激活按每 1×128 一小块单独缩放，对权重按每 128×128 一块单独缩放。一个 outlier 只影响它所在的那一小块。</p>
+
+<p><strong>累加时“抬头”。</strong>H800 的 Tensor Core 做 FP8 矩阵乘时，内部累加精度只有约 14 位，K 维一长，误差就累积起来。V3 每累加 128 个元素，就把部分和搬到 CUDA Core 的 FP32 寄存器里继续累加。</p>
+
+<p>结果是，与 BF16 基线相比，FP8 训练的相对损失误差始终低于 0.25%，在训练随机性的正常范围内。这是 FP8 首次在如此规模的模型上被验证可行。</p>
+
+<h2>七、让通信藏进计算里</h2>
+
+<p>第四件事是集群调度。MoE 的代价是通信：每一层，token 都要被发到各个专家所在的卡上，算完再收回来。对 V3 来说，跨节点专家并行带来的计算与通信时间比大约是 1 比 1。也就是说，如果不做处理，GPU 有一半时间在等网络。</p>
+
+<figure>
+<img src="illustrated/06-dualpipe-communication.png" alt="DualPipe：前向反向块拆成 attention、dispatch、MLP、combine 互相重叠；双向流水；跨节点 all-to-all 只占 20 个 SM">
+<figcaption>图解 06：计算和通信 1:1 时，唯一的出路是让它们同时发生</figcaption>
+</figure>
+
+<p>V3 的训练拓扑是 16 路流水线并行、64 路专家并行（跨 8 个节点）、ZeRO-1 数据并行，<strong>完全没有用张量并行</strong>。为了把通信藏起来，DeepSeek 设计了 DualPipe：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li>把每个计算块拆成注意力、分发通信、MLP、汇聚通信四段，反向再拆成对输入求梯度和对权重求梯度两部分，然后让一个前向块和一个反向块交错执行，一方算的时候另一方在传；</li>
+<li>从流水线两端同时送入微批次，进一步减少流水线气泡。</li>
+</ul>
+
+<p>代价是每张卡要存两份参数。但因为专家并行把参数切得很碎，这个代价不大。</p>
+
+<p>通信本身也重写了。跨节点用 InfiniBand，节点内用 NVLink，一个 token 先通过 IB 发到目标节点上对应编号的卡，再在节点内经 NVLink 转给真正的专家。这套通信只占用 H800 132 个流式多处理器中的 20 个，其余全部用于计算。</p>
+
+<p>论文还写了一节“对硬件设计的建议”，希望未来的芯片能把通信从计算单元中卸载出去、提高 Tensor Core 的累加精度、支持细粒度量化。一份模型报告给芯片厂商提需求，这并不常见。</p>
+
+<h2>八、两个月，没有一次回滚</h2>
+
+<p>把这四件事放在一起，V3 的训练过程是这样的：14.8T token 的预训练，长度 4K；然后两个各 1000 步的阶段，用 YaRN 把上下文扩到 32K 再到 128K；接着是 150 万条数据的 SFT 和基于 GRPO 的强化学习。</p>
+
+<p>报告里有一句很容易被忽略的话：</p>
+
+<blockquote>
+“Throughout the entire training process, we did not experience any irrecoverable loss spikes or perform any rollbacks.”
+<span class="zh">整个训练过程中，我们没有遇到任何不可恢复的损失尖峰，也没有做过任何回滚。（Abstract）</span>
+</blockquote>
+
+<p>对大模型训练来说，这句话的分量不亚于 557 万美元。很多团队的大规模训练都曾因损失突然飙升而不得不回退到旧检查点重跑，每一次回滚都是成千上万 GPU 小时的损失。557 万美元能成立，前提就是一次跑通。</p>
+
+<h2>九、一个来自 R1 的伏笔</h2>
+
+<p>后训练里有一个细节，后来变得非常重要。SFT 的推理类数据，是从 DeepSeek 内部的 R1 系列模型生成的。</p>
+
+<p>R1 的输出准确但啰嗦，格式也不规整。DeepSeek 的做法是，先针对每个领域训练一个专家模型，让它学会在两种格式之间切换：一种是问题加原始回答，一种是加上系统提示、引导模型反思和验证的 R1 风格回答。然后用专家模型生成数据，再做拒绝采样，保留又准又简洁的。</p>
+
+<p>效果在 DeepSeek-V2.5 上做过验证：加入 R1 蒸馏数据后，LiveCodeBench 从 31.1 升到 37.4，MATH-500 从 74.6 升到 83.2；代价是回答长度明显变长，MATH-500 的平均长度从 769 增到 1510。</p>
+
+<p>不到一个月后，DeepSeek-R1 的论文发布，基座正是 DeepSeek-V3。两篇报告互为前提：V3 从 R1 系列蒸馏了推理能力，R1 又站在 V3 的肩膀上。</p>
+
+<h2>十、结果</h2>
+
+<figure>
+<img src="illustrated/07-results-cost.png" alt="结果：Base 模型对比 Qwen2.5 72B 与 LLaMA-3.1 405B；Chat 模型对比 GPT-4o 与 Claude-3.5-Sonnet；成本表">
+<figcaption>图解 07：用 37B 激活参数，追上闭源前沿</figcaption>
+</figure>
+
+<p>Base 模型上，V3 全面超过 DeepSeek-V2 和 Qwen2.5 72B，在大多数基准上超过激活参数是它 11 倍的 LLaMA-3.1 405B，成为当时最强的开源基座：</p>
+
+<table>
+<tr><th>Base 模型</th><th>V2</th><th>Qwen2.5 72B</th><th>LLaMA-3.1 405B</th><th>V3</th></tr>
+<tr><td>MMLU</td><td>78.4</td><td>85.0</td><td>84.4</td><td>87.1</td></tr>
+<tr><td>MMLU-Pro</td><td>51.4</td><td>58.3</td><td>52.8</td><td>64.4</td></tr>
+<tr><td>HumanEval</td><td>43.3</td><td>53.0</td><td>54.9</td><td>65.2</td></tr>
+<tr><td>MATH</td><td>43.4</td><td>54.4</td><td>49.0</td><td>61.6</td></tr>
+</table>
+
+<p>Chat 模型上，V3 与 GPT-4o、Claude-3.5-Sonnet 各有胜负：</p>
+
+<table>
+<tr><th>Chat 模型</th><th>GPT-4o-0513</th><th>Claude-3.5-Sonnet-1022</th><th>V3</th></tr>
+<tr><td>MMLU-Pro</td><td>72.6</td><td>78.0</td><td>75.9</td></tr>
+<tr><td>GPQA-Diamond</td><td>49.9</td><td>65.0</td><td>59.1</td></tr>
+<tr class="hl"><td>MATH-500</td><td>74.6</td><td>78.3</td><td>90.2</td></tr>
+<tr class="hl"><td>AIME 2024</td><td>9.3</td><td>16.0</td><td>39.2</td></tr>
+<tr><td>Codeforces（百分位）</td><td>23.6</td><td>20.3</td><td>51.6</td></tr>
+<tr><td>SWE-bench Verified</td><td>38.8</td><td>50.8</td><td>42.0</td></tr>
+<tr><td>SimpleQA</td><td>38.2</td><td>28.4</td><td>24.9</td></tr>
+</table>
+
+<p>数学和竞赛编程上大幅领先，这很大程度上要归功于 R1 蒸馏；工程类代码（SWE-bench）和英文事实问答（SimpleQA）仍落后于 Claude 和 GPT-4o。Arena-Hard 上 V3 拿到 85.5，是第一个超过 85% 的开源模型。</p>
+
+<h2>十一、它的历史位置</h2>
+
+<p>V3 发布后的几周里，最常被讨论的不是哪个基准分数，而是成本。它让很多人第一次意识到，前沿模型的训练成本可以比想象中低一个数量级，而这种降低不是靠某一个算法突破，而是靠模型、算法、数值和系统的协同设计。</p>
+
+<p>技术上，V3 是 DeepSeek 后续模型的共同基座。DeepSeek-R1 在它之上做推理强化学习；之后的 V3-0324、V3.1 以及 V3.2 都沿用这副 671B 骨架。V3.2 加上的稀疏注意力，正是建立在 V3 继承自 V2 的 MLA 之上。</p>
+
+<p>FP8 训练、无辅助损失均衡和 MTP 也被后来的不少开源模型借鉴。V3 让 FP8 从“推理时的量化格式”变成了“可以用来训练大模型的格式”。</p>
+
+<h2>十二、它没解决的问题</h2>
+
+<p><strong>557 万美元只是最后一跑。</strong>报告自己就说明了不含前期研究和消融。外界拿这个数字和其他公司的总投入比较，并不公平。</p>
+
+<p><strong>部署门槛高。</strong>为了效率，推荐的部署单元很大：prefill 至少 4 个节点 32 张卡，decode 用 40 个节点 320 张卡。论文自己承认，这对小团队是负担。</p>
+
+<p><strong>“无辅助损失”的收益不是全面的。</strong>消融表里大多数基准变好，但也有下降的项目。</p>
+
+<p><strong>系统设计与硬件深度绑定。</strong>DualPipe、通信 kernel、FP8 累加策略都是针对 H800 的特点量身设计的，换一种互联拓扑或芯片，账要重新算。</p>
+
+<p><strong>数据仍是黑箱。</strong>14.8T token 的来源与配比、SFT 与 RL 的具体数据都没有公开。</p>
+
+<h2>十三、回到开头</h2>
+
+<p>回到那 557 万美元。它不是一个营销数字，而是一本可以逐项核对的账：每个 token 只走 37B 参数，路由均衡不和主任务抢梯度，矩阵乘用 8 位而误差不到 0.25%，通信和计算同时进行，整个训练一次跑通。每一项单独看都不是全新的发明，合在一起，就是一个前沿模型的训练成本下降一个数量级。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>结构继承，规模放大</strong>：MLA 压缩缓存、DeepSeekMoE 稀疏激活，都来自 V2；V3 把它们放大到 671B 总参数、37B 激活、1 + 256 个专家。<br>
+2. <strong>两个算法新招</strong>：无辅助损失均衡用一个只影响“选谁”的偏置做闭环控制，不再和语言建模抢梯度；MTP 让每个位置多预测一个 token，训练信号更密，推理时还能当投机解码的草稿。<br>
+3. <strong>两个系统新招</strong>：细粒度缩放 + 定期提升到 FP32 累加，让 FP8 训练的损失误差小于 0.25%；DualPipe 与专用通信 kernel 把 1:1 的通信藏进计算，不用张量并行就训完了 671B。</p>
+</div>
+
+<div class="golden">便宜不是因为省，<br>而是因为每一处都算过。</div>
+
+</body>
+</html>

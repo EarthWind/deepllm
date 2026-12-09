@@ -1,6 +1,6 @@
 # DeepSeek-V3 原理与实现：671B 如何只激活 37B，FP8、无辅助损失路由与 MTP 如何协同
 
-![DeepSeek-V3 主视觉：稀疏专家城市、动态路由与细粒度低精度计算](./images/deepseek-v3-hero.png)
+![DeepSeek-V3 主视觉：稀疏专家城市、动态路由与细粒度低精度计算](../images/deepseek-v3-hero.png)
 
 > **论文**：DeepSeek-V3 Technical Report  
 > **作者**：DeepSeek-AI  
@@ -8,7 +8,9 @@
 > **关键词**：Multi-head Latent Attention、DeepSeekMoE、Auxiliary-Loss-Free Load Balancing、Node-Limited Routing、Multi-Token Prediction、FP8、DualPipe  
 > **原文**：[arXiv](https://arxiv.org/abs/2412.19437) · [HTML](https://arxiv.org/html/2412.19437) · [PDF](https://arxiv.org/pdf/2412.19437)  
 > **官方资源**：[GitHub](https://github.com/deepseek-ai/DeepSeek-V3) · [公开配置](https://huggingface.co/deepseek-ai/DeepSeek-V3/blob/main/config.json) · [671B 推理配置](https://github.com/deepseek-ai/DeepSeek-V3/blob/main/inference/configs/config_671B.json) · [参考推理实现](https://github.com/deepseek-ai/DeepSeek-V3/blob/main/inference/model.py)  
-> **本文代码**：[参数账本 + 动态 bias 路由 + FP8 分块量化 + MTP 对齐](./code/deepseek_v3_minimal.py)
+> **本文代码**：[参数账本 + 动态 bias 路由 + FP8 分块量化 + MTP 对齐](../code/deepseek_v3_minimal.py)  
+> **本地 PDF**：[DeepSeek-V3_Technical_Report_arXiv_v2.pdf](./DeepSeek-V3_Technical_Report_arXiv_v2.pdf)  
+> **配套**：[方法图解](./illustrated/deepseek-v3-illustrated.md) · [故事版](./DeepSeek_V3_2024_storytelling.html)
 
 > **版本边界**：DeepSeek-V3 是 2024 年 12 月发布的模型与技术报告。本文采用的 arXiv v2 后训练章节已经写入从内部 DeepSeek-R1 蒸馏推理数据的细节；这不等于 DeepSeek-V3 就是 DeepSeek-R1，也不能把后来 V3-0324、R1 或当前在线服务的表现倒灌进首发模型。
 
@@ -27,7 +29,7 @@ DeepSeek-V3 的难点不在某一个新算子，而在四本账同时成立：
 
 ## 0. 一分钟抓住 DeepSeek-V3
 
-![DeepSeek-V3 架构总览](./images/deepseek-v3-overview.svg)
+![DeepSeek-V3 架构总览](../images/deepseek-v3-overview.svg)
 
 先记住 30 个结论：
 
@@ -99,7 +101,7 @@ V2 主干：MLA + DeepSeekMoE
          └─ 系统：DualPipe + warp-specialized All-to-All
 ```
 
-如果还不熟悉 MLA 的权重吸收推导，可先看 [DeepSeek-V2 详解](./49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)。本文仍给出足够的自包含解释，但重点放在 V3 的增量贡献。
+如果还不熟悉 MLA 的权重吸收推导，可先看 [DeepSeek-V2 详解](../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)。本文仍给出足够的自包含解释，但重点放在 V3 的增量贡献。
 
 ---
 
@@ -387,7 +389,7 @@ $$
 
 ## 7. Auxiliary-Loss-Free：把“选谁”和“占多大权重”分离
 
-![动态 correction bias 的闭环路由](./images/deepseek-v3-balance.svg)
+![动态 correction bias 的闭环路由](../images/deepseek-v3-balance.svg)
 
 V2 用专家级、设备级、通信级辅助损失把路由往均衡方向拉。问题是：辅助损失权重大，语言建模目标会被干扰；权重小，均衡又不够。
 
@@ -497,7 +499,7 @@ $f_i$ 表示这条序列实际把多少 token 分给专家 $i$，$P_i$ 表示归
 
 ## 9. Node-Limited Routing：先约束网络目的地，再选 Top-8
 
-![Node-Limited Routing 与两级网络拓扑](./images/deepseek-v3-node-routing.svg)
+![Node-Limited Routing 与两级网络拓扑](../images/deepseek-v3-node-routing.svg)
 
 训练采用 64-way Expert Parallel，分布在 8 个节点；每节点 8 张 H800，合计放置 32 个路由专家。节点内使用高带宽 NVLink/NVSwitch，跨节点走 InfiniBand。
 
@@ -583,7 +585,7 @@ def route(logits, correction_bias, *, groups=8, keep_groups=4, topk=8):
 
 ## 11. MTP：多一层未来监督，而不是一步吐两个 token
 
-![MTP 的训练与两条推理路径](./images/deepseek-v3-mtp.svg)
+![MTP 的训练与两条推理路径](../images/deepseek-v3-mtp.svg)
 
 普通 next-token prediction 在位置 $i$ 用 $t_{\le i}$ 预测 $t_{i+1}$。V3 额外放置顺序串联的 Multi-Token Prediction 模块。首发配置 $D=1$，即再预测一个更远 token。
 
@@ -667,7 +669,7 @@ MTP 先提出更远 token，主模型验证后接受或拒绝。论文报告特�
 
 ## 12. FP8 训练：不是“整个模型全八位”
 
-![DeepSeek-V3 混合 FP8 训练路径](./images/deepseek-v3-fp8.svg)
+![DeepSeek-V3 混合 FP8 训练路径](../images/deepseek-v3-fp8.svg)
 
 论文将大多数 Linear 的三个主矩阵乘放到 E4M3 FP8：
 
@@ -771,7 +773,7 @@ Dispatch 是把 token 发到专家，Combine 是把多个专家结果加回 toke
 
 ## 16. DualPipe：把反向拆开，制造通信重叠窗口
 
-![DualPipe 概念时间线](./images/deepseek-v3-dualpipe.svg)
+![DualPipe 概念时间线](../images/deepseek-v3-dualpipe.svg)
 
 大规模 MoE 的专家计算与 All-to-All 通信时间接近 1:1。若流水线把它们串行排布，稀疏计算省下的时间会被网络补回来。
 
@@ -971,7 +973,7 @@ Batch 从 3072 个序列逐步增加到 15360，在前 469B token 完成增大�
 
 ## 22. 4K 到 128K：上下文扩展是独立阶段
 
-![DeepSeek-V3 训练阶段与成本账](./images/deepseek-v3-training.svg)
+![DeepSeek-V3 训练阶段与成本账](../images/deepseek-v3-training.svg)
 
 主预训练最大序列长度为 4K。之后使用 YaRN 分两段扩展：
 
@@ -1026,7 +1028,7 @@ $$
 
 ## 24. Base 结果：先看预训练能力，不混入 Chat
 
-![DeepSeek-V3 Base 与 Chat 的代表性结果](./images/deepseek-v3-results.svg)
+![DeepSeek-V3 Base 与 Chat 的代表性结果](../images/deepseek-v3-results.svg)
 
 论文在内部统一评测框架下报告 Base：
 
@@ -1187,7 +1189,7 @@ Reward 来源包括：
 
 ## 29. 可运行代码：同时验证四本账
 
-[本文代码](./code/deepseek_v3_minimal.py) 只依赖 Python 标准库，覆盖：
+[本文代码](../code/deepseek_v3_minimal.py) 只依赖 Python 标准库，覆盖：
 
 1. 由公开配置重建 671.026B / 37.552B；
 2. 模拟 sigmoid + correction bias + Top-4 groups + Top-8 experts；
@@ -1438,16 +1440,16 @@ $1\times128$、$128\times128$、4 个 WGMMA 后提升等选择紧贴 H800。换�
 
 ### 前置阅读
 
-1. [Transformer](./00_Transformer_2017/00_Transformer_2017_原理.md)：decoder block 与 attention 基础。
-2. [Switch Transformer](./16_Switch_Transformer_2021_原理.md)：稀疏 MoE、路由与负载均衡。
-3. [RoFormer / RoPE](./09_RoFormer_RoPE_2021_原理.md)：解耦 RoPE 分支的前提。
-4. [Megatron-LM](./40_Megatron_LM_2019_原理.md)：张量并行与训练并行基础。
-5. [ZeRO](./41_ZeRO_2019_原理.md)：数据并行状态分片。
-6. [DeepSeek-V2](./49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)：MLA、DeepSeekMoE、device-limited routing 与 GRPO 的直接前代。
+1. [Transformer](../00_Transformer_2017/00_Transformer_2017_原理.md)：decoder block 与 attention 基础。
+2. [Switch Transformer](../16_Switch_Transformer_2021_原理.md)：稀疏 MoE、路由与负载均衡。
+3. [RoFormer / RoPE](../09_RoFormer_RoPE_2021_原理.md)：解耦 RoPE 分支的前提。
+4. [Megatron-LM](../40_Megatron_LM_2019_原理.md)：张量并行与训练并行基础。
+5. [ZeRO](../41_ZeRO_2019_原理.md)：数据并行状态分片。
+6. [DeepSeek-V2](../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)：MLA、DeepSeekMoE、device-limited routing 与 GRPO 的直接前代。
 
 ### 读完接着看
 
-1. [DeepSeek-R1](./30_DeepSeek_R1_2025_原理.md)：从 V3-Base 走向推理 RL、冷启动与蒸馏。
+1. [DeepSeek-R1](../30_DeepSeek_R1_2025_原理.md)：从 V3-Base 走向推理 RL、冷启动与蒸馏。
 2. Speculative Decoding：理解 MTP draft 如何被主模型验证。
 3. FP8 / Transformer Engine：理解浮点格式、scale 与 kernel 的硬件约束。
 4. MoE serving：理解冗余专家、prefill/decode 分离与在线热点迁移。

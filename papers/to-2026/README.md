@@ -54,7 +54,7 @@
 - `46_FlashAttention2_2023_原理.md`: `FlashAttention-2` - 非矩阵乘 FLOPs / 序列维 CTA 并行 / Split-Q Warp 工作划分 / A100 利用率
 - `48_Mistral_7B_2023_原理.md`: `Mistral 7B` - GQA / Sliding Window Attention / Rolling KV Cache / Chunked Prefill
 - `49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md`: `DeepSeek-V2` - MLA / DeepSeekMoE / Device-Limited Routing / YaRN / GRPO
-- `50_DeepSeek_V3_2024_原理.md`: `DeepSeek-V3` - Auxiliary-Loss-Free Balancing / MTP / FP8 / DualPipe
+- `50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md`: `DeepSeek-V3` - Auxiliary-Loss-Free Balancing / MTP / FP8 / DualPipe
 - `51_Learning_to_Summarize_from_Human_Feedback_2020_原理.md`: `Learning to Summarize from Human Feedback` - 人类比较 / 奖励模型 / KL-PPO / Reward Overoptimization
 - `52_Codex_HumanEval_2021_原理.md`: `Codex / HumanEval` - 代码预训练 / 函数级生成 / pass@k / 执行式评测
 - `53_Training_Verifiers_2021_原理.md`: `Training Verifiers` - GSM8K / outcome verifier / best-of-N / test-time compute
