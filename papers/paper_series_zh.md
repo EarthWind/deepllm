@@ -100,7 +100,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 |:---:|---:|---|---|:---:|
 | 2020-02-12 | 98 | ★ [Pre-LN 分析](to-2026/98_Pre_LN_2020/98_Pre_LN_2020_原理.md) | Pre-LN 为什么好训 | ✅ 全套 |
 | 2020-02-12 | 99 | ★ [GLU Variants](to-2026/99_GLU_Variants_2020/99_GLU_Variants_2020_原理.md) | SwiGLU 出处 | ✅ 全套 |
-| 2021-04-20 | 09 | ★ [RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021_原理.md) | 旋转位置编码 | 📄 仅导读 |
+| 2021-04-20 | 09 | ★ [RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021/09_RoFormer_RoPE_2021_原理.md) | 旋转位置编码 | 📄 仅导读 |
 
 相关：[Transformer](to-2026/00_Transformer_2017/00_Transformer_2017_原理.md)（S01）、[Mamba](to-2026/29_Mamba_2023_原理.md)（S03）
 
@@ -420,7 +420,7 @@ KV cache、注意力核与更长的窗口。
 | 2025-02-16 | 119 | ★ [NSA](https://arxiv.org/abs/2502.11089) | 原生稀疏注意力 | ⬜ 未开始 |
 | 2026-09-17 | 201 | ★ [DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969) | 百万上下文下的 KV cache 压缩 | ⬜ 未开始 |
 
-相关：[RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021_原理.md)（S02）、[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)（S07）
+相关：[RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021/09_RoFormer_RoPE_2021_原理.md)（S02）、[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)（S07）
 
 ### S09 推理加速与服务（Inference）
 
