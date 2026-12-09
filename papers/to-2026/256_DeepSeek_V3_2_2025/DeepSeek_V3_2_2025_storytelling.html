@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSeek-V3.2 — 深度解读：先挑 2048 个，再把算力投进 RL</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>先挑 2048 个，再把算力投进 RL</h1>
+<div class="meta">
+《DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models》深度解读 · 故事版<br>
+DeepSeek-AI · 2025-12-02 上 arXiv（本文引用 v1）<br>
+论文：<a href="https://arxiv.org/abs/2512.02556">arXiv:2512.02556</a> · 本地：<a href="DeepSeek-V3.2_Pushing_the_Frontier_of_Open_Large_Language_Models_arXiv_v1.pdf">PDF</a>（arXiv v1）· 模型：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V3.2">huggingface.co/deepseek-ai/DeepSeek-V3.2</a><br>
+配套：<a href="256_DeepSeek_V3_2_2025_原理.md">DeepSeek-V3.2 原理导读</a> · <a href="illustrated/deepseek-v3.2-illustrated.md">方法图解（8 张）</a> · <a href="../code/deepseek_v3_2_minimal.py">零依赖代码（DSA 成本账、indexer 预热、无偏 KL、序列屏蔽）</a> · 前置：<a href="../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md">DeepSeek-V2 导读</a> · <a href="../50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md">DeepSeek-V3 导读</a> · <a href="../30_DeepSeek_R1_2025_原理.md">DeepSeek-R1 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：DSA、可扩展 RL、大规模 Agent 任务合成三根支柱">
+<figcaption>图解 00：一处架构改动，两处后训练改动</figcaption>
+</figure>
+
+<h2>一、差距在拉大</h2>
+
+<p>2025 年初 DeepSeek-R1 发布时，很多人觉得开源模型和闭源模型的差距快要抹平了。到了年底，DeepSeek 自己在 V3.2 论文的第一段里给出了相反的判断。</p>
+
+<blockquote>
+“… rather than converging, the performance gap between closed-source and open-source models appears to be widening …”
+<span class="zh">……开源与闭源模型之间的性能差距并没有收敛，反而似乎在拉大。（Section 1）</span>
+</blockquote>
+
+<p>这几个月里，GPT-5、Claude 4.5、Gemini 3.0 相继发布，闭源模型的进步曲线明显更陡。论文把开源模型落后的原因归结为三点：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li><strong>架构</strong>：几乎都用标准的稠密注意力，序列一长就又慢又贵，部署贵，后训练也贵；</li>
+<li><strong>算力分配</strong>：后训练阶段投入太少，难题上上不去；</li>
+<li><strong>Agent</strong>：工具使用的泛化和指令遵循明显不如闭源模型。</li>
+</ul>
+
+<p>DeepSeek-V3.2 就是针对这三点各下了一刀。有意思的是，三刀里只有第一刀动了模型结构，后两刀都落在后训练上。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：V3.1-Terminus → dense warm-up → sparse training → 专家蒸馏 → 混合 GRPO → V3.2 与 Speciale">
+<figcaption>图解 01：从 V3.1-Terminus 出发的完整流水线</figcaption>
+</figure>
+
+<h2>二、128K 的时候，钱花在哪</h2>
+
+<p>先看第一刀。DeepSeek 的模型从 V2 开始就用 MLA，每个历史 token 在每层只缓存 576 个数，存储问题已经解决得很好了。但存得少不等于算得少。</p>
+
+<p>生成第 128K 个 token 时，模型仍要把这个 token 和前面全部 128K 个 token 逐一打分、加权。这一步的开销和位置成正比，整条序列下来就是平方增长。MoE 部分的开销却不随位置变化，所以序列越长，注意力在总账里占得越多。</p>
+
+<p>论文图 3 画了 V3.1-Terminus 在 H800 上的实际服务成本：每百万 token 的价格从序列开头几乎为零，一路涨到 128K 处的约 2.15 美元（解码）。一条笔直的斜线，几乎全是注意力的钱。</p>
+
+<p>直觉上的解法是：大部分历史 token 对当前 token 并不重要，只挑重要的看就行。问题是，<strong>怎样不看全部，就知道哪些重要？</strong></p>
+
+<h2>三、先挑，再看</h2>
+
+<p>DeepSeek Sparse Attention（DSA）的答案是加一个专门负责“挑”的小模块，叫 Lightning Indexer。它给每个历史 token 打一个分：</p>
+
+$$I_{t,s}=\sum_{j=1}^{H^I} w^I_{t,j}\cdot \mathrm{ReLU}\!\left(q^I_{t,j}\cdot k^I_s\right)$$
+
+<p>看起来像一个迷你版的多头注意力：$q^I$ 来自当前 token，$k^I$ 来自历史 token，$w^I$ 是每个头的权重。打完分，只取最高的 2048 个，再让真正的注意力在这 2048 个 token 上计算。</p>
+
+<figure>
+<img src="illustrated/02-dsa-indexer.png" alt="DSA：Lightning Indexer 打分 → Top-k 选择 → MQA 模式的 MLA 核心注意力">
+<figcaption>图解 02：indexer 决定看谁，主注意力决定怎么看</figcaption>
+</figure>
+
+<p>这个“迷你注意力”在三个地方为速度做了让步。</p>
+
+<p><strong>第一，用 ReLU，不用 softmax。</strong>softmax 要对整行做归一化，ReLU 每个分数各算各的，可以完全并行。论文说得很直白：“for throughput consideration”。</p>
+
+<p><strong>第二，key 只有一个头。</strong>按公开配置，indexer 有 64 个 query 头，但所有头共用一个 128 维的 key。缓存和读取都只有 128 维。</p>
+
+<p><strong>第三，用 FP8。</strong>头少、维度小，整个 indexer 可以跑在 FP8 上。官方代码里还在量化前做了一次 Hadamard 旋转，把激活里的离群值摊平。</p>
+
+<p>算一下账：在 MLA 的推理模式下，主注意力和一个历史条目交互约需 27.9 万次浮点运算，indexer 只需约 1.6 万次，约为前者的 5.9%，而且还是 FP8。</p>
+
+<div class="ps">注意，indexer 本身还是要扫全部历史，它的复杂度仍是 $O(L^2)$。DSA 变成 $O(Lk)$ 的只是核心注意力。它赌的是：只要打分器足够便宜，平方项的常数就小到无所谓。</div>
+
+<h2>四、为什么非得是“MQA 模式”</h2>
+
+<p>论文里有一句容易被跳过的话：DSA 是基于 MLA 的 <strong>MQA 模式</strong>实现的。</p>
+
+<p>MLA 有两种等价的算法。一种是“MHA 模式”：把缓存的 512 维 latent 还原成 128 个头各自的 K 和 V，再做标准多头注意力；V3.1-Terminus 训练和 prefill 用这种。另一种是“MQA 模式”：利用矩阵结合律，把还原矩阵吸收进 query 和输出端，直接拿 latent 当作所有头共享的 K/V；解码时用这种。</p>
+
+<p>稀疏注意力的 kernel 有个硬要求：选中的条目最好被多个 query 头共享，否则每个头都要单独从显存里去捞一遍分散的数据，稀疏省下的计算会被零碎的读取吃掉。MQA 模式下，一个 576 维的条目读进来，128 个头一起用。</p>
+
+<p>这也意味着 DSA 不是“每个头各挑各的”。一个 token 只挑一组 2048 个，所有头共享这组选择，只是用各自的矩阵去读它们。</p>
+
+<h2>五、给一个训好的模型换眼睛</h2>
+
+<p>从头训一个稀疏注意力的大模型太贵了。V3.2 选择从 V3.1-Terminus 的 checkpoint 出发，分两步把 DSA 装进去。数据分布与 V3.1-Terminus 的 128K 长上下文扩展数据完全一样，这样性能变化只能归因于注意力本身。</p>
+
+<figure>
+<img src="illustrated/03-dsa-training-and-cost.png" alt="两阶段继续预训练：dense warm-up 只训 indexer，sparse training 全参数；以及推理成本曲线">
+<figcaption>图解 03：先教 indexer 模仿，再让整个模型适应稀疏</figcaption>
+</figure>
+
+<h3>第一步：只教 indexer 模仿</h3>
+
+<p>新加的 indexer 是随机初始化的，直接用它挑 token，模型会被搞坏。所以先保持稠密注意力不变，冻结所有原有参数，只训练 indexer。</p>
+
+<p>训练目标很朴素：让 indexer 打出的分数分布，尽量接近主注意力实际的关注分布。具体做法是把主注意力在所有头上的分数加起来，归一化成一个概率分布 $p_{t,:}$，然后用 KL 散度去拉：</p>
+
+$$\mathcal L^I=\sum_t D_{\mathrm{KL}}\!\left(p_{t,:}\,\Big\|\,\mathrm{Softmax}(I_{t,:})\right)$$
+
+<p>这一步只用了 1000 步、约 21 亿 token，学习率 $10^{-3}$。对一个 671B 的模型来说几乎是零头。</p>
+
+<h3>第二步：让整个模型习惯少看</h3>
+
+<p>indexer 会挑了以后，打开 Top-2048 选择，所有参数一起训练 15000 步，约 9437 亿 token，学习率只有 $7.3\times10^{-6}$。indexer 继续对齐主注意力，但只在被选中的 2048 个 token 上算 KL，因为没被选中的 token 主注意力根本看不到。</p>
+
+<p>这里有个关键细节：<strong>indexer 的输入从计算图上切断了。</strong>indexer 只从 KL 损失学，主模型只从语言建模损失学。主模型不会为了让 indexer 好学而扭曲自己的表示，indexer 也不会被语言建模损失拉偏。</p>
+
+<p>结果是标准基准上与 V3.1-Terminus 基本持平，ChatbotArena 的 Elo 也接近；在第三方长上下文评测 AA-LCR 上，推理模式反而高了 4 分。</p>
+
+<h2>六、省了多少</h2>
+
+<p>回到图 3。换成 DSA 后，128K 处的成本曲线被压平了很多（以下是图中读数）：</p>
+
+<table>
+<tr><th>128K 处，每百万 token</th><th>V3.1-Terminus</th><th>V3.2</th><th>约省</th></tr>
+<tr><td>Prefill</td><td>≈ 0.67 美元</td><td>≈ 0.19 美元</td><td>3.5×</td></tr>
+<tr class="hl"><td>Decode</td><td>≈ 2.15 美元</td><td>≈ 0.25 美元</td><td>8.6×</td></tr>
+</table>
+
+<p>解码省得更多，因为解码瓶颈在显存带宽：每生成一个 token 都要把历史条目读一遍，DSA 只读 2048 条。Prefill 是计算瓶颈，FFN 的固定开销占比大，省得少一些。</p>
+
+<p>短序列时 V3.2 反而略贵一点，indexer 有固定开销，序列短也没什么可省。论文为此给短序列的 prefill 专门实现了一个 masked MHA 模式来模拟 DSA。</p>
+
+<h2>七、把超过 10% 的算力投进 RL</h2>
+
+<p>第二刀是算力分配。DeepSeek 在论文里说了一个很少有人公开的数字：</p>
+
+<blockquote>
+“… this framework allocates a post-training computational budget exceeding 10% of the pre-training cost …”
+<span class="zh">……后训练的算力预算超过了预训练成本的 10%。（Section 1）</span>
+</blockquote>
+
+<p>流程分两段。先为六个专业领域（数学、编程、通用逻辑推理、通用 Agent、Agent 编程、Agent 搜索）各训一个专家模型，每个专家都经过大规模 RL；再用这些专家生产数据，蒸馏到同一个模型上。论文说蒸馏后的模型只比专家略差一点，这点差距在后续 RL 中基本被抹平。</p>
+
+<p>后续 RL 用的仍是 GRPO，但把推理、Agent 和人类对齐合并成一个阶段一起训，而不是一个接一个地训，以避免后面的阶段把前面学会的忘掉。推理和 Agent 任务用规则化的结果奖励、长度惩罚和语言一致性奖励；通用任务则用生成式奖励模型，每个 prompt 都配有自己的评分细则。</p>
+
+<p>论文说，最近几个月观察到性能随 RL 预算持续上涨，还没看到饱和。但要把 RL 放到这个规模，训练必须稳。</p>
+
+<h2>八、RL 为什么会翻车</h2>
+
+<p>RL 规模一大，最常见的问题是：<strong>生成数据用的模型和正在被训练的模型不是同一个。</strong></p>
+
+<p>为了效率，一大批数据生成出来后会被切成几份，做好几次梯度更新，后几次更新时数据已经是“旧模型”生成的了。另外，生成数据用的推理框架为了速度做了大量优化，同样的参数，它给出的概率和训练框架算出来的并不完全一样。</p>
+
+<figure>
+<img src="illustrated/04-scaling-grpo.png" alt="GRPO 的四个稳定器：无偏 KL、Off-Policy 序列屏蔽、Keep Routing、Keep Sampling Mask">
+<figcaption>图解 04：四个补丁处理的是同一个问题的不同侧面</figcaption>
+</figure>
+
+<p>V3.2 打了四个补丁。</p>
+
+<p><strong>无偏 KL 估计。</strong>GRPO 用一个叫 K3 的公式估计当前模型和参考模型之间的 KL 散度。这个公式只在样本来自当前模型时才无偏，但样本其实来自旧模型。V3.2 给它乘上一个重要性比 $\pi_\theta/\pi_{\text{old}}$ 做修正。更要紧的是梯度：原来的 K3 在当前模型认为某个 token 很不可能、参考模型却认为很可能时，梯度权重会无限放大；修正后，这个权重从“概率之比”变成了“对数概率之差”，温和得多。论文还提到，数学等领域把 KL 调弱甚至去掉效果更好。</p>
+
+<p><strong>Off-Policy 序列屏蔽。</strong>如果一条回答是错的（优势为负），而且它和当前模型的偏离超过阈值，就把整条序列从损失里去掉。论文的直觉是：模型最能从自己的错误里学，但“离自己很远的错误”反而会误导。正确的回答不管偏离多少都照学。</p>
+
+<p><strong>Keep Routing。</strong>这是 MoE 特有的问题：同一个输入，在推理框架和训练框架里可能被分给不同的专家。被更新的参数突然换了一批，训练就会抖。做法是把生成时用的专家路由记下来，训练时强制沿用。论文说这一招从 DeepSeek-V3-0324 起就在用了，对 MoE 的 RL 稳定性“至关重要”。</p>
+
+<p><strong>Keep Sampling Mask。</strong>生成时用 top-p 截掉低概率 token，能避免学到很离谱的 token，但这样旧模型只在一个子集里选词，当前模型却在整个词表上算概率，两者不再可比。做法是把截断掩码也记下来，训练时套到当前模型上。论文发现这能让模型在 RL 中保持语言一致，不中英混杂。</p>
+
+<h2>九、边想边调工具</h2>
+
+<p>第三刀是 Agent。DeepSeek-R1 证明了“先想再答”能大幅提升推理，但 R1 在多轮对话里有个规矩：第二条消息一来，之前的思考内容就丢掉。</p>
+
+<p>放到工具调用里，这个规矩就很浪费。模型想了一通，调了个搜索；搜索结果一回来，算是来了一条新消息，之前想的全被删了，只能从头再想一遍。调十次工具，就重想十次。</p>
+
+<figure>
+<img src="illustrated/05-thinking-in-tool-use.png" alt="思考保留规则：工具调用过程中保留思考，新的 user 消息到来时才删除；冷启动系统提示">
+<figcaption>图解 05：只有用户说话时，才清空之前的思考</figcaption>
+</figure>
+
+<p>V3.2 改了规则：只有<strong>新的用户消息</strong>到来时才删除历史思考；工具返回结果不算。思考被删除时，工具调用记录和结果也照样保留。</p>
+
+<p>这个规则有个副作用：有些 Agent 框架（如 Roo Code、Terminus）是用“用户消息”来假装工具返回的，在这些框架里每次工具返回都会触发删除。论文的建议很实在：这类框架就用 non-thinking 模式。</p>
+
+<p>规则定了，模型还得会这么做。V3.2 手里有推理数据（会想、不调工具）和 Agent 数据（调工具、不想），没有“边想边调”的数据。冷启动的办法是写一段系统提示，明确告诉模型：可以在 <code>&lt;think&gt;</code> 里多次调用 Python，最多 20 次，尽早调用，能用代码就别用嘴算。模型偶尔能照做，产出想要的轨迹，这就够 RL 起步了。</p>
+
+<h2>十、造出一千八百个世界</h2>
+
+<p>Agent 的 RL 需要环境。V3.2 准备了四类任务：</p>
+
+<table>
+<tr><th>任务</th><th>数量</th><th>环境</th><th>Prompt</th></tr>
+<tr><td>Code agent</td><td>24,667</td><td>真实</td><td>抽取</td></tr>
+<tr><td>Search agent</td><td>50,275</td><td>真实</td><td>合成</td></tr>
+<tr class="hl"><td>General agent</td><td>4,417</td><td>合成</td><td>合成</td></tr>
+<tr><td>Code interpreter</td><td>5,908</td><td>真实</td><td>抽取</td></tr>
+</table>
+
+<p>Code agent 的环境来自 GitHub：从数百万个 issue 和 PR 里筛出带修复补丁和测试的，再由一个环境搭建 agent 自动装依赖、跑测试。只有当打上官方补丁后“有失败的测试变通过、没有通过的测试变失败”时，这个环境才算搭成。</p>
+
+<p>Search agent 的题目由几个 agent 合作出：一个从长尾实体出发搜索、出题，几个配置各异的 agent 去答，再由一个验证 agent 反复核对，<strong>只留下“标准答案对、所有候选答案都错”的题</strong>。谁都答不对，才算够难。</p>
+
+<figure>
+<img src="illustrated/06-agentic-task-synthesis.png" alt="Agent 任务合成：四类任务表、通用 Agent 环境合成流程、旅行规划示例、合成任务难度与泛化实验">
+<figcaption>图解 06：难解、易验，是合成任务的核心标准</figcaption>
+</figure>
+
+<p>最有意思的是 General agent。DeepSeek 让一个 agent 自己造环境：给它一个任务类别（比如“规划旅行”）和一个能用 bash、能上网的沙箱。它先去网上收集数据存进数据库，再写一批工具函数，然后出一道简单的题，并且同时写出<strong>解题函数</strong>和<strong>验证函数</strong>。解题函数只许通过工具访问数据，不许直接读数据库。题目验证通过后，它逐步把题加难，工具不够用就再写工具。</p>
+
+<p>论文举的例子是一个三日游规划：城市、酒店、景点、餐厅都不能重复，第二天的花销约束还会随酒店价位分档变化。在所有组合里找到满足条件的方案很难，但检查一个方案是否满足条件很容易。这种<strong>难解、易验</strong>的题，正是规则奖励 RL 最需要的。</p>
+
+<p>最后用 V3.2 在这些题上跑 RL，只保留 100 次尝试里至少成功一次的题，留下 1,827 个环境、4,417 个任务。</p>
+
+<p>这些题有多难？随机抽 50 道，GPT-5-Thinking 一次做对 62%，Gemini-3.0 Pro 51%，Claude Sonnet 4.5 34%，出题用的 V3.2-Exp 只有 12%。</p>
+
+<p>更重要的是泛化。论文做了一个干净的对照：从 SFT 模型出发，<strong>只在这些合成任务上</strong>做 RL，结果在没见过的 τ²-bench、MCP-Mark、MCP-Universe 上都稳步上涨；而只在代码和搜索环境里做 RL 的 V3.2-Exp，在这些基准上没有提升。工具使用要泛化，靠的是见过足够多样的环境。</p>
+
+<h2>十一、结果</h2>
+
+<figure>
+<img src="illustrated/07-results.png" alt="结果：表 2 与前沿模型对比，Speciale 的 token 消耗与竞赛金牌，BrowseComp 上下文管理">
+<figcaption>图解 07：推理追平 GPT-5-High，Agent 领先开源</figcaption>
+</figure>
+
+<table>
+<tr><th>基准</th><th>V3.2</th><th>GPT-5 High</th><th>Gemini-3.0 Pro</th><th>Kimi-K2 Thinking</th></tr>
+<tr><td>AIME 2025</td><td>93.1</td><td>94.6</td><td>95.0</td><td>94.5</td></tr>
+<tr><td>HMMT Feb 2025</td><td>92.5</td><td>88.3</td><td>97.5</td><td>89.4</td></tr>
+<tr><td>HLE（文本）</td><td>25.1</td><td>26.3</td><td>37.7</td><td>23.9</td></tr>
+<tr><td>SWE Verified</td><td>73.1</td><td>74.9</td><td>76.2</td><td>71.3</td></tr>
+<tr class="hl"><td>Terminal Bench 2.0</td><td>46.4</td><td>35.2</td><td>54.2</td><td>35.7</td></tr>
+<tr><td>τ²-bench</td><td>80.3</td><td>80.2</td><td>85.4</td><td>74.3</td></tr>
+<tr><td>Tool-Decathlon</td><td>35.2</td><td>29.0</td><td>36.4</td><td>17.6</td></tr>
+</table>
+
+<p>推理上，V3.2 与 GPT-5-High 互有胜负，略逊于 Gemini-3.0-Pro。Agent 上，它在开源模型里明显领先，部分基准超过 GPT-5-High，但整体仍低于最前沿的闭源模型。</p>
+
+<p>几个数字要带着口径看。Terminal Bench 的 46.4 是在 Claude Code 框架下测的，因为前面说的思考保留规则和 Terminus 框架不兼容；换成 Terminus + non-thinking 是 39.3。BrowseComp 原生分数是 51.4，约两成题目超过了 128K 上下文；用“超过 80% 就清空全部历史工具调用”的简单策略（Discard-all），分数升到 67.6，和并行采样多条轨迹的效果相当，步数却少得多。</p>
+
+<p>论文还坦白了一个问题：V3.2 在 MCP 类任务里经常做多余的自我验证，轨迹太长，经常撞到 128K 上限。</p>
+
+<h2>十二、Speciale：放开长度会怎样</h2>
+
+<p>V3.2 的长度惩罚是为了控制成本。如果放开呢？DeepSeek 做了一个实验版本 V3.2-Speciale：只用推理数据训练，降低长度惩罚，再加上 DeepSeekMath-V2 的数学证明数据和奖励。</p>
+
+<table>
+<tr><th>竞赛</th><th>成绩</th><th>奖牌</th></tr>
+<tr><td>IMO 2025</td><td>35 / 42</td><td>金牌</td></tr>
+<tr><td>CMO 2025</td><td>102 / 126</td><td>金牌</td></tr>
+<tr><td>IOI 2025</td><td>492 / 600（第 10）</td><td>金牌</td></tr>
+<tr><td>ICPC WF 2025</td><td>解出 10 / 12（第 2）</td><td>金牌</td></tr>
+</table>
+
+<p>HMMT 2 月赛 99.2，AIME 2025 96.0，都超过了 Gemini-3.0-Pro。代价是 token：Codeforces 上 Speciale 用了 77k 个输出 token 才和 Gemini 的 22k 打平。也因为这个，正式版 V3.2 在训练时反而收紧了长度约束。</p>
+
+<div class="ps">竞赛成绩的口径和普通基准不同：IOI 每题先采样 500 个解，过滤掉跑不过样例、超长和“明确表示做不出”的，再从剩下的里挑思考最长的 50 个提交（比赛规则允许 50 次提交）；IMO 和 CMO 用的是“生成—自我验证—修改”的循环。全程不用工具、不联网。</div>
+
+<h2>十三、它的历史位置</h2>
+
+<p>放到 DeepSeek 自己的时间线上，V3.2 是一次“小改架构、大改后训练”的迭代。</p>
+
+<p>架构上，它接的是 2025 年 2 月的 NSA（Native Sparse Attention）。NSA 是原生训练的块级稀疏注意力；DSA 改成了逐 token 选择，并且证明可以通过继续训练装进一个已经训好的大模型。V2 的 MLA 解决了“每个历史 token 存多少”，V3.2 的 DSA 接着解决“每一步读多少个历史 token”。</p>
+
+<p>后训练上，它接的是 R1 的推理 RL，但把重点从“能不能用 RL 训出推理”转到了“怎样把 RL 稳定地放大”，以及“怎样让推理和工具调用结合”。四个稳定器里，至少 Keep Routing 早在 V3-0324 就已经在用，这篇论文第一次把它们系统地写出来。</p>
+
+<p>Agent 上，合成环境的思路与同期 Kimi K2 等工作的大规模工具使用数据合成方向一致：真实环境不够多，就让模型自己造。</p>
+
+<h2>十四、它没解决的问题</h2>
+
+<p><strong>知识广度。</strong>论文自己承认，训练总算力少于前沿闭源模型，世界知识仍然落后，下一步要扩大预训练。</p>
+
+<p><strong>Token 效率。</strong>V3.2 要用更长的推理链才能达到 Gemini-3.0-Pro 的输出质量，Speciale 更明显。论文把“提高推理链的智能密度”列为未来方向。</p>
+
+<p><strong>上下文仍是 128K。</strong>DSA 让长上下文变便宜了，但 V3.2 没有借此把上下文拉长。BrowseComp 和 MCP-Mark 的问题都和这个上限有关。</p>
+
+<p><strong>DSA 缺少细致的消融。</strong>论文证明了稀疏后“没变差”，但 2048 这个数怎么来的、indexer 头数和维度怎么选、选错了 token 会怎样，都没有系统实验。</p>
+
+<p><strong>评测多为自报。</strong>MCP 类基准还是在内部环境中测的，与官方设置可能不同。</p>
+
+<h2>十五、回到开头</h2>
+
+<p>回到“差距在拉大”这个判断。DeepSeek-V3.2 的回应不是做一个更大的模型，而是把有限的算力花得更聪明：注意力上，用一个便宜的打分器挑出 2048 个值得看的 token，把长上下文的成本压下来；省下来的钱，投进一个经过仔细加固、能放大到预训练 10% 以上的 RL；再用上千个自己造出来的环境，教模型在调用工具时继续思考。</p>
+
+<p>三处改动单看都不惊人：稀疏注意力早就有人做，GRPO 是自家旧方法，数据合成也是常见思路。新的地方在于把它们串成一条可以放大的流水线，并且把每一处会让放大失败的细节都写了出来。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>先挑再看</strong>：DSA 用 64 头、FP8、ReLU 的 Lightning Indexer 给每个历史 token 打分，只取 Top-2048 做 MQA 模式的 MLA 注意力；核心注意力从 $O(L^2)$ 变成 $O(Lk)$，128K 处解码成本约降到原来的八分之一，能力基本不掉。<br>
+2. <strong>RL 要放大，先要稳</strong>：后训练算力超过预训练的 10%；无偏 KL、负样本序列屏蔽、路由回放、采样掩码回放，处理的都是“生成数据的模型和被训练的模型不一致”这一个问题。<br>
+3. <strong>Agent 靠环境多样性</strong>：工具调用中保留思考，再用 1,827 个“难解易验”的合成环境做 RL，能力迁移到了没见过的工具基准上。</p>
+</div>
+
+<div class="golden">少看一点，<br>才能多想一点。</div>
+
+</body>
+</html>
