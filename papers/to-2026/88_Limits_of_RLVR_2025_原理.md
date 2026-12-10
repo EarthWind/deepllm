@@ -8,7 +8,7 @@
 > **时间**：arXiv v1 于 2025 年 4 月 18 日提交；本文按 2025 年 11 月 24 日的 v5 解读；NeurIPS 2025 Oral<br>
 > **关键词**：RLVR、Reasoning Boundary、pass@k、Sampling Efficiency、Coverage、Perplexity、Distillation、GRPO、PPO、Exploration<br>
 > **配套代码**：[limits_rlvr_minimal.py](./code/limits_rlvr_minimal.py)（零依赖；实现无偏 pass@k、可解问题集合划分、困惑度和 sampling-efficiency shortfall；不是 LLM 训练或大规模 rollout 代码）<br>
-> **前置阅读**：[PPO](https://arxiv.org/abs/1707.06347) · [Codex / HumanEval](52_Codex_HumanEval_2021_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [DeepSeekMath / GRPO](57_DeepSeekMath_2024_原理.md) · [DeepSeek-R1](30_DeepSeek_R1_2025_原理.md) · [DAPO](86_DAPO_2025_原理.md)<br>
+> **前置阅读**：[PPO](https://arxiv.org/abs/1707.06347) · [Codex / HumanEval](52_Codex_HumanEval_2021_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [DeepSeekMath / GRPO](57_DeepSeekMath_2024_原理.md) · [DeepSeek-R1](30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) · [DAPO](86_DAPO_2025_原理.md)<br>
 > **一手资料**：[arXiv HTML](https://arxiv.org/html/2504.13837) · [论文 PDF](https://arxiv.org/pdf/2504.13837) · [项目主页](https://limit-of-rlvr.github.io/) · [官方代码仓库](https://github.com/LeapLabTHU/limit-of-RLVR) · [NeurIPS 2025 论文](https://papers.neurips.cc/paper_files/paper/2025/file/537d5aa768c2d534016a4d06f87bc8fb-Paper-Conference.pdf)
 
 > [!IMPORTANT]

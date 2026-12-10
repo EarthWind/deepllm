@@ -35,7 +35,7 @@
 - `27_Mixtral_2024_原理.md`: `Mixtral` - 开源 MoE
 - `28_Gemini_2023_原理.md`: `Gemini` - 多模态基础模型
 - `29_Mamba_2023_原理.md`: `Mamba` - 后 Transformer 路线
-- `30_DeepSeek_R1_2025_原理.md`: `DeepSeek-R1` - Reasoning Model / 强化学习
+- `30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md`: `DeepSeek-R1` - Reasoning Model / 强化学习
 - `31_ULMFiT_2018/31_ULMFiT_2018_原理.md`: `ULMFiT` - 通用语言模型微调 / 迁移学习
 - `32_ELMo_2018/32_ELMo_2018_原理.md`: `ELMo` - 深层上下文词表示 / 特征式迁移
 - `33_RoBERTa_2019/33_RoBERTa_2019_原理.md`: `RoBERTa` - BERT 预训练配方 / 动态掩码 / 充分训练

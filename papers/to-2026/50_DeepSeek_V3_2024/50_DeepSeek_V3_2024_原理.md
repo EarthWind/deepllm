@@ -1449,7 +1449,7 @@ $1\times128$、$128\times128$、4 个 WGMMA 后提升等选择紧贴 H800。换�
 
 ### 读完接着看
 
-1. [DeepSeek-R1](../30_DeepSeek_R1_2025_原理.md)：从 V3-Base 走向推理 RL、冷启动与蒸馏。
+1. [DeepSeek-R1](../30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)：从 V3-Base 走向推理 RL、冷启动与蒸馏。
 2. Speculative Decoding：理解 MTP draft 如何被主模型验证。
 3. FP8 / Transformer Engine：理解浮点格式、scale 与 kernel 的硬件约束。
 4. MoE serving：理解冗余专家、prefill/decode 分离与在线热点迁移。

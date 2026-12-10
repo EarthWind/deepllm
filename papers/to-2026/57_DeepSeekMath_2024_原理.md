@@ -9,7 +9,7 @@
 > **关键词**：Math Pretraining、Data Mining、Continued Pretraining、CoT、PoT、Tool-integrated Reasoning、GRPO、Process Reward Model<br>
 > **配套代码**：[deepseekmath_grpo_minimal.py](code/deepseekmath_grpo_minimal.py)<br>
 > **前置阅读**：[The Pile](37_The_Pile_2020_原理.md) · [Codex / HumanEval](52_Codex_HumanEval_2021_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [Chain-of-Thought](11_Chain_of_Thought_2022_原理.md) · [Let's Verify Step by Step](25_Lets_Verify_Step_by_Step_2023_原理.md)<br>
-> **后续阅读**：[DeepSeek-V2](49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) · [DeepSeek-V3](50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) · [DeepSeek-R1](30_DeepSeek_R1_2025_原理.md)
+> **后续阅读**：[DeepSeek-V2](49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) · [DeepSeek-V3](50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) · [DeepSeek-R1](30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)
 
 > [!IMPORTANT]
 > DeepSeekMath 是 **7B 数学模型系列**，不是 DeepSeek-R1 的别名。它从代码模型继续预训练，先得到 `Base`，再用 776K 样本得到 `Instruct`，最后从约 144K 个数学问题出发，用**学习式奖励模型**和 GRPO 得到 `RL`。后来的 R1-Zero 把 GRPO 与规则奖励、大规模推理探索结合起来，但不能把 R1 的训练配方倒灌回这篇 2024 年论文。

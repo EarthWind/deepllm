@@ -1280,7 +1280,7 @@ $$
 
 - [Let's Verify Step by Step](./25_Lets_Verify_Step_by_Step_2023_原理.md)：从答案投票走向过程监督；
 - [Tree of Thoughts](./26_Tree_of_Thoughts_2023_原理.md)：从独立路径采样走向显式搜索；
-- [DeepSeek-R1](./30_DeepSeek_R1_2025_原理.md)：理解 reasoning model 与更广义 test-time compute；
+- [DeepSeek-R1](./30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)：理解 reasoning model 与更广义 test-time compute；
 - 原论文附录：采样参数、完整 prompts、更多路径示例与消融实验。
 
 ### 主要资料

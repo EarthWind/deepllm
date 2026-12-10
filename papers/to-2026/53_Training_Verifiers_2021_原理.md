@@ -1620,6 +1620,6 @@ N = 1, 4, 16, 64, 256, 1024, ...
 - 多路径答案投票：[Self-Consistency 原理](./18_Self_Consistency_2022_原理.md)
 - 从 outcome 到 process：[Let's Verify Step by Step 原理](./25_Lets_Verify_Step_by_Step_2023_原理.md)
 - 搜索式推理：[Tree of Thoughts 原理](./26_Tree_of_Thoughts_2023_原理.md)
-- 强化学习与 verifier-guided reasoning：[DeepSeek-R1 原理](./30_DeepSeek_R1_2025_原理.md)
+- 强化学习与 verifier-guided reasoning：[DeepSeek-R1 原理](./30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)
 
 > 本文封面由生成式图像工具制作；四张技术 SVG 根据论文正文、附录和官方 GSM8K 仓库重新绘制，并非论文原图。配套代码只演示标签、损失、选择、投票与白名单算术，不包含论文未公开的 GPT-3 权重或 175B 训练流程。

@@ -8,7 +8,7 @@
 > **时间**：arXiv v1 于 2025 年 5 月 6 日提交；本文按 2025 年 10 月 16 日的 v3 与 NeurIPS 2025 会议版解读<br>
 > **关键词**：Reinforcement Learning with Verifiable Rewards、Self-play、Automatic Curriculum、Proposer–Solver、Deduction、Abduction、Induction、Code Executor、Learnability Reward、TRR++<br>
 > **配套代码**：[absolute_zero_minimal.py](./code/absolute_zero_minimal.py)（Python 标准库、零依赖；演示三类任务、白名单 AST 执行器、等价验证、可学习性奖励、六组 task-relative advantage 与自博弈课程；不是官方 LLM 训练代码）<br>
-> **前置阅读**：[AlphaZero / 自博弈](72_AlphaZero_2017_原理.md) · [Codex / 执行式评测](52_Codex_HumanEval_2021_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [STaR / 自举](55_STaR_2022_原理.md) · [DeepSeekMath / GRPO](57_DeepSeekMath_2024_原理.md) · [DeepSeek-R1 / RLVR](30_DeepSeek_R1_2025_原理.md) · [Limits of RLVR](88_Limits_of_RLVR_2025_原理.md)<br>
+> **前置阅读**：[AlphaZero / 自博弈](72_AlphaZero_2017_原理.md) · [Codex / 执行式评测](52_Codex_HumanEval_2021_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [STaR / 自举](55_STaR_2022_原理.md) · [DeepSeekMath / GRPO](57_DeepSeekMath_2024_原理.md) · [DeepSeek-R1 / RLVR](30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) · [Limits of RLVR](88_Limits_of_RLVR_2025_原理.md)<br>
 > **一手资料**：[arXiv v3 HTML](https://arxiv.org/html/2505.03335v3) · [NeurIPS 2025 论文页](https://proceedings.neurips.cc/paper_files/paper/2025/hash/9837dc00ff67d176373268ed48042d49-Abstract-Conference.html) · [项目主页](https://andrewzh112.github.io/absolute-zero-reasoner/) · [官方仓库](https://github.com/LeapLabTHU/Absolute-Zero-Reasoner) · [模型集合](https://huggingface.co/collections/andrewzh/absolute-zero-reasoner-68139b2bca82afb00bc69e5b) · [训练日志](https://wandb.ai/andrewzhao112/AbsoluteZeroReasoner)
 
 > [!IMPORTANT]

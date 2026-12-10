@@ -264,7 +264,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2025-12-02 | 256 | [DeepSeek-V3.2](to-2026/256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md) | DeepSeek 稀疏注意力 + 大规模 RL | ✅ 全套 |
 | 2026-04-26 | 258 | ★ [DeepSeek-V4](https://arxiv.org/abs/2606.19348) | 高效的百万 token 上下文 | ⬜ 未开始 |
 
-相关：[DeepSeekMoE](https://arxiv.org/abs/2401.06066)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969)（S08）
+相关：[DeepSeekMoE](https://arxiv.org/abs/2401.06066)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969)（S08）
 
 **OLMo**
 
@@ -502,7 +502,7 @@ KV cache、注意力核与更长的窗口。
 | 2023-05-31 | 25 | ★ [Let's Verify Step by Step](to-2026/25_Lets_Verify_Step_by_Step_2023_原理.md) | 过程监督 | 📄 仅导读 |
 | 2024-02-05 | 57 | ★ [DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md) | GRPO 首次提出 | 📄 仅导读 |
 | 2024-08-06 | 58 | ★ [Scaling LLM Test-Time Compute Optimally](to-2026/58_Scaling_Test_Time_Compute_2024_原理.md) | 推理时计算预算 | 📄 仅导读 |
-| 2025-01-22 | 30 | ★ [DeepSeek-R1](to-2026/30_DeepSeek_R1_2025_原理.md) | RL 训练推理模型 | 📄 仅导读 |
+| 2025-01-22 | 30 | ★ [DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) | RL 训练推理模型 | 📄 仅导读 |
 | 2025-01-22 | 60 | [Kimi k1.5](to-2026/60_Kimi_k1.5_2025_原理.md) | 长 CoT 强化学习 | 📄 仅导读 |
 | 2025-01-31 | 61 | ★ [s1](to-2026/61_s1_2025_原理.md) | 少量数据 + 预算 | 📄 仅导读 |
 | 2025-03-18 | 86 | ★ [DAPO](to-2026/86_DAPO_2025_原理.md) | 开放推理 RL | 📄 仅导读 |
