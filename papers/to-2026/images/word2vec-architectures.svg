@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="CBOW 与 Skip-gram 架构">
+  <title>CBOW 与 Skip-gram 架构</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start" >CBOW 与 Skip-gram：同一张查表，两个方向的预测</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start" >两者都没有隐藏层：输入词直接查出 D 维向量，再送进输出层（层次 softmax 或负采样）</text>
+  <g filter="url(#shadow)"><rect x="48" y="125" width="560" height="500" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="76" y="148" width="504" height="54" rx="15" fill="url(#cyan)"/>
+  <text x="328.0" y="182.0" class="sans head" text-anchor="middle" >CBOW：上下文 → 中心词</text>
+  <rect x="84" y="236" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="144.0" y="263.0" class="sans body" text-anchor="middle" >w(t−2)</text>
+  <line x1="206" y1="258" x2="296" y2="378" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="84" y="316" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="144.0" y="343.0" class="sans body" text-anchor="middle" >w(t−1)</text>
+  <line x1="206" y1="338" x2="296" y2="378" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="84" y="396" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="144.0" y="423.0" class="sans body" text-anchor="middle" >w(t+1)</text>
+  <line x1="206" y1="418" x2="296" y2="378" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="84" y="476" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="144.0" y="503.0" class="sans body" text-anchor="middle" >w(t+2)</text>
+  <line x1="206" y1="498" x2="296" y2="378" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="300" y="340" width="120" height="76" rx="10" fill="#1d3550" stroke="#36c4d6"/>
+  <text x="360.0" y="383.0" class="sans head" text-anchor="middle" >平均</text>
+  <line x1="422" y1="378" x2="460" y2="378" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="464" y="356" width="116" height="44" rx="10" fill="#3a2a14" stroke="#ffc15a"/>
+  <text x="522.0" y="383.0" class="sans body" text-anchor="middle" >w(t)</text>
+  <text x="84" y="572" class="sans small" text-anchor="start" >输入投影共享，词序被丢掉（bag-of-words）</text>
+  <text x="84" y="596" class="sans small" text-anchor="start" >论文最佳：前后各 4 个词；Q = N·D + D·log₂V</text>
+  <g filter="url(#shadow)"><rect x="672" y="125" width="560" height="500" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="700" y="148" width="504" height="54" rx="15" fill="url(#amber)"/>
+  <text x="952.0" y="182.0" class="sans head" text-anchor="middle" >Skip-gram：中心词 → 上下文</text>
+  <rect x="708" y="356" width="116" height="44" rx="10" fill="#3a2a14" stroke="#ffc15a"/>
+  <text x="766.0" y="383.0" class="sans body" text-anchor="middle" >w(t)</text>
+  <line x1="826" y1="378" x2="872" y2="378" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="876" y="340" width="120" height="76" rx="10" fill="#1d3550" stroke="#36c4d6"/>
+  <text x="936.0" y="383.0" class="sans head" text-anchor="middle" >查表 v(w)</text>
+  <line x1="998" y1="378" x2="1076" y2="258" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1080" y="236" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="1140.0" y="263.0" class="sans body" text-anchor="middle" >w(t−2)</text>
+  <line x1="998" y1="378" x2="1076" y2="338" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1080" y="316" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="1140.0" y="343.0" class="sans body" text-anchor="middle" >w(t−1)</text>
+  <line x1="998" y1="378" x2="1076" y2="418" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1080" y="396" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="1140.0" y="423.0" class="sans body" text-anchor="middle" >w(t+1)</text>
+  <line x1="998" y1="378" x2="1076" y2="498" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1080" y="476" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="1140.0" y="503.0" class="sans body" text-anchor="middle" >w(t+2)</text>
+  <text x="708" y="572" class="sans small" text-anchor="start" >每个 (中心词, 上下文词) 都是一个独立的分类样本</text>
+  <text x="708" y="596" class="sans small" text-anchor="start" >窗口 C=10，每次随机取 R∈[1,C]：近处词被采到更多</text>
+  <text x="640" y="670" class="sans sub" text-anchor="middle" >1301.3781 表 3（同数据，640 维）：CBOW 句法 64% 最好；Skip-gram 语义 55%，是第二名的两倍多</text>
+
+</svg>
