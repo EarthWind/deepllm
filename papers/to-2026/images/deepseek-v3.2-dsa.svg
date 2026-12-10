@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="DeepSeek Sparse Attention 结构">
+  <title>DeepSeek Sparse Attention 结构</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title">DSA：先用便宜的打分器挑 2048 个，再做真注意力</text>
+  <text x="52" y="91" class="sans sub">Lightning Indexer 决定“看谁”，MLA 的 MQA 模式负责“怎么看”</text>
+
+  <g filter="url(#shadow)"><rect x="48" y="127" width="1184" height="300" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="78" y="242" width="140" height="70" rx="14" fill="#29445d"/>
+  <text x="148" y="272" text-anchor="middle" class="sans head">h_t</text>
+  <text x="148" y="296" text-anchor="middle" class="sans small">当前 query token</text>
+  <path d="M218 262H286" stroke="#91aac7" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M218 292C250 292 250 372 286 372" stroke="#91aac7" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+  <rect x="292" y="160" width="380" height="160" rx="16" fill="url(#cyan)"/>
+  <text x="482" y="192" text-anchor="middle" class="sans head">Lightning Indexer</text>
+  <text x="482" y="224" text-anchor="middle" class="sans dark">I(t,s) = Σⱼ w(t,j) · ReLU( q(t,j) · k(s) )</text>
+  <text x="482" y="256" text-anchor="middle" class="sans dark">64 个 indexer 头 · 每头 128 维</text>
+  <text x="482" y="282" text-anchor="middle" class="sans dark">k(s) 所有头共用一份，FP8 缓存</text>
+  <text x="482" y="306" text-anchor="middle" class="sans dark">ReLU 而非 softmax：为吞吐</text>
+
+  <rect x="292" y="340" width="380" height="62" rx="14" fill="#213248" stroke="#4a6582"/>
+  <text x="482" y="368" text-anchor="middle" class="sans body">Query 侧：q^C → 128 头 [q^C; q^R]</text>
+  <text x="482" y="390" text-anchor="middle" class="sans small">MLA 主注意力的 query（不变）</text>
+
+  <path d="M672 240H730" stroke="#91aac7" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="736" y="200" width="160" height="80" rx="14" fill="#193450" stroke="#45b6cb" stroke-width="2"/>
+  <text x="816" y="234" text-anchor="middle" class="sans head">Top-k</text>
+  <text x="816" y="260" text-anchor="middle" class="sans body">k = 2048</text>
+  <path d="M896 240H950" stroke="#91aac7" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M672 371H900C930 371 930 330 950 310" stroke="#91aac7" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <rect x="956" y="180" width="250" height="150" rx="16" fill="url(#violet)"/>
+  <text x="1081" y="214" text-anchor="middle" class="sans head">核心注意力</text>
+  <text x="1081" y="244" text-anchor="middle" class="sans body">MQA 模式的 MLA</text>
+  <text x="1081" y="270" text-anchor="middle" class="sans body">只读选中的 2048 个</text>
+  <text x="1081" y="296" text-anchor="middle" class="sans body">[c^KV ; k^R] 条目</text>
+  <text x="1081" y="318" text-anchor="middle" class="sans small" style="fill:#f3e8ff">→ 输出 u_t</text>
+
+  <g filter="url(#shadow)"><rect x="48" y="452" width="580" height="200" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <text x="76" y="490" class="sans head">为什么是 MQA 模式</text>
+  <text x="76" y="524" class="sans body">MHA 模式下每个头要还原自己的 K/V，选出来的条目</text>
+  <text x="76" y="550" class="sans body">无法在头之间共享；MQA 模式把 512+64 维 latent 当作</text>
+  <text x="76" y="576" class="sans body">所有 128 个 query 头共用的 KV 条目，一次读取、</text>
+  <text x="76" y="602" class="sans body">128 头复用，稀疏 kernel 才跑得快。</text>
+  <text x="76" y="634" class="sans small">（V3.1-Terminus：训练 / prefill 用 MHA 模式，解码用 MQA 模式）</text>
+
+  <g filter="url(#shadow)"><rect x="652" y="452" width="580" height="200" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <text x="680" y="490" class="sans head">每个历史条目的计算量（自己算）</text>
+  <text x="680" y="526" class="sans body">主注意力：2 × 128 × (576 + 512)</text>
+  <text x="1204" y="526" text-anchor="end" class="mono">278,528</text>
+  <text x="680" y="558" class="sans body">Indexer：2 × 64 × 128</text>
+  <text x="1204" y="558" text-anchor="end" class="mono">16,384</text>
+  <text x="680" y="590" class="sans body">比值</text>
+  <text x="1204" y="590" text-anchor="end" class="mono">5.9% · 且是 FP8</text>
+  <text x="680" y="630" class="sans small">128K 处 indexer 扫全长 + 主注意力 2048 条 ≈ 稠密的 7.4%</text>
+  <text x="52" y="690" class="sans small">维度取自公开 config：index_n_heads=64，index_head_dim=128，index_topk=2048，kv_lora_rank=512，qk_rope_head_dim=64。</text>
+</svg>

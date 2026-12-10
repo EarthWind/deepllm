@@ -25,7 +25,7 @@
 | S04 | 规模规律与数据 | 8 | 0 | 3 | 5 |
 | S05 | 训练系统与优化器 | 6 | 0 | 2 | 4 |
 | S06 | MoE 混合专家 | 5 | 0 | 2 | 3 |
-| S07 | 大模型技术报告 | 71 | 3 | 8 | 60 |
+| S07 | 大模型技术报告 | 71 | 4 | 8 | 59 |
 | **三、效率篇** | | | | | |
 | S08 | 高效注意力与长上下文 | 11 | 0 | 4 | 7 |
 | S09 | 推理加速与服务（Inference） | 7 | 0 | 1 | 6 |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **286** | **18** | **75** | **193** |
+| **合计** | | **286** | **19** | **75** | **192** |
 
 ## 一、基础篇
 
@@ -261,7 +261,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2024-01-05 | 239 | [DeepSeek LLM](to-2026/239_DeepSeek_LLM_2024/239_DeepSeek_LLM_2024_原理.md) | 超参数与规模规律的重新拟合 | ✅ 全套 |
 | 2024-05-07 | 49 | ★ [DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) | MLA + MoE | ✅ 全套 |
 | 2024-12-27 | 50 | ★ [DeepSeek-V3](to-2026/50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) | 低成本超大 MoE | ✅ 全套 |
-| 2025-12-02 | 256 | [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556) | DeepSeek 稀疏注意力 + 大规模 RL | ⬜ 未开始 |
+| 2025-12-02 | 256 | [DeepSeek-V3.2](to-2026/256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md) | DeepSeek 稀疏注意力 + 大规模 RL | ✅ 全套 |
 | 2026-04-26 | 258 | ★ [DeepSeek-V4](https://arxiv.org/abs/2606.19348) | 高效的百万 token 上下文 | ⬜ 未开始 |
 
 相关：[DeepSeekMoE](https://arxiv.org/abs/2401.06066)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969)（S08）
@@ -400,6 +400,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 239 | [DeepSeek LLM](to-2026/239_DeepSeek_LLM_2024/239_DeepSeek_LLM_2024_原理.md) | [故事版](to-2026/239_DeepSeek_LLM_2024/DeepSeek_LLM_2024_storytelling.html) | [图解](to-2026/239_DeepSeek_LLM_2024/illustrated/deepseek-llm-illustrated.md) |
 | 49 | [DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) | [故事版](to-2026/49_DeepSeek_V2_2024/DeepSeek_V2_2024_storytelling.html) | [图解](to-2026/49_DeepSeek_V2_2024/illustrated/deepseek-v2-illustrated.md) |
 | 50 | [DeepSeek-V3](to-2026/50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) | [故事版](to-2026/50_DeepSeek_V3_2024/DeepSeek_V3_2024_storytelling.html) | [图解](to-2026/50_DeepSeek_V3_2024/illustrated/deepseek-v3-illustrated.md) |
+| 256 | [DeepSeek-V3.2](to-2026/256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md) | [故事版](to-2026/256_DeepSeek_V3_2_2025/DeepSeek_V3_2_2025_storytelling.html) | [图解](to-2026/256_DeepSeek_V3_2_2025/illustrated/deepseek-v3.2-illustrated.md) |
 
 ## 三、效率篇
 

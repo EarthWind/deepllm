@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="工具调用中的思考与 Agent 环境合成">
+  <title>工具调用中的思考与 Agent 环境合成</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title">Agent：边想边调工具，再用合成环境把它练出来</text>
+  <text x="52" y="91" class="sans sub">左：思考保留规则（§3.2.1）；右：通用 Agent 环境的自动合成流程（§3.2.3）</text>
+
+  <g filter="url(#shadow)"><rect x="48" y="122" width="560" height="530" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <text x="76" y="160" class="sans head">思考内容什么时候丢</text>
+  <rect x="76" y="182" width="504" height="38" rx="10" fill="#29445d"/><text x="96" y="207" class="sans body">User 1：问题</text>
+  <rect x="76" y="230" width="504" height="38" rx="10" fill="#193450" stroke="#45b6cb"/><text x="96" y="255" class="sans body">Assistant：思考 ① + 调用工具</text><text x="560" y="255" text-anchor="end" class="sans small" style="fill:#7ee0ee">保留</text>
+  <rect x="76" y="278" width="504" height="38" rx="10" fill="#213248"/><text x="96" y="303" class="sans body">Tool：返回结果</text>
+  <rect x="76" y="326" width="504" height="38" rx="10" fill="#193450" stroke="#45b6cb"/><text x="96" y="351" class="sans body">Assistant：接着思考 ② + 再调工具</text><text x="560" y="351" text-anchor="end" class="sans small" style="fill:#7ee0ee">保留</text>
+  <rect x="76" y="374" width="504" height="38" rx="10" fill="#213248"/><text x="96" y="399" class="sans body">Tool：返回结果 → Assistant：最终回答</text>
+  <rect x="76" y="422" width="504" height="38" rx="10" fill="#4a2c22" stroke="#ec7c42"/><text x="96" y="447" class="sans body">User 2：新消息到达</text><text x="560" y="447" text-anchor="end" class="sans small" style="fill:#ffcf8a">此时才删掉 ①②</text>
+  <text x="76" y="496" class="sans body">· 工具调用和工具结果始终保留在上下文里</text>
+  <text x="76" y="524" class="sans body">· R1 的做法是第二条消息一来就删思考，</text>
+  <text x="92" y="550" class="sans body">每次调工具都得从头再想一遍，浪费 token</text>
+  <text x="76" y="584" class="sans small">注意：Roo Code、Terminus 等用 user 消息模拟工具结果的框架</text>
+  <text x="76" y="606" class="sans small">吃不到这个收益，论文建议在这类框架里用 non-thinking 模式。</text>
+
+  <g filter="url(#shadow)"><rect x="632" y="122" width="600" height="530" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <text x="660" y="160" class="sans head">General agent 环境合成</text>
+  <rect x="660" y="180" width="544" height="56" rx="12" fill="url(#amber)"/>
+  <text x="680" y="204" class="sans dark">1. 给定任务类别 + 沙箱（bash、搜索）</text>
+  <text x="680" y="226" class="sans dark" style="font-weight:500">从互联网生成 / 检索数据，存入沙箱数据库</text>
+  <rect x="660" y="246" width="544" height="44" rx="12" fill="#29322d" stroke="#d18c45"/>
+  <text x="680" y="274" class="sans body">2. 合成任务专用工具（每个工具是一个函数）</text>
+  <rect x="660" y="300" width="544" height="66" rx="12" fill="#29322d" stroke="#d18c45"/>
+  <text x="680" y="326" class="sans body">3. 提出简单任务 + solution 函数 + verifier 函数</text>
+  <text x="680" y="350" class="sans small">solution 只能调工具或做逻辑计算，不能直接读数据库</text>
+  <rect x="660" y="376" width="544" height="44" rx="12" fill="#29322d" stroke="#d18c45"/>
+  <text x="680" y="404" class="sans body">4. 逐步加难；工具不够就补工具；验证不过就改</text>
+  <rect x="660" y="430" width="544" height="44" rx="12" fill="#262e52" stroke="#816bd0"/>
+  <text x="680" y="458" class="sans body">5. 用 V3.2 跑 RL，只留 pass@100 &gt; 0 的任务</text>
+  <text x="660" y="508" class="sans head" style="font-size:17px">→ 1,827 个环境，4,417 个任务</text>
+  <text x="660" y="540" class="sans body">“难解、易验”：例如约束交织的三日旅行规划</text>
+  <text x="660" y="574" class="sans small">Pass@1：V3.2-Exp 12% · Sonnet-4.5 34% · Gemini-3.0 Pro 51% · GPT-5-Thinking 62%</text>
+  <text x="660" y="600" class="sans small">只在这些合成任务上做 RL，τ²-bench、MCP-Mark、MCP-Universe 都上涨；</text>
+  <text x="660" y="622" class="sans small">只在 code + search 上做 RL 的 V3.2-Exp 在这些基准上不涨。</text>
+</svg>
