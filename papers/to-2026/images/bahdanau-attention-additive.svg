@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="加性对齐模型">
+  <title>加性对齐模型</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.tok{font-family:Inter,"Noto Sans SC",sans-serif;font-size:14px;fill:#dce8f6}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start" >加性打分：一个单隐层 MLP，U_a h_j 可以提前算好</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start" >附录 A.1.2：对齐模型要对每个句对算 T_x × T_y 次，所以刻意选了最便宜的单层感知机</text>
+  <g filter="url(#shadow)"><rect x="48" y="120" width="700" height="470" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <text x="76" y="160" class="sans mono" text-anchor="start" style="font-size:20px">e_ij = v_aᵀ tanh(W_a s_{i−1} + U_a h_j)</text>
+  <rect x="84" y="200" width="170" height="50" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="169.0" y="230.0" class="sans mono" text-anchor="middle" >s_{i−1} ∈ ℝⁿ</text>
+  <rect x="84" y="330" width="170" height="50" rx="10" fill="#10314a" stroke="#36c4d6"/>
+  <text x="169.0" y="360.0" class="sans mono" text-anchor="middle" >h_j ∈ ℝ²ⁿ</text>
+  <rect x="300" y="200" width="170" height="50" rx="10" fill="#2a2048" stroke="#a98cf0"/>
+  <text x="385.0" y="230.0" class="sans mono" text-anchor="middle" >W_a s_{i−1}</text>
+  <rect x="300" y="330" width="170" height="50" rx="10" fill="#3a2a14" stroke="#ffc15a"/>
+  <text x="385.0" y="360.0" class="sans mono" text-anchor="middle" >U_a h_j</text>
+  <line x1="256" y1="225" x2="296" y2="225" stroke="#91aac7" stroke-width="2" opacity="1" marker-end="url(#arrow)"/>
+  <line x1="256" y1="355" x2="296" y2="355" stroke="#91aac7" stroke-width="2" opacity="1" marker-end="url(#arrow)"/>
+  <circle cx="520" cy="290" r="22" fill="#132c44" stroke="#91aac7"/>
+  <text x="520" y="297" class="sans head" text-anchor="middle" >+</text>
+  <line x1="472" y1="225" x2="504" y2="276" stroke="#91aac7" stroke-width="2" opacity="1" marker-end="url(#arrow)"/>
+  <line x1="472" y1="355" x2="504" y2="304" stroke="#91aac7" stroke-width="2" opacity="1" marker-end="url(#arrow)"/>
+  <rect x="566" y="268" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="626.0" y="295.0" class="sans mono" text-anchor="middle" >tanh</text>
+  <line x1="544" y1="290" x2="562" y2="290" stroke="#91aac7" stroke-width="2" opacity="1" marker-end="url(#arrow)"/>
+  <rect x="566" y="360" width="120" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="626.0" y="387.0" class="sans mono" text-anchor="middle" >· v_a → e_ij</text>
+  <line x1="626" y1="314" x2="626" y2="356" stroke="#91aac7" stroke-width="2" opacity="1" marker-end="url(#arrow)"/>
+  <text x="300" y="278" class="sans small" text-anchor="start" >每个 i 算一次</text>
+  <text x="300" y="410" class="sans small" text-anchor="start" >与 i 无关：每句只算 T_x 次</text>
+  <text x="76" y="450" class="sans body" text-anchor="start" >维度（附录 A.2.3）：n = 1000，n′ = 1000，W_a ∈ ℝ^{n′×n}，U_a ∈ ℝ^{n′×2n}，v_a ∈ ℝ^{n′}</text>
+  <text x="76" y="480" class="sans body" text-anchor="start" >初始化（附录 B.1）：W_a、U_a ~ N(0, 0.001²)，v_a 全零</text>
+  <text x="76" y="510" class="sans body" text-anchor="start" >推论：训练刚开始时 e_ij 全为 0，α 均匀，c_i 就是 annotation 的平均</text>
+  <text x="76" y="552" class="sans mono" text-anchor="start" >α_ij = exp(e_ij) / Σ_k exp(e_ik)   ⇒   c_i = Σ_j α_ij h_j</text>
+  <g filter="url(#shadow)"><rect x="772" y="120" width="460" height="470" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <text x="800" y="160" class="sans head" text-anchor="start" >T_x × T_y 个打分</text>
+  <rect x="840" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="190" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="840" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="212" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="840" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="234" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="840" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="256" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="840" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="278" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="840" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="300" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="840" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="322" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="840" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="344" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="840" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="366" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="840" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="862" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="884" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="906" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="928" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="950" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="972" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="994" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1016" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1038" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1060" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1082" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1104" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="1126" y="388" width="19" height="19" rx="3" fill="#1c3a57" opacity=".9"/>
+  <rect x="837" y="253" width="311" height="25" rx="4" fill="none" stroke="#ffc15a" stroke-width="2"/>
+  <text x="994" y="180" class="sans small" text-anchor="middle" >源词 j = 1 … T_x</text>
+  <text x="828" y="300" class="sans small" text-anchor="end" >目标 i</text>
+  <text x="828" y="271" class="sans num" text-anchor="end" style="fill:#ffc15a">第 i 行</text>
+  <text x="800" y="450" class="sans body" text-anchor="start" >自己算（n = n′ = 1000）：</text>
+  <text x="800" y="478" class="sans body" text-anchor="start" >30×30 词：900 个打分，约 0.09 G 次乘加</text>
+  <text x="800" y="504" class="sans body" text-anchor="start" >50×50 词：2,500 个打分，约 0.15 G 次乘加</text>
+  <text x="800" y="530" class="sans body" text-anchor="start" >不预计算 U_a h_j 时分别约 2.7 G、7.5 G</text>
+  <text x="800" y="566" class="sans small" text-anchor="start" >数字由本文代码第 5 节打印</text>
+  <g filter="url(#shadow)"><rect x="48" y="610" width="1184" height="76" rx="22" fill="#1d1d2e" stroke="#5a4a2a"/></g>
+  <text x="76" y="644" class="sans body" text-anchor="start" >后来的写法：Luong 等（2015）称它为 concat 打分，并比较了 dot / general；Transformer 用 QKᵀ/√d_k 的点积形式，</text>
+  <text x="76" y="668" class="sans body" text-anchor="start" >理由是点积能用高度优化的矩阵乘实现。换成 Q/K/V 的说法：本文的 query 是 s_{i−1}，key 和 value 都是 h_j。</text>
+
+</svg>
