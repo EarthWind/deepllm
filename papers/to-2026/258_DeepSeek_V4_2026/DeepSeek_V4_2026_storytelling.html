@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSeek-V4 — 深度解读：百万 token 上下文，KV cache 只剩 V3.2 的 10%</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>DeepSeek-V4: 百万 token 上下文，KV cache 只剩 V3.2 的 10%</h1>
+<div class="meta">
+《DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence》深度解读 · 故事版<br>
+DeepSeek-AI · 2026-04-26 上 arXiv（本文引用 v1，论文自称 preview 版）<br>
+论文：<a href="https://arxiv.org/abs/2606.19348">arXiv:2606.19348</a> · 本地：<a href="DeepSeek-V4_Towards_Highly_Efficient_Million-Token_Context_Intelligence_arXiv_v1.pdf">PDF</a>（arXiv v1）· 模型：<a href="https://huggingface.co/collections/deepseek-ai/deepseek-v4">huggingface.co/collections/deepseek-ai/deepseek-v4</a><br>
+配套：<a href="258_DeepSeek_V4_2026_原理.md">DeepSeek-V4 原理导读</a> · <a href="illustrated/deepseek-v4-illustrated.md">方法图解（8 张）</a> · <a href="../code/deepseek_v4_minimal.py">零依赖示例代码</a> · 前置：<a href="../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md">DeepSeek-V2 导读</a> · <a href="../50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md">DeepSeek-V3 导读</a> · <a href="../256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md">DeepSeek-V3.2 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：DeepSeek-V4-Pro 1.6T / 49B 激活，V4-Flash 284B / 13B 激活，1M 上下文">
+<figcaption>图解 00：两个模型，一个目标：让 1M 上下文用得起（依据论文重新绘制的示意图）</figcaption>
+</figure>
+
+<h2>一、想得越久，账单越长</h2>
+
+<p>推理模型这两年的进步，很大一部分来自 test-time scaling：让模型在回答前多想一会儿，想得越久，难题做得越好。DeepSeek-V4 论文第一段就把这件事和它的代价放在了一起。</p>
+
+<blockquote>
+“However, this scaling paradigm is fundamentally constrained by the quadratic computational complexity of the vanilla attention mechanism …”
+<span class="zh">然而，这种扩展范式从根本上受制于标准注意力机制的二次计算复杂度……（Section 1）</span>
+</blockquote>
+
+<p>道理很简单。生成第 $n$ 个 token 时，模型要回头看前面全部 $n-1$ 个 token；整条序列下来，计算量随长度平方增长。思考链越长、Agent 调用工具的轮次越多、一次塞进去的文档越多，这笔账就越难看。</p>
+
+<p>DeepSeek 不是第一次处理这个问题。V2 的 MLA 把每个历史 token 要存的东西压小了；V3.2 的 DSA 让每一步只读 2048 个挑出来的 token。但 V3.2 的上下文仍停在 128K。V4 想要的是把 <strong>1M token</strong> 变成日常配置，论文的说法是“routinely support”。</p>
+
+<p>结果写在摘要里：在 1M 上下文下，V4-Pro 每个 token 的推理 FLOPs 只有 V3.2 的 27%，KV cache 只有 10%。注意 V4-Pro 的激活参数（49B）比 V3.2（37B）还多。</p>
+
+<h2>二、V4 改了什么，没改什么</h2>
+
+<p>先把清单列清楚。V4 发布了两个 MoE 模型：</p>
+
+<table>
+<tr><th></th><th>V4-Pro</th><th>V4-Flash</th></tr>
+<tr><td>总参数 / 激活</td><td>1.6T / 49B</td><td>284B / 13B</td></tr>
+<tr><td>层数 / 隐藏维</td><td>61 / 7168</td><td>43 / 4096</td></tr>
+<tr><td>路由专家（每 token 激活）</td><td>384（6）+ 1 共享</td><td>256（6）+ 1 共享</td></tr>
+<tr><td>CSA 的 top-k</td><td>1024</td><td>512</td></tr>
+<tr><td>预训练 token</td><td>33T</td><td>32T</td></tr>
+</table>
+
+<p>继承自前代的部分：DeepSeekMoE 框架、无辅助损失的负载均衡、MTP（深度 1，与 V3 完全相同）、DSA 的 lightning indexer、后训练里的 GRPO。MoE 有几处小改：亲和度分数的激活函数从 Sigmoid 换成 Sqrt(Softplus)；去掉了“每个 token 最多发往几个节点”的限制；前 3 层 MoE 改用按 token ID 的 Hash 路由。</p>
+
+<p>真正新的是三件事：<strong>混合注意力</strong>（CSA + HCA）、<strong>mHC</strong>（加宽并约束残差流）、<strong>Muon 优化器</strong>。后两者都不是 DeepSeek 发明的：mHC 来自 Xie et al.（2026），Muon 来自 Jordan et al.（2024）和 Moonlight（Liu et al., 2025）。V4 的工作是把它们放到万亿参数规模上跑通。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：混合注意力、mHC、Muon 三项架构改动，以及预训练到后训练的流程">
+<figcaption>图解 01：三项架构改动加一条后训练流水线（依据论文重新绘制的示意图）</figcaption>
+</figure>
+
+<h2>三、CSA：先压缩，再稀疏</h2>
+
+<p>V3.2 的 DSA 已经做到“每一步只读 k 个 token”，但它要缓存的仍是每一个历史 token，挑选时 indexer 也要扫过每一个历史 token。到了 1M，光是“每个 token 一条”就太多了。</p>
+
+<p>CSA（Compressed Sparse Attention）的思路是：<strong>先把相邻的 $m=4$ 个 token 压成一条 KV 记录，再在压缩后的记录上做 DSA。</strong></p>
+
+<p>压缩不是简单平均。每个 token 先算出两组 KV（$C^a$、$C^b$）和两组权重（$Z^a$、$Z^b$）。第 $i$ 条压缩记录用当前块的 $C^a$ 和前一块的 $C^b$，一共 $2m$ 个 token，按学到的权重加权求和：</p>
+
+$$[S^a_{mi:m(i+1)-1};\,S^b_{m(i-1):mi-1}]=\mathrm{Softmax}_{\text{row}}\big([Z^a_{mi:m(i+1)-1}+B^a;\;Z^b_{m(i-1):mi-1}+B^b]\big)$$
+
+$$C^{\text{Comp}}_i=\sum_{j=mi}^{m(i+1)-1}S^a_j\odot C^a_j+\sum_{j=m(i-1)}^{mi-1}S^b_j\odot C^b_j$$
+
+<p>$B^a$、$B^b$ 是块内位置的可学习偏置，softmax 在 $2m$ 个元素上逐维归一化。相邻两条记录有一半输入重叠，这让块边界不那么生硬；但每条新记录只“推进”4 个 token，所以序列长度仍压缩到 1/4。</p>
+
+<p>压缩完，挑选的办法沿用 V3.2 的 lightning indexer。indexer 的 key 也用同样方式压缩，query 走低秩投影，然后打分：</p>
+
+$$I_{t,s}=\sum_{h=1}^{n^I_h} w^I_{t,h}\cdot\mathrm{ReLU}\big(q^I_{t,h}\cdot K^{\text{IComp}}_s\big)$$
+
+<p>每个 query token 取分数最高的 top-k 条压缩记录（Pro 1024 条，Flash 512 条）。比 V3.2 的 2048 少，但每条记录背后是 4 个 token，按原始 token 算覆盖范围反而更大（自己算：1024 × 4 ≈ 4096 个 token 的跨度，忽略重叠）。论文说选更小的 top-k 是为了让短、中长度文本也更快。</p>
+
+<p>选中的记录同时充当 key 和 value（shared-KV），所有 query 头共用一份，即 MQA。Pro 有 128 个 query 头，每头 512 维，拼起来 65536 维（自己算），直接投影回 7168 维太贵，所以输出投影也分了组：先分 16 组各自降到 1024 维，再合起来投影。</p>
+
+<figure>
+<img src="illustrated/02-hybrid-attention.png" alt="混合注意力：CSA 每 4 个 token 压一条再选 top-k，HCA 每 128 个 token 压一条做稠密注意力，两者都附带 128 token 滑窗">
+<figcaption>图解 02：CSA 压 4 倍再挑，HCA 压 128 倍全看，滑窗负责最近的 128 个 token（依据论文重新绘制的示意图）</figcaption>
+</figure>
+
+<h2>四、HCA 和滑窗：一个看远，一个看近</h2>
+
+<p>CSA 之外还有 HCA（Heavily Compressed Attention）。它把每 $m'=128$ 个 token 压成一条，不重叠，<strong>也不做稀疏挑选</strong>，直接对全部压缩记录做稠密注意力。1M 个 token 压完只剩 8192 条（自己算：1,048,576 / 128），全看也不贵。</p>
+
+<p>两种层交替排列。按官方推理实现的配置文件（config.json 的 <code>compress_ratios</code>），V4-Pro 的 61 层是“前两层 HCA，之后 CSA、HCA 交替”，共 30 层 CSA、31 层 HCA；V4-Flash 的 43 层是“前两层纯滑窗，之后交替”，共 21 层 CSA、20 层 HCA（层数为自己按配置统计）。这和论文 §4.2.1 的描述一致。</p>
+
+<p>压缩会带来一个问题：为了保证因果性，query 只能看<strong>已经压完</strong>的块。自己所在的那个块还没凑满，就看不到；而语言建模里最近几个 token 往往最重要。所以 CSA 和 HCA 都附带一条滑窗分支：额外保留最近 $n_{\text{win}}=128$ 个不压缩的 KV，和压缩记录一起参与注意力。</p>
+
+<p>还有几处小设计。query 和 KV 在进注意力前各做一次 RMSNorm，防止 logit 爆炸。RoPE 只加在最后 64 维；由于 KV 记录同时当 value，输出会带上 key 的绝对位置，于是对输出再乘一次位置为 $-i$ 的 RoPE，把它变回相对位置。另外加了 attention sink：</p>
+
+$$s_{h,i,j}=\frac{\exp(z_{h,i,j})}{\sum_k\exp(z_{h,i,k})+\exp(z'_h)}$$
+
+<p>分母里多了一个可学习的 $\exp(z'_h)$，一个头的注意力权重加起来可以小于 1，甚至接近 0。也就是说，一个头可以选择“这一步什么都不看”。</p>
+
+<h2>五、账算下来</h2>
+
+<p>论文图 1 右半给出了随序列长度变化的估算曲线。在 1M 处：</p>
+
+<table>
+<tr><th>相对 V3.2（1M 上下文）</th><th>单 token 推理 FLOPs</th><th>累积 KV cache</th></tr>
+<tr class="hl"><td>V4-Pro</td><td>27%（图中标注 3.7× lower）</td><td>10%（9.5× smaller）</td></tr>
+<tr><td>V4-Flash</td><td>10%（9.8× lower）</td><td>7%（13.7× smaller）</td></tr>
+</table>
+
+<p>FLOPs 按“等效 FP8 FLOPs”计。如果拿更常见的 BF16 GQA8（head_dim 128）当基线，论文说 V4 的 KV cache 在 1M 时约为它的 2%。</p>
+
+<p>这些数字来自四处叠加。最大的一处是压缩本身：粗略数一下每层要存的条目数，V3.2 每层 1M 条，V4-Pro 的 CSA 层约 26 万条、HCA 层约 8 千条，61 层平均下来约为 V3.2 的 13%（自己算，只数条目，没算每条的维度、精度和 indexer 的 key）。第二处是精度：KV 里 RoPE 那 64 维用 BF16，其余维度用 FP8，比纯 BF16 省近一半。第三处是 indexer 的注意力用 FP4 计算。第四处是更小的 top-k。</p>
+
+<figure>
+<img src="illustrated/03-efficiency.png" alt="效率：单 token FLOPs 和累积 KV cache 随序列长度变化，V3.2 与 V4-Pro、V4-Flash 对比">
+<figcaption>图解 03：序列越长，差距越大（依据论文图 1 重新绘制的示意图）</figcaption>
+</figure>
+
+<p>还有一个省下来的地方不在模型里。路由专家的权重用 FP4 存。论文说，现有硬件上 FP4×FP8 的峰值和 FP8×FP8 一样，但理论上未来硬件可以快 1/3。这笔收益 V4 现在还拿不到。</p>
+
+<div class="ps">压缩也让推理系统变复杂了。不同层的 KV 大小不同，滑窗层和压缩层的淘汰策略也不同，PagedAttention 的假设不再成立。V4 把滑窗 KV 和“还没凑满一块”的尾部 token 当成定长的“状态”单独管理，压缩后的 KV 按块分配，块大小取 lcm(4, 128) 的倍数。存到磁盘复用前缀时，压缩 KV 直接存；滑窗 KV 因为不压缩、每层都有，体积约是压缩 KV 的 8 倍，论文给了全存、定期存、不存三种策略。</div>
+
+<h2>六、残差流加宽四倍：mHC</h2>
+
+<p>第二项改动在残差连接上。标准 Transformer 里，每层的输出加回一条 $d$ 维的残差流。Hyper-Connections（HC）把这条流加宽成 $n_{\text{hc}}$ 条（V4 取 4），每层用三个小矩阵决定怎么读、怎么混、怎么写：</p>
+
+$$X_{l+1}=B_lX_l+C_l\,\mathcal F_l(A_lX_l)$$
+
+<p>$A_l$ 把 4 条流混成一个 $d$ 维输入交给层 $\mathcal F_l$；$C_l$ 把输出分写回 4 条流；$B_l$ 是 $4\times4$ 的矩阵，负责 4 条流之间的相互混合。层本身的输入输出仍是 $d$ 维，内部结构不用改，多出来的只是几个 $4\times 4$ 量级的小矩阵。</p>
+
+<p>问题是 HC 堆深了不稳。论文说，层数一多，训练就“frequently exhibit numerical instability”。原因不难想：61 层的 $B_l$ 连乘起来，只要它们的放大倍数略大于 1，信号就会指数增长。</p>
+
+<p>mHC 的做法是把 $B_l$ 限制在<strong>双随机矩阵</strong>上：所有元素非负，每行和每列都加起来等于 1。</p>
+
+$$B_l\in\mathcal M:=\{M\in\mathbb R^{n\times n}\mid M\mathbf 1_n=\mathbf 1_n,\ \mathbf 1_n^{\top}M=\mathbf 1_n^{\top},\ M\ge 0\}$$
+
+<p>为什么这就稳了？论文给了两条性质。第一，双随机矩阵的谱范数不超过 1，残差变换不会放大信号，前向和反向都一样。第二，两个双随机矩阵相乘还是双随机矩阵，所以 61 层连乘以后这个界依然成立。</p>
+
+<p>可以换个直观的说法（这是本文的解读）：列和为 1 意味着 4 条流的总和在混合前后不变，行和为 1 意味着 4 条流都相同时混合不起作用。$B_l$ 只能在 4 条流之间重新分配信号，不能凭空放大或抵消。这类矩阵正好是置换矩阵的凸组合（Birkhoff 多面体），也就是“几种换位方式的加权平均”。</p>
+
+<figure>
+<img src="illustrated/04-mhc.png" alt="mHC：残差流扩成 4 份，A、B、C 三个映射，B 经 Sinkhorn-Knopp 投影成双随机矩阵">
+<figcaption>图解 04：B 只能在 4 条流之间搬运信号，不能放大（依据论文重新绘制的示意图）</figcaption>
+</figure>
+
+<p>实现上，$A$、$B$、$C$ 都由“随输入变化的动态部分 + 静态偏置”生成。$A$ 过 Sigmoid，$C$ 过 $2\sigma$，保证非负、有界。$B$ 先取指数变正，再交替做行归一化、列归一化（Sinkhorn-Knopp），迭代 20 次。代价是显存和流水线通信变多；靠融合 kernel、选择性重算和调整 DualPipe 的调度，论文把 mHC 的墙钟开销压到流水线阶段的 6.7%。</p>
+
+<h2>七、换优化器：Muon</h2>
+
+<p>第三项改动是优化器。V4 的大部分矩阵参数改用 Muon；embedding、输出头、所有 RMSNorm 的权重，以及 mHC 的静态偏置和门控因子仍用 AdamW。</p>
+
+<p>Muon 的核心是把动量矩阵“正交化”：做 SVD $M=U\Sigma V^\top$，把奇异值全部换成 1，用 $UV^\top$ 当更新方向。实际不做 SVD，而是用 Newton-Schulz 迭代逼近：</p>
+
+$$M_k=aM_{k-1}+b(M_{k-1}M_{k-1}^{\top})M_{k-1}+c(M_{k-1}M_{k-1}^{\top})^2M_{k-1}$$
+
+<p>V4 的改动在系数上。前 8 步用 $(3.4445,-4.7750,2.0315)$，快速把奇异值推到 1 附近；后 2 步换成 $(2,-1.5,0.5)$，把奇异值精确地稳定在 1。可以验算一下（自己算）：对单个奇异值 $x$，迭代函数是 $f(x)=ax+bx^3+cx^5$。第一组系数下 $f(1)=0.701$，1 不是不动点，奇异值只会在 1 附近来回摆动；第二组下 $f(1)=1$ 且 $f'(1)=0$，1 是一个收敛很快的不动点。</p>
+
+<p>其余设置跟随 Moonlight：Nesterov 动量（0.95）、权重衰减（0.1）、把更新的 RMS 重标到 0.18，这样可以直接沿用 AdamW 的学习率。Moonlight 为了防止注意力 logit 爆炸用了 QK-Clip；V4 不需要，因为前面说过 query 和 KV 进注意力前都做了 RMSNorm。</p>
+
+<h2>八、loss spike 和两个“说不清”的技巧</h2>
+
+<p>训练一个万亿参数的 MoE 很少一帆风顺。论文在 §4.2.3 坦白，V4 训练中遇到了明显的不稳定：回滚可以暂时恢复，但 loss spike 还会再来。他们观察到 spike 总是和 MoE 层里的离群值有关，而路由机制似乎会放大这些离群值。</p>
+
+<p>最后起作用的是两个办法。论文的原话是：</p>
+
+<blockquote>
+“Although a comprehensive theoretical understanding of their underlying mechanisms remains an open question for now, we are sharing them openly to foster further exploration by the community.”
+<span class="zh">虽然对其背后机制的完整理论理解目前仍是开放问题，我们还是公开分享出来，供社区进一步探索。（Section 4.2.3）</span>
+</blockquote>
+
+<p><strong>Anticipatory Routing。</strong>第 $t$ 步用当前参数 $\theta_t$ 算特征，但用 $\Delta t$ 步之前的参数 $\theta_{t-\Delta t}$ 决定路由。直觉是切断“主干和路由同步更新、互相放大”的循环。为了不加载两套参数，他们在第 $t-\Delta t$ 步就提前取来第 $t$ 步的数据，预先算好路由索引存着，名字里的 anticipatory 就是这个意思。这会多出约 20% 的墙钟时间，所以只在自动检测到 loss spike 时才触发：短暂回滚，开启这个模式跑一段，再切回正常训练。摊到整个训练里，额外开销可以忽略。</p>
+
+<p><strong>SwiGLU Clamping。</strong>直接把 SwiGLU 的线性分量钳在 $[-10,10]$，门控分量上限钳在 10。官方推理实现里也保留了这个操作（配置项 <code>swiglu_limit</code> 为 10.0），说明它不只是训练期的补丁，推理时也要一致地做。</p>
+
+<figure>
+<img src="illustrated/05-muon-and-stability.png" alt="Muon 的混合 Newton-Schulz 迭代，以及 Anticipatory Routing 与 SwiGLU Clamping 两种稳定训练的办法">
+<figcaption>图解 05：一个优化器，两个稳定补丁（依据论文重新绘制的示意图）</figcaption>
+</figure>
+
+<p>训练日程本身也很谨慎。序列长度从 4K 逐步加到 16K、64K、1M；开始先用稠密注意力（Flash 用了前 1T token），到 64K 时才引入稀疏，引入前还单独预热一小段 indexer。这和 V3.2 不同：V3.2 是在训好的 V3.1-Terminus 上继续训练装进 DSA，V4 是从预训练早期就带着稀疏注意力一起长大。</p>
+
+<h2>九、基础设施里的两笔账</h2>
+
+<p>论文的基础设施部分很长。这里挑两处有意思的。</p>
+
+<h3>通信能藏进计算里，前提是比例对</h3>
+
+<p>MoE 每层有四段：分发（通信）、第一个线性层（计算）、第二个线性层（计算）、汇总（通信）。V4 的测量是：单层内通信总时间小于计算总时间。于是他们把专家切成若干“波”，一波的 token 到齐就开算，同时传下一波、送回上一波。按 Flash 的配置，这种细粒度重叠的理论加速是 1.92×，只重叠相邻两段的 Comet 方案是 1.42×。实测对非融合的强基线，一般推理快 1.50–1.73×，RL rollout 这类对延迟敏感的场景最高 1.96×。kernel 以 MegaMoE 之名开源在 DeepGEMM 里。</p>
+
+<p>更有意思的是他们给硬件厂商的建议。通信能否完全被藏住，取决于算力 $C$ 和带宽 $B$ 的比，而不是带宽本身。按 V4-Pro 每个 token-专家对 $6hd$ FLOPs、$3h$ 字节通信来算：</p>
+
+$$\frac{C}{B}\le 2d=6144\ \text{FLOPs/Byte}$$
+
+<p>也就是每 1 GB/s 带宽能藏住 6.1 TFLOP/s 的计算。超过这个点，再加带宽就是浪费芯片面积。论文还建议给满负载留足功耗余量、提供更低延迟的跨卡信号，以及用不含指数和除法的激活函数替换 SwiGLU。</p>
+
+<h3>一个关于“重跑”的统计陷阱</h3>
+
+<p>V4 的 kernel 做到了端到端的 batch-invariant（同一个 token 不管在 batch 里哪个位置，输出逐位相同）和确定性（反向传播不用原子加）。论文说确定性训练的一个好处，正是 loss spike 出现时更容易定位数值原因。</p>
+
+<p>这条线延伸到了 RL 的 rollout 服务。他们的集群是可抢占的，任务随时可能被打断。论文指出，被打断的请求<strong>不能从头重新生成</strong>：短回答更容易在打断前完成，长回答更容易被打断；如果被打断的都从头再采一次，最终收集到的样本就会偏短，模型会被训得更爱写短回答。V4 的做法是给每个请求记一份逐 token 的预写日志（WAL），恢复时接着往下写。如果推理栈本身 batch-invariant 且确定，用相同随机种子重跑也能得到无偏结果，但要多跑一遍解码，不如 WAL 划算。</p>
+
+<h2>十、后训练：先养专家，再合成一个</h2>
+
+<p>V4 的后训练和 V3.2 大体相同，但有一处换了：V3.2 把推理、Agent、对齐放在一个混合 RL 阶段里训，V4 把这一步<strong>整个换成了多教师在线蒸馏（On-Policy Distillation, OPD）</strong>。</p>
+
+<p>第一步，为数学、代码、Agent、指令遵循等领域各训一个专家：先 SFT，再用 GRPO 做 RL。难以用规则验证的任务不再训标量奖励模型，而是用评分细则加生成式奖励模型（GRM），而且 GRM 就是 actor 本身，评判能力和生成能力一起被 RL 优化。推理强度也分档训：Non-think、Think High、Think Max 三种模式，RL 时用不同的长度惩罚和上下文长度，评测时分别给 8K、128K、384K 的上下文；Max 模式还会在系统提示开头加一段“不许走捷径”的指令。</p>
+
+<p>第二步，把十多个专家合成一个学生模型：</p>
+
+$$\mathcal L_{\text{OPD}}(\theta)=\sum_{i=1}^{N}w_i\cdot D_{\mathrm{KL}}\big(\pi_\theta\,\|\,\pi_{E_i}\big)$$
+
+<p>轨迹由学生自己采样（on-policy），在这些轨迹上让学生的分布去贴教师的分布，用的是反向 KL。很多工作把它简化成每个位置只看采样到的那个 token 的对数概率比，当作 RL 的优势来用；论文说这样方差大、不稳，所以 V4 在<strong>整个词表</strong>上算 KL。十多个万亿参数级教师、十万以上的词表，直接存 logits 存不下；他们只缓存教师最后一层的隐状态，训练时再过一遍对应教师的输出头，并按教师编号排序样本，保证显存里同时最多只有一个教师输出头。</p>
+
+<figure>
+<img src="illustrated/06-post-training.png" alt="后训练：各领域专家 SFT + GRPO，GRM，三种推理模式，再用多教师全词表 OPD 合成统一模型">
+<figcaption>图解 06：专家各自变强，再通过 OPD 合成一个模型（依据论文重新绘制的示意图）</figcaption>
+</figure>
+
+<p>还有几处和 1M 上下文直接相关的改动。V3.2 在工具调用中保留思考，但新的用户消息一来就清空；V4 在工具调用场景里<strong>跨用户轮次也保留全部思考</strong>，普通对话仍按旧规矩清空。工具调用格式换成了基于 XML 的 DSML，论文说转义错误更少。判断要不要搜索、生成标题、生成搜索词这类辅助任务，改成在输入后面接特殊 token（Quick Instruction），直接复用已算好的 KV cache，不再另起一个小模型重新 prefill。</p>
+
+<p>部署精度也在后训练阶段一并处理：MoE 专家权重和 indexer 的 QK 路径做 FP4 量化感知训练；index score 从 FP32 降到 BF16，top-k 选择快 2 倍，召回率保持 99.7%。FP4 反量化到 FP8 是无损的，因此整套 QAT 可以复用现有的 FP8 训练框架。</p>
+
+<h2>十一、结果</h2>
+
+<p>先看基座。V4-Flash-Base 激活参数只有 13B，在多数基准上超过了 37B 激活的 V3.2-Base；V4-Pro-Base 在知识类上提升最大，比如 SimpleQA-verified 从 28.3 到 55.2，FACTS Parametric 从 27.1 到 62.6，长上下文的 LongBench-V2 从 40.2 到 51.5。也有没涨的：BigCodeBench 上两个 V4 基座都低于 V3.2-Base（63.9 对 56.8 / 59.2）。</p>
+
+<p>再看论文表 6 中 V4-Pro-Max 和其他模型的对比（闭源模型分数均为论文报告）：</p>
+
+<table>
+<tr><th>基准</th><th>V4-Pro-Max</th><th>Opus-4.6 Max</th><th>GPT-5.4 xHigh</th><th>Gemini-3.1-Pro High</th><th>K2.6 Thinking</th></tr>
+<tr><td>SimpleQA-Verified</td><td>57.9</td><td>46.2</td><td>45.3</td><td>75.6</td><td>36.9</td></tr>
+<tr><td>HLE</td><td>37.7</td><td>40.0</td><td>39.8</td><td>44.4</td><td>36.4</td></tr>
+<tr class="hl"><td>LiveCodeBench</td><td>93.5</td><td>88.8</td><td>-</td><td>91.7</td><td>89.6</td></tr>
+<tr class="hl"><td>Codeforces（Rating）</td><td>3206</td><td>-</td><td>3168</td><td>3052</td><td>-</td></tr>
+<tr><td>Apex Shortlist</td><td>90.2</td><td>85.9</td><td>78.1</td><td>89.1</td><td>75.5</td></tr>
+<tr class="hl"><td>MRCR 1M</td><td>83.5</td><td>92.9</td><td>-</td><td>76.3</td><td>-</td></tr>
+<tr><td>CorpusQA 1M</td><td>62.0</td><td>71.7</td><td>-</td><td>53.8</td><td>-</td></tr>
+<tr><td>SWE Verified</td><td>80.6</td><td>80.8</td><td>-</td><td>80.6</td><td>80.2</td></tr>
+<tr><td>Terminal Bench 2.0</td><td>67.9</td><td>65.4</td><td>75.1</td><td>68.5</td><td>66.7</td></tr>
+<tr><td>Toolathlon</td><td>51.8</td><td>47.2</td><td>54.6</td><td>48.8</td><td>50.0</td></tr>
+</table>
+
+<p>照论文自己的总结来读：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li><strong>知识</strong>：开源模型里最强，SimpleQA-Verified 比其他开源模型高约 20 个百分点，但仍明显落后 Gemini-3.1-Pro（57.9 对 75.6）。</li>
+<li><strong>推理</strong>：超过 GPT-5.2 和 Gemini-3.0-Pro，略逊于 GPT-5.4 和 Gemini-3.1-Pro。论文自己的判断是落后前沿闭源模型<strong>约 3 到 6 个月</strong>。编程竞赛是亮点，Codeforces 3206 分，论文说在人类选手中排第 23。</li>
+<li><strong>Agent</strong>：和 K2.6、GLM-5.1 等开源模型持平，略差于闭源前沿。</li>
+<li><strong>1M 长上下文</strong>：MRCR 和 CorpusQA 都超过 Gemini-3.1-Pro，但低于 Opus-4.6。论文图 9 显示 128K 以内检索很稳，超过 128K 后开始下滑。</li>
+</ul>
+
+<figure>
+<img src="illustrated/07-results.png" alt="结果：表 6 对比、不同推理模式、MRCR 随长度的曲线、Putnam 形式化证明">
+<figcaption>图解 07：开源最强，离闭源前沿还差一段（依据论文重新绘制的示意图）</figcaption>
+</figure>
+
+<p>几处单独值得一提。形式化数学上，V4-Flash-Max 在 Putnam-200 Pass@8 拿到 81.00，图中对比的其他模型最高是 Seed-2.0-Pro 的 35.50；在加大算力的混合形式/非形式流程下，Putnam-2025 做到 120/120，与 Axiom 持平。思考模式的作用也很大：V4-Pro 的 HLE 在 Non-think 下只有 7.7，Max 下 37.7。内部的 R&amp;D 编码评测（30 道真实工程任务）中，V4-Pro-Max 通过率 67%，高于 Sonnet 4.5 的 47%，低于 Opus 4.5 的 70% 和 Opus 4.6 Thinking 的 80%。在 85 名内部开发者的问卷里，52% 愿意把它当默认编码模型，39% 倾向愿意，不到 9% 说不。</p>
+
+<div class="ps">口径提醒：Codeforces 是内部基准（14 场 Div.1、114 题，每题采 32 个解、随机抽 10 个按罚时规则计分）；代码 Agent 任务用内部框架，最多 500 步、512K 上下文；K2.6 和 GLM-5.1 部分格子空着，是因为它们的 API 太忙；GPT-5.4 没测 1M 任务，因为它的 API 大量请求无响应。中文写作、白领任务的胜率也都是内部评测。</div>
+
+<h2>十二、它的历史位置</h2>
+
+<p>放到 DeepSeek 自己的时间线上看，V2 到 V4 一直在处理同一个问题：上下文变长时，注意力的成本怎么办。</p>
+
+<table>
+<tr><th>版本</th><th>注意力上的主要改动</th><th>解决的是</th></tr>
+<tr><td>V2（2024）</td><td>MLA：KV 压成低秩 latent</td><td>每个历史 token 存多少</td></tr>
+<tr><td>V3（2024）</td><td>沿用 MLA，重点在 MoE、FP8、MTP</td><td>训练成本</td></tr>
+<tr><td>V3.2（2025）</td><td>DSA：indexer 挑 top-2048</td><td>每一步读多少个 token</td></tr>
+<tr class="hl"><td>V4（2026）</td><td>CSA + HCA：先压缩序列，再稀疏或全看</td><td>一共要存、要扫多少条记录</td></tr>
+</table>
+
+<p>V4 论文正文已经不用 MLA 这个名字来描述注意力了（官方推理代码里这个类仍叫 MLA）。V3.2 解码时用的就是 MLA 的 MQA 模式：每个 token 一条 576 维的 latent，所有头共享。V4 延续了“一条记录、所有头共享”的形式（512 维），新的地方在于沿<strong>序列方向</strong>把多个 token 合成一条。MLA 管的是“每个 token 存多宽”，V4 的压缩管的是“一共存多少条”。DSA 的 indexer 原样保留，只是挑选对象从 token 变成了压缩块。</p>
+
+<p>后训练上，V3.2 用“专家蒸馏 + 混合 RL”，V4 把混合 RL 换成了 OPD。V3.2 论文里花了大量篇幅处理“生成数据的模型和训练的模型不一致”；OPD 由学生自己采样、在每个位置对齐教师的整个分布，从结构上换了一种合并能力的方式。</p>
+
+<h2>十三、它没解决的问题</h2>
+
+<p><strong>架构太复杂。</strong>论文自己说，为了降低风险，保留了许多“初步验证过”的组件和技巧，结构因此相对复杂；下一步要做更系统的研究，把架构精简到最本质的部分。读完全文也有这个感觉：CSA、HCA、滑窗、sink、部分 RoPE、分组输出、Hash 路由、mHC，各自都有道理，但哪些是必需的，论文没有给出消融。</p>
+
+<p><strong>稳定性靠经验。</strong>Anticipatory Routing 和 SwiGLU Clamping 有效，但为什么有效，论文明确说还不清楚。</p>
+
+<p><strong>知识和 Agent 仍落后闭源。</strong>知识类落后 Gemini-3.1-Pro，推理约落后 3–6 个月，Agent 略差于闭源前沿。白领任务里，它在指令遵循上仍略逊 Opus，也不擅长把长文本压成简短摘要。</p>
+
+<p><strong>1M 能用，不等于 1M 处处好用。</strong>MRCR 在 128K 之后开始下滑，1M 处仍低于 Opus-4.6。</p>
+
+<p><strong>纯文本。</strong>论文说多模态还在做。</p>
+
+<h2>十四、回到开头</h2>
+
+<p>回到“想得越久，账单越长”。V4 的回应是一套分工：远处的历史，每 128 个 token 压成一条，全部扫一遍；中等距离的，每 4 个 token 压成一条，再挑最相关的一千条；最近的 128 个 token，原样保留。三层记忆加起来，让 1M 上下文时的 KV cache 降到 V3.2 的十分之一。</p>
+
+<p>为了让这样一个结构在 1.6T 参数上训得动，V4 还换了残差（mHC）、换了优化器（Muon）、加了两个原理未明的稳定补丁，并把后训练的合并方式从混合 RL 换成了在线蒸馏。论文对其中哪些是必要的、哪些只是保险，说得很坦白：现在还不知道。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>先压缩，再稀疏</strong>：CSA 每 4 个 token 压一条 KV，再用 lightning indexer 挑 top-k（Pro 1024）；HCA 每 128 个 token 压一条、全看；两者交替，加 128 token 滑窗补局部。1M 时 V4-Pro 的单 token FLOPs 是 V3.2 的 27%，KV cache 是 10%。<br>
+2. <strong>结构变了，训练也得跟着变</strong>：mHC 把残差流加宽 4 倍，用双随机矩阵保证混合不放大信号；Muon 用 8+2 步混合 Newton-Schulz；loss spike 靠 Anticipatory Routing 和 SwiGLU Clamping 压住，但原理未明。<br>
+3. <strong>后训练换成在线蒸馏</strong>：各领域专家先 SFT + GRPO，再用全词表反向 KL 的多教师 OPD 合成一个模型。结果是开源最强，知识落后 Gemini-3.1-Pro，推理落后前沿约 3–6 个月。</p>
+</div>
+
+<div class="golden">远的压成摘要，近的原样留着，<br>一百万个 token 才读得起。</div>
+
+<div class="meta" style="margin-top:2rem">
+延伸阅读：<a href="258_DeepSeek_V4_2026_原理.md">原理导读</a> · <a href="illustrated/deepseek-v4-illustrated.md">方法图解</a> · <a href="DeepSeek-V4_Towards_Highly_Efficient_Million-Token_Context_Intelligence_arXiv_v1.pdf">本地 PDF</a> · <a href="https://arxiv.org/abs/2606.19348">arXiv:2606.19348</a> · <a href="https://huggingface.co/collections/deepseek-ai/deepseek-v4">Hugging Face 模型集合</a> · <a href="../code/deepseek_v4_minimal.py">零依赖示例代码</a><br>
+前代：<a href="../256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md">DeepSeek-V3.2 导读</a> · <a href="../50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md">DeepSeek-V3 导读</a> · <a href="../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md">DeepSeek-V2 导读</a>
+</div>
+
+</body>
+</html>
