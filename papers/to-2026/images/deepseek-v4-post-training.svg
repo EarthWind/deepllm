@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="DeepSeek-V4 后训练流程">
+  <title>DeepSeek-V4 后训练流程</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="green" x1="0" x2="1"><stop stop-color="#45d39a"/><stop offset="1" stop-color="#2a9d8f"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title">后训练：领域专家 → 多教师 On-Policy Distillation</text>
+  <text x="52" y="91" class="sans sub">流程大体沿用 V3.2，唯一关键替换：混合 RL 阶段整个换成 OPD</text>
+  <g filter="url(#shadow)"><rect x="48" y="140" width="200" height="380" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="68" y="160" width="160" height="56" rx="14" fill="#5f7d9c"/>
+  <text x="148" y="194" text-anchor="middle" class="sans dark" style="fill:#fff">V4 Base</text>
+  <text x="68" y="256" class="sans small">Pro 33T / Flash 32T</text>
+  <text x="68" y="286" class="sans small">原生 1M 上下文</text>
+  <text x="68" y="316" class="sans small"></text>
+  <text x="68" y="346" class="sans small">同一个 base</text>
+  <text x="68" y="376" class="sans small">出发训各领域专家</text>
+  <g filter="url(#shadow)"><rect x="278" y="140" width="330" height="380" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="298" y="160" width="290" height="56" rx="14" fill="url(#violet)"/>
+  <text x="443" y="194" text-anchor="middle" class="sans head" style="font-size:18px">领域专家：SFT → GRPO</text>
+  <rect x="298" y="236" width="132" height="30" rx="8" fill="#262e52" stroke="#816bd0"/>
+  <text x="364" y="256" text-anchor="middle" class="sans small" style="fill:#dce8f6">数学</text>
+  <rect x="298" y="274" width="132" height="30" rx="8" fill="#262e52" stroke="#816bd0"/>
+  <text x="364" y="294" text-anchor="middle" class="sans small" style="fill:#dce8f6">代码</text>
+  <rect x="298" y="312" width="132" height="30" rx="8" fill="#262e52" stroke="#816bd0"/>
+  <text x="364" y="332" text-anchor="middle" class="sans small" style="fill:#dce8f6">Agent</text>
+  <rect x="298" y="350" width="132" height="30" rx="8" fill="#262e52" stroke="#816bd0"/>
+  <text x="364" y="370" text-anchor="middle" class="sans small" style="fill:#dce8f6">指令遵循</text>
+  <rect x="298" y="388" width="132" height="30" rx="8" fill="#262e52" stroke="#816bd0"/>
+  <text x="364" y="408" text-anchor="middle" class="sans small" style="fill:#dce8f6">…（十多个）</text>
+  <text x="446" y="256" class="sans body" style="font-weight:700;fill:#fff">推理强度</text>
+  <text x="446" y="284" class="sans small">Non-think（8K）</text>
+  <text x="446" y="310" class="sans small">Think High（128K）</text>
+  <text x="446" y="336" class="sans small">Think Max（384K）</text>
+  <text x="446" y="360" class="sans small" style="font-size:12px">（括号内为评测上下文）</text>
+  <text x="446" y="392" class="sans small">RL 时用不同长度惩罚</text>
+  <text x="446" y="412" class="sans small">与上下文窗口</text>
+  <text x="446" y="444" class="sans small" style="fill:#c9b6ff">难验证任务：GRM</text>
+  <text x="446" y="464" class="sans small" style="fill:#c9b6ff">actor 自己当评审</text>
+  <text x="446" y="484" class="sans small" style="fill:#c9b6ff">一起 RL</text>
+  <g filter="url(#shadow)"><rect x="638" y="140" width="330" height="380" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="658" y="160" width="290" height="56" rx="14" fill="url(#cyan)"/>
+  <text x="803" y="194" text-anchor="middle" class="sans head" style="font-size:18px">多教师 OPD（式 29）</text>
+  <text x="660" y="248" class="mono">L = Σ w_i · KL(π_θ ‖ π_Ei)</text>
+  <text x="660" y="288" class="sans small" style="fill:#dce8f6">• 轨迹从学生 π_θ 采样（on-policy）</text>
+  <text x="660" y="318" class="sans small" style="fill:#dce8f6">• 反向 KL：mode-seeking</text>
+  <text x="660" y="348" class="sans small" style="fill:#dce8f6">• 全词表 logit，不用单 token 估计</text>
+  <text x="660" y="378" class="sans small" style="fill:#dce8f6">• 只缓存教师最后一层隐状态，</text>
+  <text x="674" y="408" class="sans small" style="fill:#dce8f6">训练时重建 logits</text>
+  <text x="660" y="438" class="sans small" style="fill:#dce8f6">• 按教师排序样本，显存里最多</text>
+  <text x="674" y="468" class="sans small" style="fill:#dce8f6">一个教师头</text>
+  <g filter="url(#shadow)"><rect x="998" y="140" width="234" height="380" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="1018" y="160" width="194" height="56" rx="14" fill="url(#amber)"/>
+  <text x="1115" y="194" text-anchor="middle" class="sans dark">V4-Pro / V4-Flash</text>
+  <text x="1018" y="256" class="sans small">一个模型，三种模式</text>
+  <text x="1018" y="286" class="sans small" style="fill:#dce8f6">Non-think</text>
+  <text x="1018" y="316" class="sans small" style="fill:#dce8f6">Think High</text>
+  <text x="1018" y="346" class="sans small" style="fill:#dce8f6">Think Max</text>
+  <text x="1018" y="376" class="sans small">（Max 注入特殊</text>
+  <text x="1018" y="406" class="sans small">system 指令）</text>
+  <path d="M250 330H274" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M610 330H634" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M970 330H994" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <g filter="url(#shadow)"><rect x="48" y="545" width="1184" height="125" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <text x="76" y="580" class="sans head" style="font-size:18px">配套基础设施</text>
+  <text x="76" y="612" class="sans body" style="font-weight:700;fill:#ffcf8a">FP4 QAT</text>
+  <text x="76" y="636" class="sans small">专家权重 + indexer QK；</text>
+  <text x="76" y="656" class="sans small">index score BF16，top-k 2×</text>
+  <text x="366" y="612" class="sans body" style="font-weight:700;fill:#ffcf8a">WAL 可抢占 rollout</text>
+  <text x="366" y="636" class="sans small">逐 token 日志续写，</text>
+  <text x="366" y="656" class="sans small">避免偏向短序列</text>
+  <text x="656" y="612" class="sans body" style="font-weight:700;fill:#ffcf8a">思考保留</text>
+  <text x="656" y="636" class="sans small">工具场景跨 user 轮</text>
+  <text x="656" y="656" class="sans small">保留全部推理</text>
+  <text x="946" y="612" class="sans body" style="font-weight:700;fill:#ffcf8a">Quick Instruction</text>
+  <text x="946" y="636" class="sans small">特殊 token 复用 KV cache</text>
+  <text x="946" y="656" class="sans small">做搜索判断、起标题等</text>
+
+</svg>

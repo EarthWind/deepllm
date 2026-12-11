@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="DeepSeek-V4 的 CSA 与 HCA">
+  <title>DeepSeek-V4 的 CSA 与 HCA</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="green" x1="0" x2="1"><stop stop-color="#45d39a"/><stop offset="1" stop-color="#2a9d8f"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title">CSA 与 HCA：先在序列维压缩，再决定看哪些</text>
+  <text x="52" y="91" class="sans sub">示意图（toy 尺寸）：真实模型 m = 4、m′ = 128、滑窗 128、top-k 为 Pro 1024 / Flash 512</text>
+  <g filter="url(#shadow)"><rect x="48" y="116" width="820" height="300" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <text x="76" y="152" class="sans head">CSA（Compressed Sparse Attention）</text>
+  <rect x="80" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="105" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="130" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="155" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="180" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="205" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="230" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="255" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="280" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="305" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="330" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="355" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="380" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="405" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="430" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="455" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="480" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="505" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="530" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="555" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="580" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="605" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="630" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="655" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="680" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="705" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="730" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="755" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="780" y="186" width="20" height="30" rx="5" fill="#26405e"/>
+  <rect x="805" y="186" width="20" height="30" rx="5" fill="#ec7c42"/>
+  <text x="815" y="178" text-anchor="middle" class="sans small">query</text>
+  <path d="M80 222V230H175V222" stroke="#5f7d9c" fill="none"/>
+  <rect x="105.5" y="300" width="44" height="34" rx="8" fill="#1f3a57" stroke="#45b6cb"/>
+  <text x="127.5" y="322" text-anchor="middle" class="sans num">C0</text>
+  <path d="M180 222V230H275V222" stroke="#5f7d9c" fill="none"/>
+  <rect x="205.5" y="300" width="44" height="34" rx="8" fill="url(#cyan)" stroke="#45b6cb"/>
+  <text x="227.5" y="322" text-anchor="middle" class="sans num">C1</text>
+  <path d="M280 222V230H375V222" stroke="#5f7d9c" fill="none"/>
+  <rect x="305.5" y="300" width="44" height="34" rx="8" fill="#1f3a57" stroke="#45b6cb"/>
+  <text x="327.5" y="322" text-anchor="middle" class="sans num">C2</text>
+  <path d="M380 222V230H475V222" stroke="#5f7d9c" fill="none"/>
+  <rect x="405.5" y="300" width="44" height="34" rx="8" fill="#1f3a57" stroke="#45b6cb"/>
+  <text x="427.5" y="322" text-anchor="middle" class="sans num">C3</text>
+  <path d="M480 222V230H575V222" stroke="#5f7d9c" fill="none"/>
+  <rect x="505.5" y="300" width="44" height="34" rx="8" fill="url(#cyan)" stroke="#45b6cb"/>
+  <text x="527.5" y="322" text-anchor="middle" class="sans num">C4</text>
+  <path d="M580 222V230H675V222" stroke="#5f7d9c" fill="none"/>
+  <rect x="605.5" y="300" width="44" height="34" rx="8" fill="#1f3a57" stroke="#45b6cb"/>
+  <text x="627.5" y="322" text-anchor="middle" class="sans num">C5</text>
+  <path d="M680 222V230H775V222" stroke="#5f7d9c" fill="none"/>
+  <rect x="705.5" y="300" width="44" height="34" rx="8" fill="url(#cyan)" stroke="#45b6cb"/>
+  <text x="727.5" y="322" text-anchor="middle" class="sans num">C6</text>
+  <path d="M290.0 232L427.5 298" stroke="#a98bf0" stroke-width="1.4" opacity=".85"/>
+  <path d="M315.0 232L427.5 298" stroke="#a98bf0" stroke-width="1.4" opacity=".85"/>
+  <path d="M340.0 232L427.5 298" stroke="#a98bf0" stroke-width="1.4" opacity=".85"/>
+  <path d="M365.0 232L427.5 298" stroke="#a98bf0" stroke-width="1.4" opacity=".85"/>
+  <path d="M390.0 232L427.5 298" stroke="#36c4d6" stroke-width="1.4" opacity=".85"/>
+  <path d="M415.0 232L427.5 298" stroke="#36c4d6" stroke-width="1.4" opacity=".85"/>
+  <path d="M440.0 232L427.5 298" stroke="#36c4d6" stroke-width="1.4" opacity=".85"/>
+  <path d="M465.0 232L427.5 298" stroke="#36c4d6" stroke-width="1.4" opacity=".85"/>
+  <text x="272" y="256" text-anchor="end" class="sans small" style="fill:#c9b6ff">前一块（b 序列）</text>
+  <text x="482" y="256" class="sans small" style="fill:#7fe3f0">当前块（a 序列）</text>
+  <rect x="626" y="182" width="203" height="38" rx="8" fill="none" stroke="#ffc15a" stroke-dasharray="5 4"/>
+  <text x="730" y="252" text-anchor="middle" class="sans small" style="fill:#ffcf8a">滑窗（未压缩）</text>
+  <text x="792.5" y="322" text-anchor="middle" class="sans small">未满块</text>
+  <text x="76" y="372" class="sans small">每 m 个 token 压成 1 条，权重 softmax(Z + B) 逐通道在 2m 个来源上归一化；</text>
+  <text x="76" y="394" class="sans small">indexer 在完整前序块上打分，选出 top-k（蓝色）后与滑窗条目拼接做 MQA。</text>
+  <g filter="url(#shadow)"><rect x="48" y="436" width="820" height="230" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <text x="76" y="472" class="sans head">HCA（Heavily Compressed Attention）</text>
+  <rect x="80.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="87.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="94.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="101.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="108.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="116.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="123.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="130.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="137.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="144.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="152.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="159.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="166.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="173.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="180.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="188.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="195.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="202.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="209.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="216.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="224.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="231.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="238.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="245.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="252.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="260.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="267.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="274.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="281.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="288.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="296.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="303.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="310.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="317.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="324.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="332.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="339.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="346.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="353.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="360.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="368.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="375.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="382.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="389.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="396.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="404.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="411.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="418.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="425.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="432.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="440.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="447.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="454.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="461.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="468.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="476.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="483.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="490.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="497.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="504.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="512.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="519.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="526.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="533.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="540.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="548.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="555.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="562.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="569.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="576.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="584.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="591.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="598.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="605.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="612.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="620.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="627.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="634.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="641.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="648.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="656.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="663.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="670.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="677.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="684.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="692.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="699.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="706.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="713.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="720.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="728.0" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="735.2" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="742.4" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="749.6" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="756.8" y="500" width="5" height="26" rx="2" fill="#26405e"/>
+  <rect x="764.0" y="500" width="5" height="26" rx="2" fill="#ec7c42"/>
+  <path d="M80.0 532V540H308.2V532" stroke="#5f7d9c" fill="none"/>
+  <rect x="168.1" y="564" width="52" height="32" rx="8" fill="url(#violet)"/>
+  <text x="194.1" y="585" text-anchor="middle" class="sans num">C0</text>
+  <path d="M310.4 532V540H538.6V532" stroke="#5f7d9c" fill="none"/>
+  <rect x="398.5" y="564" width="52" height="32" rx="8" fill="url(#violet)"/>
+  <text x="424.5" y="585" text-anchor="middle" class="sans num">C1</text>
+  <path d="M540.8 532V540H769.0V532" stroke="#5f7d9c" fill="none"/>
+  <text x="656.0" y="585" text-anchor="middle" class="sans small">（当前块未满）</text>
+  <text x="76" y="626" class="sans small">每 m′ 个 token 压成 1 条，不重叠；条目很少，全部可见条目稠密参与注意力，</text>
+  <text x="76" y="648" class="sans small">同样拼上滑窗；不需要 indexer。1M 时每层只有 8192 条（自己算）。</text>
+  <g filter="url(#shadow)"><rect x="888" y="116" width="344" height="550" rx="22" fill="#0d2236" stroke="#355773"/></g>
+  <rect x="910" y="138" width="300" height="46" rx="12" fill="url(#cyan)"/>
+  <text x="1060" y="168" text-anchor="middle" class="sans dark">核心注意力（两者共用）</text>
+  <text x="910" y="226" class="sans body" style="font-weight:700;fill:#ffffff">Shared-KV MQA</text>
+  <text x="910" y="248" class="sans small">1 个 KV 头，512 维；</text>
+  <text x="910" y="270" class="sans small">条目同时当 key 和 value</text>
+  <text x="910" y="300" class="sans body" style="font-weight:700;fill:#ffffff">QK RMSNorm</text>
+  <text x="910" y="322" class="sans small">防 logit 爆炸</text>
+  <text x="910" y="352" class="sans body" style="font-weight:700;fill:#ffffff">部分 RoPE</text>
+  <text x="910" y="374" class="sans small">只在最后 64 维</text>
+  <text x="910" y="404" class="sans body" style="font-weight:700;fill:#ffffff">输出 RoPE(−i)</text>
+  <text x="910" y="426" class="sans small">贡献只依赖相对距离</text>
+  <text x="910" y="456" class="sans body" style="font-weight:700;fill:#ffffff">Attention sink</text>
+  <text x="910" y="478" class="sans small">exp(z′) 进分母，权重和 &lt; 1</text>
+  <text x="910" y="508" class="sans body" style="font-weight:700;fill:#ffffff">分组输出投影</text>
+  <text x="910" y="530" class="sans small">Pro：16 组 × 1024 维</text>
+  <text x="910" y="560" class="sans body" style="font-weight:700;fill:#ffffff">混合精度</text>
+  <text x="910" y="582" class="sans small">RoPE 维 BF16，其余 FP8</text>
+  <text x="910" y="604" class="sans small">indexer QK 用 FP4</text>
+  <text x="910" y="642" class="sans small" style="fill:#ffcf8a">因果：只看完整的前序块</text>
+
+</svg>
