@@ -933,6 +933,6 @@ $$
 - [Self-Consistency：多路径采样与多数投票](18_Self_Consistency_2022_原理.md)
 - [InstructGPT：奖励模型与 PPO 管线](./10_InstructGPT_2022/10_InstructGPT_2022_原理.md)
 - [Tree of Thoughts：在思维状态空间中搜索](26_Tree_of_Thoughts_2023_原理.md)
-- [DeepSeek-R1：可验证奖励与推理强化学习](30_DeepSeek_R1_2025_原理.md)
+- [DeepSeek-R1：可验证奖励与推理强化学习](30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)
 
 > 本文封面由图像生成工具创作，用于表达“逐步验证”的概念；四张 SVG 根据论文正文、附录和 PRM800K 官方仓库重新绘制，并非论文原图。文中模型、数据与结果均按 2023 年论文实验语境描述。

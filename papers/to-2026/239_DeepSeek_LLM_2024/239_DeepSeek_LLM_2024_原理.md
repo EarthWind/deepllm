@@ -523,7 +523,7 @@ python3 papers/to-2026/code/deepseek_llm_scaling_minimal.py
 | --- | --- |
 | 即将发布代码智能技术报告 | DeepSeek-Coder（2024-01） |
 | 即将发布 MoE 技术报告，“用稀疏模型达到稠密模型效果” | [DeepSeekMoE](https://arxiv.org/abs/2401.06066)（2024-01）→ [DeepSeek-V2](../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)（2024-05） |
-| “初步实验表明强化学习能提升复杂推理能力” | [DeepSeekMath](../57_DeepSeekMath_2024_原理.md) 提出 GRPO（2024-02）→ [DeepSeek-R1](../30_DeepSeek_R1_2025_原理.md)（2025-01） |
+| “初步实验表明强化学习能提升复杂推理能力” | [DeepSeekMath](../57_DeepSeekMath_2024_原理.md) 提出 GRPO（2024-02）→ [DeepSeek-R1](../30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)（2025-01） |
 
 同时，67B 也成了后续工作的对照基线：DeepSeek-V2 的“训练成本降低 42.5%、KV cache 减少 93.3%、生成吞吐提升到 5.76 倍”，比较对象就是 DeepSeek 67B。
 
@@ -558,7 +558,7 @@ python3 papers/to-2026/code/deepseek_llm_scaling_minimal.py
 - 缩放律：[Scaling Laws](../06_Scaling_Laws_2020_原理.md) · [Chinchilla](../12_Chinchilla_2022_原理.md)
 - 架构组件：[LLaMA](../15_LLaMA_2023_原理.md) · [GQA](../44_GQA_2023_原理.md) · [RoPE](../09_RoFormer_RoPE_2021/09_RoFormer_RoPE_2021_原理.md)
 - 对齐：[DPO](../23_DPO_2023_原理.md) · [MT-Bench / Chatbot Arena](../68_MT_Bench_Chatbot_Arena_2023_原理.md)
-- DeepSeek 后续：[DeepSeek-V2](../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) · [DeepSeek-V3](../50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) · [DeepSeekMath](../57_DeepSeekMath_2024_原理.md) · [DeepSeek-R1](../30_DeepSeek_R1_2025_原理.md)
+- DeepSeek 后续：[DeepSeek-V2](../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) · [DeepSeek-V3](../50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) · [DeepSeekMath](../57_DeepSeekMath_2024_原理.md) · [DeepSeek-R1](../30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)
 - 训练系统：[Megatron-LM](../40_Megatron_LM_2019_原理.md) · [ZeRO](../41_ZeRO_2019_原理.md) · [FlashAttention](../14_FlashAttention_2022_原理.md)
 
 ## 16. 参考资料

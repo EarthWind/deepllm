@@ -33,7 +33,7 @@
 | **四、后训练篇** | | | | | |
 | S11 | 参数高效微调 | 5 | 0 | 2 | 3 |
 | S12 | 指令微调与对齐 | 10 | 0 | 5 | 5 |
-| S13 | 思维推理（Reasoning） | 19 | 0 | 14 | 5 |
+| S13 | 思维推理（Reasoning） | 19 | 1 | 13 | 5 |
 | **五、应用与评测篇** | | | | | |
 | S14 | 检索增强（RAG） | 9 | 0 | 6 | 3 |
 | S15 | Agent 与代码 | 11 | 0 | 7 | 4 |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **286** | **19** | **75** | **192** |
+| **合计** | | **286** | **20** | **74** | **192** |
 
 ## 一、基础篇
 
@@ -264,7 +264,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2025-12-02 | 256 | [DeepSeek-V3.2](to-2026/256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md) | DeepSeek 稀疏注意力 + 大规模 RL | ✅ 全套 |
 | 2026-04-26 | 258 | ★ [DeepSeek-V4](https://arxiv.org/abs/2606.19348) | 高效的百万 token 上下文 | ⬜ 未开始 |
 
-相关：[DeepSeekMoE](https://arxiv.org/abs/2401.06066)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969)（S08）
+相关：[DeepSeekMoE](https://arxiv.org/abs/2401.06066)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969)（S08）
 
 **OLMo**
 
@@ -502,7 +502,7 @@ KV cache、注意力核与更长的窗口。
 | 2023-05-31 | 25 | ★ [Let's Verify Step by Step](to-2026/25_Lets_Verify_Step_by_Step_2023_原理.md) | 过程监督 | 📄 仅导读 |
 | 2024-02-05 | 57 | ★ [DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md) | GRPO 首次提出 | 📄 仅导读 |
 | 2024-08-06 | 58 | ★ [Scaling LLM Test-Time Compute Optimally](to-2026/58_Scaling_Test_Time_Compute_2024_原理.md) | 推理时计算预算 | 📄 仅导读 |
-| 2025-01-22 | 30 | ★ [DeepSeek-R1](to-2026/30_DeepSeek_R1_2025_原理.md) | RL 训练推理模型 | 📄 仅导读 |
+| 2025-01-22 | 30 | ★ [DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) | RL 训练推理模型 | ✅ 全套 |
 | 2025-01-22 | 60 | [Kimi k1.5](to-2026/60_Kimi_k1.5_2025_原理.md) | 长 CoT 强化学习 | 📄 仅导读 |
 | 2025-01-31 | 61 | ★ [s1](to-2026/61_s1_2025_原理.md) | 少量数据 + 预算 | 📄 仅导读 |
 | 2025-03-18 | 86 | ★ [DAPO](to-2026/86_DAPO_2025_原理.md) | 开放推理 RL | 📄 仅导读 |
@@ -515,6 +515,12 @@ KV cache、注意力核与更长的窗口。
 | 2026-10-08 | 208 | ★ [MiMo-V2.6](https://arxiv.org/abs/2610.11959) | 大规模 Agent RL 的扩展与稳定性 | ⬜ 未开始 |
 
 相关：[Qwen3](to-2026/62_Qwen3_2025_原理.md)（S07）
+
+**成品入口**
+
+| 编号 | 论文 | 故事版 | 图解 |
+|---:|---|---|---|
+| 30 | [DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) | [故事版](to-2026/30_DeepSeek_R1_2025/DeepSeek_R1_2025_storytelling.html) | [图解](to-2026/30_DeepSeek_R1_2025/illustrated/deepseek-r1-illustrated.md) |
 
 ## 五、应用与评测篇
 
@@ -732,5 +738,5 @@ KV cache、注意力核与更长的窗口。
 - **2022**：Chain-of-Thought（S13） -> **InstructGPT**（S01） -> Self-Consistency（S13） -> Chinchilla（S04） -> PaLM（S07） -> FlashAttention（S08） -> Emergent Abilities（S04） -> Orca（S09） -> Induction Heads（S17） -> ReAct（S15） -> Reward Model Overoptimization（S12） -> GPTQ（S10） -> Speculative Decoding（S09） -> Constitutional AI（S12）
 - **2023**：Toolformer（S15） -> LLaMA（S07） -> **GPT-4 Technical Report**（S01） -> LLaVA（S18） -> Mirage（S04） -> GQA（S08） -> QLoRA（S11） -> DPO（S12） -> Let's Verify Step by Step（S13） -> Llama 2（S07） -> YaRN（S08） -> vLLM / PagedAttention（S09） -> Mistral 7B（S07） -> SWE-bench（S15） -> Mamba（S03）
 - **2024**：Mixtral（S06） -> DeepSeekMoE（S06） -> DeepSeekMath（S13） -> **DeepSeek-V2**（S07） -> Mamba-2（S03） -> FineWeb（S04） -> The Llama 3 Herd of Models（S07） -> Scaling LLM Test-Time Compute Optimally（S13） -> Tülu 3（S12） -> Gated DeltaNet（S03） -> **DeepSeek-V3**（S07）
-- **2025**：DeepSeek-R1（S13） -> s1（S13） -> NSA（S08） -> Moonlight / Muon（S05） -> DAPO（S13） -> Limits of RLVR（S13） -> Qwen3（S07） -> Kimi K2（S07） -> Kimi Linear（S03）
+- **2025**：**DeepSeek-R1**（S13） -> s1（S13） -> NSA（S08） -> Moonlight / Muon（S05） -> DAPO（S13） -> Limits of RLVR（S13） -> Qwen3（S07） -> Kimi K2（S07） -> Kimi Linear（S03）
 - **2026**：MiMo-V2-Flash（S07） -> Kimi K2.5（S07） -> Qwen3-Coder-Next（S15） -> Nemotron 3 Super（S03） -> DeepSeek-V4（S07） -> RACES（S13） -> Qwen3.8-Next 架构设计（S03） -> DeepSeek-V4.1-Flash（S08） -> MiMo-V2.6（S13） -> K2-Horizon（S07）

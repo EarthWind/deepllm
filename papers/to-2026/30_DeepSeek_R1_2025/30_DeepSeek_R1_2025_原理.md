@@ -1,13 +1,15 @@
 # DeepSeek-R1 原理详解：从纯 RL、GRPO 到四阶段训练与推理蒸馏
 
-![DeepSeek-R1 从组采样、规则验证到强化反馈与蒸馏的概念头图](images/deepseek-r1-hero.png)
+![DeepSeek-R1 从组采样、规则验证到强化反馈与蒸馏的概念头图](../images/deepseek-r1-hero.png)
 
 > **论文**：*DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*<br>
 > **作者**：DeepSeek-AI<br>
 > **首次公开**：2025 年 1 月 22 日<br>
 > **本文依据**：[arXiv v1（2025 原始版本）](https://arxiv.org/pdf/2501.12948v1)<br>
 > **官方资源**：[GitHub / 模型与使用说明](https://github.com/deepseek-ai/DeepSeek-R1)<br>
-> **关键词**：Reasoning Model、RLVR、GRPO、Cold Start、Rejection Sampling、Distillation、Test-time Compute
+> **关键词**：Reasoning Model、RLVR、GRPO、Cold Start、Rejection Sampling、Distillation、Test-time Compute<br>
+> **本地 PDF**：[DeepSeek-R1 arXiv v1](./DeepSeek-R1_Incentivizing_Reasoning_Capability_in_LLMs_via_Reinforcement_Learning_arXiv_v1.pdf)<br>
+> **配套**：[方法图解](./illustrated/deepseek-r1-illustrated.md) · [故事版](./DeepSeek_R1_2025_storytelling.html) · [GRPO 最小实现](../code/deepseek_r1_grpo_minimal.py)
 
 > [!IMPORTANT]
 > arXiv 页面在 2026 年新增了 v2；这篇博客按文件名所指的 **2025 年论文 v1** 解读，避免把后续修订或社区复现倒灌进原始结论。论文没有公开训练数据全集、完整超参数、分布式训练代码与算力账单，因此本文的程序只能复现核心数学和数据流，不能复刻 DeepSeek-R1 checkpoint。
@@ -31,7 +33,7 @@ DeepSeek-R1 论文最重要的价值，不是发明一个新 Transformer 层，�
 
 ## 1. 先分清三个名字
 
-![DeepSeek-R1-Zero、DeepSeek-R1 与 R1-Distill 的路线差异](images/deepseek-r1-family.svg)
+![DeepSeek-R1-Zero、DeepSeek-R1 与 R1-Distill 的路线差异](../images/deepseek-r1-family.svg)
 
 | 名称 | 起点 | 主要训练 | 是否有冷启动 SFT | 论文中的角色 |
 |---|---|---|---:|---|
@@ -102,7 +104,7 @@ answer here
 
 ## 3. Reward：R1-Zero 的关键是硬验证，不是神秘评分器
 
-![DeepSeek-R1 不同训练阶段的奖励组成](images/deepseek-r1-rewards.svg)
+![DeepSeek-R1 不同训练阶段的奖励组成](../images/deepseek-r1-rewards.svg)
 
 ### 3.1 Accuracy reward
 
@@ -169,7 +171,7 @@ $$
 
 ## 4. GRPO：同一道题里，谁比同伴更好
 
-![GRPO 的组采样、相对优势、裁剪目标与 KL 数据流](images/deepseek-r1-grpo.svg)
+![GRPO 的组采样、相对优势、裁剪目标与 KL 数据流](../images/deepseek-r1-grpo.svg)
 
 ### 4.1 为什么不用普通监督交叉熵
 
@@ -370,7 +372,7 @@ for iteration in range(num_iterations):
 
 ## 6. R1-Zero 的“自演化”到底观察到了什么
 
-![R1-Zero 的 AIME 提升、回答长度增长与重检行为](images/deepseek-r1-evolution.svg)
+![R1-Zero 的 AIME 提升、回答长度增长与重检行为](../images/deepseek-r1-evolution.svg)
 
 ### 6.1 AIME 从 15.6% 到 71.0%
 
@@ -432,7 +434,7 @@ R1-Zero 的问题同样明显：
 
 ## 7. DeepSeek-R1 的四阶段训练流水线
 
-![DeepSeek-R1 的冷启动、推理 RL、拒绝采样 SFT 与全场景 RL](images/deepseek-r1-pipeline.svg)
+![DeepSeek-R1 的冷启动、推理 RL、拒绝采样 SFT 与全场景 RL](../images/deepseek-r1-pipeline.svg)
 
 论文把完整 R1 概括为 **两个 SFT 阶段 + 两个 RL 阶段**。
 
@@ -560,7 +562,7 @@ $$
 
 ## 9. 蒸馏：让小模型学习大模型已经找到的路径
 
-![DeepSeek-R1 蒸馏路线及 32B 直接 RL 与蒸馏对比](images/deepseek-r1-distillation.svg)
+![DeepSeek-R1 蒸馏路线及 32B 直接 RL 与蒸馏对比](../images/deepseek-r1-distillation.svg)
 
 ### 9.1 论文实际做了什么
 
@@ -662,7 +664,7 @@ $$
 
 ## 11. 怎样正确阅读 R1 的基准数字
 
-![DeepSeek-R1 与 OpenAI-o1-1217 的关键基准结果](images/deepseek-r1-benchmarks.svg)
+![DeepSeek-R1 与 OpenAI-o1-1217 的关键基准结果](../images/deepseek-r1-benchmarks.svg)
 
 论文 v1 的代表性数据为：
 
@@ -717,7 +719,7 @@ $$
 
 ## 12. 可运行的零依赖 GRPO 元代码
 
-仓库提供完整脚本：[deepseek_r1_grpo_minimal.py](code/deepseek_r1_grpo_minimal.py)。它实现：
+仓库提供完整脚本：[deepseek_r1_grpo_minimal.py](../code/deepseek_r1_grpo_minimal.py)。它实现：
 
 - `<think>` / `<answer>` 结构检查；
 - 简化的 exact-match accuracy reward；

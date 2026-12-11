@@ -1385,7 +1385,7 @@ V2 已使用 GRPO，但先做 1.5M SFT，并使用 reasoning/helpful/safety rewa
 | [Switch Transformer](../16_Switch_Transformer_2021_原理.md) | Top-1 MoE | 稀疏专家与负载均衡的重要前置 |
 | [FlashAttention-2](../46_FlashAttention2_2023_原理.md) | Attention kernel 并行 | V2 MLA kernel 基于改进版 FA2 |
 | [ZeRO](../41_ZeRO_2019_原理.md) | 分片训练状态 | V2 训练使用 ZeRO-1 DP |
-| [DeepSeek-R1](../30_DeepSeek_R1_2025_原理.md) | 推理 RL / GRPO | GRPO 在 V2 已使用；R1 扩展训练路线与推理行为 |
+| [DeepSeek-R1](../30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) | 推理 RL / GRPO | GRPO 在 V2 已使用；R1 扩展训练路线与推理行为 |
 | [PagedAttention](https://arxiv.org/abs/2309.06180) | 分页 KV 管理 | MLA 减少每 token bytes，分页解决分配与碎片；两者可组合 |
 
 ### 26.1 MLA 与量化 / 分页是正交的

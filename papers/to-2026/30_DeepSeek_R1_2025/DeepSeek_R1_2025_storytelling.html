@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSeek-R1 — 深度解读：只告诉它对错，它自己学会了想</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>DeepSeek-R1: 只告诉它对错，它自己学会了想</h1>
+<!-- 备选标题：
+  1. DeepSeek-R1: 不给一条示范，AIME 从 15.6% 涨到 71%
+  2. DeepSeek-R1: 模型是怎么学会说“等等”的
+-->
+<div class="meta">
+《DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning》深度解读 · 故事版<br>
+DeepSeek-AI · 2025-01-22 上 arXiv（本文引用 v1）<br>
+论文：<a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a> · 本地：<a href="DeepSeek-R1_Incentivizing_Reasoning_Capability_in_LLMs_via_Reinforcement_Learning_arXiv_v1.pdf">PDF</a>（arXiv v1）· 模型：<a href="https://github.com/deepseek-ai/DeepSeek-R1">github.com/deepseek-ai/DeepSeek-R1</a><br>
+配套：<a href="30_DeepSeek_R1_2025_原理.md">DeepSeek-R1 原理导读</a> · <a href="illustrated/deepseek-r1-illustrated.md">方法图解（8 张）</a> · <a href="../code/deepseek_r1_grpo_minimal.py">零依赖代码（组内优势、论文式 KL、裁剪目标、拒绝采样）</a> · 前置：<a href="../57_DeepSeekMath_2024_原理.md">DeepSeekMath 导读（GRPO 出处）</a> · <a href="../50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md">DeepSeek-V3 导读（Base 模型）</a> · 后续：<a href="../256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md">DeepSeek-V3.2 导读</a><br>
+配图为依据论文重新绘制的示意图，非论文原图
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：DeepSeek-R1-Zero、DeepSeek-R1 与蒸馏小模型">
+<figcaption>图解 00：一篇论文，三类模型</figcaption>
+</figure>
+
+<h2>一、等等，它自己说了“等等”</h2>
+
+<p>先看一段模型输出。题目是解方程 $\sqrt{a-\sqrt{a+x}}=x$。模型先两边平方，开始一路往下推，推到一半，突然冒出一句：</p>
+
+<blockquote>
+“Wait, wait. Wait. That’s an aha moment I can flag here. Let’s reevaluate this step-by-step …”
+<span class="zh">等等，等等。等一下。这是一个我可以标记出来的“顿悟时刻”。我们一步一步重新检查……（Table 3）</span>
+</blockquote>
+
+<p>然后它真的回到第一步，重新算了一遍。</p>
+
+<p>没有人教过它这样说话。训练它的时候，DeepSeek 没给过一条“示范解题过程”，没告诉它要反思、要检查。训练信号只有一个：<strong>最后的答案对不对</strong>。</p>
+
+<p>这就是 DeepSeek-R1 论文里最让人意外的地方。你只告诉模型对错，它自己学会了停下来想。</p>
+
+<h2>二、o1 证明了能做到，但没说怎么做</h2>
+
+<p>2024 年 9 月，OpenAI 发布 o1。它在回答前会先“想”很久，数学和代码题上的成绩一下子拉开了差距。这条路后来被叫做<strong>推理时扩展</strong>（test-time scaling）：让模型在回答前多花一些 token 思考，换更高的准确率。</p>
+
+<p>问题是，OpenAI 没公开 o1 是怎么训出来的。论文引言把当时社区试过的路数列了一遍：过程奖励模型（PRM）、强化学习、蒙特卡洛树搜索、束搜索。结论是：</p>
+
+<blockquote>
+“However, none of these methods has achieved general reasoning performance comparable to OpenAI’s o1 series models.”
+<span class="zh">然而，这些方法都没能达到与 OpenAI o1 系列相当的通用推理性能。（Section 1）</span>
+</blockquote>
+
+<p>常规的做法是先收集大量“好的解题过程”，用监督微调（SFT）教给模型，再在上面做 RL。示范数据贵，而且模型学到的是“人怎么想”，天花板就是示范者的水平。</p>
+
+<p>DeepSeek 问了一个更大胆的问题：<strong>如果一条示范都不给，只靠 RL，模型能不能自己学会推理？</strong></p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：R1-Zero 纯 RL、R1 四阶段、蒸馏到六个小模型">
+<figcaption>图解 01：R1-Zero 是实验，R1 是产品，蒸馏是分发</figcaption>
+</figure>
+
+<h2>三、核心洞察：给对激励，别教步骤</h2>
+
+<p>论文的答案是：可以。从 DeepSeek-V3-Base（6710 亿参数、激活 370 亿的 MoE 基座）出发，不做任何 SFT，直接上大规模 RL，得到的模型叫 <strong>DeepSeek-R1-Zero</strong>。AIME 2024 上，它的 pass@1 从 15.6% 涨到 71.0%；用 64 次采样多数投票，涨到 86.7%，超过了 OpenAI-o1-0912。</p>
+
+<p>论文自己的话是：</p>
+
+<blockquote>
+“… rather than explicitly teaching the model on how to solve a problem, we simply provide it with the right incentives, and it autonomously develops advanced problem-solving strategies.”
+<span class="zh">……我们不是明确地教模型怎么解题，只是给它正确的激励，它就自主发展出了高级的解题策略。（Section 2.2.4）</span>
+</blockquote>
+
+<p>打个比方。传统做法像教学生背范文，学生最多写得跟范文一样好。R1-Zero 的做法像只给学生一套带标准答案的习题：做对了加分，做错了不加，怎么做自己琢磨。学生慢慢会发现，写得长一点、中途检查一下，分数更高。</p>
+
+<p>要让这件事跑起来，有三个零件：一个省钱的 RL 算法（GRPO），一个不会被钻空子的奖励，一个尽量不带偏见的提示模板。</p>
+
+<h2>四、GRPO：不请裁判，让同组的答案互相比</h2>
+
+<p>大模型 RL 最常用的算法是 PPO。PPO 需要一个<strong>价值模型</strong>（critic），用来估计“这道题我大概能拿多少分”，作为判断好坏的基准线。麻烦在于，critic 通常和策略模型一样大。对 V3 这种规模的模型，等于再训一个同样大的模型。</p>
+
+<p>GRPO（Group Relative Policy Optimization）是 DeepSeek 在 DeepSeekMath 里提出的。它的做法很简单：<strong>同一道题采样一组答案，拿这组答案的平均分当基准线</strong>。每个答案的优势值是：</p>
+
+$$A_i=\frac{r_i-\operatorname{mean}(\{r_1,\dots,r_G\})}{\operatorname{std}(\{r_1,\dots,r_G\})}$$
+
+<p>比同组平均分高的答案被鼓励，比平均分低的被抑制。你可以把它想成考试按班级排名：不需要一个老师预测每道题的难度，同一道题上大家的分数放在一起比，就知道谁做得好。</p>
+
+<p>拿到优势值以后，更新方式和 PPO 一样：用新旧策略的概率比乘优势值，并把比值裁剪在 $[1-\varepsilon,1+\varepsilon]$ 里，防止一步走太远；再减去一项 KL 惩罚，别离参考模型太远：</p>
+
+$$\mathcal{J}(\theta)=\mathbb{E}\Big[\frac{1}{G}\sum_{i=1}^{G}\Big(\min\big(\rho_i A_i,\ \operatorname{clip}(\rho_i,1-\varepsilon,1+\varepsilon)A_i\big)-\beta\,\mathbb{D}_{KL}\Big)\Big]$$
+
+$$\rho_i=\frac{\pi_\theta(o_i\mid q)}{\pi_{\theta_{old}}(o_i\mid q)}$$
+
+<p>其中 KL 用的是一个恒为非负的估计：$\mathbb{D}_{KL}=\frac{\pi_{ref}}{\pi_\theta}-\log\frac{\pi_{ref}}{\pi_\theta}-1$。</p>
+
+<figure>
+<img src="illustrated/02-grpo.png" alt="GRPO：同一道题采样一组答案，组内标准化得到优势值，裁剪比值并加 KL 惩罚">
+<figcaption>图解 02：GRPO 用组内平均分代替 critic</figcaption>
+</figure>
+
+<p>配套代码把这几步写成了可以直接跑的函数：</p>
+
+<pre><code>def group_relative_advantages(rewards, epsilon=1e-8):
+    """A_i = (r_i - mean(r)) / std(r)，零方差组安全返回全 0。"""
+    mean = sum(rewards) / len(rewards)
+    variance = sum((reward - mean) ** 2 for reward in rewards) / len(rewards)
+    std = math.sqrt(variance)
+    if std &lt; epsilon:
+        return [0.0 for _ in rewards]
+    return [(reward - mean) / std for reward in rewards]
+
+
+def paper_kl_estimator(new_logp, ref_logp):
+    """论文式非负 KL 项：x - log(x) - 1，其中 x = pi_ref / pi_theta。"""
+    log_ratio_ref_over_policy = ref_logp - new_logp
+    ratio_ref_over_policy = math.exp(log_ratio_ref_over_policy)
+    return ratio_ref_over_policy - log_ratio_ref_over_policy - 1.0</code></pre>
+<p class="code-cap">papers/to-2026/code/deepseek_r1_grpo_minimal.py:79–100（类型标注从略）。官方仓库只发布了模型权重和使用说明，没有公开训练代码。</p>
+
+<div class="ps">PS：注意“零方差组”。如果一组答案全对或全错，标准差为 0，所有优势值都是 0，这道题这一轮没有任何训练信号。题目太简单或太难，都等于白采样。后来的 DAPO（<a href="../86_DAPO_2025_原理.md">导读</a>）专门针对这一点做了“动态采样”。代码里的 $\varepsilon=0.2$、$\beta=0.04$ 是示例默认值，R1 论文 v1 没有公开这两个超参数。</div>
+
+<h2>五、奖励：只认规则，不信打分模型</h2>
+
+<p>RL 训成什么样，取决于奖励给什么。R1-Zero 只用了两种奖励，全都靠规则判断：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li><strong>准确性奖励</strong>：数学题要求把最终答案写在指定格式里（比如方框内），直接和标准答案比；LeetCode 题用编译器跑测试用例。</li>
+<li><strong>格式奖励</strong>：要求把思考过程放在 <code>&lt;think&gt;</code> 和 <code>&lt;/think&gt;</code> 之间。</li>
+</ul>
+
+<p>为什么不用一个神经网络奖励模型来打分？论文的理由很直接：</p>
+
+<blockquote>
+“… we find that the neural reward model may suffer from reward hacking in the large-scale reinforcement learning process …”
+<span class="zh">……我们发现，在大规模强化学习过程中，神经奖励模型可能被“奖励投机”钻空子……（Section 2.2.2）</span>
+</blockquote>
+
+<p>打分模型也是模型，会有漏洞。RL 训练几千步，策略模型总能找到让打分模型给高分、但答案其实不对的写法。规则不会被骗：答案是 42 就是 42。代价是，这套方法只适用于<strong>答案能自动判对错</strong>的题目——数学、代码、逻辑题。</p>
+
+<p>提示模板同样极简。它只要求“先在 think 标签里写推理，再在 answer 标签里写答案”，刻意不写“请反思”“请一步步检查”之类的话。作者想看的，是模型在没有任何内容引导时自己会长出什么。</p>
+
+<figure>
+<img src="illustrated/03-rewards-template.png" alt="R1-Zero 的训练模板与两种规则奖励">
+<figcaption>图解 03：模板只规定格式，奖励只看对错</figcaption>
+</figure>
+
+<h2>六、R1-Zero：回答越来越长，然后学会了回头看</h2>
+
+<p>训练开始后，AIME 2024 的成绩稳步上升。论文每道题采样 16 次取平均准确率，从 15.6% 一路涨到 71.0%。和 OpenAI o1-0912 的对比（论文表 2）：</p>
+
+<table>
+<tr><th>模型</th><th>AIME 2024 pass@1</th><th>AIME cons@64</th><th>MATH-500</th><th>GPQA Diamond</th><th>LiveCodeBench</th><th>Codeforces 分</th></tr>
+<tr><td>OpenAI-o1-mini</td><td>63.6</td><td>80.0</td><td>90.0</td><td>60.0</td><td>53.8</td><td>1820</td></tr>
+<tr><td>OpenAI-o1-0912</td><td>74.4</td><td>83.3</td><td>94.8</td><td>77.3</td><td>63.4</td><td>1843</td></tr>
+<tr class="hl"><td>DeepSeek-R1-Zero</td><td>71.0</td><td>86.7</td><td>95.9</td><td>73.3</td><td>50.0</td><td>1444</td></tr>
+</table>
+
+<p>更有意思的是另一条曲线：<strong>回答的平均长度</strong>。随着训练推进，R1-Zero 的回答从几百个 token 变成几千个。没人要求它写长，是奖励把它推到这里的：想得越久，答对的概率越高。</p>
+
+<p>长度涨上去以后，一些行为跟着出现了：回头重看前面的步骤（反思），换一种思路再试（探索）。前面那段“Wait, wait. Wait.”就出现在训练中途的一个版本里。论文说，这个时刻对研究者自己也是一次“aha”。</p>
+
+<figure>
+<img src="illustrated/04-r1-zero-evolution.png" alt="R1-Zero 训练过程：AIME 准确率曲线、回答长度曲线与 aha moment">
+<figcaption>图解 04：准确率和回答长度一起上涨</figcaption>
+</figure>
+
+<div class="ps">PS：“aha moment”后来有争议。Liu 等人 2025 年的《Understanding R1-Zero-Like Training: A Critical Perspective》（arXiv:2503.20783）发现，包括 DeepSeek-V3-Base 在内的一些基座模型，在 RL 之前就已经会说类似“等等，让我检查一下”的话；他们还指出 GRPO 按长度和标准差做归一化会带来偏差。所以更稳妥的说法是：RL 放大并强化了基座里已有的反思行为，而不是凭空创造了它。</div>
+
+<h2>七、R1-Zero 的毛病：聪明，但没法读</h2>
+
+<p>R1-Zero 推理强，可它的思考过程几乎没法给人看。论文点了两个问题：<strong>可读性差</strong>，以及<strong>语言混杂</strong>——一段推理里中英文来回切换，也没有 markdown 把答案标出来。</p>
+
+<p>这就像一个学霸的草稿纸：答案对，过程只有他自己看得懂。做研究可以，做产品不行。于是有了第二个模型：DeepSeek-R1。</p>
+
+<h2>八、R1：四个阶段，把草稿纸誊成作业</h2>
+
+<p>R1 的流水线有四步，两次 SFT、两次 RL 交替进行。</p>
+
+<h3>第一步：几千条冷启动数据</h3>
+
+<p>先收集几千条长思维链数据，对 V3-Base 做一次 SFT，作为 RL 的起点。数据来源包括：用长 CoT 做 few-shot 提示、直接让模型写带反思和验证的详细答案、从 R1-Zero 的输出里挑可读的，再由人工标注员后处理。</p>
+
+<p>这批数据有固定格式：<code>|special_token|&lt;reasoning_process&gt;|special_token|&lt;summary&gt;</code>，推理过程后面跟一段总结，不好读的直接过滤掉。作者说，带着这种人类先验开局，效果比 R1-Zero 更好。</p>
+
+<h3>第二步：推理导向的 RL，加一条语言规则</h3>
+
+<p>然后做和 R1-Zero 一样的大规模 RL，专攻数学、代码、科学和逻辑题。为了治语言混杂，加了一个<strong>语言一致性奖励</strong>：思维链里目标语言词汇的占比。这条奖励直接加到准确性奖励上。</p>
+
+<p>论文很坦白：消融实验显示，加了语言一致性奖励，模型性能<strong>略有下降</strong>。但它让输出更符合人的阅读习惯，所以留下了。</p>
+
+<h3>第三步：拒绝采样，攒出 80 万条数据</h3>
+
+<p>RL 收敛后，用这个 checkpoint 大量采样。每道题采多个回答，只留答对的；混杂语言、段落过长、带代码块的思维链也过滤掉。这一步不再只限于规则可判的题，一部分题交给 DeepSeek-V3 对照标准答案来判。最后攒出约 <strong>60 万条推理数据</strong>。</p>
+
+<p>再从 V3 的 SFT 数据里拿约 <strong>20 万条非推理数据</strong>：写作、事实问答、自我认知、翻译。简单问题比如“hello”不配思维链。两部分合计约 80 万条，<strong>从 V3-Base 重新开始</strong>训 2 个 epoch。</p>
+
+<h3>第四步：全场景 RL</h3>
+
+<p>最后再做一轮 RL，目标是有用和无害。推理题继续用规则奖励；通用题用奖励模型刻画人类偏好。有一个细节值得注意：<strong>有用性只看最后的总结，无害性要看整段输出</strong>，包括思考过程。前者是为了不干扰推理，后者是因为风险可能藏在思考里。</p>
+
+<figure>
+<img src="illustrated/05-four-stage-pipeline.png" alt="DeepSeek-R1 四阶段：冷启动 SFT、推理 RL、拒绝采样 SFT、全场景 RL">
+<figcaption>图解 05：SFT 和 RL 交替两轮</figcaption>
+</figure>
+
+<table>
+<tr><th></th><th>R1-Zero</th><th>R1</th></tr>
+<tr><td>起点</td><td>V3-Base，无 SFT</td><td>V3-Base + 几千条冷启动数据</td></tr>
+<tr><td>RL 阶段</td><td>1 次（推理）</td><td>2 次（推理 + 全场景）</td></tr>
+<tr><td>奖励</td><td>准确性 + 格式</td><td>准确性 + 语言一致性；后期加偏好奖励模型</td></tr>
+<tr><td>SFT 数据</td><td>无</td><td>冷启动几千条 + 拒绝采样约 80 万条</td></tr>
+<tr><td>定位</td><td>证明“纯 RL 可行”的实验</td><td>可读、通用的产品模型</td></tr>
+</table>
+
+<h2>九、蒸馏：小模型抄作业，比自己做题强</h2>
+
+<p>那 80 万条数据还有一个用处：直接拿来微调小模型。论文用它 SFT 了 6 个开源模型：Qwen2.5-Math-1.5B、Qwen2.5-Math-7B、Qwen2.5-14B、Qwen2.5-32B、Llama-3.1-8B、Llama-3.3-70B-Instruct。只做 SFT，不做 RL。</p>
+
+<p>效果很猛。7B 的蒸馏模型 AIME 2024 拿到 55.5%，超过了 QwQ-32B-Preview 的 50.0%。32B 拿到 72.6%，MATH-500 是 94.3%。</p>
+
+<p>这就引出一个问题：小模型直接做大规模 RL，能不能达到同样效果？作者在 Qwen-32B-Base 上用数学、代码和 STEM 数据跑了 1 万多步 RL，结果（论文表 6）：</p>
+
+<table>
+<tr><th>模型</th><th>AIME pass@1</th><th>AIME cons@64</th><th>MATH-500</th><th>GPQA</th><th>LiveCodeBench</th></tr>
+<tr><td>QwQ-32B-Preview</td><td>50.0</td><td>60.0</td><td>90.6</td><td>54.5</td><td>41.9</td></tr>
+<tr><td>R1-Zero-Qwen-32B（直接 RL）</td><td>47.0</td><td>60.0</td><td>91.6</td><td>55.0</td><td>40.2</td></tr>
+<tr class="hl"><td>R1-Distill-Qwen-32B（蒸馏）</td><td>72.6</td><td>83.3</td><td>94.3</td><td>62.1</td><td>57.2</td></tr>
+</table>
+
+<p>直接 RL 只追平 QwQ，蒸馏全面领先。论文的结论有两句：第一，把强模型蒸馏给小模型效果极好，小模型自己做大规模 RL 算力很贵，还未必赶得上；第二，蒸馏虽然经济，但要突破智能的边界，可能还是需要更强的基座和更大规模的 RL。</p>
+
+<p>换句话说：<strong>推理的“套路”是大模型探索出来的，小模型学得会，但自己摸索不出来。</strong></p>
+
+<figure>
+<img src="illustrated/06-distillation.png" alt="蒸馏：80 万条 R1 数据 SFT 六个小模型，与小模型直接 RL 对比">
+<figcaption>图解 06：同样是 32B，抄作业比自己做强</figcaption>
+</figure>
+
+<h2>十、结果：追平 o1-1217</h2>
+
+<p>看分数之前先看口径。论文说，用贪心解码评估长输出推理模型，重复率高，不同 checkpoint 之间波动大。所以默认<strong>每道题用温度 0.6、top-p 0.95 采样 k 个回答</strong>（k 在 4 到 64 之间，看测试集大小），pass@1 取这 k 个回答的平均正确率。输出上限 32,768 个 token。</p>
+
+<p>论文表 4 的关键行：</p>
+
+<table>
+<tr><th>基准</th><th>DeepSeek-V3</th><th>o1-mini</th><th>o1-1217</th><th>DeepSeek-R1</th></tr>
+<tr><td>AIME 2024 (Pass@1)</td><td>39.2</td><td>63.6</td><td>79.2</td><td><strong>79.8</strong></td></tr>
+<tr><td>MATH-500 (Pass@1)</td><td>90.2</td><td>90.0</td><td>96.4</td><td><strong>97.3</strong></td></tr>
+<tr><td>Codeforces（分数）</td><td>1134</td><td>1820</td><td><strong>2061</strong></td><td>2029</td></tr>
+<tr><td>LiveCodeBench (Pass@1-CoT)</td><td>36.2</td><td>53.8</td><td>63.4</td><td><strong>65.9</strong></td></tr>
+<tr><td>GPQA Diamond (Pass@1)</td><td>59.1</td><td>60.0</td><td><strong>75.7</strong></td><td>71.5</td></tr>
+<tr><td>MMLU (Pass@1)</td><td>88.5</td><td>85.2</td><td><strong>91.8</strong></td><td>90.8</td></tr>
+<tr><td>SWE Verified (Resolved)</td><td>42.0</td><td>41.6</td><td>48.9</td><td><strong>49.2</strong></td></tr>
+<tr><td>AlpacaEval 2.0 (LC-winrate)</td><td>70.0</td><td>57.8</td><td>-</td><td><strong>87.6</strong></td></tr>
+<tr><td>C-SimpleQA (Correct)</td><td><strong>68.0</strong></td><td>40.3</td><td>-</td><td>63.7</td></tr>
+</table>
+
+<p>数学上 R1 和 o1-1217 打平，Codeforces 2029 分，超过 96.3% 的人类参赛者。知识类题目略低于 o1-1217，明显高于 V3。</p>
+
+<p>两个细节值得多看一眼。一是 <strong>AlpacaEval 和 ArenaHard 这类写作、开放问答也大涨</strong>，说明推理 RL 的收益不只留在数学题里。二是 <strong>中文 SimpleQA 反而比 V3 低</strong>。论文解释是安全 RL 让模型拒答了一部分问题，去掉安全 RL 能到 70% 以上。</p>
+
+<div class="ps">PS：o1-1217 的分数是论文从 OpenAI 官方报告里抄来的，因为“在中国大陆访问 o1-1217 的 API 有困难”。所以这一列和其他列的测试条件不完全一致，横向比较时要打个折扣。</div>
+
+<h2>十一、走不通的两条路</h2>
+
+<p>这篇论文少见地写了失败经验。作者强调，这不代表这些方法做不出好的推理模型，只是在他们的尝试里没成。</p>
+
+<p><strong>过程奖励模型（PRM）。</strong>思路是给每一步打分，而不只看最终答案。三个问题：通用推理里“一步”很难定义；判断中间步骤对不对本身就难，自动标注不准，人工标注扩不上去；只要引入基于模型的 PRM，就会被奖励投机。PRM 适合给模型生成的前 N 个答案重排序，但放进大规模 RL，收益抵不过它带来的额外开销。</p>
+
+<p><strong>蒙特卡洛树搜索（MCTS）。</strong>受 AlphaGo 和 AlphaZero 启发，作者让模型把答案拆成小步，用价值模型引导搜索。问题在于，下棋的搜索空间相对明确，token 生成的搜索空间是指数级的；限制每个节点的扩展数，又容易陷进局部最优。更关键的是，细粒度的价值模型很难训，而 AlphaGo 的成功恰恰靠价值模型一步步变强。</p>
+
+<figure>
+<img src="illustrated/07-results-and-failures.png" alt="结果对比与失败尝试：表 4 关键行、PRM 与 MCTS 的问题">
+<figcaption>图解 07：成绩与两条没走通的路</figcaption>
+</figure>
+
+<p>这两条路的共同点是：都需要一个<strong>判断“过程”好坏</strong>的模型。R1 选了最笨也最稳的办法：只看结果，过程交给模型自己摸索。</p>
+
+<h2>十二、它的历史位置</h2>
+
+<p>把 R1 放回 DeepSeek 自己的时间线上：DeepSeekMath（2024 年 2 月）提出了 GRPO；DeepSeek-V3（2024 年 12 月）提供了基座；R1 把两者接起来，证明在足够强的基座上，<strong>只用可验证奖励做大规模 RL</strong>，就能把推理能力“激发”出来。</p>
+
+<p>它的影响主要在三点。第一，它是第一个公开验证“推理能力可以纯靠 RL 激发、不需要 SFT”的研究，论文的原话是 “the first open research”。第二，它把完整的模型权重开放出来，包括 R1-Zero、R1 和 6 个蒸馏模型。第三，它把“可验证奖励 + GRPO”变成了社区复现推理模型的默认起点，后来的 DAPO、Dr. GRPO 等工作都是在这条线上改进。</p>
+
+<p>后来也有研究给这股热潮降温。<a href="../88_Limits_of_RLVR_2025_原理.md">Limits of RLVR</a> 一类工作发现，在采样次数很大时，基座模型的 pass@k 能追上甚至超过 RL 后的模型，说明 RL 更多是让模型“更容易采到”已有的正确路径，而不一定教会了基座之外的新能力。这和论文自己在蒸馏一节的判断是一致的：要突破边界，还得靠更强的基座。</p>
+
+<div class="ps">PS：这篇论文后来经过同行评审，2025 年 9 月发表在 <em>Nature</em>（第 645 卷，633–638 页）；arXiv 在 2026 年 1 月 4 日更新了 v2，期刊引用信息见 arXiv 页面。本文的数字全部来自 2025 年 1 月 22 日的 arXiv v1。</div>
+
+<h2>十三、它没解决的问题</h2>
+
+<p>论文第 5 节自己列了四条：</p>
+
+<p><strong>通用能力。</strong>函数调用、多轮对话、复杂角色扮演、JSON 输出，R1 都不如 V3。</p>
+
+<p><strong>语言混杂。</strong>R1 只针对中英文优化。用其他语言提问，它可能用英文推理和回答。</p>
+
+<p><strong>对提示词敏感。</strong>few-shot 提示会稳定地拉低成绩。论文建议直接描述问题、指定输出格式，用 zero-shot。</p>
+
+<p><strong>软件工程。</strong>代码工程题评测太慢，拖累 RL 效率，所以没有大规模做。SWE Verified 只比 V3 高一点。</p>
+
+<p>再补两条论文没说透的。<strong>只适用于可验证的任务</strong>：没有标准答案的问题，规则奖励无从下手。<strong>复现信息不完整</strong>：RL 的步数、学习率、$\varepsilon$、$\beta$、每组采样数、冷启动数据的具体内容，v1 都没给。</p>
+
+<h2>十四、回到开头</h2>
+
+<p>回到那句“Wait, wait. Wait.”。它之所以让人惊讶，不在于模型说了一句拟人的话，而在于没有任何人要求它这样说。训练信号只有对和错，回头检查这个习惯是被奖励一点点推出来的。</p>
+
+<p>DeepSeek-R1 的方法单看都不新：GRPO 是自家旧算法，规则奖励很朴素，SFT 加 RL 交替也是常规流水线。它的贡献在于做了一次足够大、足够干净的实验，并且把结果、配方和失败都公开了出来。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>纯 RL 能激发推理</strong>：R1-Zero 从 V3-Base 出发，不做 SFT，只用 GRPO 和规则奖励（准确性 + 格式），AIME 2024 pass@1 从 15.6% 涨到 71.0%，回答自发变长，出现反思行为。<br>
+2. <strong>可读性要靠流水线补</strong>：R1 用冷启动 SFT、推理 RL（加语言一致性奖励）、约 80 万条拒绝采样数据的 SFT、全场景 RL 四步，追平 OpenAI-o1-1217。<br>
+3. <strong>大模型探路，小模型抄作业</strong>：用 R1 的 80 万条数据蒸馏，32B 模型 AIME 72.6%；同一个 32B 直接做 RL 只有 47.0%。</p>
+</div>
+
+<div class="golden">不教它怎么想，<br>只告诉它想对了没有。</div>
+
+</body>
+</html>
