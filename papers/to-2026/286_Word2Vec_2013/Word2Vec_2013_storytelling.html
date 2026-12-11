@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>word2vec — 深度解读：去掉隐藏层，词向量反而更好了</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>word2vec: 去掉隐藏层，词向量反而更好了</h1>
+<!-- 备选标题：
+  1. 国王减男人加女人等于女王：一个只有一层的模型是怎么学会类比的
+  2. 14 天 × 180 核变成 2 天 × 140 核：word2vec 怎么把词向量做便宜
+-->
+<div class="meta">
+《Efficient Estimation of Word Representations in Vector Space》与《Distributed Representations of Words and Phrases and their Compositionality》深度解读 · 故事版<br>
+Tomas Mikolov、Kai Chen、Greg Corrado、Jeffrey Dean（第二篇另有 Ilya Sutskever）· Google · 2013-01-16 / 2013-10-16 上 arXiv<br>
+论文：<a href="https://arxiv.org/abs/1301.3781">arXiv:1301.3781</a>（ICLR 2013 Workshop）· <a href="https://arxiv.org/abs/1310.4546">arXiv:1310.4546</a>（NIPS 2013）· 本地：<a href="Efficient_Estimation_of_Word_Representations_in_Vector_Space_arXiv_v3.pdf">PDF 一</a>（arXiv v3）· <a href="Distributed_Representations_of_Words_and_Phrases_arXiv_v1.pdf">PDF 二</a>（arXiv v1）· 代码：<a href="https://github.com/tmikolov/word2vec">github.com/tmikolov/word2vec</a>（原 Google Code 项目的镜像）<br>
+配套：<a href="286_Word2Vec_2013_原理.md">word2vec 原理导读</a> · <a href="illustrated/word2vec-illustrated.md">方法图解（8 张）</a> · <a href="../code/word2vec_minimal.py">零依赖代码（复杂度、Huffman 树、负采样、降采样、短语、迷你 SGNS）</a> · 后续：<a href="../32_ELMo_2018/32_ELMo_2018_原理.md">ELMo 导读</a> · <a href="../00_Transformer_2017/00_Transformer_2017_原理.md">Transformer 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：word2vec 把词变成向量，king − man + woman ≈ queen">
+<figcaption>图解 00：两篇论文，一个工具</figcaption>
+</figure>
+
+<h2>一、国王减男人加女人</h2>
+
+<p>你可能见过这个等式：</p>
+
+$$\text{vec}(\text{king}) - \text{vec}(\text{man}) + \text{vec}(\text{woman}) \approx \text{vec}(\text{queen})$$
+
+<p>它几乎成了“词向量”的代名词。很多人第一次听说 AI 能“理解”词义，就是从这个例子开始的。</p>
+
+<p>但你未必知道两件事。第一，让这个等式出名的模型，结构简单到几乎不像神经网络：没有隐藏层，没有非线性，输入词查一张表，拿到的向量直接去做分类。第二，它的作者是<strong>故意</strong>把网络做简单的。原来的神经语言模型有一层隐藏层，删掉它之后，词向量反而更好了。</p>
+
+<p>这就是 Google 的 Tomas Mikolov 等人在 2013 年发表的两篇论文，合起来就是后来人人都用的 word2vec。</p>
+
+<h2>二、2013 年，词还只是一个编号</h2>
+
+<p>先回到 2013 年。那时大多数 NLP 系统把词当成词表里的一个编号。“猫”是 3021 号，“狗”是 5877 号，两个编号之间没有任何关系。第一篇论文的开头就这么写：</p>
+
+<blockquote>
+“Many current NLP systems and techniques treat words as atomic units - there is no notion of similarity between words, as these are represented as indices in a vocabulary.”
+<span class="zh">当前很多 NLP 系统把词当成不可再分的单元：词和词之间没有“相似”这个概念，因为它们只是词表里的下标。（1301.3781，Section 1）</span>
+</blockquote>
+
+<p>这样做有好处：简单、稳。最典型的是 N-gram 语言模型，数一数哪些词经常连在一起出现就行，可以在上万亿词的数据上训练。</p>
+
+<p>坏处也很明显。模型在训练数据里见过“猫在沙发上睡觉”，却不会因此对“狗在沙发上睡觉”多一点把握，因为在它眼里“猫”和“狗”毫无关系。数据少的领域（比如语音识别里的转写文本，常常只有几百万词）就会卡在这里。</p>
+
+<p>办法其实早就有：给每个词一个稠密向量，让意思相近的词靠在一起。这个想法可以追溯到 1986 年 Hinton 等人的“分布式表示”。2003 年 Bengio 的神经网络语言模型（NNLM）把它做成了能训练的模型。问题是：<strong>太慢</strong>。论文说，在它之前，没有哪种架构在超过几亿词的数据上训练成功过，词向量也只有 50 到 100 维。</p>
+
+<h2>三、神经语言模型贵在哪</h2>
+
+<p>Mikolov 先算了一笔账。所有模型的训练开销都可以写成：</p>
+
+$$O = E \times T \times Q$$
+
+<p>$E$ 是训练轮数（常见 3 到 50），$T$ 是训练语料的词数（可以到十亿），$Q$ 是每处理一个训练样本要做的计算量。前两项由数据决定，能动的只有 $Q$。</p>
+
+<p>NNLM 的 $Q$ 是这样的：拿前 $N$ 个词，每个查出 $D$ 维向量（投影层），拼起来送进一个 $H$ 维的非线性隐藏层，再经过一个 $V$ 维的 softmax，给词表里每个词打分：</p>
+
+$$Q_{\text{NNLM}} = N \times D + N \times D \times H + H \times V$$
+
+<p>最大的一项是 $H \times V$：词表有一百万个词，每一步都要给一百万个词各打一个分。这一项已经有人想办法压下来了，用“层次 softmax”可以降到 $H \times \log_2 V$，后面会讲。压下来之后，剩下的大头就是 $N \times D \times H$，也就是<strong>投影层到隐藏层的那次稠密矩阵乘法</strong>。</p>
+
+<p>打个比方。NNLM 像一家餐厅：前台（投影层）只是把客人领到座位，很快；后厨（隐藏层）每道菜都要大火爆炒，最慢；收银（softmax）要给全城每户人家都开一张发票。收银的问题已经有人修好了，现在最慢的是后厨。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：从 NNLM 到 log-linear 模型，各架构的 Q">
+<figcaption>图解 01：把每种模型的 Q 摊开，贵的地方一目了然</figcaption>
+</figure>
+
+<h2>四、核心洞察：把后厨拆了</h2>
+
+<p>Mikolov 的决定很直接：既然隐藏层最贵，那就不要了。</p>
+
+<blockquote>
+“The main observation from the previous section was that most of the complexity is caused by the non-linear hidden layer in the model. While this is what makes neural networks so attractive, we decided to explore simpler models that might not be able to represent the data as precisely as neural networks, but can possibly be trained on much more data efficiently.”
+<span class="zh">上一节的主要发现是：复杂度大部分来自模型里的非线性隐藏层。它正是神经网络迷人的地方，但我们决定试试更简单的模型。它们也许没法像神经网络那样精确地刻画数据，但有可能在多得多的数据上高效训练。（1301.3781，Section 3）</span>
+</blockquote>
+
+<p>这句话的意思是：<strong>用模型能力换数据量</strong>。一个简单模型看一百亿词，可能比一个复杂模型看一亿词学得更好。</p>
+
+<p>还要注意一点：word2vec 根本不打算做一个好的语言模型。它只要词向量。语言模型只是一个借口，一道“练习题”，让词向量在做题的过程中被训练出来。题本身做得好不好，无所谓。这个想法贯穿了两篇论文，后面的负采样也是从这里来的。</p>
+
+<p>拆掉隐藏层之后，剩下的东西叫“log-linear 模型”：输入词查表得到向量，向量直接和输出层做点积，再过 softmax。整个模型里唯一的非线性就是最后那个 softmax。论文给出了两种做法。</p>
+
+<h2>五、CBOW：把上下文搅成一锅</h2>
+
+<p>第一种叫 CBOW（Continuous Bag-of-Words，连续词袋）。做法是：拿中心词前面 4 个、后面 4 个词，把它们的向量<strong>直接求平均</strong>，用这个平均向量去猜中间那个词。</p>
+
+<p>“词袋”的意思是：平均之后，这 8 个词的顺序就没了。“猫追狗”和“狗追猫”得到同一个平均向量。它像是把一句话的词扔进锅里搅匀，只尝味道，不管下锅的先后。</p>
+
+<p>每个样本的计算量是：</p>
+
+$$Q_{\text{CBOW}} = N \times D + D \times \log_2 V$$
+
+<p>和 NNLM 比，中间那一大项 $N \times D \times H$ 没有了。用一组示意参数算一下（$N=10$、$D=100$、$H=500$、$V=10^6$，都用层次 softmax）：NNLM 每个样本约 51 万次乘加，CBOW（$N=8$）约 2800 次，差了大约 180 倍。</p>
+
+<h2>六、Skip-gram：用一个词猜一圈邻居</h2>
+
+<p>第二种反过来：拿中心词，去猜它周围的每一个词。窗口里有几个邻居，就做几次分类。这就是 Skip-gram。</p>
+
+<p>它比 CBOW 贵，因为一个中心词要产生多个训练样本：</p>
+
+$$Q_{\text{Skip-gram}} = C \times (D + D \times \log_2 V)$$
+
+<p>$C$ 是最大窗口。论文取 $C=10$，但每次训练时会在 1 到 $C$ 之间随机取一个 $R$，只用前后各 $R$ 个词。这样离得近的词被采到的次数多，离得远的少。论文说得很实在：远处的词通常关系更弱，所以少采一点。</p>
+
+<p>为什么要多此一举做 Skip-gram？因为它在语义题上强得多。后面会看到，同样的数据、同样的维度，Skip-gram 的语义准确率是 CBOW 的两倍多。直觉上，CBOW 把 8 个词平均成一个，罕见词的信号很容易被冲淡；Skip-gram 让每个词都单独当一次输入，罕见词也有完整的梯度。</p>
+
+<figure>
+<img src="illustrated/02-cbow-vs-skipgram.png" alt="CBOW 与 Skip-gram：上下文求平均预测中心词，或中心词预测每个上下文词">
+<figcaption>图解 02：同一张查找表，两个方向的预测</figcaption>
+</figure>
+
+<div class="ps">PS：翻官方 C 代码会发现，Skip-gram 的实现和论文描述“反了一下”。<code>word2vec.c</code> 的 skip-gram 分支里，输入向量取的是窗口里的上下文词（<code>l1 = last_word * layer1_size</code>），要预测的是中心词 <code>word</code>（第 495–547 行）。也就是说代码其实在“用每个邻居猜中心词”。因为所有 (中心词, 邻居) 对都会成对出现，两种写法在整个语料上看到的词对是同一批，效果相当。</div>
+
+<h2>七、输出层还是太贵：层次 softmax</h2>
+
+<p>隐藏层拆了，现在最贵的又变回输出层了。完整的 softmax 是这样定义的：</p>
+
+$$p(w_O \mid w_I) = \frac{\exp\left({v'_{w_O}}^{\top} v_{w_I}\right)}{\sum_{w=1}^{W} \exp\left({v'_{w}}^{\top} v_{w_I}\right)}$$
+
+<p>$v_w$ 是词 $w$ 当输入时的向量，$v'_w$ 是它当输出时的向量。分母要把词表里所有 $W$ 个词都算一遍。第二篇论文说，$W$ 常常有 $10^5$ 到 $10^7$。</p>
+
+<p>第一个办法是层次 softmax。把整个词表放到一棵二叉树的叶子上。要算某个词的概率，就从根往下走，每到一个节点做一次“往左还是往右”的二分类，把路上的概率乘起来：</p>
+
+$$p(w \mid w_I) = \prod_{j=1}^{L(w)-1} \sigma\left( [\![ n(w,j+1) = \text{ch}(n(w,j)) ]\!] \cdot {v'_{n(w,j)}}^{\top} v_{w_I} \right)$$
+
+<p>公式看着吓人，意思很简单：$\sigma$ 是 sigmoid，方括号在“往固定的那个孩子走”时取 $+1$，否则取 $-1$。因为每个节点的两个分支概率加起来正好是 1，所有叶子的概率加起来也是 1，不用再算那个巨大的分母。每次只要算路径上 $\log_2 W$ 个左右的节点。</p>
+
+<p>这像是猜数字游戏：不是把一百万个数挨个问一遍，而是每次问“比 50 万大还是小”，问 20 次就够了。</p>
+
+<p>word2vec 还多做了一步：用 <strong>Huffman 树</strong>。Huffman 编码会给高频词分配短路径，“the”“of”离根很近，生僻词埋得很深。论文估计，词表一百万时，这比平衡二叉树又快了大约一倍。</p>
+
+<figure>
+<img src="illustrated/03-hierarchical-softmax.png" alt="层次 softmax：Huffman 树上沿路径做二分类">
+<figcaption>图解 03：从“在一百万个词里选一个”变成“走 20 步左右的岔路”</figcaption>
+</figure>
+
+<h2>八、负采样：不选词了，判断真假</h2>
+
+<p>第二篇论文给了一个更简单的办法，也是后来最常用的：<strong>负采样</strong>（Negative Sampling，NEG）。</p>
+
+<p>它来自噪声对比估计（NCE）。NCE 的思路是：一个好模型应该能把真数据和噪声区分开。但 NCE 的设计目标是近似原来的 softmax 概率。word2vec 不需要概率，只需要好向量。论文这样写：</p>
+
+<blockquote>
+“While NCE can be shown to approximately maximize the log probability of the softmax, the Skip-gram model is only concerned with learning high-quality vector representations, so we are free to simplify NCE as long as the vector representations retain their quality.”
+<span class="zh">NCE 可以证明近似地最大化 softmax 的对数概率；但 Skip-gram 只关心学到高质量的向量表示，所以只要向量质量不降，我们可以随意简化 NCE。（1310.4546，Section 2.2）</span>
+</blockquote>
+
+<p>简化后的目标是：</p>
+
+$$\log \sigma\left({v'_{w_O}}^{\top} v_{w_I}\right) + \sum_{i=1}^{k} \mathbb{E}_{w_i \sim P_n(w)} \left[ \log \sigma\left(-{v'_{w_i}}^{\top} v_{w_I}\right) \right]$$
+
+<p>翻成人话：对于真实出现的词对（比如 France 和 Paris），让它们的点积变大；再从词表里随便抽 $k$ 个词当“冒牌货”（比如 guitar、1987），让它们和 France 的点积变小。原来是“从一百万个选项里选对一个”的选择题，现在变成了 $k+1$ 道判断题。</p>
+
+<p>$k$ 取多少？论文的经验是：小数据集 5 到 20，大数据集 2 到 5 就够了。每个训练对只需要算 $k+1$ 个点积。</p>
+
+<p>冒牌货从哪里抽？这里有个经验值。按词频抽（unigram），“the”“of”会被抽得太多；均匀抽，又全是没用的生僻词。论文试下来，词频的 <strong>3/4 次方</strong>最好：</p>
+
+$$P_n(w) = \frac{U(w)^{3/4}}{Z}$$
+
+<p>3/4 次方会把高频词压一压，低频词抬一抬。比如一个词的频率是另一个词的 5000 倍，取 3/4 次方后只剩约 594 倍。这个数没有理论推导，论文直说是试出来的，而且在他们试过的所有任务上都明显好于 unigram 和均匀分布。</p>
+
+<figure>
+<img src="illustrated/04-negative-sampling.png" alt="负采样：1 个正例和 k 个噪声词做二分类，噪声分布取 unigram 的 3/4 次方">
+<figcaption>图解 04：负采样把“选择题”换成“判断题”</figcaption>
+</figure>
+
+<p>官方代码里，这个 3/4 次方是这样落地的：先建一张一亿格的大表，每个词按 $U(w)^{3/4}$ 的比例占格子，抽样时随机取一格。</p>
+
+<pre><code>// word2vec.c:52-68  (InitUnigramTable)
+void InitUnigramTable() {
+  int a, i;
+  double train_words_pow = 0;
+  double d1, power = 0.75;
+  table = (int *)malloc(table_size * sizeof(int));
+  for (a = 0; a &lt; vocab_size; a++) train_words_pow += pow(vocab[a].cn, power);
+  i = 0;
+  d1 = pow(vocab[i].cn, power) / train_words_pow;
+  for (a = 0; a &lt; table_size; a++) {
+    table[a] = i;
+    if (a / (double)table_size &gt; d1) {
+      i++;
+      d1 += pow(vocab[i].cn, power) / train_words_pow;
+    }
+    if (i &gt;= vocab_size) i = vocab_size - 1;
+  }
+}</code></pre>
+<p class="code-cap">power = 0.75 就是论文里的 3/4。用查表代替按概率抽样，每次抽一个负样本只要一次取模。</p>
+
+<p>训练时的更新也短得惊人。下面是 skip-gram 分支里负采样的全部代码：</p>
+
+<pre><code>// word2vec.c:521-540  (TrainModelThread, skip-gram + negative sampling)
+if (negative &gt; 0) for (d = 0; d &lt; negative + 1; d++) {
+  if (d == 0) {
+    target = word;
+    label = 1;
+  } else {
+    next_random = next_random * (unsigned long long)25214903917 + 11;
+    target = table[(next_random &gt;&gt; 16) % table_size];
+    if (target == 0) target = next_random % (vocab_size - 1) + 1;
+    if (target == word) continue;
+    label = 0;
+  }
+  l2 = target * layer1_size;
+  f = 0;
+  for (c = 0; c &lt; layer1_size; c++) f += syn0[c + l1] * syn1neg[c + l2];
+  if (f &gt; MAX_EXP) g = (label - 1) * alpha;
+  else if (f &lt; -MAX_EXP) g = (label - 0) * alpha;
+  else g = (label - expTable[(int)((f + MAX_EXP) * (EXP_TABLE_SIZE / MAX_EXP / 2))]) * alpha;
+  for (c = 0; c &lt; layer1_size; c++) neu1e[c] += g * syn1neg[c + l2];
+  for (c = 0; c &lt; layer1_size; c++) syn1neg[c + l2] += g * syn0[c + l1];
+}</code></pre>
+<p class="code-cap"><code>g = (label − σ(f)) × alpha</code> 正是负采样目标对点积的梯度。sigmoid 用一张 1000 格的预计算表（<code>expTable</code>）查，点积超过 ±6 直接按 0 或 1 处理。没有矩阵乘法，只有向量点积和加法。</p>
+
+<h2>九、高频词降采样：少看点“the”</h2>
+
+<p>第二篇论文的第三个改动，动的不是模型，而是数据。</p>
+
+<p>大语料里，“the”“a”“in”这种词会出现几亿次。模型从“France 和 Paris 一起出现”里能学到很多，从“France 和 the 一起出现”里几乎学不到什么，因为几乎每个词都和 “the” 一起出现过。而且高频词的向量看过几百万个例子之后，基本就不再变了。</p>
+
+<p>所以论文对每个词按一定概率直接丢掉：</p>
+
+$$P(w_i) = 1 - \sqrt{\frac{t}{f(w_i)}}$$
+
+<p>$f(w_i)$ 是词频，$t$ 是阈值，通常取 $10^{-5}$。词频低于 $t$ 的词一个都不丢；“the”如果占语料的 5%，丢弃概率约 98.6%，一百次里只留一次多一点。</p>
+
+<p>效果是双赢：训练快了 2 到 10 倍，生僻词的向量反而更准了。高频词少了，窗口里能装下更多有信息量的邻居，等于变相扩大了窗口。论文也承认，这个公式是“启发式”选的，没有推导，只是好用。</p>
+
+<div class="ps">PS：这里又有一个“代码和论文不一致”的地方。官方 <code>word2vec.c</code> 第 409 行算的是<strong>保留</strong>概率 <code>(sqrt(f/(s·T)) + 1) · (s·T)/f</code>，化简后是 $\sqrt{t/f} + t/f$，比论文公式多保留了 $t/f$ 那一项；而且默认 <code>sample = 1e-3</code>，不是论文里的 $10^{-5}$。比如词频 $10^{-4}$、$t=10^{-5}$ 时，论文公式留 31.6%，代码留 41.6%。用 gensim 等库复现论文数字时要注意这一点。</div>
+
+<h2>十、Air Canada 不是 Air 加 Canada</h2>
+
+<p>第二篇论文还处理了一个问题：很多短语的意思不是单词意思的组合。“Boston Globe”是一份报纸，不是“波士顿”加“地球”；“Air Canada”是一家航空公司。</p>
+
+<p>解决办法同样朴素：先找出这些短语，再把它们当成一个词来训练。找短语用一个打分公式：</p>
+
+$$\text{score}(w_i, w_j) = \frac{\text{count}(w_i w_j) - \delta}{\text{count}(w_i) \times \text{count}(w_j)}$$
+
+<p>两个词一起出现的次数，除以它们各自出现次数的乘积。经常一起出现、分开时又不常见的，分数就高。$\delta$ 是一个折扣，防止两个只出现一两次的生僻词凑巧连在一起就被当成短语。分数超过阈值的词对合并成一个 token，比如 “new_york”。重复 2 到 4 遍，每遍降低阈值，就能拼出“New York Times”这样的长短语。</p>
+
+<figure>
+<img src="illustrated/05-subsampling-and-phrases.png" alt="高频词降采样公式与短语打分公式">
+<figcaption>图解 05：两处数据层面的改动</figcaption>
+</figure>
+
+<h2>十一、类比题：怎样才算“对”</h2>
+
+<p>词向量好不好，怎么量？以前的论文常常列一张“最相似的词”表，让读者自己感受。Mikolov 设计了一套可以打分的测试：类比题。</p>
+
+<p>问题的形式是“big 之于 biggest，相当于 small 之于什么？”。回答方法就是向量加减：算 $X = \text{vec}(\text{biggest}) - \text{vec}(\text{big}) + \text{vec}(\text{small})$，然后在整个词表里找和 $X$ 余弦距离最近的词。</p>
+
+<p>测试集分两类：5 种语义关系（首都、货币、城市所属州、男女……）共 8,869 题；9 种句法关系（比较级、过去式、复数……）共 10,675 题。</p>
+
+<p>口径很严：最近的那个词必须<strong>恰好</strong>是标准答案才算对，同义词也算错。搜索时要排除题目里出现的三个词（否则答案常常就是 small 本身）。论文自己估计，就算把他们最好的例子表拿来，按这个标准也只有约 60% 算对，比如“big 之于 bigger，相当于 small 之于？”模型答的是 larger。</p>
+
+<figure>
+<img src="illustrated/06-vector-arithmetic.png" alt="向量偏移：类比题的计算方式，国家—首都关系与加法组合">
+<figcaption>图解 06：关系变成了一个方向</figcaption>
+</figure>
+
+<p>第二篇论文的图 2 更直观：把 1000 维 Skip-gram 向量投影到二维，中国—北京、俄罗斯—莫斯科、日本—东京……这些“国家→首都”的箭头几乎平行。训练时没有任何人告诉模型“首都”是什么意思，它只是看了大量新闻里哪些词挨在一起。</p>
+
+<h2>十二、结果：简单模型赢了</h2>
+
+<p>第一篇论文先在同一份数据上比架构（320M 词的 LDC 语料，640 维）：</p>
+
+<table>
+<tr><th>架构</th><th>语义准确率</th><th>句法准确率</th></tr>
+<tr><td>RNNLM</td><td>9%</td><td>36%</td></tr>
+<tr><td>NNLM</td><td>23%</td><td>53%</td></tr>
+<tr><td>CBOW</td><td>24%</td><td>64%</td></tr>
+<tr class="hl"><td>Skip-gram</td><td>55%</td><td>59%</td></tr>
+</table>
+<p class="code-cap">1301.3781 表 3。CBOW 在句法上最好，Skip-gram 在语义上一骑绝尘。</p>
+
+<p>真正的差距出现在规模上。用 Google 的 DistBelief 分布式框架，在 60 亿词的 Google News 上训练：</p>
+
+<table>
+<tr><th>模型</th><th>维度</th><th>总准确率</th><th>训练成本</th></tr>
+<tr><td>NNLM</td><td>100</td><td>50.8%</td><td>14 天 × 180 核</td></tr>
+<tr><td>CBOW</td><td>1000</td><td>63.7%</td><td>2 天 × 140 核</td></tr>
+<tr class="hl"><td>Skip-gram</td><td>1000</td><td>65.6%</td><td>2.5 天 × 125 核</td></tr>
+</table>
+<p class="code-cap">1301.3781 表 6。论文注明：1000 维的 NNLM“训练太久，没法完成”。</p>
+
+<p>这张表的意思是：NNLM 用了 8 到 9 倍的计算，向量只有十分之一的维度，准确率还低了十几个点。简单模型省下来的算力，被换成了更大的维度和更多的数据。这正是第四节那句话的兑现。</p>
+
+<p>第二篇论文比较了输出层和降采样（Skip-gram，300 维，10 亿词新闻语料）：</p>
+
+<table>
+<tr><th>方法</th><th>训练时间</th><th>总准确率</th></tr>
+<tr><td>NEG-5</td><td>38 分钟</td><td>59%</td></tr>
+<tr><td>NEG-15</td><td>97 分钟</td><td>61%</td></tr>
+<tr><td>HS-Huffman</td><td>41 分钟</td><td>47%</td></tr>
+<tr><td>NCE-5</td><td>38 分钟</td><td>53%</td></tr>
+<tr class="hl"><td>NEG-5 + $10^{-5}$ 降采样</td><td>14 分钟</td><td>60%</td></tr>
+<tr><td>HS-Huffman + $10^{-5}$ 降采样</td><td>21 分钟</td><td>55%</td></tr>
+</table>
+<p class="code-cap">1310.4546 表 1。负采样比层次 softmax 和 NCE 都好；降采样让时间少了一半多，准确率不降反升。</p>
+
+<p>短语上，他们又做了一个 3,218 题的短语类比测试集（比如“Montreal 之于 Montreal Canadiens，相当于 Toronto 之于 Toronto Maple Leafs”）。在 330 亿词上用层次 softmax、1000 维、整句作上下文，最好的模型达到 72%；数据减到 60 亿词，降到 66%。论文的结论是：大量训练数据是关键。</p>
+
+<figure>
+<img src="illustrated/07-results.png" alt="结果：架构对比、大规模训练成本、负采样与降采样对比">
+<figcaption>图解 07：更简单的模型，在多得多的数据上赢了</figcaption>
+</figure>
+
+<p>还有一组很说明问题的对比（1310.4546 表 6）：查生僻词 “capitulate”（投降）的近邻。Collobert 的 50 维向量（训练了 2 个月）给出 abdicate、accede、rearm；Mnih 的 100 维向量（7 天）给出 Mavericks、planning、hesitated；Skip-gram 短语模型（1000 维，1 天，300 多亿词）给出 capitulation、capitulated、capitulating。训练时间最短，数据量大两到三个数量级，结果最好。</p>
+
+<h2>十三、为什么加减法会有意义</h2>
+
+<p>向量能做类比，这件事本身很奇怪。论文给了一个解释，针对的是“加法”：</p>
+
+<blockquote>
+“As the word vectors are trained to predict the surrounding words in the sentence, the vectors can be seen as representing the distribution of the context in which a word appears. These values are related logarithmically to the probabilities computed by the output layer, so the sum of two word vectors is related to the product of the two context distributions.”
+<span class="zh">词向量被训练来预测句子里的邻居词，所以可以把它看成“这个词出现时的上下文分布”。向量和输出层概率之间是对数关系，所以两个向量相加，对应两个上下文分布相乘。（1310.4546，Section 5）</span>
+</blockquote>
+
+<p>相乘就像“与”运算：只有两个分布都给了高概率的词，乘积才高。“Russian”的上下文里常有 Moscow、Volga；“river”的上下文里常有 Volga、Mississippi。两者一乘，Volga 胜出。于是 vec(Russian) + vec(river) 最接近 vec(Volga River)。</p>
+
+<p>后来的研究给了更完整的解释。Levy 和 Goldberg 在 2014 年证明（这不是原论文的内容）：带负采样的 Skip-gram 在最优点上，相当于隐式分解一个“词—上下文”的 PMI（逐点互信息）矩阵，再整体减去 $\log k$。换句话说，word2vec 学到的东西和传统的共现统计在数学上是相通的，只是它用随机梯度在线地、便宜地算了出来。同年的 GloVe 则直接对共现矩阵建模，走的是另一条路。</p>
+
+<h2>十四、它的历史位置</h2>
+
+<p>word2vec 的影响一半来自论文，一半来自代码。Google 在 2013 年开源了一个单机多线程的 C 程序，几百行，一个下午就能编译跑起来。第二篇论文说，优化过的单机实现一天能训练超过 1000 亿词。几乎所有做 NLP 的人都在那之后用上了预训练词向量。</p>
+
+<p>往后看，有一条清楚的线：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li><strong>2014 GloVe</strong>：同样是静态词向量，改从全局共现矩阵出发；</li>
+<li><strong>2016 fastText</strong>：Mikolov 等人把词拆成字符 n-gram，没见过的词也能拼出向量；</li>
+<li><strong>2018 ELMo</strong>：同一个词在不同句子里给出不同向量，解决“一词一向量”的问题；</li>
+<li><strong>2018 BERT / GPT</strong>：不再只迁移一张词表，而是迁移整个预训练网络。</li>
+</ul>
+
+<p>今天的大模型里，第一层仍然是一张 embedding 表：每个 token 查出一个向量。只是这张表不再单独训练，而是和整个模型一起，用“预测下一个 token”这道题训练出来。“用自监督的预测任务学表示”这个思路，word2vec 是最早把它做成大规模工程的工作之一。</p>
+
+<p>2023 年，第二篇论文获得了 NeurIPS 的“时间检验奖”（Test of Time Award），离发表正好十年。</p>
+
+<h2>十五、它没解决的问题</h2>
+
+<p><strong>一个词只有一个向量。</strong>“bank”是银行还是河岸，“苹果”是水果还是公司，在 word2vec 里都挤在同一个向量里。这要等 ELMo 这类上下文表示来解决。</p>
+
+<p><strong>没见过的词没有向量。</strong>词表是固定的，训练时出现少于 5 次的词直接扔掉（第二篇论文这样处理后词表是 69.2 万）。第一篇论文也承认，模型没有任何词形信息，所以句法题不可能做到 100%。fastText 用字符 n-gram 补上了这一块。</p>
+
+<p><strong>不看词序。</strong>CBOW 直接平均，Skip-gram 也只看窗口内“谁和谁一起出现”。第二篇论文在摘要里就说了，这是词表示的固有局限，短语 token 只是部分补救。</p>
+
+<p><strong>会学到语料里的偏见。</strong>2016 年 Bolukbasi 等人发现，用 Google News 向量做类比，“man 之于 computer programmer，相当于 woman 之于 homemaker”。向量只是忠实地记下了新闻语料里的共现统计。</p>
+
+<p><strong>类比测试本身有水分。</strong>“排除三个输入词”这条规则很关键。后来有研究（如 Nissim 等人 2020 年的论文）指出，很多时候 queen 并不是 king − man + woman 的最近邻，king 本身才是，只是被规则排除了。类比题能衡量一部分向量结构，但不该被当成“理解语义”的证明。</p>
+
+<h2>十六、回到开头</h2>
+
+<p>回到 king − man + woman ≈ queen。现在你知道它是怎么来的了：一个没有隐藏层的模型，在几十亿词的新闻上，反复做“这两个词是不是邻居”的判断题。判断题做多了，“性别”“首都”“比较级”这些关系就成了向量空间里一个个固定的方向。</p>
+
+<p>这两篇论文里，没有一个部件是全新的发明。分布式表示、层次 softmax、NCE、Huffman 编码都有人做过。新的是取舍：不要语言模型的精度，只要向量；不要模型的表达力，只要能吃下更多数据。每一步都在往简单的方向走，结果每一步都更好。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>拆掉隐藏层</strong>：NNLM 的开销大头是 $N \times D \times H$；CBOW 用上下文平均猜中心词，Skip-gram 用中心词猜邻居，都只剩一层查表，单样本计算量降了两个数量级。<br>
+2. <strong>输出层和数据都要省</strong>：层次 softmax 走 Huffman 树，每步约 $\log_2 V$ 次；负采样只做 $1+k$ 次二分类，噪声按词频的 3/4 次方抽；高频词按 $1-\sqrt{t/f}$ 丢弃，训练快 2 到 10 倍、生僻词更准。<br>
+3. <strong>省下的算力换成数据</strong>：60 亿词、1000 维的 Skip-gram 类比准确率 65.6%，训练成本约为 100 维 NNLM 的八分之一；向量偏移能表示关系，向量相加近似上下文分布相乘。</p>
+</div>
+
+<div class="golden">模型简单一点，<br>才能读得多一点。</div>
+
+</body>
+</html>
