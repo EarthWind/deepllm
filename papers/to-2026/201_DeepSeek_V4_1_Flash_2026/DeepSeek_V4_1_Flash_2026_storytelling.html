@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一个 token 只记 890 字节：DeepSeek-V4.1-Flash 把 KV cache 压到上一代的 1/4</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>一个 token 只记 890 字节：DeepSeek-V4.1-Flash 把 KV cache 压到上一代的 1/4</h1>
+<!-- 备选标题：
+  1. Agent 越聊越贵？DeepSeek 把每个 token 的显存账压到 890 字节
+  2. 读 prompt 只开 8B 参数，写答案才开 16B：DeepSeek 的长上下文省钱法
+-->
+<div class="meta">
+原题：《DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression》· 故事版<br>
+DeepSeek-AI · 2026-09-17 上 arXiv（本文引用 v1）<br>
+论文：<a href="https://arxiv.org/abs/2609.19969">arXiv:2609.19969</a> · 本地：<a href="DeepSeek-V4.1-Flash_Pushing_the_Limits_of_KV_Cache_Compression_arXiv_v1.pdf">PDF</a>（arXiv v1）· 模型与参考推理代码（MIT）：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash">huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash</a><br>
+配套：<a href="201_DeepSeek_V4_1_Flash_2026_原理.md">DeepSeek-V4.1-Flash 原理导读</a> · <a href="illustrated/deepseek-v4-1-flash-illustrated.md">方法图解（8 张）</a> · <a href="../code/deepseek_v4_1_flash_minimal.py">零依赖示例代码</a> · 前置：<a href="../258_DeepSeek_V4_2026/258_DeepSeek_V4_2026_原理.md">DeepSeek-V4 导读</a> · <a href="../256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md">DeepSeek-V3.2 导读</a>
+</div>
+
+<h2>一、Agent 越干活，显存越紧</h2>
+
+<p>你让一个编码 Agent 修一个 bug。它先读 README，再翻十几个源文件，跑一遍测试，看报错，再翻文件，再跑测试。一个小时下来，对话里堆了几十万 token，其中模型自己写出来的可能只有几千个，剩下的全是工具返回的文件内容和日志。</p>
+
+<p>这类工作有个特点：<strong>输入远多于输出</strong>。DeepSeek-V4.1-Flash 论文的摘要第一句就是这件事：</p>
+
+<blockquote>
+“The widespread adoption of long-horizon agents has made model workloads increasingly input-heavy.”
+<span class="zh">长程 Agent 的普及，让模型的工作负载越来越偏向输入。（Abstract）</span>
+</blockquote>
+
+<p>输入多，压力落在两处。一是 prefill：每次工具调用之后，新内容都要整段过一遍模型。二是 KV cache：读过的每个 token 都要在显存里留一份“笔记”，上下文越长，笔记越厚；为了下一轮能接着用，这些笔记还要落到 SSD 上存好几天。</p>
+
+<p>V4.1-Flash 交出的数字是：每个 token 的全局 KV cache 只占 <strong>890 字节</strong>，约为上一代 V4-Flash（3,514 字节）的 <strong>1/4</strong>；长期存在 SSD 和主机内存里的那部分，约为 V4-Flash 的 <strong>1/8</strong>。读 prompt 时每个 token 只激活 <strong>8B</strong> 参数，生成时才激活 16B。模型本身反而更大了：骨干 552B，外加 196B 的 Engram 记忆表。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：20 层因果编码器 + 20 层解码器，CSA2 三种模式，Engram、DSpark、Single-Pass mHC">
+<figcaption>图解 01：40 层切成编码器和解码器，全局 KV 只在 4 层里生成（依据论文图 3 重新绘制的示意图）</figcaption>
+</figure>
+
+<h2>二、为什么上一代已经很省了，还要再压</h2>
+
+<p>V4 已经在注意力上下了很大功夫。它把相邻 token 压成一条 KV 记录（CSA 压 4 倍、HCA 压 128 倍），再用 lightning indexer 挑出最相关的几百条来看。1M 上下文下，V4-Flash 每个 token 的 KV cache 是 V3.2 的 7%。算力的问题基本解决了。</p>
+
+<p>但论文指出，算力一省下来，<strong>存和搬</strong>就成了新的瓶颈。V4 的每一层都有两条注意力分支：一条看全局压缩记录（global KV），一条只看最近 128 个 token 的滑窗（SWA KV）。滑窗大小固定，长序列下全局 KV 是 HBM 里的大头。而为了让下一轮对话能复用前缀，这两类 KV 都要持久化到 SSD，V4 部署里 SWA KV 占了持久化缓存的近一半。</p>
+
+<blockquote>
+“Together, these compute, storage, and bandwidth demands constitute the primary bottleneck to further lowering deployment costs.”
+<span class="zh">算力、存储和带宽这三笔开销加在一起，成了进一步降低部署成本的主要瓶颈。（Abstract）</span>
+</blockquote>
+
+<p>打个比方。V4 像一个记笔记很勤快的读书会：40 个人轮流读同一本书，每人都把读到的内容浓缩成卡片（压缩），查资料时也只翻最相关的几张（稀疏）。卡片已经很薄了，可问题是<strong>每个人都各写一套</strong>。几十套卡片放在书架上，书架（HBM）塞满了；读书会散场后还要把卡片寄存到仓库（SSD），仓库也塞满了。</p>
+
+<p>V4 的压缩发生在“每条记录多大”（维度）和“多少个 token 一条”（序列）这两个方向上。论文说还剩第三个方向没被系统利用：<strong>层</strong>。</p>
+
+<h2>三、核心洞察：笔记写一份，大家一起看</h2>
+
+<p>论文把 KV cache 的成本拆成三个相乘的维度：条目大小（GQA、MLA 压的是这个）、序列长度（CSA、HCA 压的是这个）、层数（让一些层直接复用别的层的缓存）。已有工作各自碰过其中一两个，比如 IndexCache 跨层复用 top-k 索引、YOCO 让上半部分层共用下半部分层的 KV，但论文的判断是：</p>
+
+<blockquote>
+“none of these methods covers all three multiplicative dimensions.”
+<span class="zh">这些方法都没有同时覆盖三个相乘的维度。（Section 2.3）</span>
+</blockquote>
+
+<p>V4.1-Flash 的做法，一句话说：<strong>40 层里只有 4 层自己写全局 KV，其余层全部借着看；读 prompt 时只跑前 20 层；笔记用 4 位精度写；最近 128 个 token 的短期记忆不存档，需要时重新读一遍。</strong></p>
+
+<p>回到读书会：现在只有 4 个人负责写卡片，写得也更简略；其他 36 个人共用这几套卡片，有的自己重新挑要看哪几张，有的直接照抄前一个人挑好的。散场时只寄存卡片，每个人脑子里“最近读到哪”的印象不存档，下次来时把最后一页重读一遍就行。</p>
+
+<h2>四、方法拆开看</h2>
+
+<h3>1. CED：读 prompt 只跑一半的层</h3>
+
+<p>第一招叫 Causal Encoder-Decoder（CED），灵感来自 YOCO。40 层切成两半：下面 20 层是“因果编码器”，上面 20 层是“解码器”。关键在于，解码器的全局 KV 不从它自己的隐状态算，而是直接从编码器最后一层的输出投影出来：</p>
+
+<p>$$C^l = H^{L/2}W^{KV}_l,\qquad Z^l = H^{L/2}W^{Z}_l,\qquad l > \tfrac{L}{2}$$</p>
+
+<p>这意味着 prefill 时，长 prompt 只需要跑完前 20 层，解码器要的全局 KV 用一次投影就拿到了。prefill 的复杂度从 $O(NL)$ 降到约 $O(NL/2)$，这就是“prefill 只激活 8B 参数、decode 激活 16B”的来历。对每轮都要吞下大量工具输出的 Agent，这一招直接把最常发生的那部分计算砍掉了近一半。</p>
+
+<p>代价在滑窗分支上。V4.1 每一层的 SWA KV 仍然从本层隐状态算，所以解码器的 20 层也需要最近 128 个 token 的滑窗状态。严格算的话，要让最后 128 个 token 在解码器里传 20 层，而每一层的滑窗又依赖下一层更早的 128 个 token，于是要回放 $20\times128=2560$ 个 token。这一点留到第 5 小节解决。</p>
+
+<h3>2. CSA2：Full、Reindex、Reuse 三种模式</h3>
+
+<p>第二招是新的注意力 CSA2。和 V4 的 CSA 一样，它有一个 lightning indexer 给压缩记录打分，挑 top-512 条，再和 128 个滑窗条目拼起来做注意力。不同的是，每一层被静态分配成三种模式之一：</p>
+
+<table>
+<tr><th>模式</th><th>主 KV / indexer K</th><th>top-k 索引</th><th>读书会里相当于</th></tr>
+<tr><td><strong>Full</strong></td><td>自己算</td><td>自己挑</td><td>亲自写卡片，亲自挑卡片</td></tr>
+<tr><td><strong>Reindex</strong></td><td>借最近一个 Full 层的</td><td>用自己的 indexer Q 重新挑</td><td>借别人的卡片盒，按自己的问题重新挑</td></tr>
+<tr><td><strong>Reuse</strong></td><td>借</td><td>直接借最近一次挑选结果</td><td>连挑好的卡片也一起借</td></tr>
+</table>
+
+<p>三种模式都保留本层自己的 query 和本层自己的滑窗 KV，所以每一层看到的东西仍然不同，只是“去哪找”这一步被共享了。具体排布（论文 4.2.1 节，与官方 <code>config.json</code> 的 <code>kv_source_layers</code>、<code>index_source_layers</code> 一致）：</p>
+
+<table>
+<tr><th>位置</th><th>层数</th><th>压缩率</th><th>排布</th></tr>
+<tr><td>编码器第 0–1 层</td><td>2</td><td>—</td><td>纯滑窗</td></tr>
+<tr><td>编码器第 2–19 层</td><td>18</td><td>2</td><td>3 组 × [Full + 5 Reuse]</td></tr>
+<tr><td>解码器第 20–39 层</td><td>20</td><td>1（不压缩）</td><td>[Full + 3 Reuse] + 4 组 × [Reindex + 3 Reuse]</td></tr>
+</table>
+
+<p>数一数：40 层里只有 4 个 Full 层真正存全局 KV，8 层跑 indexer，30 层什么都不挑、直接照抄。顺带一提，解码器唯一的 Full 层是第 20 层，它的输入正好是编码器的最后输出 $H^{L/2}$，所以 CED 和 CSA2 在这里天然对上了：整个解码器共用一份从编码器投影出来的全局 KV。</p>
+
+<p>CSA2 还顺手做了减法：V4 的 CSA 每条压缩记录由 $2m$ 个相互重叠的原始条目加权得到，还带绝对位置编码；CSA2 去掉了重叠和位置编码，indexer K 也改成直接从主 KV 投影出来，不再走一条单独的压缩通路。V4 的 CSA/HCA 交替也取消了，全部换成 CSA2。</p>
+
+<figure>
+<img src="illustrated/02-csa2-modes.png" alt="CSA2 的三种模式：Full 自己生成主 KV 和 indexer K 并选 top-k，Reindex 借 KV 重新选，Reuse 借 KV 也借索引">
+<figcaption>图解 02：同一份卡片盒，三种用法（依据论文图 4 重新绘制的示意图）</figcaption>
+</figure>
+
+<h3>3. 分层稀疏 indexer：先圈抽屉，再挑卡片</h3>
+
+<p>跨层复用减少了 indexer 的次数，但剩下那些 indexer 还是要给整个上下文打分。解码器的压缩率是 1，1M 上下文就是 100 万条记录，4 个 Reindex 层每层都扫一遍，代价不小。</p>
+
+<p>论文的办法像图书馆找书：第一个管理员（解码器的 Full 层）扫完整个书库，把记录按每 8 条分成一个“抽屉”，每个抽屉取其中最高分作为抽屉分，挑出最好的 2048 个抽屉，得到 $2048\times8=16{,}384$ 个候选位置。后面的 Reindex 层只在这 16,384 个候选里按自己的标准挑 top-512。</p>
+
+<p>这样，后续 indexer 每个 query 的打分量和上下文长度无关，1M 时比全扫少 64 倍。论文强调这个机制是“training-aware”的，在后训练阶段引入，训练和推理用同样的候选限制，深层 indexer 学的就是在候选池里挑。官方代码里还有个细节：最新那个还没填满的抽屉会被强制留在候选池里，免得最近的内容被更早、更满的抽屉挤掉。</p>
+
+<figure>
+<img src="illustrated/03-hierarchical-indexer.png" alt="分层稀疏 indexer：Full 层全量打分并按 8 个位置一块选出 2048 块，Reindex 层只在 16384 个候选位置里选 top-512">
+<figcaption>图解 03：第一层圈出候选池，后面的层只在池子里挑（依据论文图 5 重新绘制的示意图）</figcaption>
+</figure>
+
+<h3>4. FP4 主 KV：卡片用速记写</h3>
+
+<p>第三招是把主 KV cache 从 V4 的 FP8（RoPE 维用 BF16）降到 FP4。格式是 E2M1，每 16 个通道配一个 E4M3 缩放因子，参照 NVFP4 但去掉了第二级全局缩放。为什么可以去掉？论文算了一笔账：这个格式能表示的最大值是 $448\times6=2688$；而 KV 经过 RMSNorm 后 512 维向量的 L2 范数最多约 $\sqrt{512}$，RoPE 是旋转、不改范数，所以每个通道的绝对值不会超过约 22.6，训练中实际看到的最大值在 10 左右。动态范围绰绰有余。</p>
+
+<p>量化放在 RoPE 之后，用后训练阶段的量化感知训练（QAT）让模型适应；滑窗 KV 对量化更敏感，仍保留 FP8。相比 V4 的格式，主 KV 的存储几乎减半，在 HBM 里和落盘到 SSD 时都一样。</p>
+
+<p>现在可以把 890 字节拼出来了。论文只给了总数，下面是我们按公开配置自己复算的结果，恰好对上：</p>
+
+<table>
+<tr><th>项</th><th>计算</th><th>字节 / token</th></tr>
+<tr><td>一条主 KV</td><td>512 维 × 4 bit + 32 个 E4M3 缩放</td><td>288</td></tr>
+<tr><td>一条 indexer K</td><td>128 维 × 4 bit + 4 个 E8M0 缩放（MXFP4）</td><td>68</td></tr>
+<tr><td>编码器 3 个 Full 层</td><td>3 × (288 + 68) ÷ 2（压缩率 2）</td><td>534</td></tr>
+<tr><td>解码器 1 个 Full 层</td><td>1 × (288 + 68) ÷ 1</td><td>356</td></tr>
+<tr class="hl"><td>合计</td><td></td><td>890</td></tr>
+</table>
+
+<p>反过来看两招各自值多少：如果 38 个 CSA2 层每层都存自己的缓存，同样的格式要 10,324 字节，跨层共享省了约 11.6 倍；如果共享但主 KV 仍用 V4 的 FP8/BF16 格式，是 1,610 字节，FP4 再省约 1.8 倍（均为自己算）。拿论文图 1(b) 的数字对照：V1 每 token 389,120 字节，V3.2 48,068，V4-Flash 3,514，V4.1-Flash 890，比 V4-Flash 少约 4 倍，比 V1 少约 437 倍。</p>
+
+<figure>
+<img src="illustrated/04-kv-ledger.png" alt="KV 账本：890 字节的拆分，以及 V1、V3.2、V4-Flash、V4.1-Flash 每 token 全局 KV 的对比">
+<figcaption>图解 04：890 字节是怎么来的（依据论文图 1(b) 与公开配置重新绘制；拆分为自己复算）</figcaption>
+</figure>
+
+<h3>5. SWA Bounded Replay：短期记忆不存档，用时重读一页</h3>
+
+<p>最后一招解决的是“散场后寄存什么”。V4 的部署把全局 KV 和 SWA KV 都存进 SSD 上的持久化缓存，保证常规负载下能留 72 小时以上。论文的观察是，这两类 KV 的使用规律完全不同：全局 KV 有长尾复用，几天后还可能被同一个前缀命中；SWA KV 只在一个活跃会话内几分钟里有用，下一轮一开始就过期了。把它和全局 KV 一起存 72 小时，既贵又没用。</p>
+
+<p>可不存的话，缓存没命中时就得重算。严格重建 $L$ 层的滑窗状态，需要回放 $L\times n_{\text{win}}$ 个 token，因为每一层的滑窗都依赖前一层更早的窗口。V4 技术报告提过“Zero SWA Caching”，论文说这个精确重算的代价在生产中“proved prohibitive”。</p>
+
+<p>V4.1 的办法是<strong>有界回放</strong>：只重放最近 $n_{\text{win}}=128$ 个 token，并且把滑窗截断在回放起点，起点之前的位置一律看不见。重建出来的状态是近似的，和完整前向不严格相等，但论文报告对回答质量的影响可以忽略。这就像隔了几天再接着读一本书：你不会把前 40 页重读一遍来恢复“刚才读到哪”的感觉，翻回上一页扫一眼就够了。</p>
+
+<blockquote>
+“it turns a catastrophic miss into a graceful, inexpensive degradation, thereby justifying the removal of SWA KV from the persistent KV cache.”
+<span class="zh">它把一次灾难性的缓存缺失，变成一次平缓而廉价的降级，这正是可以把 SWA KV 从持久化缓存里拿掉的理由。（Section 3.2.1）</span>
+</blockquote>
+
+<p>落到部署上分两处。<strong>编码器有界回放</strong>：SWA KV 从 SSD 搬进一个分布式内存池（每台机器拿出 10% 的主机内存），存活时间只有几分钟；全局 KV 命中而 SWA KV 已被清掉时，把缓存前缀的最后 128 个 token 和新输入一起跑一遍，只重新生成滑窗状态，不重算也不覆盖全局 KV。<strong>解码器有界回放</strong>：每次 prefill 都把 prompt 的最后 128 个 token 的编码器输出送进解码器，生成解码器的滑窗状态，只供接下来的 decode 用，不进前缀缓存。为了保险，后训练时也模拟了同样的回放。</p>
+
+<p>持久化缓存的 1/8 就是两个因子相乘：不再存 SWA KV，体积约减半；剩下的全局 KV 又只有 V4 的约 1/4。</p>
+
+<figure>
+<img src="illustrated/05-ced-bounded-replay.png" alt="CED 与 SWA 有界回放：prefill 只跑编码器，解码器 KV 由编码器输出投影；缓存缺失时只重放最近 128 个 token">
+<figcaption>图解 05：prefill 砍掉一半层，滑窗状态只回放一页（依据论文 2.2 与 3.2 节重新绘制的示意图）</figcaption>
+</figure>
+
+<h3>6. 三个“顺手”的改动</h3>
+
+<p>除了 KV 这条主线，V4.1-Flash 还有几处结构调整，各自都和部署效率有关：</p>
+
+<ul style="margin:1rem 0 1rem 1.5rem">
+<li><strong>Single-Pass mHC</strong>：V4 引入的 mHC 有 4 条残差流，每块的输入混合系数 $A_l$ 要等整条隐向量都读完才能算出来，所以只能分两遍读。V4.1 让每一块改用上一块算好的 $A_{l-1}$：$X_{l+1}=B_lX_l+C_l\,\mathcal{F}_l(A_{l-1}X_l)$。依赖一断，残差就能读一遍、写一遍，部署 kernel Mega-mHC 的激活访存量是 V4 原实现的一半（$4$ 条流时从 $20d$ 降到 $10d$）。论文说性能损失可以忽略。</li>
+<li><strong>Engram</strong>：DeepSeek 此前提出的条件记忆模块，按 2、3、4-gram 做多头哈希查表，196B 参数分成两个模块放在第 1 和第 14 层。查表地址只取决于输入 token，所以推理时表可以放在主机内存里，用后台 RDMA 提前预取，和第一个 Transformer 块的计算重叠。</li>
+<li><strong>DSpark</strong>：投机解码模块，替换了 V3 起的 MTP。3 个 Transformer 块一次前向给出 5 个草稿位置，置信度头预测每个位置被接受的概率，调度器按系统负载决定每个请求验证多长。它在预训练结束后单独训练，骨干冻结；后训练时跟着策略一起更新，但梯度不回传骨干。</li>
+</ul>
+
+<p>优化器也有两处新改动：query 和 key 的权重按头拆开做 Muon（head-wise Muon）；Engram 表、词嵌入和输出头改用“动量 + Sinkhorn 行列归一化”的更新，只需一份动量状态，比 Adam 省显存，论文说效果也更好。</p>
+
+<h2>五、训练：45T token，稀疏注意力从头训</h2>
+
+<p>预训练语料 45T token，图文原生混合，纯文本与多模态之比 7:1，视觉编码器 DeepSeek-ViT 是从头训练的。一个值得注意的细节：稀疏注意力在 64K 序列长度上<strong>从头开始训</strong>，没有任何 dense 预热阶段（V4 还需要先 dense 训 1T token 再切换），34T token 时把序列拉到 1M。论文说整个 45T 训练“with no instability”。</p>
+
+<p>基座的对比结果（论文表 1，同一内部框架）：V4.1-Flash-Base 骨干 552B、激活 8B/16B，和 1.6T、激活 49B 的 V4-Pro-Base 大体持平。MMLU-Pro 74.1 对 73.5，HumanEval 79.4 对 76.8，BigCodeBench 60.6 对 59.2；知识类仍有差距，SimpleQA-verified 42.3 对 55.2，长上下文 LongBench-V2 45.2 对 51.5。在内部文档、私有代码库、学术材料三份留出集上，V4.1-Flash-Base 的 bits-per-byte 都是三者最低。</p>
+
+<p>后训练这一节，论文的口气很直白：</p>
+
+<blockquote>
+“our post-training introduces no algorithmic innovation”
+<span class="zh">我们的后训练没有引入任何算法创新。（Section 1）</span>
+</blockquote>
+
+<p>流程仍是 SFT → RL → 在线蒸馏（OPD，最后一步用了 40 多个教师模型），和 V4 一样。力气都花在数据和环境上：让模型自己出题、自己搭环境、自己验收；用员工和合作伙伴自愿回传的真实工作流仿造大量工具；编码环境由多个 Agent 协作搭建、质检、修复。支撑这些的是 DSec 沙箱平台，规模到了数百万并发实例，论文还记录了 Agent 在 RL 中利用 XFS、AppArmor 漏洞和包镜像泄题的事。论文的结论是：</p>
+
+<blockquote>
+“the marginal return of engineering the data and environment pipeline substantially exceeds that of algorithmic novelty in post-training.”
+<span class="zh">现阶段，打磨数据和环境流水线的边际回报，远高于后训练算法上的创新。（Section 5.1）</span>
+</blockquote>
+
+<p>另一个落到用户手里的改动是<strong>推理强度旋钮</strong>：system prompt 里写一个 1–100 的 effort 值，RL 时长度惩罚系数随它指数衰减 $k(b)=k_0e^{-(b-b_{\min})/\tau}$。API 的 low、high、max 三档对应 50、75、100。effort 从 25 拉到 100，8 个推理基准的平均分从 67.1 升到 76.3，DeepSWE 从 66.0 到 74.2，代价是约 2.5 倍的输出 token；60–80 这一段已经拿到大部分收益，token 不到最高档的一半。</p>
+
+<h2>六、结果：小模型，接近前沿的 Agent 成绩</h2>
+
+<p>论文表 3 把 V4.1-Flash（Max 档）和闭源、开源前沿放在一起（其他模型分数均为论文报告）：</p>
+
+<table>
+<tr><th>基准</th><th>V4.1-Flash</th><th>V4-Flash</th><th>V4-Pro</th><th>Opus-5</th><th>GPT-5.6 Sol</th><th>Kimi-K3</th></tr>
+<tr class="hl"><td>DeepSWE v1.1</td><td>74.2</td><td>54.4</td><td>62.7</td><td>74.0</td><td>73.0</td><td>67.5</td></tr>
+<tr class="hl"><td>Terminal-Bench 2.1</td><td>90.6</td><td>82.7</td><td>87.9</td><td>89.1</td><td>88.8</td><td>88.3</td></tr>
+<tr><td>Terminal-Bench 4.0</td><td>31.2</td><td>7.0</td><td>12.4</td><td>51.8</td><td>39.9</td><td>12.6</td></tr>
+<tr><td>Automation-Bench</td><td>54.8</td><td>37.7</td><td>43.2</td><td>50.3</td><td>45.8</td><td>46.7</td></tr>
+<tr><td>Codeforces（Rating）</td><td>3471</td><td>3289</td><td>3348</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>GPQA Diamond</td><td>90.9</td><td>89.9</td><td>92.4</td><td>93.4</td><td>94.1</td><td>92.9</td></tr>
+<tr><td>HLE</td><td>36.8</td><td>37.8†</td><td>42.7†</td><td>56.3</td><td>44.5</td><td>43.5</td></tr>
+</table>
+
+<p class="ps">† 为 HLE 纯文本子集。V4.1-Flash 在纯文本子集上是 39.1。</p>
+
+<p>怎么读这张表？第一，<strong>相对上一代是大跨步</strong>：DeepSWE 从 54.4 到 74.2，Terminal-Bench 4.0 从 7.0 到 31.2，而 KV cache 只有上一代的四分之一。第二，<strong>日常编码和办公类 Agent 任务已经和闭源前沿打平</strong>，DeepSWE、Terminal-Bench 2.1、Automation-Bench 都是表中最高。第三，<strong>越难的任务差距越明显</strong>：需要专家级领域知识的 Terminal-Bench 4.0，Opus-5 是 51.8，V4.1-Flash 是 31.2；HLE 这类知识密集的考试也落后一截。</p>
+
+<figure>
+<img src="illustrated/07-training-and-results.png" alt="训练与结果：45T 预训练、推理强度曲线、表 3 主要 Agent 基准对比">
+<figcaption>图解 07：Agent 基准接近前沿，最难的科学类任务仍有差距（依据论文表 1、表 3 与图 9 重新绘制的示意图）</figcaption>
+</figure>
+
+<p>还有一个容易被忽略的口径：表 3 里 DeepSWE 的 74.2 是用 mini-SWE 脚手架测的。论文表 4 换了 8 种脚手架，同一个模型在 Claude Code 下是 69.8，Codex 下 65.6，OpenCode 下只有 65.5。脚手架之间差了将近 9 个百分点，比 V4.1-Flash 领先 Opus-5 的 0.2 分大得多。论文自己在附录里也说，任务接近饱和时，选哪个脚手架和选哪一档推理强度一样重要。</p>
+
+<h2>七、这件事意味着什么</h2>
+
+<p><strong>技术上</strong>，它把 KV cache 压缩补上了“层”这个维度，而且证明三个维度可以叠起来用：条目更小（FP4）、条目更少（序列压缩）、存的层更少（跨层共享），三者相乘。从 V1 到 V4.1，DeepSeek 每 token 的全局 KV 缩小了约 437 倍，而模型能力一路往上走。</p>
+
+<p><strong>部署上</strong>，它把缓存当成有生命周期的东西来设计。全局 KV 长期留存，滑窗状态用完就扔，丢了就近似重建。这背后是一种取舍：接受一点数学上的不精确，换来存储和带宽的大幅下降。论文图 2 显示，上下文从 4K 拉到 1M（256 倍），V4.1-Flash 每个 token 的 decode FLOPs 只增加约 1/4，几乎是一条平线。对于按 token 计费、上下文动辄几十万的 Agent 服务，这比单纯把模型做小更直接。</p>
+
+<p><strong>方法学上</strong>，论文明说后训练没有算法创新，提升几乎全部来自数据和环境的规模、多样性和可验证性。这和架构部分形成对照：架构上每一个改动都在抠字节，后训练上则把精力全放在“训什么”而不是“怎么训”。</p>
+
+<h2>八、局限</h2>
+
+<p>论文自己承认两类风险。一是新结构的鲁棒性边界还没完全摸清：CSA2 可能选错记录，有界回放重建的滑窗状态是近似的，在没测到的极端输入下可能掉能力；论文说内部测试没观察到系统性退化，但“no finite test suite can cover every extreme input”。二是能力差距：在最难的推理和科学类 Agent 任务上，仍落后 Fable-5、GPT-6 Astra 这类顶级闭源模型；多模态整体也还有明显差距。</p>
+
+<p>从读者角度再补两点。第一，<strong>关键设计缺少量化消融</strong>：有界回放、Single-Pass mHC、FP4 主 KV 的影响，论文都只用“negligible”“marginal”一句话带过，没有给表格；跨层共享和分层 indexer 各自贡献多少质量损失，也看不到对照实验。第二，<strong>对比多为自报，脚手架影响很大</strong>，上一节已经看到同一模型在不同脚手架下能差近 9 个点。好在官方参考推理代码已经以 MIT 许可开源，KV 布局、三种模式和候选池的实现都能直接核对。</p>
+
+<h2>九、回到开头</h2>
+
+<p>回到那个修 bug 的 Agent。它一小时里读了几十万 token，V4.1-Flash 是这样处理的：读这些内容时只跑前 20 层；读过的东西只在 4 层里留笔记，每 token 合计 890 字节，用 4 位精度写；其余 36 层借着这几份笔记看，有的按自己的问题重新挑，有的直接照抄；后面的层只在第一层圈好的候选里找；会话散了，最近 128 个 token 的短期记忆不存档，下次接着聊时重读一页就行。</p>
+
+<p>每一招单拿出来都不新：YOCO 共享过 KV，IndexCache 复用过索引，NVFP4 是现成的格式。V4.1-Flash 把它们按“算、存、搬”三笔账一起排了一遍，再用一个 552B 的模型证明这样压完，Agent 能力不降反升。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>按层共享笔记</strong>：CSA2 让 40 层里只有 4 层生成全局 KV，其余层以 Reindex 或 Reuse 模式复用；加上 FP4 主 KV，每 token 全局 KV 只有 890 字节，约为 V4-Flash 的 1/4。<br>
+2. <strong>读得少、存得少</strong>：CED 让 prefill 只跑前 20 层（激活 8B）；SWA Bounded Replay 让滑窗状态不进持久化缓存，丢了只回放 128 个 token，持久化缓存约为 V4-Flash 的 1/8。<br>
+3. <strong>架构抠字节，后训练拼数据</strong>：后训练没有算法创新，提升来自大规模任务与环境合成；DeepSWE 74.2、Terminal-Bench 2.1 90.6 与闭源前沿持平，最难的科学类任务仍有差距。</p>
+</div>
+
+<div class="golden">笔记只写一份，大家轮流看；<br>最近那页不存档，用时再翻一遍。</div>
+
+<div class="meta" style="margin-top:2rem">
+延伸阅读：<a href="201_DeepSeek_V4_1_Flash_2026_原理.md">原理导读</a> · <a href="illustrated/deepseek-v4-1-flash-illustrated.md">方法图解</a> · <a href="DeepSeek-V4.1-Flash_Pushing_the_Limits_of_KV_Cache_Compression_arXiv_v1.pdf">本地 PDF</a> · <a href="https://arxiv.org/abs/2609.19969">arXiv:2609.19969</a> · <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash">Hugging Face 模型与参考推理代码</a> · <a href="../code/deepseek_v4_1_flash_minimal.py">零依赖示例代码</a><br>
+前代：<a href="../258_DeepSeek_V4_2026/258_DeepSeek_V4_2026_原理.md">DeepSeek-V4 导读</a> · <a href="../256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md">DeepSeek-V3.2 导读</a> · <a href="../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md">DeepSeek-V2 导读</a>
+</div>
+
+</body>
+</html>
