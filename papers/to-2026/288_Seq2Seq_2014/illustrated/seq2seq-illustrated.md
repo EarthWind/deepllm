@@ -1,4 +1,4 @@
-# Sequence to Sequence Learning with Neural Networks — 图解
+# Seq2Seq：Sequence to Sequence Learning with Neural Networks — 图解
 
 ## 论文信息
 
