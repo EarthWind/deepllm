@@ -1,8 +1,0 @@
-Style: clean modern technical infographic, 16:9 landscape. Dark navy background (gradient #061522 to #1b2140) with a very faint grid. Rounded panels with thin blue-gray borders. Colour meaning, used consistently: cyan #36c4d6 = encoder / source side; violet #a98cf0 = decoder / target side; amber #ffc15a = the sentence vector v and the key result; gray = baselines. White and light-gray text. Flat with a soft glow, no photorealism, no 3D, no people.
-
-Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
-
-Texts: 「WMT'14 英→法 BLEU」, 「单个正序 LSTM 26.17」, 「单个倒序 LSTM 30.59」, 「5 个倒序 LSTM 集成 34.81」, 「SMT 基线 33.30」, 「重排序 1000-best 36.5」, 「WMT'14 最好结果 37.0」, 「直接翻译」, 「与 SMT 结合」
-
-Content:
-Title at top-left. A clean horizontal bar chart on a common BLEU axis from 20 to 38. Left group 「直接翻译」: bars 「单个正序 LSTM 26.17」 (gray), 「单个倒序 LSTM 30.59」 (cyan), 「5 个倒序 LSTM 集成 34.81」 (amber, highlighted). Right group 「与 SMT 结合」: 「重排序 1000-best 36.5」 (violet), 「WMT'14 最好结果 37.0」 (gray). A dashed amber vertical line marked 「SMT 基线 33.30」 across both groups. Bar lengths must be proportional to the numbers.

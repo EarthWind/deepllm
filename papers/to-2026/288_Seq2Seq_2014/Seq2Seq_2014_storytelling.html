@@ -96,7 +96,7 @@ Ilya Sutskever、Oriol Vinyals、Quoc V. Le（Google）· 2014-09-10 首次上 a
 <p>这一步绕开了“定长进、定长出”的限制：不管原句多长，都先压成同样大小的 $v$；不管译文多长，都从 $v$ 出发一直写到写完为止。论文还点明，解码器“本质上就是一个循环神经网络语言模型，只不过以输入序列为条件”。</p>
 
 <figure>
-<img src="../images/seq2seq-overview.png" alt="Seq2Seq 方法总览：编码器 LSTM 读入倒序原句，得到 8000 维向量 v，解码器 LSTM 以 v 为初始状态逐词生成，生成 EOS 停止">
+<img src="../images/seq2seq-overview.svg" alt="Seq2Seq 方法总览：编码器 LSTM 读入倒序原句，得到 8000 维向量 v，解码器 LSTM 以 v 为初始状态逐词生成，生成 EOS 停止">
 <figcaption>方法总览：编码器读完整句，最终状态就是 $v$；解码器从 $v$ 出发，上一步的输出作为下一步的输入</figcaption>
 </figure>
 
@@ -121,7 +121,7 @@ $$p(y_1,\dots,y_{T'}\mid x_1,\dots,x_T)=\prod_{t=1}^{T'}p(y_t\mid v,y_1,\dots,y_
 <p>算一下，句向量 $v$ 是 4 层 × 每层的 (h, c) 两个状态 × 1000 = <strong>8000 个数</strong>。论文原话是“the deep LSTM uses 8000 real numbers to represent a sentence”。一句话不管多长，最后就是这 8000 个数。</p>
 
 <figure>
-<img src="../images/seq2seq-ledger.png" alt="参数账本：384M 参数中源词向量 160M、目标词向量 80M、softmax 80M，两个 LSTM 各 32M；8 块 GPU 的切分方式">
+<img src="../images/seq2seq-ledger.svg" alt="参数账本：384M 参数中源词向量 160M、目标词向量 80M、softmax 80M，两个 LSTM 各 32M；8 块 GPU 的切分方式">
 <figcaption>384M 参数的来源（按 §3.4 配置重算）：大头是两种语言的词表，LSTM 本身只占 64M</figcaption>
 </figure>
 
@@ -137,7 +137,7 @@ $$p(y_1,\dots,y_{T'}\mid x_1,\dots,x_T)=\prod_{t=1}^{T'}p(y_t\mid v,y_1,\dots,y_
 <p>为什么有用？想象你背一串电话号码，然后要从第一位开始复述。正着读，第一位是最早听到的，中间隔了整串号码，最容易忘；倒着读，第一位是最后听到的，还热乎着。翻译也一样：法语的第一个词通常对应英语的第一个词，倒序之后，模型刚读完英语第一个词，马上就要写法语第一个词。</p>
 
 <figure>
-<img src="../images/seq2seq-reversal.png" alt="源句倒序的时间距离：T=5 时，原顺序每对词的距离都是 6；倒序后距离为 2、4、6、8、10，平均仍是 6">
+<img src="../images/seq2seq-reversal.svg" alt="源句倒序的时间距离：T=5 时，原顺序每对词的距离都是 6；倒序后距离为 2、4、6、8、10，平均仍是 6">
 <figcaption>以 5 个词为例：倒序后，平均距离不变，最短距离从 6 降到 2</figcaption>
 </figure>
 
@@ -159,7 +159,7 @@ $$p(y_1,\dots,y_{T'}\mid x_1,\dots,x_T)=\prod_{t=1}^{T'}p(y_t\mid v,y_1,\dots,y_
 <p>算力是另一回事。单块 GPU 每秒只能处理约 1700 个词，于是他们用一台 8 卡机器：4 张卡各放一层 LSTM，像流水线一样传递激活；另外 4 张卡分摊 8 万词的 softmax。最终每秒 6300 词，训练大约 10 天。</p>
 
 <figure>
-<img src="../images/seq2seq-training.png" alt="解码与训练：beam search 示意，以及 §3.4 训练配方">
+<img src="../images/seq2seq-training.svg" alt="解码与训练：beam search 示意，以及 §3.4 训练配方">
 <figcaption>左：beam search 每步只保留概率最高的 B 条假设；右：§3.4 的完整训练配方</figcaption>
 </figure>
 
@@ -196,7 +196,7 @@ $$p(y_1,\dots,y_{T'}\mid x_1,\dots,x_T)=\prod_{t=1}^{T'}p(y_t\mid v,y_1,\dots,y_
 <p>如果让 LSTM 给 SMT 的 1000 个候选重新打分（两边分数取平均），BLEU 到 36.5，比基线高 3.2 分，离当年 WMT'14 最好的系统只差 0.5 分。</p>
 
 <figure>
-<img src="../images/seq2seq-results.png" alt="实验结果：表 1 直接翻译与表 2 重排序的 BLEU 条形图，虚线为 SMT 基线 33.30">
+<img src="../images/seq2seq-results.svg" alt="实验结果：表 1 直接翻译与表 2 重排序的 BLEU 条形图，虚线为 SMT 基线 33.30">
 <figcaption>表 1 与表 2：橙色是各自最好的设置，虚线是 SMT 基线 33.30</figcaption>
 </figure>
 

@@ -1,8 +1,0 @@
-Style: "paper-figure" explainer page, 16:9 landscape, like a well-designed figure page in a textbook. Pure white background, thin light-gray panel borders, black text, generous but not empty layout (the diagram fills 75-85% of the page). Colour meaning, used consistently: blue #2f6fd6 = encoder / source side; orange #e8590c = the sentence vector v, the key trick and the key result; violet #7c5cc4 = decoder / target side; gray = baselines and earlier methods. No photorealism, no 3D, no clip-art people, no vintage paper.
-
-Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
-
-Texts: 「02 为什么序列难：DNN 只吃定长向量」, 「定长输入 → 定长输出」, 「英文 5 个词」, 「法文 7 个词」, 「长度不同，顺序也会变」, 「普通 RNN：一步输入一步输出」, 「Seq2Seq：先读完，再生成」
-
-Content:
-Page title top-left. Three panels left to right. Panel 1 「定长输入 → 定长输出」: a gray feed-forward network box with fixed-size vector in and out. Panel 2: a sentence of 5 blue tokens 「英文 5 个词」 mapped by crossing lines to 7 violet tokens 「法文 7 个词」, caption 「长度不同，顺序也会变」. Panel 3: top half 「普通 RNN：一步输入一步输出」 (gray cells, one output under each input, aligned 1:1); bottom half 「Seq2Seq：先读完，再生成」 (blue cells read all, orange v, violet cells generate).

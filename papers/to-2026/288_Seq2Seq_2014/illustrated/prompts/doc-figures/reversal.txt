@@ -1,8 +1,0 @@
-Style: clean modern technical infographic, 16:9 landscape. Dark navy background (gradient #061522 to #1b2140) with a very faint grid. Rounded panels with thin blue-gray borders. Colour meaning, used consistently: cyan #36c4d6 = encoder / source side; violet #a98cf0 = decoder / target side; amber #ffc15a = the sentence vector v and the key result; gray = baselines. White and light-gray text. Flat with a soft glow, no photorealism, no 3D, no people.
-
-Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
-
-Texts: 「源句倒序：最短距离从 T+1 变成 2」, 「原顺序」, 「倒序」, a1, a2, a3, a4, a5, <EOS>, α1, α2, α3, α4, α5, 「距离 6, 6, 6, 6, 6」, 「距离 2, 4, 6, 8, 10」, 「平均距离不变：6」, 「困惑度 5.8 → 4.7」, 「BLEU 25.9 → 30.6」
-
-Content:
-Title at top. Two stacked panels. Top panel 「原顺序」: a row of 11 small boxes: a1 a2 a3 a4 a5 (cyan) <EOS> (gray) α1 α2 α3 α4 α5 (violet). Five equal-sized arcs connect a1-α1, a2-α2, a3-α3, a4-α4, a5-α5, each spanning 6 boxes; label 「距离 6, 6, 6, 6, 6」. Bottom panel 「倒序」: row a5 a4 a3 a2 a1 <EOS> α1 α2 α3 α4 α5; nested arcs: a1-α1 is the smallest arc (highlighted amber), then a2-α2, up to the largest a5-α5; label 「距离 2, 4, 6, 8, 10」. Under the panels: 「平均距离不变：6」 and two amber result chips 「困惑度 5.8 → 4.7」 and 「BLEU 25.9 → 30.6」.
