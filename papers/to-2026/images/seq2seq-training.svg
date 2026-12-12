@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Seq2Seq 解码与训练配方">
+  <title>Seq2Seq 解码与训练配方</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="green" x1="0" x2="1"><stop stop-color="#45d39a"/><stop offset="1" stop-color="#2a9d8f"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:15px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.big{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:40px;font-weight:800;fill:#fff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="60" y="70" class="sans title" text-anchor="start" >解码与训练：简单到几乎没有技巧</text>
+  <text x="60" y="104" class="sans sub" text-anchor="start" >§3.2 左到右 beam search；§3.4 训练配方。全部是论文原文给出的数值</text>
+  <rect x="40" y="140" width="590" height="545" rx="16" fill="#0e2038" stroke="#2c4466" filter="url(#shadow)"/>
+  <text x="64" y="180" class="sans head" text-anchor="start" >beam search（B = 2 的示意）</text>
+  <line x1="140" y1="400" x2="250" y2="260" stroke="#7fd8e6" stroke-width="2"/>
+  <rect x="250" y="238" width="90" height="44" rx="10" fill="url(#cyan)" stroke="none"/>
+  <text x="295" y="266" class="sans dark" text-anchor="middle" >le 0.62</text>
+  <line x1="340" y1="260" x2="430" y2="220" stroke="#ffc15a" stroke-width="2"/>
+  <rect x="430" y="200" width="150" height="40" rx="10" fill="url(#amber)" stroke="none"/>
+  <text x="505" y="226" class="sans dark" text-anchor="middle" >chat 0.310</text>
+  <line x1="340" y1="260" x2="430" y2="300" stroke="#475569" stroke-width="2"/>
+  <rect x="430" y="280" width="150" height="40" rx="10" fill="#334155" stroke="none"/>
+  <text x="505" y="306" class="sans small" text-anchor="middle" >&lt;EOS&gt; 0.062</text>
+  <line x1="140" y1="400" x2="250" y2="400" stroke="#7fd8e6" stroke-width="2"/>
+  <rect x="250" y="378" width="90" height="44" rx="10" fill="url(#cyan)" stroke="none"/>
+  <text x="295" y="406" class="sans dark" text-anchor="middle" >la 0.25</text>
+  <line x1="340" y1="400" x2="430" y2="360" stroke="#ffc15a" stroke-width="2"/>
+  <rect x="430" y="340" width="150" height="40" rx="10" fill="url(#amber)" stroke="none"/>
+  <text x="505" y="366" class="sans dark" text-anchor="middle" >chatte 0.175</text>
+  <line x1="340" y1="400" x2="430" y2="440" stroke="#475569" stroke-width="2"/>
+  <rect x="430" y="420" width="150" height="40" rx="10" fill="#334155" stroke="none"/>
+  <text x="505" y="446" class="sans small" text-anchor="middle" >chat 0.050</text>
+  <line x1="140" y1="400" x2="250" y2="540" stroke="#475569" stroke-width="2"/>
+  <rect x="250" y="518" width="90" height="44" rx="10" fill="#334155" stroke="none"/>
+  <text x="295" y="546" class="sans small" text-anchor="middle" >un 0.13</text>
+  <rect x="80" y="378" width="60" height="44" rx="10" fill="#475569" stroke="none"/>
+  <text x="110" y="406" class="sans head" text-anchor="middle" style="font-size:15px">开始</text>
+  <text x="64" y="640" class="sans body" text-anchor="start" >每步扩展所有词，只留概率最高的 B 个；</text>
+  <text x="64" y="666" class="sans body" text-anchor="start" >某条假设一接上 &lt;EOS&gt; 就移出 beam，放入完成集合</text>
+  <rect x="650" y="140" width="590" height="545" rx="16" fill="#0e2038" stroke="#2c4466" filter="url(#shadow)"/>
+  <text x="674" y="180" class="sans head" text-anchor="start" >训练配方（§3.4）</text>
+  <text x="674" y="226" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">初始化</text>
+  <text x="780" y="226" class="sans body" text-anchor="start" style="font-size:16px">全部参数 U(−0.08, 0.08)</text>
+  <text x="674" y="270" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">优化器</text>
+  <text x="780" y="270" class="sans body" text-anchor="start" style="font-size:16px">SGD，无 momentum</text>
+  <text x="674" y="314" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">学习率</text>
+  <text x="780" y="314" class="sans body" text-anchor="start" style="font-size:16px">0.7；5 个 epoch 后每半个 epoch 减半</text>
+  <text x="674" y="358" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">总轮数</text>
+  <text x="780" y="358" class="sans body" text-anchor="start" style="font-size:16px">7.5 epoch</text>
+  <text x="674" y="402" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">batch</text>
+  <text x="780" y="402" class="sans body" text-anchor="start" style="font-size:16px">128 句，梯度除以 128</text>
+  <text x="674" y="446" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">梯度裁剪</text>
+  <text x="780" y="446" class="sans body" text-anchor="start" style="font-size:16px">s = ‖g‖₂，若 s &gt; 5 则 g ← 5g/s</text>
+  <text x="674" y="490" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">分桶</text>
+  <text x="780" y="490" class="sans body" text-anchor="start" style="font-size:16px">同一 batch 句长相近 → 提速 2 倍</text>
+  <text x="674" y="534" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">目标</text>
+  <text x="780" y="534" class="sans body" text-anchor="start" style="font-size:16px">最大化 1/|S| Σ log p(T|S)</text>
+  <text x="674" y="578" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">数据</text>
+  <text x="780" y="578" class="sans body" text-anchor="start" style="font-size:16px">12M 句对，348M 法语词 / 304M 英语词</text>
+  <text x="674" y="622" class="sans head" text-anchor="start" style="font-size:16px;fill:#7fd8e6">词表</text>
+  <text x="780" y="622" class="sans body" text-anchor="start" style="font-size:16px">源 160k，目标 80k，其余记 UNK</text>
+  <text x="674" y="668" class="sans small" text-anchor="start" style="font-size:15px">表 1：beam 1 已经不错，beam 2 拿到大部分收益</text>
+</svg>
