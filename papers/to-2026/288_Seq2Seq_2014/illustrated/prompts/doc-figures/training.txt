@@ -1,0 +1,8 @@
+Style: clean modern technical infographic, 16:9 landscape. Dark navy background (gradient #061522 to #1b2140) with a very faint grid. Rounded panels with thin blue-gray borders. Colour meaning, used consistently: cyan #36c4d6 = encoder / source side; violet #a98cf0 = decoder / target side; amber #ffc15a = the sentence vector v and the key result; gray = baselines. White and light-gray text. Flat with a soft glow, no photorealism, no 3D, no people.
+
+Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
+
+Texts: 「解码与训练」, 「beam search（B = 2）」, 「开始」, le, la, un, chat, chatte, <EOS>, 「保留」, 「丢弃」, 「训练配方」, 「U(−0.08, 0.08) 初始化」, 「SGD，学习率 0.7」, 「7.5 个 epoch」, 「batch 128」, 「梯度范数 > 5 则裁剪」, 「按句长分桶：提速 2 倍」
+
+Content:
+Title at top-left. Left panel 「beam search（B = 2）」: a small search tree from 「开始」 to three children le, la, un; le and la are highlighted cyan with tag 「保留」, un is grayed with tag 「丢弃」; le expands to chat and <EOS>, la expands to chatte and chat; the two best leaves are amber. Right panel 「训练配方」: a tidy list of six rows with small icons: 「U(−0.08, 0.08) 初始化」, 「SGD，学习率 0.7」, 「7.5 个 epoch」, 「batch 128」, 「梯度范数 > 5 则裁剪」, 「按句长分桶：提速 2 倍」.

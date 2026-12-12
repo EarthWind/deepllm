@@ -1,0 +1,10 @@
+Use your built-in image generation tool (imagegen) to create ONE image and save it as hero.png in the current directory. Do not write any code to draw it; it must come from the image generation model.
+
+Image spec:
+- 16:9 landscape, e.g. 1536x864 or larger.
+- Clean, modern technical illustration of the Seq2Seq model (Sutskever, Vinyals, Le, 2014): an encoder LSTM chain on the left reads the source tokens in REVERSED order "C", "B", "A", "<EOS>"; the information flows into one glowing compact vector block labelled "v" in the middle; a decoder LSTM chain on the right emits "W", "X", "Y", "Z", "<EOS>" one by one, each output feeding into the next step.
+- Dark navy background (#061522 to #1b2140 gradient) with a faint grid; encoder in cyan (#36c4d6), decoder in violet (#a98cf0), vector v in amber (#ffc15a). Soft glow, no photorealism, no 3D clutter.
+- Large title text at top-left: "Seq2Seq". Small subtitle under it: "Sequence to Sequence Learning · 2014".
+- Only these texts: Seq2Seq, Sequence to Sequence Learning · 2014, C, B, A, <EOS>, v, W, X, Y, Z, LSTM. Spell them exactly. No other text, no watermark, no logos.
+
+After saving, reply with just the file path.

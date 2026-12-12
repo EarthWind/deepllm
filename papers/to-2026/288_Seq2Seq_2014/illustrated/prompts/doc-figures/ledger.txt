@@ -1,0 +1,8 @@
+Style: clean modern technical infographic, 16:9 landscape. Dark navy background (gradient #061522 to #1b2140) with a very faint grid. Rounded panels with thin blue-gray borders. Colour meaning, used consistently: cyan #36c4d6 = encoder / source side; violet #a98cf0 = decoder / target side; amber #ffc15a = the sentence vector v and the key result; gray = baselines. White and light-gray text. Flat with a soft glow, no photorealism, no 3D, no people.
+
+Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
+
+Texts: 「384M 参数从哪来」, 「源词向量 160M」, 「目标词向量 80M」, 「softmax 80M」, 「编码器 LSTM 32M」, 「解码器 LSTM 32M」, 「8 块 GPU」, 「GPU 1」, 「GPU 2」, 「GPU 3」, 「GPU 4」, 「GPU 5」, 「GPU 6」, 「GPU 7」, 「GPU 8」, 「LSTM 第 1–4 层」, 「softmax 1000×20000」, 「约 10 天」
+
+Content:
+Title at top-left. Upper half: one horizontal stacked bar split proportionally into five segments with widths 160:80:80:32:32, labelled 「源词向量 160M」 (cyan), 「目标词向量 80M」 (teal), 「softmax 80M」 (gray), 「编码器 LSTM 32M」 (violet), 「解码器 LSTM 32M」 (pink-violet). Lower half 「8 块 GPU」: a row of 4 violet chips 「GPU 1」…「GPU 4」 joined by arrows with caption 「LSTM 第 1–4 层」, below it a row of 4 cyan chips 「GPU 5」…「GPU 8」 with caption 「softmax 1000×20000」; an amber note 「约 10 天」.

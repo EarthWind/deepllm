@@ -1,0 +1,8 @@
+Style: "paper-figure" explainer page, 16:9 landscape, like a well-designed figure page in a textbook. Pure white background, thin light-gray panel borders, black text, generous but not empty layout (the diagram fills 75-85% of the page). Colour meaning, used consistently: blue #2f6fd6 = encoder / source side; orange #e8590c = the sentence vector v, the key trick and the key result; violet #7c5cc4 = decoder / target side; gray = baselines and earlier methods. No photorealism, no 3D, no clip-art people, no vintage paper.
+
+Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
+
+Texts: 「03 LSTM 与深度：4 层 × 1000 单元」, 「记忆单元 c」, 「输入门」, 「遗忘门」, 「输出门」, 「第 1 层」, 「第 2 层」, 「第 3 层」, 「第 4 层」, 「v = 4 层 × (h, c) × 1000 = 8000」, 「每加一层，困惑度降近 10%」, 「词向量 160M + 80M」, 「softmax 80M」, 「LSTM 64M」, 「共 384M」
+
+Content:
+Page title top-left. Left: one LSTM cell diagram with a horizontal memory line 「记忆单元 c」 and three gates 「输入门」, 「遗忘门」, 「输出门」 (simple, schematic). Middle: a 4-layer stack 「第 1 层」…「第 4 层」, each layer exporting an (h, c) pair into an orange bracket labelled 「v = 4 层 × (h, c) × 1000 = 8000」; note 「每加一层，困惑度降近 10%」. Right: a vertical stacked bar 「共 384M」 with segments 「词向量 160M + 80M」 (blue), 「softmax 80M」 (gray), 「LSTM 64M」 (violet), sized proportionally 240:80:64.

@@ -1,0 +1,8 @@
+Style: clean modern technical infographic, 16:9 landscape. Dark navy background (gradient #061522 to #1b2140) with a very faint grid. Rounded panels with thin blue-gray borders. Colour meaning, used consistently: cyan #36c4d6 = encoder / source side; violet #a98cf0 = decoder / target side; amber #ffc15a = the sentence vector v and the key result; gray = baselines. White and light-gray text. Flat with a soft glow, no photorealism, no 3D, no people.
+
+Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
+
+Texts: 「Seq2Seq：一个 LSTM 读，一个 LSTM 写」, 「编码器（4 层 LSTM）」, 「解码器（4 层 LSTM）」, LSTM, C, B, A, <EOS>, v, 「8000 个数」, W, X, Y, Z, 「源句倒序读入」, 「生成 <EOS> 即停止」, 「p(y|x) = ∏ p(yₜ | v, y<ₜ)」
+
+Content:
+Title at top-left. Left: a chain of 4 cyan LSTM cells reading inputs C, B, A, <EOS> from below (arrows up), caption 「源句倒序读入」. Middle: an amber block labelled v with 「8000 个数」 under it, receiving an arrow from the last encoder cell. Right: a chain of 5 violet LSTM cells starting from v, emitting W, X, Y, Z, <EOS> upward; each emitted token loops back as input to the next cell (small curved arrows); caption 「生成 <EOS> 即停止」. Bottom strip: the formula 「p(y|x) = ∏ p(yₜ | v, y<ₜ)」.

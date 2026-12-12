@@ -1,0 +1,8 @@
+Style: "paper-figure" explainer page, 16:9 landscape, like a well-designed figure page in a textbook. Pure white background, thin light-gray panel borders, black text, generous but not empty layout (the diagram fills 75-85% of the page). Colour meaning, used consistently: blue #2f6fd6 = encoder / source side; orange #e8590c = the sentence vector v, the key trick and the key result; violet #7c5cc4 = decoder / target side; gray = baselines and earlier methods. No photorealism, no 3D, no clip-art people, no vintage paper.
+
+Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
+
+Texts: 「06 句向量与长句」, 「图 2：PCA 投影」, 「John admires Mary」, 「Mary admires John」, 「John is in love with Mary」, 「Mary is in love with John」, 「I gave her a card in the garden」, 「She was given a card by me in the garden」, 「对词序敏感」, 「对主动/被动不敏感」, 「图 3：BLEU 随句长」, 「35 词以下无退化」, 「LSTM 34.8」, 「基线 33.3」
+
+Content:
+Page title top-left. Left panel 「图 2：PCA 投影」: a 2-D scatter (schematic) where 「John admires Mary」 and 「John is in love with Mary」 cluster together, far from the cluster of 「Mary admires John」 and 「Mary is in love with John」 (caption 「对词序敏感」); and 「I gave her a card in the garden」 sits close to 「She was given a card by me in the garden」 (caption 「对主动/被动不敏感」). Right panel 「图 3：BLEU 随句长」: a line chart, x axis sentence length, a blue line 「LSTM 34.8」 staying flat and above a gray dashed line 「基线 33.3」, dipping only slightly at the far right; annotation 「35 词以下无退化」.

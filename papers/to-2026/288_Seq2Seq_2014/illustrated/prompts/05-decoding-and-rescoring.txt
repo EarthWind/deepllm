@@ -1,0 +1,8 @@
+Style: "paper-figure" explainer page, 16:9 landscape, like a well-designed figure page in a textbook. Pure white background, thin light-gray panel borders, black text, generous but not empty layout (the diagram fills 75-85% of the page). Colour meaning, used consistently: blue #2f6fd6 = encoder / source side; orange #e8590c = the sentence vector v, the key trick and the key result; violet #7c5cc4 = decoder / target side; gray = baselines and earlier methods. No photorealism, no 3D, no clip-art people, no vintage paper.
+
+Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
+
+Texts: 「05 解码与重排序」, 「beam search」, 「B = 1」, 「B = 2」, 「B = 12」, 「33.00」, 「34.50」, 「34.81」, 「接上 <EOS> 即移出 beam」, 「SMT 1000-best」, 「(SMT 分 + LSTM 分) / 2」, 「36.5」
+
+Content:
+Page title top-left. Left two thirds 「beam search」: a left-to-right search tree with partial hypotheses; at each step only the top 2 branches stay coloured (violet), the rest gray; one branch ends in an <EOS> box with note 「接上 <EOS> 即移出 beam」. Under it, a small 3-bar chart for 5-model ensembles: 「B = 1」 33.00, 「B = 2」 34.50, 「B = 12」 34.81 (proportional, axis 30–36). Right third: a list icon 「SMT 1000-best」 → a blender/averaging node 「(SMT 分 + LSTM 分) / 2」 → an orange result badge 「36.5」.

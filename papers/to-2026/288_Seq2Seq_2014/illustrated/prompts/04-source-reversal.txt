@@ -1,0 +1,8 @@
+Style: "paper-figure" explainer page, 16:9 landscape, like a well-designed figure page in a textbook. Pure white background, thin light-gray panel borders, black text, generous but not empty layout (the diagram fills 75-85% of the page). Colour meaning, used consistently: blue #2f6fd6 = encoder / source side; orange #e8590c = the sentence vector v, the key trick and the key result; violet #7c5cc4 = decoder / target side; gray = baselines and earlier methods. No photorealism, no 3D, no clip-art people, no vintage paper.
+
+Text rules: render ONLY the texts listed below, spelled exactly (Chinese characters must be exact and legible). No other text, no lorem ipsum, no watermark, no logo. Numbers must be exactly as given.
+
+Texts: 「04 源句倒序：最短距离 T+1 → 2」, 「原顺序」, 「倒序（目标句不倒）」, a1, a2, a3, a4, a5, <EOS>, α1, α2, α3, α4, α5, 「最短 6 · 平均 6」, 「最短 2 · 平均 6」, 「困惑度 5.8 → 4.7」, 「BLEU 25.9 → 30.6」, 「“we do not have a complete explanation”」
+
+Content:
+Page title top-left. Top half: two rows of 11 tokens with arcs linking aᵢ to αᵢ. Row 「原顺序」: a1 a2 a3 a4 a5 <EOS> α1…α5, five equal arcs, label 「最短 6 · 平均 6」. Row 「倒序（目标句不倒）」: a5 a4 a3 a2 a1 <EOS> α1…α5, nested arcs with the a1-α1 arc smallest and orange, label 「最短 2 · 平均 6」. Bottom: an orange-bordered result card with 「困惑度 5.8 → 4.7」 and 「BLEU 25.9 → 30.6」, and a gray quote card 「“we do not have a complete explanation”」.
