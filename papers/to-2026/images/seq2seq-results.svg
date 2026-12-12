@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Seq2Seq 实验结果">
+  <title>Seq2Seq 实验结果</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.tok{font-family:Inter,"Noto Sans SC",sans-serif;font-size:14px;fill:#dce8f6}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start" >结果：第一次纯神经直接翻译超过短语系统基线</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start" >WMT&#x27;14 英→法 ntst14，cased BLEU（multi-bleu.pl）。左：表 1 直接翻译；右：表 2 给 SMT 的 1000-best 重排序</text>
+  <rect x="48" y="125" width="560" height="500" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="148" width="504" height="54" rx="15" fill="url(#cyan)"/>
+  <text x="328.0" y="182.0" class="sans head" text-anchor="middle" >表 1：LSTM 直接翻译</text>
+  <text x="84" y="232" class="sans small" text-anchor="start" >Bahdanau et al.</text>
+  <rect x="84" y="240" width="206.55555555555554" height="20" rx="4" fill="url(#gray)"/>
+  <text x="298.55555555555554" y="256" class="sans num" text-anchor="start" >28.45</text>
+  <text x="84" y="284" class="sans small" text-anchor="start" >单个正序 LSTM，beam 12</text>
+  <rect x="84" y="292" width="150.82222222222225" height="20" rx="4" fill="url(#gray)"/>
+  <text x="242.82222222222225" y="308" class="sans num" text-anchor="start" >26.17</text>
+  <text x="84" y="336" class="sans small" text-anchor="start" >单个倒序 LSTM，beam 12</text>
+  <rect x="84" y="344" width="258.8666666666667" height="20" rx="4" fill="url(#cyan)"/>
+  <text x="350.8666666666667" y="360" class="sans num" text-anchor="start" >30.59</text>
+  <text x="84" y="388" class="sans small" text-anchor="start" >5 个倒序集成，beam 1</text>
+  <rect x="84" y="396" width="317.77777777777777" height="20" rx="4" fill="url(#cyan)"/>
+  <text x="409.77777777777777" y="412" class="sans num" text-anchor="start" >33.00</text>
+  <text x="84" y="440" class="sans small" text-anchor="start" >2 个倒序集成，beam 12</text>
+  <rect x="84" y="448" width="324.37777777777785" height="20" rx="4" fill="url(#cyan)"/>
+  <text x="416.37777777777785" y="464" class="sans num" text-anchor="start" >33.27</text>
+  <text x="84" y="492" class="sans small" text-anchor="start" >5 个倒序集成，beam 2</text>
+  <rect x="84" y="500" width="354.44444444444446" height="20" rx="4" fill="url(#cyan)"/>
+  <text x="446.44444444444446" y="516" class="sans num" text-anchor="start" >34.50</text>
+  <text x="84" y="544" class="sans small" text-anchor="start" >5 个倒序集成，beam 12</text>
+  <rect x="84" y="552" width="362.0222222222223" height="20" rx="4" fill="url(#amber)"/>
+  <text x="454.0222222222223" y="568" class="sans num" text-anchor="start" >34.81</text>
+  <line x1="409.1111111111111" y1="214" x2="409.1111111111111" y2="578" stroke="#ffc15a" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <text x="409.1111111111111" y="598" class="sans small" text-anchor="middle" style="fill:#ffc15a">SMT 基线 33.30</text>
+  <rect x="672" y="125" width="560" height="500" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="700" y="148" width="504" height="54" rx="15" fill="url(#amber)"/>
+  <text x="952.0" y="182.0" class="sans head" text-anchor="middle" >表 2：与 SMT 系统结合</text>
+  <text x="708" y="232" class="sans small" text-anchor="start" >Cho et al.</text>
+  <rect x="708" y="240" width="355.4222222222222" height="20" rx="4" fill="url(#gray)"/>
+  <text x="1071.4222222222222" y="256" class="sans num" text-anchor="start" >34.54</text>
+  <text x="708" y="288" class="sans small" text-anchor="start" >重排序：单个正序 LSTM</text>
+  <rect x="708" y="296" width="381.5777777777778" height="20" rx="4" fill="url(#violet)"/>
+  <text x="1097.5777777777778" y="312" class="sans num" text-anchor="start" >35.61</text>
+  <text x="708" y="344" class="sans small" text-anchor="start" >重排序：单个倒序 LSTM</text>
+  <rect x="708" y="352" width="387.44444444444457" height="20" rx="4" fill="url(#violet)"/>
+  <text x="1103.4444444444446" y="368" class="sans num" text-anchor="start" >35.85</text>
+  <text x="708" y="400" class="sans small" text-anchor="start" >重排序：5 个倒序集成</text>
+  <rect x="708" y="408" width="403.33333333333326" height="20" rx="4" fill="url(#amber)"/>
+  <text x="1119.3333333333333" y="424" class="sans num" text-anchor="start" >36.50</text>
+  <text x="708" y="456" class="sans small" text-anchor="start" >WMT&#x27;14 最好结果</text>
+  <rect x="708" y="464" width="415.55555555555566" height="20" rx="4" fill="url(#gray)"/>
+  <text x="1131.5555555555557" y="480" class="sans num" text-anchor="start" >37.00</text>
+  <line x1="1033.111111111111" y1="214" x2="1033.111111111111" y2="494" stroke="#ffc15a" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <text x="1033.111111111111" y="514" class="sans small" text-anchor="middle" style="fill:#ffc15a">SMT 基线 33.30</text>
+  <text x="708" y="548" class="sans small" text-anchor="start" >· 1000-best 的 oracle 重排序上限约 45</text>
+  <text x="708" y="578" class="sans small" text-anchor="start" >· 5 个集成 + beam 2 比单模型 + beam 12 更便宜</text>
+  <text x="640" y="660" class="sans small" text-anchor="middle" style="font-size:14px">横轴从 20 开始；词表只有 8 万词，未登录词记为 UNK 被扣分；35 词以下的句子没有退化（图 3）</text>
+</svg>

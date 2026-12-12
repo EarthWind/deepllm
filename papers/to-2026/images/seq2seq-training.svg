@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Seq2Seq 解码与训练配方">
+  <title>Seq2Seq 解码与训练配方</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.tok{font-family:Inter,"Noto Sans SC",sans-serif;font-size:14px;fill:#dce8f6}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start" >解码与训练：简单到几乎没有技巧</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start" >§3.2 从左到右的 beam search（概率为示意）；§3.1、§3.4 的训练配方（数值取自论文原文）</text>
+  <rect x="48" y="125" width="560" height="500" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="148" width="504" height="54" rx="15" fill="url(#cyan)"/>
+  <text x="328.0" y="182.0" class="sans head" text-anchor="middle" >beam search（B = 2）</text>
+  <rect x="84" y="380" width="76" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="122.0" y="407.0" class="sans body" text-anchor="middle" >开始</text>
+  <line x1="160" y1="402" x2="230" y2="254" stroke="#91aac7" stroke-width="2"/>
+  <rect x="230" y="232" width="104" height="44" rx="10" fill="#1d3550" stroke="#36c4d6"/>
+  <text x="282.0" y="259.0" class="sans body" text-anchor="middle" >le  0.62</text>
+  <line x1="334" y1="254" x2="400" y2="216" stroke="#91aac7" stroke-width="2"/>
+  <rect x="400" y="196" width="180" height="40" rx="10" fill="#3a2a14" stroke="#ffc15a"/>
+  <text x="490.0" y="221.0" class="sans body" text-anchor="middle" >le chat  0.310</text>
+  <line x1="334" y1="254" x2="400" y2="292" stroke="#91aac7" stroke-width="1.2"/>
+  <rect x="400" y="272" width="180" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="490.0" y="297.0" class="sans body" text-anchor="middle" >le &lt;EOS&gt;  0.062</text>
+  <line x1="160" y1="402" x2="230" y2="372" stroke="#91aac7" stroke-width="2"/>
+  <rect x="230" y="350" width="104" height="44" rx="10" fill="#1d3550" stroke="#36c4d6"/>
+  <text x="282.0" y="377.0" class="sans body" text-anchor="middle" >la  0.25</text>
+  <line x1="334" y1="372" x2="400" y2="334" stroke="#91aac7" stroke-width="2"/>
+  <rect x="400" y="314" width="180" height="40" rx="10" fill="#3a2a14" stroke="#ffc15a"/>
+  <text x="490.0" y="339.0" class="sans body" text-anchor="middle" >la chatte  0.175</text>
+  <line x1="334" y1="372" x2="400" y2="410" stroke="#91aac7" stroke-width="1.2"/>
+  <rect x="400" y="390" width="180" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="490.0" y="415.0" class="sans body" text-anchor="middle" >la chat  0.050</text>
+  <line x1="160" y1="402" x2="230" y2="490" stroke="#91aac7" stroke-width="1.2" stroke-dasharray="5 5" opacity=".6"/>
+  <rect x="230" y="468" width="104" height="44" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="282.0" y="495.0" class="sans body" text-anchor="middle" >un  0.13</text>
+  <text x="84" y="572" class="sans small" text-anchor="start" >· 每步扩展所有词，只留概率最高的 B 条</text>
+  <text x="84" y="602" class="sans small" text-anchor="start" >· 接上 &lt;EOS&gt; 就移出 beam，放进完成集合</text>
+  <rect x="672" y="125" width="560" height="500" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="700" y="148" width="504" height="54" rx="15" fill="url(#violet)"/>
+  <text x="952.0" y="182.0" class="sans head" text-anchor="middle" >训练配方（§3.4）</text>
+  <text x="708" y="246" class="sans body" text-anchor="start" >· 初始化：全部参数 U(−0.08, 0.08)</text>
+  <text x="708" y="284" class="sans body" text-anchor="start" >· SGD，无 momentum，学习率 0.7</text>
+  <text x="708" y="322" class="sans body" text-anchor="start" >· 5 个 epoch 后每半个 epoch 减半，共 7.5 epoch</text>
+  <text x="708" y="360" class="sans body" text-anchor="start" >· batch 128 句，梯度除以 128</text>
+  <text x="708" y="398" class="sans body" text-anchor="start" >· 同一 batch 句长相近：提速 2 倍</text>
+  <text x="708" y="436" class="sans body" text-anchor="start" >· 数据：12M 句对，348M 法语词 / 304M 英语词</text>
+  <text x="708" y="474" class="sans body" text-anchor="start" >· 词表：源 160k，目标 80k，其余记 UNK</text>
+  <rect x="700" y="540" width="504" height="56" rx="12" fill="#081a2b" stroke="#2c4a66"/>
+  <text x="952.0" y="573.0" class="sans mono" text-anchor="middle" >s = ‖g‖₂ &gt; 5  ⇒  g ← 5g / s</text>
+  <text x="640" y="660" class="sans small" text-anchor="middle" style="font-size:14px">表 1：beam 1 已经不错，beam 2 拿到大部分收益（5 个集成：33.00 / 34.50 / 34.81）</text>
+</svg>
