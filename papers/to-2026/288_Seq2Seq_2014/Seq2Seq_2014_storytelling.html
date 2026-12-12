@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一句话压成 8000 个数，神经翻译第一次赢了短语系统</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>一句话压成 8000 个数，神经翻译第一次赢了短语系统</h1>
+<!-- 备选标题：
+  1. 把原句倒过来读，翻译分数从 25.9 涨到 30.6
+  2. 一个 LSTM 读、一个 LSTM 写：输入输出不等长的问题是这样被解开的
+-->
+<div class="meta">
+《Sequence to Sequence Learning with Neural Networks》解读 · 故事版<br>
+Ilya Sutskever、Oriol Vinyals、Quoc V. Le（Google）· 2014-09-10 首次上 arXiv · NIPS 2014 会议论文<br>
+论文：<a href="https://arxiv.org/abs/1409.3215">arXiv:1409.3215</a>（本文依据 v3，2014-12-14，9 页）· 本地：<a href="Sequence_to_Sequence_Learning_with_Neural_Networks_arXiv_v3.pdf">PDF</a> · 官方代码：论文未公开<br>
+配套：<a href="288_Seq2Seq_2014_原理.md">原理导读</a> · <a href="illustrated/seq2seq-illustrated.md">方法图解（8 张）</a> · <a href="../code/seq2seq_minimal.py">零依赖示例代码</a> · 同期：<a href="../287_Bahdanau_Attention_2014/287_Bahdanau_Attention_2014_原理.md">Bahdanau Attention 导读</a> · 后续：<a href="../00_Transformer_2017/00_Transformer_2017_原理.md">Transformer 导读</a>
+</div>
+
+<figure>
+<img src="../images/seq2seq-hero.png" alt="Seq2Seq 主视觉：编码器 LSTM 倒序读入 C B A，压成 8000 维向量 v，解码器 LSTM 逐词生成 W X Y Z">
+<figcaption>一个 LSTM 倒着读原句，一个 LSTM 从向量 v 里把译文写出来（依据论文图 1 重新绘制）</figcaption>
+</figure>
+
+<h2>一、一个看起来像玩笑的技巧</h2>
+
+<p>假设你要把一句英语翻成法语。有人告诉你：先把英语原句的词序整个倒过来，“A B C”读成“C B A”，再去翻。译文不倒，照常从头写。</p>
+
+<p>你大概会觉得这是在添乱。可 2014 年 Google 的三位研究者真这么做了，结果单个模型的 BLEU 从 25.9 涨到 30.6，测试困惑度从 5.8 降到 4.7。论文作者自己也写，这个“简单的技巧”是全文的关键技术贡献之一，而且他们“没有完整的解释”。</p>
+
+<p>这篇论文就是 Seq2Seq：Ilya Sutskever、Oriol Vinyals 和 Quoc V. Le 的《Sequence to Sequence Learning with Neural Networks》。它要解决的是一个更大的问题：<strong>输入是一串词，输出是另一串长度不同的词，神经网络该怎么学？</strong>你今天每次向大模型提问，得到一段长度不定的回答，做的也是“序列进，序列出”。</p>
+
+<h2>二、2014 年：神经网络只会“定长进、定长出”</h2>
+
+<p>2014 年的深度神经网络（DNN）已经在语音识别、图像识别上大放异彩。但论文开头就指出它们的一个硬伤：</p>
+
+<blockquote>“Despite their flexibility and power, DNNs can only be applied to problems whose inputs and targets can be sensibly encoded with vectors of fixed dimensionality.”
+<span class="zh">尽管灵活强大，DNN 只能用于输入和目标都能合理编码成定长向量的问题。</span></blockquote>
+
+<p>一张图片可以缩放到固定尺寸，一句话却不行。英语原句可能 5 个词，也可能 50 个词；法语译文的长度事先也不知道，词序还未必和原句一一对应。</p>
+
+<p>循环神经网络（RNN）能处理变长序列：每读一个词更新一次隐藏状态，每一步输出一个结果。问题在于，它天然是“读一个、吐一个”，只适合输入输出事先就对齐好的任务。翻译里“读到第 3 个英语词时该吐出哪个法语词”，没人知道。</p>
+
+<p>所以当时最强的翻译系统仍是基于短语的统计机器翻译（SMT）：把句子切成短语，查短语表，再用语言模型、重排序模型等一堆部件拼出译文。神经网络多半只当配角，比如给 SMT 产出的候选译文重新打分。Cho 等人（2014）也用 RNN 把句子编码成向量再解码，但主要用来给 SMT 的短语打分；Bahdanau 等人（2014）直接翻译，在同一测试集上是 28.45 BLEU，还没追上短语系统。</p>
+
+<h2>三、核心想法：一个负责听，一个负责说</h2>
+
+<p>论文的方案几乎朴素得过分：</p>
+
+<blockquote>“The idea is to use one LSTM to read the input sequence, one timestep at a time, to obtain large fixed-dimensional vector representation, and then to use another LSTM to extract the output sequence from that vector.”
+<span class="zh">用一个 LSTM 逐个时间步读入输入序列，得到一个大的定长向量表示；再用另一个 LSTM 从这个向量里取出输出序列。</span></blockquote>
+
+<p>打个比方：一位译员先闭眼把整句英语听完，脑子里形成一个“意思”，然后睁开眼，凭这个“意思”一个词一个词地写出法语。第一个 LSTM 是“听”的那位（编码器），第二个 LSTM 是“写”的那位（解码器），中间只交接一样东西：一个定长向量 $v$。</p>
+
+<p>这一步绕开了“定长进、定长出”的限制：不管原句多长，都先压成同样大小的 $v$；不管译文多长，都从 $v$ 出发一直写到写完为止。论文还点明，解码器“本质上就是一个循环神经网络语言模型，只不过以输入序列为条件”。</p>
+
+<figure>
+<img src="../images/seq2seq-overview.svg" alt="Seq2Seq 方法总览：编码器 LSTM 读入倒序原句，得到 8000 维向量 v，解码器 LSTM 以 v 为初始状态逐词生成，生成 EOS 停止">
+<figcaption>方法总览：编码器读完整句，最终状态就是 $v$；解码器从 $v$ 出发，上一步的输出作为下一步的输入</figcaption>
+</figure>
+
+<h2>四、方法拆开看：四个关键设计</h2>
+
+<h3>1. 用链式法则把一句话拆成一个个词</h3>
+
+<p>模型要估计的是“给定原句，译文的条件概率”。论文的式 (1) 把它拆成逐词相乘：</p>
+
+$$p(y_1,\dots,y_{T'}\mid x_1,\dots,x_T)=\prod_{t=1}^{T'}p(y_t\mid v,y_1,\dots,y_{t-1})$$
+
+<p>人话：译文出现的概率，等于“第 1 个词的概率 × 已知第 1 个词时第 2 个词的概率 × ……”。每一步都是在 8 万个法语词上做一次 softmax。注意原句长度 $T$ 和译文长度 $T'$ 可以不同，这正是论文标题里“sequence to sequence”的意思。</p>
+
+<h3>2. 用 &lt;EOS&gt; 决定什么时候停</h3>
+
+<p>那模型怎么知道该写多长？论文要求每个句子末尾加一个特殊符号 &lt;EOS&gt;（end of sentence）。解码器一旦写出 &lt;EOS&gt;，这句话就结束了。这像对讲机里的“完毕”：内容多长都行，说完“完毕”对方就知道你讲完了。有了它，同一个模型就能给任意长度的输出分配概率。</p>
+
+<h3>3. 两个不同的 LSTM，而且要深</h3>
+
+<p>论文的实际模型和上面的简化描述有三处不同。前两处是：编码器和解码器用两个不同的 LSTM，参数多了，计算几乎不增加；每个 LSTM 用 4 层，因为“每多加一层，困惑度降低近 10%”。每层 1000 个单元，词向量也是 1000 维。</p>
+
+<p>算一下，句向量 $v$ 是 4 层 × 每层的 (h, c) 两个状态 × 1000 = <strong>8000 个数</strong>。论文原话是“the deep LSTM uses 8000 real numbers to represent a sentence”。一句话不管多长，最后就是这 8000 个数。</p>
+
+<figure>
+<img src="../images/seq2seq-ledger.svg" alt="参数账本：384M 参数中源词向量 160M、目标词向量 80M、softmax 80M，两个 LSTM 各 32M；8 块 GPU 的切分方式">
+<figcaption>384M 参数的来源（按 §3.4 配置重算）：大头是两种语言的词表，LSTM 本身只占 64M</figcaption>
+</figure>
+
+<p>整个模型 384M 参数，但真正的 LSTM 只有 64M（编码器、解码器各 32M），剩下的全花在词表上：源语言 16 万词、目标语言 8 万词的词向量，再加 8 万词的 softmax 输出层。换句话说，这个模型的大半“体重”是一本双语词典。</p>
+
+<h3>4. 把原句倒过来读</h3>
+
+<p>第三处不同，就是开头那个看起来像玩笑的技巧：</p>
+
+<blockquote>“So for example, instead of mapping the sentence a, b, c to the sentence α, β, γ, the LSTM is asked to map c, b, a to α, β, γ … This way, a is in close proximity to α, b is fairly close to β, and so on, a fact that makes it easy for SGD to ‘establish communication’ between the input and the output.”
+<span class="zh">比如不把 a, b, c 映射到 α, β, γ，而是让 LSTM 把 c, b, a 映射到 α, β, γ……这样 a 离 α 很近，b 离 β 也比较近，SGD 就容易在输入和输出之间“建立联系”。</span></blockquote>
+
+<p>为什么有用？想象你背一串电话号码，然后要从第一位开始复述。正着读，第一位是最早听到的，中间隔了整串号码，最容易忘；倒着读，第一位是最后听到的，还热乎着。翻译也一样：法语的第一个词通常对应英语的第一个词，倒序之后，模型刚读完英语第一个词，马上就要写法语第一个词。</p>
+
+<figure>
+<img src="../images/seq2seq-reversal.svg" alt="源句倒序的时间距离：T=5 时，原顺序每对词的距离都是 6；倒序后距离为 2、4、6、8、10，平均仍是 6">
+<figcaption>以 5 个词为例：倒序后，平均距离不变，最短距离从 6 降到 2</figcaption>
+</figure>
+
+<p>论文给的解释很精确：倒序后，对应词之间的<strong>平均距离不变</strong>，但<strong>最短距离</strong>（论文叫“minimal time lag”）大大缩短。上图以 5 个词为例，原顺序每对词都隔 6 步；倒序后变成 2、4、6、8、10，平均还是 6，但最近的一对只隔 2 步。反向传播先在这些近距离的词对之间“搭上线”，再慢慢学会远的。作者原本以为倒序只会让译文前半段更准、后半段更差，结果在长句上反而整体都更好，他们推测倒序让 LSTM 更好地利用了记忆。</p>
+
+<table>
+<tr><th></th><th>普通 RNN 逐词映射</th><th>SMT 短语系统</th><th>Seq2Seq</th></tr>
+<tr><td>输入输出长度</td><td>必须事先对齐</td><td>不限</td><td>不限，靠 &lt;EOS&gt; 结束</td></tr>
+<tr><td>组成</td><td>一个网络</td><td>短语表、语言模型、重排序等多个部件</td><td>两个 LSTM，端到端训练</td></tr>
+<tr><td>原句信息怎么传</td><td>逐步对应</td><td>短语对齐</td><td>压成一个 8000 维向量 $v$</td></tr>
+<tr><td>词表</td><td>—</td><td>不受限</td><td>源 16 万、目标 8 万，其余记为 UNK</td></tr>
+<tr><td>关键技巧</td><td>—</td><td>大量特征工程</td><td>原句倒序、4 层深 LSTM</td></tr>
+</table>
+
+<h3>训练和解码：几乎没有花招</h3>
+
+<p>训练配方简单得出奇：参数在 −0.08 到 0.08 之间均匀初始化；不带动量的 SGD，学习率固定 0.7，5 个 epoch 后每半个 epoch 减半，一共训 7.5 个 epoch；每批 128 句；梯度范数超过 5 就按比例缩回 5；把长度相近的句子放进同一批，速度提升 2 倍。数据是 WMT'14 英法数据里 1200 万句对的一个干净子集。</p>
+
+<p>算力是另一回事。单块 GPU 每秒只能处理约 1700 个词，于是他们用一台 8 卡机器：4 张卡各放一层 LSTM，像流水线一样传递激活；另外 4 张卡分摊 8 万词的 softmax。最终每秒 6300 词，训练大约 10 天。</p>
+
+<figure>
+<img src="../images/seq2seq-training.svg" alt="解码与训练：beam search 示意，以及 §3.4 训练配方">
+<figcaption>左：beam search 每步只保留概率最高的 B 条假设；右：§3.4 的完整训练配方</figcaption>
+</figure>
+
+<p>解码时用从左到右的 beam search：每一步把每条候选译文都接上所有可能的下一个词，只保留概率最高的 B 条；某条候选一旦接上 &lt;EOS&gt;，就移出 beam、放进“已完成”的集合。论文说，B=1（每步只取最可能的词）效果就不错，B=2 就拿到了 beam search 的大部分好处。</p>
+
+<h2>五、结果：34.81 对 33.30</h2>
+
+<p>论文在 WMT'14 英译法测试集上做了两种实验：一是 LSTM 直接翻译，二是给 SMT 基线的 1000 个候选译文重新打分。</p>
+
+<table>
+<tr><th>方法（表 1：直接翻译）</th><th>BLEU</th></tr>
+<tr><td>Bahdanau 等（2014）</td><td>28.45</td></tr>
+<tr><td>SMT 基线（Schwenk）</td><td>33.30</td></tr>
+<tr><td>单个正序 LSTM，beam 12</td><td>26.17</td></tr>
+<tr><td>单个倒序 LSTM，beam 12</td><td>30.59</td></tr>
+<tr><td>5 个倒序 LSTM 集成，beam 1</td><td>33.00</td></tr>
+<tr><td>5 个倒序 LSTM 集成，beam 2</td><td>34.50</td></tr>
+<tr class="hl"><td>5 个倒序 LSTM 集成，beam 12</td><td>34.81</td></tr>
+</table>
+
+<p>34.81 比 SMT 基线高 1.5 分。论文的措辞是：这是纯神经网络翻译系统<strong>第一次</strong>在大规模翻译任务上以明显优势超过短语系统基线，尽管它不会处理词表外的词。这个“尽管”很重要：只要参考译文里出现了不在 8 万词表里的词，LSTM 只能输出 UNK，必然被扣分。它是带着一只手被绑住的情况下赢的。</p>
+
+<p>再看表 1 内部的对比：同样是单模型、beam 12，正序 26.17，倒序 30.59，差了 4.4 分。可以说，没有倒序这一步，就没有后面的 34.81。</p>
+
+<table>
+<tr><th>方法（表 2：与 SMT 结合）</th><th>BLEU</th></tr>
+<tr><td>Cho 等（2014）</td><td>34.54</td></tr>
+<tr><td>重排序：单个倒序 LSTM</td><td>35.85</td></tr>
+<tr class="hl"><td>重排序：5 个倒序 LSTM 集成</td><td>36.5</td></tr>
+<tr><td>WMT'14 最好结果</td><td>37.0</td></tr>
+<tr><td>重排序的理论上限（oracle）</td><td>约 45</td></tr>
+</table>
+
+<p>如果让 LSTM 给 SMT 的 1000 个候选重新打分（两边分数取平均），BLEU 到 36.5，比基线高 3.2 分，离当年 WMT'14 最好的系统只差 0.5 分。</p>
+
+<figure>
+<img src="../images/seq2seq-results.svg" alt="实验结果：表 1 直接翻译与表 2 重排序的 BLEU 条形图，虚线为 SMT 基线 33.30">
+<figcaption>表 1 与表 2：橙色是各自最好的设置，虚线是 SMT 基线 33.30</figcaption>
+</figure>
+
+<p>还有两个让作者自己都意外的结果。第一，<strong>长句没有崩</strong>：论文图 3 显示，35 个词以下的句子没有退化，最长的那批句子也只是略有下降。同期其他用类似架构的研究者报告过长句表现很差，作者把差别归功于倒序。第二，句向量 $v$ 学到了意思：论文图 2 把句向量投影到二维，“John admires Mary”和“Mary admires John”离得很远，说明它在乎词序；而“She gave me a card in the garden”和被动语态“I was given a card by her in the garden”挨得很近，说明它对主动、被动的换说法不太敏感。</p>
+
+<div class="ps">我们自己写了一个零依赖的 Python 小实验（<a href="../code/seq2seq_minimal.py">seq2seq_minimal.py</a>）：一个很小的单层 LSTM 编码器–解码器，在“原样复制一串数字”的玩具任务上，分别用正序和倒序输入训练 3000 句。长度为 8 的测试句上，倒序把困惑度从 5.80 降到 4.58，第 1 个输出词的准确率从 0.22 升到 0.94，越往后提升越小。这是我们的玩具实验，不是论文结果，规模和任务都差得很远，只用来直观看到“最短距离变短”的效果。</div>
+
+<h2>六、这篇论文改变了什么</h2>
+
+<p><strong>技术上</strong>，它给出了一个通用模板：只要能把输入和输出都写成序列，就可以“一个网络读、一个网络写”。论文结论里说，这个几乎不对问题结构做假设的方法，在机器翻译上的成功说明它应当也能用在“许多其他序列学习问题上，只要有足够的训练数据”。后来的对话、摘要、语音识别、代码生成，都沿用了“编码器–解码器”这个说法。</p>
+
+<p><strong>方法论上</strong>，倒序这件事提醒人们：数据怎么摆，和模型怎么设计一样重要。作者的结论是，应当找到短程依赖最多的那种问题编码方式，因为它让学习简单得多。同样的模型，同样的数据，只是换个顺序，BLEU 就差了 4 分多。</p>
+
+<p><strong>脉络上</strong>，它和同月出现的 Bahdanau 注意力论文正好是一对。Seq2Seq 证明“压成一个向量”这条路能走通，而且能赢；Bahdanau 则指出，与其把整句压进一个向量，不如让解码器每一步回头去原句里找。后来 Transformer 保留了编码器–解码器的骨架，把 LSTM 换成了注意力。今天的 GPT 类模型连编码器都省了，但“逐词生成、写到结束符为止”的方式，和式 (1) 是同一回事。</p>
+
+<h2>七、局限：它没告诉你的事</h2>
+
+<p>作者自己承认的：倒序为什么这么有效，他们“没有完整的解释”，只有关于“最短距离”的猜想；他们相信普通 RNN 在倒序数据上也能训练起来，但“没有用实验验证”。词表只有 8 万，所有生词都变成 UNK，这是 BLEU 被扣分的直接原因。直接翻译的 34.81 也还没超过 WMT'14 最好系统的 37.0。</p>
+
+<p>我们的判断：第一，实验只有英译法一个语言对。英法词序大体一致，倒序正好让开头的词对挨在一起；换成词序差别很大的语言对，这个技巧能剩多少收益，论文没有回答。第二，最好的结果靠 5 个模型集成，每个模型 8 卡训练约 10 天，在 2014 年这是很重的投入。第三，一句话不管多长都压进 8000 个数，这个瓶颈本身没有被解决，只是被深层 LSTM 和倒序缓解了，这正是注意力后来要解决的问题。</p>
+
+<h2>八、回到开头</h2>
+
+<p>回到那个像玩笑一样的问题：为什么要把原句倒过来读？</p>
+
+<p>因为这个模型只有一个向量在“听”和“说”之间传话。倒过来之后，最后听到的恰好是最先要说的，第一个法语词和它对应的英语词只隔两步，训练信号就能先从这里传过去。从这一点出发，一个没有短语表、没有特征工程、只认识 8 万个法语词的神经网络，第一次在大规模翻译任务上超过了短语系统基线。输入多长、输出多长，从此不再是神经网络的禁区。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>问题</strong>：2014 年的 DNN 只能处理定长输入和定长输出，翻译这类“序列进、序列出”的任务做不了。<br>
+2. <strong>解法</strong>：一个 4 层 LSTM 把（倒序的）原句读成 8000 维向量 $v$，另一个 4 层 LSTM 以 $v$ 为起点逐词生成，写出 &lt;EOS&gt; 为止；倒序让对应词的最短距离从 $T+1$ 变成 2。<br>
+3. <strong>结果</strong>：WMT'14 英译法直接翻译 34.81 BLEU，超过短语系统基线的 33.30；给 SMT 候选重排序到 36.5，离当年最好的 37.0 只差 0.5；单模型倒序比正序高 4.4 分。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="288_Seq2Seq_2014_原理.md">原理导读</a>：公式、超参、表格的逐项整理，以及 384M 参数的逐项重算</li>
+<li><a href="illustrated/seq2seq-illustrated.md">方法图解</a>：8 张示意图及说明</li>
+<li><a href="../code/seq2seq_minimal.py">零依赖示例代码</a>：LSTM、式 (1) 与 &lt;EOS&gt;、倒序距离、beam search、训练配方和倒序小实验</li>
+<li><a href="Sequence_to_Sequence_Learning_with_Neural_Networks_arXiv_v3.pdf">论文本地 PDF（arXiv v3）</a> · <a href="https://arxiv.org/abs/1409.3215">arXiv:1409.3215</a></li>
+<li>同期：<a href="../287_Bahdanau_Attention_2014/287_Bahdanau_Attention_2014_原理.md">Bahdanau Attention 导读</a> · <a href="../287_Bahdanau_Attention_2014/Bahdanau_Attention_2014_storytelling.html">Bahdanau Attention 故事版</a> · <a href="https://arxiv.org/abs/1406.1078">Cho 等 2014，RNN Encoder–Decoder</a></li>
+<li>前置与后续：<a href="../286_Word2Vec_2013/286_Word2Vec_2013_原理.md">word2vec 导读</a> · <a href="../00_Transformer_2017/00_Transformer_2017_原理.md">Transformer 导读</a> · <a href="../00_Transformer_2017/Transformer_2017_storytelling.html">Transformer 故事版</a></li>
+</ul>
+
+<div class="golden">倒着读原句不是为了更难，<br>而是让第一个要说的词，离它的出处更近。</div>
+
+</body>
+</html>
