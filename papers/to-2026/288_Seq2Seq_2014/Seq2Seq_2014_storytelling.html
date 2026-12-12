@@ -59,8 +59,8 @@ Ilya Sutskever、Oriol Vinyals、Quoc V. Le（Google）· 2014-09-10 首次上 a
 </div>
 
 <figure>
-<img src="../images/seq2seq-hero.png" alt="Seq2Seq 主视觉：编码器 LSTM 倒序读入 C B A，压成 8000 维向量 v，解码器 LSTM 逐词生成 W X Y Z">
-<figcaption>一个 LSTM 倒着读原句，一个 LSTM 从向量 v 里把译文写出来（依据论文图 1 重新绘制）</figcaption>
+<img src="illustrated/00-cover.png" alt="封面：Seq2Seq 用一个 LSTM 把句子读成定长向量 v，另一个 LSTM 从 v 写出译文">
+<figcaption>图解 00：一个 LSTM 读，一个 LSTM 写</figcaption>
 </figure>
 
 <h2>一、一个看起来像玩笑的技巧</h2>
@@ -84,6 +84,11 @@ Ilya Sutskever、Oriol Vinyals、Quoc V. Le（Google）· 2014-09-10 首次上 a
 
 <p>所以当时最强的翻译系统仍是基于短语的统计机器翻译（SMT）：把句子切成短语，查短语表，再用语言模型、重排序模型等一堆部件拼出译文。神经网络多半只当配角，比如给 SMT 产出的候选译文重新打分。Cho 等人（2014）也用 RNN 把句子编码成向量再解码，但主要用来给 SMT 的短语打分；Bahdanau 等人（2014）直接翻译，在同一测试集上是 28.45 BLEU，还没追上短语系统。</p>
 
+<figure>
+<img src="illustrated/02-why-sequences-are-hard.png" alt="为什么序列到序列难：DNN 要定长，RNN 要已对齐，于是先读成向量再写">
+<figcaption>图解 02：DNN 要求定长，RNN 要求对齐</figcaption>
+</figure>
+
 <h2>三、核心想法：一个负责听，一个负责说</h2>
 
 <p>论文的方案几乎朴素得过分：</p>
@@ -96,8 +101,8 @@ Ilya Sutskever、Oriol Vinyals、Quoc V. Le（Google）· 2014-09-10 首次上 a
 <p>这一步绕开了“定长进、定长出”的限制：不管原句多长，都先压成同样大小的 $v$；不管译文多长，都从 $v$ 出发一直写到写完为止。论文还点明，解码器“本质上就是一个循环神经网络语言模型，只不过以输入序列为条件”。</p>
 
 <figure>
-<img src="../images/seq2seq-overview.svg" alt="Seq2Seq 方法总览：编码器 LSTM 读入倒序原句，得到 8000 维向量 v，解码器 LSTM 以 v 为初始状态逐词生成，生成 EOS 停止">
-<figcaption>方法总览：编码器读完整句，最终状态就是 $v$；解码器从 $v$ 出发，上一步的输出作为下一步的输入</figcaption>
+<img src="illustrated/01-method-overview.png" alt="方法总览：按论文图 1 重画，编码器倒序读入 C B A，最终状态 v 交给解码器逐词生成 W X Y Z <EOS>">
+<figcaption>图解 01：读完整句得到 v，再以 v 为条件逐词生成</figcaption>
 </figure>
 
 <h2>四、方法拆开看：四个关键设计</h2>
@@ -121,8 +126,8 @@ $$p(y_1,\dots,y_{T'}\mid x_1,\dots,x_T)=\prod_{t=1}^{T'}p(y_t\mid v,y_1,\dots,y_
 <p>算一下，句向量 $v$ 是 4 层 × 每层的 (h, c) 两个状态 × 1000 = <strong>8000 个数</strong>。论文原话是“the deep LSTM uses 8000 real numbers to represent a sentence”。一句话不管多长，最后就是这 8000 个数。</p>
 
 <figure>
-<img src="../images/seq2seq-ledger.svg" alt="参数账本：384M 参数中源词向量 160M、目标词向量 80M、softmax 80M，两个 LSTM 各 32M；8 块 GPU 的切分方式">
-<figcaption>384M 参数的来源（按 §3.4 配置重算）：大头是两种语言的词表，LSTM 本身只占 64M</figcaption>
+<img src="illustrated/03-lstm-and-depth.png" alt="LSTM 单元、4 层 × (h, c) × 1000 = 8000 的句向量，以及 384M 参数的来源">
+<figcaption>图解 03：4 层 × 1000 单元，一句话 = 8000 个数；384M 参数大头在词表</figcaption>
 </figure>
 
 <p>整个模型 384M 参数，但真正的 LSTM 只有 64M（编码器、解码器各 32M），剩下的全花在词表上：源语言 16 万词、目标语言 8 万词的词向量，再加 8 万词的 softmax 输出层。换句话说，这个模型的大半“体重”是一本双语词典。</p>
@@ -137,8 +142,8 @@ $$p(y_1,\dots,y_{T'}\mid x_1,\dots,x_T)=\prod_{t=1}^{T'}p(y_t\mid v,y_1,\dots,y_
 <p>为什么有用？想象你背一串电话号码，然后要从第一位开始复述。正着读，第一位是最早听到的，中间隔了整串号码，最容易忘；倒着读，第一位是最后听到的，还热乎着。翻译也一样：法语的第一个词通常对应英语的第一个词，倒序之后，模型刚读完英语第一个词，马上就要写法语第一个词。</p>
 
 <figure>
-<img src="../images/seq2seq-reversal.svg" alt="源句倒序的时间距离：T=5 时，原顺序每对词的距离都是 6；倒序后距离为 2、4、6、8、10，平均仍是 6">
-<figcaption>以 5 个词为例：倒序后，平均距离不变，最短距离从 6 降到 2</figcaption>
+<img src="illustrated/04-source-reversal.png" alt="源句倒序：原顺序每对词距离都是 6，倒序后为 2、4、6、8、10，平均不变">
+<figcaption>图解 04：平均距离不变，最短距离从 T+1 变成 2</figcaption>
 </figure>
 
 <p>论文给的解释很精确：倒序后，对应词之间的<strong>平均距离不变</strong>，但<strong>最短距离</strong>（论文叫“minimal time lag”）大大缩短。上图以 5 个词为例，原顺序每对词都隔 6 步；倒序后变成 2、4、6、8、10，平均还是 6，但最近的一对只隔 2 步。反向传播先在这些近距离的词对之间“搭上线”，再慢慢学会远的。作者原本以为倒序只会让译文前半段更准、后半段更差，结果在长句上反而整体都更好，他们推测倒序让 LSTM 更好地利用了记忆。</p>
@@ -159,8 +164,8 @@ $$p(y_1,\dots,y_{T'}\mid x_1,\dots,x_T)=\prod_{t=1}^{T'}p(y_t\mid v,y_1,\dots,y_
 <p>算力是另一回事。单块 GPU 每秒只能处理约 1700 个词，于是他们用一台 8 卡机器：4 张卡各放一层 LSTM，像流水线一样传递激活；另外 4 张卡分摊 8 万词的 softmax。最终每秒 6300 词，训练大约 10 天。</p>
 
 <figure>
-<img src="../images/seq2seq-training.svg" alt="解码与训练：beam search 示意，以及 §3.4 训练配方">
-<figcaption>左：beam search 每步只保留概率最高的 B 条假设；右：§3.4 的完整训练配方</figcaption>
+<img src="illustrated/05-decoding-and-rescoring.png" alt="beam search 示意、beam 大小对 BLEU 的影响，以及给 SMT 的 1000-best 重排序">
+<figcaption>图解 05：简单的 beam search 就够，B = 2 拿到大部分收益</figcaption>
 </figure>
 
 <p>解码时用从左到右的 beam search：每一步把每条候选译文都接上所有可能的下一个词，只保留概率最高的 B 条；某条候选一旦接上 &lt;EOS&gt;，就移出 beam、放进“已完成”的集合。论文说，B=1（每步只取最可能的词）效果就不错，B=2 就拿到了 beam search 的大部分好处。</p>
@@ -196,11 +201,16 @@ $$p(y_1,\dots,y_{T'}\mid x_1,\dots,x_T)=\prod_{t=1}^{T'}p(y_t\mid v,y_1,\dots,y_
 <p>如果让 LSTM 给 SMT 的 1000 个候选重新打分（两边分数取平均），BLEU 到 36.5，比基线高 3.2 分，离当年 WMT'14 最好的系统只差 0.5 分。</p>
 
 <figure>
-<img src="../images/seq2seq-results.svg" alt="实验结果：表 1 直接翻译与表 2 重排序的 BLEU 条形图，虚线为 SMT 基线 33.30">
-<figcaption>表 1 与表 2：橙色是各自最好的设置，虚线是 SMT 基线 33.30</figcaption>
+<img src="illustrated/07-results-and-training.png" alt="表 1 直接翻译与表 2 重排序的 BLEU 对比，以及训练配方与 8 GPU 切分">
+<figcaption>图解 07：纯神经直接翻译第一次超过短语系统基线</figcaption>
 </figure>
 
 <p>还有两个让作者自己都意外的结果。第一，<strong>长句没有崩</strong>：论文图 3 显示，35 个词以下的句子没有退化，最长的那批句子也只是略有下降。同期其他用类似架构的研究者报告过长句表现很差，作者把差别归功于倒序。第二，句向量 $v$ 学到了意思：论文图 2 把句向量投影到二维，“John admires Mary”和“Mary admires John”离得很远，说明它在乎词序；而“She gave me a card in the garden”和被动语态“I was given a card by her in the garden”挨得很近，说明它对主动、被动的换说法不太敏感。</p>
+
+<figure>
+<img src="illustrated/06-representations-and-long-sentences.png" alt="论文图 2 的句向量 PCA 投影与图 3 的长句、罕见词 BLEU 曲线">
+<figcaption>图解 06：含义相近的句子向量也相近；长句没有崩</figcaption>
+</figure>
 
 <div class="ps">我们自己写了一个零依赖的 Python 小实验（<a href="../code/seq2seq_minimal.py">seq2seq_minimal.py</a>）：一个很小的单层 LSTM 编码器–解码器，在“原样复制一串数字”的玩具任务上，分别用正序和倒序输入训练 3000 句。长度为 8 的测试句上，倒序把困惑度从 5.80 降到 4.58，第 1 个输出词的准确率从 0.22 升到 0.94，越往后提升越小。这是我们的玩具实验，不是论文结果，规模和任务都差得很远，只用来直观看到“最短距离变短”的效果。</div>
 
