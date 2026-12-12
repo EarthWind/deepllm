@@ -15,85 +15,43 @@
   </defs>
   <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
   <text x="52" y="59" class="sans title" text-anchor="start" >Seq2Seq：一个 LSTM 读，一个 LSTM 写，中间只有一个定长向量 v</text>
-  <text x="52" y="91" class="sans sub" text-anchor="start" >Sutskever、Vinyals、Le（Google），arXiv:1409.3215。对应论文图 1 与 §2：编码器倒序读源句，最终状态 v 交给解码器逐词生成</text>
-  <rect x="48" y="120" width="1184" height="470" rx="22" fill="#0d2236" stroke="#355773" filter="url(#shadow)"/>
-  <text x="76" y="160" class="sans head" text-anchor="start" >编码器：4 层 LSTM，源句倒序读入</text>
-  <text x="76" y="184" class="sans small" text-anchor="start" >原句 A B C 读成 C B A，读完 &lt;EOS&gt; 后取各层最终 (h, c)</text>
-  <text x="700" y="160" class="sans head" text-anchor="start" >解码器：另一个 4 层 LSTM</text>
-  <text x="700" y="184" class="sans small" text-anchor="start" >以 v 为初始状态的语言模型；上一步输出作下一步输入</text>
-  <rect x="76" y="300" width="92" height="50" rx="10" fill="#10314a" stroke="#36c4d6"/>
-  <text x="122.0" y="330.0" class="sans tok" text-anchor="middle" style="fill:#bff3fb">LSTM</text>
-  <rect x="82" y="390" width="80" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
-  <text x="122.0" y="415.0" class="sans tok" text-anchor="middle" style="fill:#dce8f6">C</text>
-  <line x1="122" y1="388" x2="122" y2="354" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="188" y="300" width="92" height="50" rx="10" fill="#10314a" stroke="#36c4d6"/>
-  <text x="234.0" y="330.0" class="sans tok" text-anchor="middle" style="fill:#bff3fb">LSTM</text>
-  <line x1="170" y1="325" x2="186" y2="325" stroke="#36c4d6" stroke-width="2" marker-end="url(#arrowC)"/>
-  <rect x="194" y="390" width="80" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
-  <text x="234.0" y="415.0" class="sans tok" text-anchor="middle" style="fill:#dce8f6">B</text>
-  <line x1="234" y1="388" x2="234" y2="354" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="300" y="300" width="92" height="50" rx="10" fill="#10314a" stroke="#36c4d6"/>
-  <text x="346.0" y="330.0" class="sans tok" text-anchor="middle" style="fill:#bff3fb">LSTM</text>
-  <line x1="282" y1="325" x2="298" y2="325" stroke="#36c4d6" stroke-width="2" marker-end="url(#arrowC)"/>
-  <rect x="306" y="390" width="80" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
-  <text x="346.0" y="415.0" class="sans tok" text-anchor="middle" style="fill:#dce8f6">A</text>
-  <line x1="346" y1="388" x2="346" y2="354" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="412" y="300" width="92" height="50" rx="10" fill="#10314a" stroke="#36c4d6"/>
-  <text x="458.0" y="330.0" class="sans tok" text-anchor="middle" style="fill:#bff3fb">LSTM</text>
-  <line x1="394" y1="325" x2="410" y2="325" stroke="#36c4d6" stroke-width="2" marker-end="url(#arrowC)"/>
-  <rect x="418" y="390" width="80" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
-  <text x="458.0" y="415.0" class="sans tok" text-anchor="middle" style="fill:#dce8f6">&lt;EOS&gt;</text>
-  <line x1="458" y1="388" x2="458" y2="354" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="506" y1="325" x2="534" y2="325" stroke="#ffc15a" stroke-width="2" marker-end="url(#arrowA)"/>
-  <rect x="538" y="270" width="120" height="110" rx="14" fill="#3a2a14" stroke="#ffc15a"/>
-  <text x="598" y="318" class="sans head" text-anchor="middle" style="fill:#ffd88a;font-size:30px">v</text>
-  <text x="598" y="350" class="sans tok" text-anchor="middle" style="fill:#ffd88a">8000 个数</text>
-  <text x="598" y="404" class="sans small" text-anchor="middle" >4 层 × (h, c) × 1000</text>
-  <line x1="660" y1="325" x2="696" y2="325" stroke="#ffc15a" stroke-width="2" marker-end="url(#arrowA)"/>
-  <rect x="700" y="300" width="88" height="50" rx="10" fill="#2a2048" stroke="#a98cf0"/>
-  <text x="744.0" y="330.0" class="sans tok" text-anchor="middle" style="fill:#e3d8ff">LSTM</text>
-  <rect x="704" y="214" width="80" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
-  <text x="744.0" y="239.0" class="sans tok" text-anchor="middle" style="fill:#dce8f6">W</text>
-  <line x1="744" y1="298" x2="744" y2="258" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <text x="744" y="410" class="sans small" text-anchor="middle" >（开始）</text>
-  <line x1="744" y1="390" x2="744" y2="354" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="806" y="300" width="88" height="50" rx="10" fill="#2a2048" stroke="#a98cf0"/>
-  <text x="850.0" y="330.0" class="sans tok" text-anchor="middle" style="fill:#e3d8ff">LSTM</text>
-  <line x1="790" y1="325" x2="804" y2="325" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <rect x="810" y="214" width="80" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
-  <text x="850.0" y="239.0" class="sans tok" text-anchor="middle" style="fill:#dce8f6">X</text>
-  <line x1="850" y1="298" x2="850" y2="258" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <text x="850" y="410" class="sans small" text-anchor="middle" >W</text>
-  <line x1="850" y1="390" x2="850" y2="354" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="912" y="300" width="88" height="50" rx="10" fill="#2a2048" stroke="#a98cf0"/>
-  <text x="956.0" y="330.0" class="sans tok" text-anchor="middle" style="fill:#e3d8ff">LSTM</text>
-  <line x1="896" y1="325" x2="910" y2="325" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <rect x="916" y="214" width="80" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
-  <text x="956.0" y="239.0" class="sans tok" text-anchor="middle" style="fill:#dce8f6">Y</text>
-  <line x1="956" y1="298" x2="956" y2="258" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <text x="956" y="410" class="sans small" text-anchor="middle" >X</text>
-  <line x1="956" y1="390" x2="956" y2="354" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="1018" y="300" width="88" height="50" rx="10" fill="#2a2048" stroke="#a98cf0"/>
-  <text x="1062.0" y="330.0" class="sans tok" text-anchor="middle" style="fill:#e3d8ff">LSTM</text>
-  <line x1="1002" y1="325" x2="1016" y2="325" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <rect x="1022" y="214" width="80" height="40" rx="10" fill="#132c44" stroke="#4d7394"/>
-  <text x="1062.0" y="239.0" class="sans tok" text-anchor="middle" style="fill:#dce8f6">Z</text>
-  <line x1="1062" y1="298" x2="1062" y2="258" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <text x="1062" y="410" class="sans small" text-anchor="middle" >Y</text>
-  <line x1="1062" y1="390" x2="1062" y2="354" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="1124" y="300" width="88" height="50" rx="10" fill="#2a2048" stroke="#a98cf0"/>
-  <text x="1168.0" y="330.0" class="sans tok" text-anchor="middle" style="fill:#e3d8ff">LSTM</text>
-  <line x1="1108" y1="325" x2="1122" y2="325" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <rect x="1128" y="214" width="80" height="40" rx="10" fill="#3a2a14" stroke="#ffc15a"/>
-  <text x="1168.0" y="239.0" class="sans tok" text-anchor="middle" style="fill:#ffd88a">&lt;EOS&gt;</text>
-  <line x1="1168" y1="298" x2="1168" y2="258" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <text x="1168" y="410" class="sans small" text-anchor="middle" >Z</text>
-  <line x1="1168" y1="390" x2="1168" y2="354" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="76" y="498" class="sans head" text-anchor="start" style="font-size:17px">式 (1)</text>
-  <text x="140" y="498" class="sans mono" text-anchor="start" style="font-size:17px">p(y₁…y_T′ | x₁…x_T) = ∏ₜ p(yₜ | v, y₁…yₜ₋₁)</text>
-  <text x="76" y="530" class="sans body" text-anchor="start" >每个 p(yₜ | ·) 是 80,000 词上的 softmax；生成 &lt;EOS&gt; 即停止，所以同一个模型覆盖任意长度的输出。</text>
-  <text x="76" y="558" class="sans small" text-anchor="start" >图 1 画成一条链，实际是两个 LSTM：编码器最后的状态作为解码器的初始状态。</text>
-  <rect x="48" y="610" width="1184" height="76" rx="22" fill="#1d1d2e" stroke="#5a4a2a" filter="url(#shadow)"/>
-  <text x="76" y="642" class="sans body" text-anchor="start" >相对“一个 RNN 读写”的三处改动（§2）：① 编码器、解码器用两个不同的 LSTM；② 4 层深（每加一层困惑度降近 10%）；</text>
-  <text x="76" y="668" class="sans body" text-anchor="start" >③ 源句词序倒过来，目标句不倒。WMT&#x27;14 英→法：5 个倒序 LSTM 集成 34.81 BLEU，短语系统基线 33.30。</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start" >对应论文图 1 与 §2：编码器倒序读完源句，最终状态 v 交给解码器，解码器以 v 为条件逐词生成，写出 &lt;EOS&gt; 为止</text>
+  <rect x="48" y="127" width="384" height="440" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="152" width="328" height="64" rx="15" fill="url(#cyan)"/>
+  <text x="240.0" y="180" class="sans head" text-anchor="middle" >① 编码器：读</text>
+  <text x="240.0" y="203" class="sans dark" text-anchor="middle" >4 层 LSTM · 源句倒序</text>
+  <text x="78" y="258" class="sans body" text-anchor="start" >· 一个 LSTM 逐词读入源句</text>
+  <text x="78" y="296" class="sans body" text-anchor="start" >· 读的顺序倒过来：A B C → C B A</text>
+  <text x="78" y="334" class="sans body" text-anchor="start" >· 4 层 × 1000 单元，词向量 1000 维</text>
+  <text x="78" y="372" class="sans body" text-anchor="start" >· 源语言词表 160,000 词</text>
+  <text x="78" y="410" class="sans body" text-anchor="start" >· 读完 &lt;EOS&gt; 后取每层的 (h, c)</text>
+  <rect x="76" y="470" width="328" height="64" rx="12" fill="#081a2b" stroke="#2c4a66"/>
+  <text x="240.0" y="507.0" class="sans mono" text-anchor="middle" >C → B → A → &lt;EOS&gt;</text>
+  <rect x="448" y="127" width="384" height="440" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="476" y="152" width="328" height="64" rx="15" fill="url(#amber)"/>
+  <text x="640.0" y="180" class="sans head" text-anchor="middle" >② 句向量 v</text>
+  <text x="640.0" y="203" class="sans dark" text-anchor="middle" >定长 · 8000 个数</text>
+  <text x="478" y="258" class="sans body" text-anchor="start" >· 编码器读完整句后的最终状态</text>
+  <text x="478" y="296" class="sans body" text-anchor="start" >· 4 层 × (h, c) × 1000 = 8000</text>
+  <text x="478" y="334" class="sans body" text-anchor="start" >· 整句信息只能经过 v 传给解码器</text>
+  <text x="478" y="372" class="sans body" text-anchor="start" >· 没有注意力，也没有对齐</text>
+  <text x="478" y="410" class="sans body" text-anchor="start" >· 含义相近的句子 v 也相近（图 2）</text>
+  <rect x="476" y="470" width="328" height="64" rx="12" fill="#081a2b" stroke="#2c4a66"/>
+  <text x="640.0" y="507.0" class="sans mono" text-anchor="middle" >dim(v) = 8000</text>
+  <path d="M435 340 L445 347 L435 354 Z" fill="#91aac7"/>
+  <rect x="848" y="127" width="384" height="440" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="876" y="152" width="328" height="64" rx="15" fill="url(#violet)"/>
+  <text x="1040.0" y="180" class="sans head" text-anchor="middle" >③ 解码器：写</text>
+  <text x="1040.0" y="203" class="sans dark" text-anchor="middle" >另一个 4 层 LSTM</text>
+  <text x="878" y="258" class="sans body" text-anchor="start" >· 以 v 为初始状态的语言模型</text>
+  <text x="878" y="296" class="sans body" text-anchor="start" >· 每步一个 80,000 词的 softmax</text>
+  <text x="878" y="334" class="sans body" text-anchor="start" >· 上一步输出的词作下一步输入</text>
+  <text x="878" y="372" class="sans body" text-anchor="start" >· 生成 &lt;EOS&gt; 即停止</text>
+  <text x="878" y="410" class="sans body" text-anchor="start" >· beam search 解码，B = 2 就够</text>
+  <rect x="876" y="470" width="328" height="64" rx="12" fill="#081a2b" stroke="#2c4a66"/>
+  <text x="1040.0" y="507.0" class="sans mono" text-anchor="middle" >p(y|x) = ∏ₜ p(yₜ | v, y&lt;ₜ)</text>
+  <path d="M835 340 L845 347 L835 354 Z" fill="#91aac7"/>
+  <rect x="48" y="587" width="1184" height="76" rx="22" fill="#1d1d2e" stroke="#5a4a2a"/>
+  <text x="76" y="619" class="sans body" text-anchor="start" >结果：WMT&#x27;14 英→法，5 个倒序 LSTM 集成直接翻译 34.81 BLEU，超过短语系统基线 33.30；</text>
+  <text x="76" y="645" class="sans body" text-anchor="start" >用 LSTM 给基线的 1000-best 候选重排序得到 36.5，离当年最好的 37.0 只差 0.5。</text>
 </svg>

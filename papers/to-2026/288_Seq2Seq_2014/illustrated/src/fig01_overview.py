@@ -19,7 +19,7 @@ by = ty + 156
 for k, (a, o) in enumerate(zip(inputs, outputs)):
     x = x0 + k * (bw + gap)
     enc = k < 4
-    P.append(rect(x, by, bw, 56, BLUE_L if enc else PANEL2, BLUE if enc else INK, 1.6, 10))
+    P.append(rect(x, by, bw, 56, BLUE_LL if enc else PANEL2, BLUE if enc else INK, 1.6, 10))
     P.append(ctext(x + bw / 2, by + 28, "LSTM", 16, fill=BLUE if enc else INK, weight=700))
     P.append(arrow(x + bw / 2, by + 104, x + bw / 2, by + 60, BLUE if k < 3 else INK, 1.6))
     P.append(ctext(x + bw / 2, by + 120, a, 17, fill=BLUE if k < 3 else INK, weight=700, family=MONO))
@@ -47,7 +47,7 @@ pw = (W - 120 - 40) / 3
 titles = ["① 式 (1)：链式法则 + 条件 v", "② 训练目标与解码（§3.2）", "③ 实际模型与图 1 的三处不同（§2）"]
 for i, t in enumerate(titles):
     x = 60 + i * (pw + 20)
-    P.append(rect(x, py, pw, ph, PANEL if i < 2 else ORANGE_LL, LINE if i < 2 else ORANGE, 1.3, 12))
+    P.append(rect(x, py, pw, ph, "#FFFFFF" if i < 2 else ORANGE_LL, LINE if i < 2 else ORANGE, 1.3, 12))
     P.append(text(x + 22, py + 36, t, 17, weight=800, fill=INK if i < 2 else ORANGE))
 
 x = 60

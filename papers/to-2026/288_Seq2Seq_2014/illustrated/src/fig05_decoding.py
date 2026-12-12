@@ -3,7 +3,7 @@ from lib import *
 
 P = []
 P.append(header("解码与重排序：简单的 beam search 就够，B = 2 拿到大部分收益",
-                "左：§3.2 的左到右 beam search（B = 2，对数概率是示意值）；中：表 1；右：给 SMT 的 1000-best 列表重新打分（表 2）",
+                "蓝 = 留在 beam 里的假设与单模型；橙 = 已完成的假设、集成与重排序；灰 = 被剪掉的分支与基线。左：§3.2（B = 2，对数概率为示意）；中：表 1；右：表 2",
                 5, "解码 · §3.2 / 表 1 / 表 2"))
 
 ty, th = 172, 676
@@ -58,7 +58,7 @@ P.append(text(x + 22, ty + 604, ["规则（§3.2）：假设一接上 <EOS> 就�
 
 # ---------- Table 1 beam sizes ----------
 x = 60 + c1w + 20
-P.append(rect(x, ty, c2w, th, PANEL, LINE, 1.3, 12))
+P.append(rect(x, ty, c2w, th, "#FFFFFF", LINE, 1.2, 12))
 P.append(text(x + 22, ty + 36, "② beam 大小（表 1，BLEU）", 17, weight=800))
 rows = [("单个倒序，B = 12", 30.59, BLUE), ("5 个集成，B = 1", 33.00, ORANGE),
         ("2 个集成，B = 12", 33.27, ORANGE), ("5 个集成，B = 2", 34.50, ORANGE),
@@ -72,7 +72,7 @@ for k, (n, v, col) in enumerate(rows):
     yy = ty + 80 + k * 76
     P.append(text(bx0, yy, n, 14, weight=700))
     P.append(rect(bx0, yy + 12, (v - lo) * sc, 26, col if v != 34.50 else mix(ORANGE, "#FFFFFF", 0.2), "none", 0, 4))
-    P.append(rect(bx0 + (v - lo) * sc + 4, yy + 14, 50, 22, PANEL, "none", 0, 3))
+    P.append(rect(bx0 + (v - lo) * sc + 4, yy + 14, 50, 22, "#FFFFFF", "none", 0, 3))
     P.append(text(bx0 + (v - lo) * sc + 8, yy + 31, f"{v:.2f}", 14, weight=800, fill=col))
 P.append(text(base_x - 4, ty + 478, "SMT 基线 33.30", 12.5, fill=MUTED, anchor="middle"))
 P.append(text(x + 22, ty + 520, ["· B = 1（贪心）已经不错，B = 2 拿到大部分收益",

@@ -15,69 +15,62 @@
   </defs>
   <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
   <text x="52" y="59" class="sans title" text-anchor="start" >384M 参数从哪来：大头是词表，不是 LSTM</text>
-  <text x="52" y="91" class="sans sub" text-anchor="start" >按 §3.4 的配置逐项重算（自己算），与论文给出的 384M / 64M / 8000 完全对上</text>
-  <rect x="48" y="120" width="1184" height="150" rx="22" fill="#0d2236" stroke="#355773" filter="url(#shadow)"/>
-  <rect x="76" y="146" width="466.0" height="52" rx="8" fill="url(#cyan)"/>
-  <text x="311.0" y="178" class="sans head" text-anchor="middle" style="font-size:18px">160M</text>
-  <rect x="546.0" y="146" width="231.0" height="52" rx="8" fill="#2f7fa0"/>
-  <text x="663.5" y="178" class="sans head" text-anchor="middle" style="font-size:18px">80M</text>
-  <rect x="781.0" y="146" width="231.0" height="52" rx="8" fill="url(#gray)"/>
-  <text x="898.5" y="178" class="sans head" text-anchor="middle" style="font-size:18px">80M</text>
-  <rect x="1016.0" y="146" width="90.0" height="52" rx="8" fill="url(#violet)"/>
-  <text x="1063.0" y="178" class="sans head" text-anchor="middle" style="font-size:18px">32M</text>
-  <rect x="1110.0" y="146" width="90.0" height="52" rx="8" fill="#8a5fc4"/>
-  <text x="1157.0" y="178" class="sans head" text-anchor="middle" style="font-size:18px">32M</text>
-  <rect x="76" y="222" width="14" height="14" rx="3" fill="url(#cyan)"/>
-  <text x="98" y="234" class="sans small" text-anchor="start" >源语言词向量 160k × 1000</text>
-  <rect x="304" y="222" width="14" height="14" rx="3" fill="#2f7fa0"/>
-  <text x="326" y="234" class="sans small" text-anchor="start" >目标词向量 80k × 1000</text>
-  <rect x="532" y="222" width="14" height="14" rx="3" fill="url(#gray)"/>
-  <text x="554" y="234" class="sans small" text-anchor="start" >softmax 80k × 1000</text>
-  <rect x="760" y="222" width="14" height="14" rx="3" fill="url(#violet)"/>
-  <text x="782" y="234" class="sans small" text-anchor="start" >编码器 LSTM</text>
-  <rect x="988" y="222" width="14" height="14" rx="3" fill="#8a5fc4"/>
-  <text x="1010" y="234" class="sans small" text-anchor="start" >解码器 LSTM</text>
-  <rect x="48" y="290" width="576" height="396" rx="22" fill="#0d2236" stroke="#355773" filter="url(#shadow)"/>
-  <text x="76" y="330" class="sans head" text-anchor="start" >每个 LSTM：4 层 × 1000 单元</text>
-  <text x="76" y="372" class="sans body" text-anchor="start" >一层 = 4 门 × 1000 × (1000 + 1000) = 8M</text>
-  <text x="76" y="410" class="sans body" text-anchor="start" >4 层 = 32M；编码器 + 解码器 = 64M</text>
-  <text x="76" y="448" class="sans body" text-anchor="start" >论文：“384M parameters of which 64M are pure</text>
-  <text x="76" y="486" class="sans body" text-anchor="start" >recurrent connections (32M + 32M)”</text>
-  <text x="76" y="524" class="sans mono" text-anchor="start" >160M + 80M + 80M + 64M = 384M</text>
-  <text x="76" y="562" class="sans small" text-anchor="start" >偏置、peephole 约 0.14M，低于论文给出的精度</text>
-  <text x="76" y="600" class="sans body" text-anchor="start" >v = 4 层 × (h, c) × 1000 = 8000</text>
-  <text x="76" y="638" class="sans small" text-anchor="start" >论文：“8000 real numbers to represent a sentence”</text>
-  <rect x="656" y="290" width="576" height="396" rx="22" fill="#0d2236" stroke="#355773" filter="url(#shadow)"/>
-  <text x="684" y="330" class="sans head" text-anchor="start" >8 块 GPU 的切分（§3.5）</text>
-  <rect x="684" y="356" width="120" height="64" rx="10" fill="#2a2048" stroke="#a98cf0"/>
-  <text x="744" y="384" class="sans tok" text-anchor="middle" style="fill:#e3d8ff">GPU 1</text>
-  <text x="744" y="406" class="sans small" text-anchor="middle" >LSTM 第 1 层</text>
-  <rect x="818" y="356" width="120" height="64" rx="10" fill="#2a2048" stroke="#a98cf0"/>
-  <text x="878" y="384" class="sans tok" text-anchor="middle" style="fill:#e3d8ff">GPU 2</text>
-  <text x="878" y="406" class="sans small" text-anchor="middle" >LSTM 第 2 层</text>
-  <line x1="805" y1="388" x2="817" y2="388" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <rect x="952" y="356" width="120" height="64" rx="10" fill="#2a2048" stroke="#a98cf0"/>
-  <text x="1012" y="384" class="sans tok" text-anchor="middle" style="fill:#e3d8ff">GPU 3</text>
-  <text x="1012" y="406" class="sans small" text-anchor="middle" >LSTM 第 3 层</text>
-  <line x1="939" y1="388" x2="951" y2="388" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <rect x="1086" y="356" width="120" height="64" rx="10" fill="#2a2048" stroke="#a98cf0"/>
-  <text x="1146" y="384" class="sans tok" text-anchor="middle" style="fill:#e3d8ff">GPU 4</text>
-  <text x="1146" y="406" class="sans small" text-anchor="middle" >LSTM 第 4 层</text>
-  <line x1="1073" y1="388" x2="1085" y2="388" stroke="#a98cf0" stroke-width="2" marker-end="url(#arrowV)"/>
-  <rect x="684" y="446" width="120" height="64" rx="10" fill="#10314a" stroke="#36c4d6"/>
-  <text x="744" y="474" class="sans tok" text-anchor="middle" style="fill:#bff3fb">GPU 5</text>
-  <text x="744" y="496" class="sans small" text-anchor="middle" >1000 × 20000</text>
-  <rect x="818" y="446" width="120" height="64" rx="10" fill="#10314a" stroke="#36c4d6"/>
-  <text x="878" y="474" class="sans tok" text-anchor="middle" style="fill:#bff3fb">GPU 6</text>
-  <text x="878" y="496" class="sans small" text-anchor="middle" >1000 × 20000</text>
-  <rect x="952" y="446" width="120" height="64" rx="10" fill="#10314a" stroke="#36c4d6"/>
-  <text x="1012" y="474" class="sans tok" text-anchor="middle" style="fill:#bff3fb">GPU 7</text>
-  <text x="1012" y="496" class="sans small" text-anchor="middle" >1000 × 20000</text>
-  <rect x="1086" y="446" width="120" height="64" rx="10" fill="#10314a" stroke="#36c4d6"/>
-  <text x="1146" y="474" class="sans tok" text-anchor="middle" style="fill:#bff3fb">GPU 8</text>
-  <text x="1146" y="496" class="sans small" text-anchor="middle" >1000 × 20000</text>
-  <text x="684" y="548" class="sans body" text-anchor="start" >上排：一层一卡，激活算完立即传给下一卡（流水）</text>
-  <text x="684" y="576" class="sans body" text-anchor="start" >下排：80k 词的 softmax 切成 4 份</text>
-  <text x="684" y="618" class="sans head" text-anchor="start" style="font-size:17px;fill:#ffc15a">单卡 1,700 词/秒 → 8 卡 6,300 词/秒</text>
-  <text x="684" y="646" class="sans small" text-anchor="start" >训练约 10 天（7.5 epoch × 6.52 亿词 ÷ 6,300 ≈ 9.0 天，自己算）</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start" >按 §3.4 的配置逐项重算（自己算），与论文给出的 384M / 64M / 8000 完全对上；右：§3.5 的 8 GPU 切分</text>
+  <rect x="48" y="125" width="560" height="500" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="148" width="504" height="54" rx="15" fill="url(#cyan)"/>
+  <text x="328.0" y="182.0" class="sans head" text-anchor="middle" >参数账本：共 384M</text>
+  <text x="84" y="232" class="sans small" text-anchor="start" >源语言词向量 160k × 1000</text>
+  <rect x="84" y="242" width="400.0" height="22" rx="4" fill="url(#cyan)"/>
+  <text x="494.0" y="259" class="sans num" text-anchor="start" >160M</text>
+  <text x="84" y="288" class="sans small" text-anchor="start" >目标语言词向量 80k × 1000</text>
+  <rect x="84" y="298" width="200.0" height="22" rx="4" fill="url(#cyan)"/>
+  <text x="294.0" y="315" class="sans num" text-anchor="start" >80M</text>
+  <text x="84" y="344" class="sans small" text-anchor="start" >softmax 输出层 80k × 1000</text>
+  <rect x="84" y="354" width="200.0" height="22" rx="4" fill="url(#gray)"/>
+  <text x="294.0" y="371" class="sans num" text-anchor="start" >80M</text>
+  <text x="84" y="400" class="sans small" text-anchor="start" >编码器 LSTM（4 层）</text>
+  <rect x="84" y="410" width="80.0" height="22" rx="4" fill="url(#violet)"/>
+  <text x="174.0" y="427" class="sans num" text-anchor="start" >32M</text>
+  <text x="84" y="456" class="sans small" text-anchor="start" >解码器 LSTM（4 层）</text>
+  <rect x="84" y="466" width="80.0" height="22" rx="4" fill="url(#violet)"/>
+  <text x="174.0" y="483" class="sans num" text-anchor="start" >32M</text>
+  <rect x="76" y="520" width="504" height="40" rx="12" fill="#081a2b" stroke="#2c4a66"/>
+  <text x="328.0" y="545.0" class="sans mono" text-anchor="middle" >160 + 80 + 80 + 32 + 32 = 384M</text>
+  <text x="84" y="590" class="sans small" text-anchor="start" >一层 LSTM = 4 门 × 1000 × (1000 + 1000) = 8M；偏置约 0.14M 低于论文精度</text>
+  <rect x="672" y="125" width="560" height="500" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="700" y="148" width="504" height="54" rx="15" fill="url(#violet)"/>
+  <text x="952.0" y="182.0" class="sans head" text-anchor="middle" >8 块 GPU 的切分（§3.5）</text>
+  <rect x="708" y="236" width="108" height="64" rx="10" fill="#1d3550" stroke="#36c4d6"/>
+  <text x="762" y="264" class="sans body" text-anchor="middle" >GPU 1</text>
+  <text x="762" y="286" class="sans small" text-anchor="middle" >LSTM 第 1 层</text>
+  <rect x="832" y="236" width="108" height="64" rx="10" fill="#1d3550" stroke="#36c4d6"/>
+  <text x="886" y="264" class="sans body" text-anchor="middle" >GPU 2</text>
+  <text x="886" y="286" class="sans small" text-anchor="middle" >LSTM 第 2 层</text>
+  <line x1="817" y1="268" x2="830" y2="268" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="956" y="236" width="108" height="64" rx="10" fill="#1d3550" stroke="#36c4d6"/>
+  <text x="1010" y="264" class="sans body" text-anchor="middle" >GPU 3</text>
+  <text x="1010" y="286" class="sans small" text-anchor="middle" >LSTM 第 3 层</text>
+  <line x1="941" y1="268" x2="954" y2="268" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1080" y="236" width="108" height="64" rx="10" fill="#1d3550" stroke="#36c4d6"/>
+  <text x="1134" y="264" class="sans body" text-anchor="middle" >GPU 4</text>
+  <text x="1134" y="286" class="sans small" text-anchor="middle" >LSTM 第 4 层</text>
+  <line x1="1065" y1="268" x2="1078" y2="268" stroke="#91aac7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="708" y="332" width="108" height="64" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="762" y="360" class="sans body" text-anchor="middle" >GPU 5</text>
+  <text x="762" y="382" class="sans small" text-anchor="middle" >1000 × 20000</text>
+  <rect x="832" y="332" width="108" height="64" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="886" y="360" class="sans body" text-anchor="middle" >GPU 6</text>
+  <text x="886" y="382" class="sans small" text-anchor="middle" >1000 × 20000</text>
+  <rect x="956" y="332" width="108" height="64" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="1010" y="360" class="sans body" text-anchor="middle" >GPU 7</text>
+  <text x="1010" y="382" class="sans small" text-anchor="middle" >1000 × 20000</text>
+  <rect x="1080" y="332" width="108" height="64" rx="10" fill="#132c44" stroke="#4d7394"/>
+  <text x="1134" y="360" class="sans body" text-anchor="middle" >GPU 8</text>
+  <text x="1134" y="382" class="sans small" text-anchor="middle" >1000 × 20000</text>
+  <text x="708" y="446" class="sans body" text-anchor="start" >· 上排：一层一卡，激活算完立即传给下一卡</text>
+  <text x="708" y="484" class="sans body" text-anchor="start" >· 下排：80k 词的 softmax 切成 4 份</text>
+  <text x="708" y="522" class="sans body" text-anchor="start" >· v = 4 层 × (h, c) × 1000 = 8000 个数</text>
+  <rect x="700" y="552" width="504" height="48" rx="12" fill="#081a2b" stroke="#2c4a66"/>
+  <text x="952.0" y="581.0" class="sans mono" text-anchor="middle" >1,700 → 6,300 词/秒 · 训练约 10 天</text>
+  <text x="640" y="660" class="sans small" text-anchor="middle" style="font-size:14px">论文：“384M parameters of which 64M are pure recurrent connections (32M + 32M)”；7.5 epoch × 6.52 亿词 ÷ 6,300 词/秒 ≈ 9.0 天（自己算）</text>
 </svg>

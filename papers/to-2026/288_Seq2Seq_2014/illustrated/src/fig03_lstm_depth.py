@@ -12,8 +12,8 @@ c3w = W - 120 - c1w - c2w - 40
 
 # ---------- col 1: LSTM cell ----------
 x = 60
-P.append(rect(x, ty, c1w, th, PANEL, LINE, 1.4, 12))
-P.append(text(x + 22, ty + 36, "① LSTM 单元", 18, weight=800))
+P.append(rect(x, ty, c1w, th, BLUE_LL, BLUE, 1.4, 12))
+P.append(text(x + 22, ty + 36, "① LSTM 单元", 18, weight=800, fill=BLUE))
 P.append(text(x + 22, ty + 60, ["论文只写 “We use the LSTM formulation from Graves [10]”，",
                                 "没有列公式。下面是常见写法，仅作示意"], 13, fill=MUTED, lh=1.45))
 # cell drawing
@@ -65,7 +65,7 @@ for layer in range(4):
     P.append(text(x + 22, yy + 26, f"L{layer + 1}", 14, fill=MUTED, weight=700))
     for t_ in range(3):
         xx = gx0 + t_ * (cell_w + gapx)
-        P.append(rect(xx, yy, cell_w, cell_h, BLUE_L, BLUE, 1.2, 7))
+        P.append(rect(xx, yy, cell_w, cell_h, BLUE_LL, BLUE, 1.2, 7))
         if t_:
             P.append(arrow(xx - gapx + 2, yy + cell_h / 2, xx - 2, yy + cell_h / 2, BLUE, 1.2))
     # v slot
@@ -104,7 +104,7 @@ P.append(text(x + 22, ty + 522, ["· 深 LSTM 明显好于浅 LSTM，所以选 4
 
 # ---------- col 3: ledger ----------
 x = 60 + c1w + c2w + 40
-P.append(rect(x, ty, c3w, th, PANEL, LINE, 1.4, 12))
+P.append(rect(x, ty, c3w, th, "#FFFFFF", LINE, 1.2, 12))
 P.append(text(x + 22, ty + 36, "③ 384M 参数从哪来", 18, weight=800))
 P.append(text(x + 22, ty + 60, "条长 ∝ 参数量；拆分为自己算", 13, fill=MUTED))
 items = [("源语言词向量", "160k × 1000", 160, BLUE), ("目标语言词向量", "80k × 1000", 80, INK),

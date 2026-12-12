@@ -49,7 +49,7 @@ P.append(text(x + 22, ty + th - 46, ["直接翻译：34.81 > 33.30，尽管 80k 
 rx = 60 + lw + 20
 rw = W - 60 - rx
 rh1 = 300
-P.append(rect(rx, ty, rw, rh1, PANEL, LINE, 1.3, 12))
+P.append(rect(rx, ty, rw, rh1, "#FFFFFF", LINE, 1.2, 12))
 P.append(text(rx + 22, ty + 34, "② 训练配方（§3.1、§3.4）", 17, weight=800))
 recipe = [("数据", "WMT ’14 子集：12M 句对，348M 法语词 / 304M 英语词"),
           ("词表", "源 160,000，目标 80,000；其余词记为 UNK"),

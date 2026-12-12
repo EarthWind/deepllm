@@ -3,7 +3,7 @@ from lib import *
 
 P = []
 P.append(header("为什么序列到序列难：DNN 要定长，RNN 要已知对齐",
-                "三栏是论文 §1–§2 的推理链：DNN → RNN → “先读成向量再写出来” → 选 LSTM。底部是 §1 / §4 提到的相关工作",
+                "蓝 = 输入序列与编码一侧；橙 = 本文采用的“先读成向量”；灰 = 普通 DNN / RNN 与相关工作。三栏是 §1–§2 的推理链，底部是 §1 / §4 的相关工作",
                 2, "动机 · §1 / §2 / §4"))
 
 ty, th = 172, 452
@@ -11,7 +11,7 @@ cw = (W - 120 - 40) / 3
 
 # ---------- col 1: DNN ----------
 x = 60
-P.append(rect(x, ty, cw, th, PANEL, LINE, 1.4, 12))
+P.append(rect(x, ty, cw, th, "#FFFFFF", LINE, 1.2, 12))
 P.append(step_badge(x + 34, ty + 32, 1))
 P.append(text(x + 58, ty + 38, "DNN 很强，但输入输出必须定长", 17.5, weight=800))
 # fixed vector -> DNN -> fixed vector
@@ -34,7 +34,7 @@ for k, (a, b) in enumerate([("语音识别", "声音帧 → 文字"), ("机器�
 
 # ---------- col 2: plain RNN ----------
 x = 60 + cw + 20
-P.append(rect(x, ty, cw, th, PANEL, LINE, 1.4, 12))
+P.append(rect(x, ty, cw, th, "#FFFFFF", LINE, 1.2, 12))
 P.append(step_badge(x + 34, ty + 32, 2))
 P.append(text(x + 58, ty + 38, "普通 RNN：对齐已知时才好用", 17.5, weight=800))
 P.append(text(x + 24, ty + 80, "h_{t} = sigm(W^{hx} x_{t} + W^{hh} h_{t−1})", 18, family=MATH))
@@ -43,7 +43,7 @@ P.append(text(x + 24, ty + 140, "每读一个 x_{t} 就吐一个 y_{t}：输入�
 # aligned case
 sx = x + 40
 for k in range(4):
-    P.append(chip(sx + k * 70, ty + 166, 50, 28, f"x{k + 1}", size=14, fill=BLUE_L, stroke=BLUE, color=BLUE))
+    P.append(chip(sx + k * 70, ty + 166, 50, 28, f"x{k + 1}", size=14, fill=BLUE_LL, stroke=BLUE, color=BLUE))
     P.append(arrow(sx + k * 70 + 25, ty + 196, sx + k * 70 + 25, ty + 222, INK, 1.4))
     P.append(chip(sx + k * 70, ty + 224, 50, 28, f"y{k + 1}", size=14))
 P.append(text(sx + 290, ty + 214, ["✓ 一一对应、", "顺序一致"], 13.5, fill=INK, weight=700, lh=1.4))
@@ -57,7 +57,7 @@ xt = [x + 30 + k * 82 for k in range(5)]
 for (a, b) in links:
     P.append(line(xs[a] + 44, y1 + 28, xt[b] + 32, y2, FAINT, 1.3))
 for k, s in enumerate(src):
-    P.append(chip(xs[k], y1, 88, 28, s, size=13, fill=BLUE_L, stroke=BLUE, color=BLUE))
+    P.append(chip(xs[k], y1, 88, 28, s, size=13, fill=BLUE_LL, stroke=BLUE, color=BLUE))
 for k, s in enumerate(tgt):
     P.append(chip(xt[k], y2, 64, 28, s, size=13))
 P.append(text(x + 24, ty + 420, ["✗ 翻译：长度不同（4 词 → 5 词，示意），关系可能复杂、", "　 非单调，RNN 不知道哪一步该输出什么（§2）"], 13.5, weight=600, lh=1.45))
@@ -69,9 +69,9 @@ P.append(step_badge(x + 34, ty + 32, 3, ORANGE))
 P.append(text(x + 58, ty + 38, "最简单的通用办法：先读成向量", 17.5, weight=800, fill=ORANGE))
 fx = x + 30
 for k in range(3):
-    P.append(chip(fx + k * 40, ty + 84, 32, 30, "x", size=14, fill=BLUE_L, stroke=BLUE, color=BLUE))
+    P.append(chip(fx + k * 40, ty + 84, 32, 30, "x", size=14, fill=BLUE_LL, stroke=BLUE, color=BLUE))
 P.append(arrow(fx + 122, ty + 99, fx + 168, ty + 99, BLUE))
-P.append(box(fx + 172, ty + 76, 60, 46, "RNN", 14, fill=BLUE_L, stroke=BLUE, color=BLUE))
+P.append(box(fx + 172, ty + 76, 60, 46, "RNN", 14, fill=BLUE_LL, stroke=BLUE, color=BLUE))
 P.append(arrow(fx + 236, ty + 99, fx + 262, ty + 99, ORANGE, 2))
 P.append(rect(fx + 266, ty + 74, 40, 50, ORANGE, ORANGE, 1, 8))
 P.append(ctext(fx + 286, ty + 99, "v", 18, fill="#FFFFFF", weight=800, family=MATH))
@@ -100,7 +100,7 @@ items = [("Kalchbrenner & Blunsom 2013 [18]", "最早把整句映射成向量再
 iw = (W - 120 - 48 - 3 * 16) / 4
 for k, (h, a, b) in enumerate(items):
     x = 84 + k * (iw + 16)
-    P.append(rect(x, ry + 52, iw, 128, PANEL, LINE, 1.1, 10))
+    P.append(rect(x, ry + 52, iw, 128, "#FFFFFF", LINE, 1.1, 10))
     P.append(text(x + 16, ry + 84, h, 13.5, weight=800, fill=MUTED if k else INK))
     P.append(text(x + 16, ry + 116, [a, b], 13.5, lh=1.55))
 P.append(text(W - 84, ry + 34, "本文的不同：直接用深 LSTM 做端到端翻译，并靠倒序把它训好", 13.5, fill=ORANGE, weight=700, anchor="end"))

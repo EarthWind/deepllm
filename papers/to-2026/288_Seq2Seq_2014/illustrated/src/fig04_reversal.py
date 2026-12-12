@@ -3,7 +3,7 @@ from lib import *
 
 P = []
 P.append(header("源句倒序：平均距离不变，最短距离从 T+1 变成 2",
-                "LSTM 依次读入 源句、<EOS>、译文。弧线连接互为译文的 a_{i} 与 α_{i}（假设单调对齐，T = 5，示意）；弧越高，两者隔得越远",
+                "蓝 = 源词；黑 = 译词；橙 = 倒序后最近的一对与论文给出的效果。弧线连接互为译文的 a_{i} 与 α_{i}（单调对齐，T = 5，示意）",
                 4, "关键技巧 · §2 / §3.3 / §3.7 / §5"))
 
 T = 5
@@ -27,7 +27,7 @@ def row(y0, title, order, note):
         out.append(path(f"M{X(ks)},{by - 4} Q{(X(ks) + X(kt)) / 2},{by - 4 - 2 * h} {X(kt)},{by - 4}", col, 2.2))
     for k, (kind, i) in enumerate(seq):
         if kind == "a":
-            out.append(chip(X(k) - 34, by, 68, 36, f"a{i}", fill=BLUE_L, stroke=BLUE, color=BLUE, size=16, weight=700))
+            out.append(chip(X(k) - 34, by, 68, 36, f"a{i}", fill=BLUE_LL, stroke=BLUE, color=BLUE, size=16, weight=700))
         elif kind == "eos":
             out.append(chip(X(k) - 40, by, 80, 36, "<EOS>", fill=PANEL2, stroke=FAINT, color=MUTED, size=14, weight=700))
         else:
@@ -48,7 +48,7 @@ c3w = W - 120 - c1w - c2w - 40
 
 # --- panel 1: lag table (self-computed) ---
 x = 60
-P.append(rect(x, by, c1w, bh, PANEL, LINE, 1.3, 12))
+P.append(rect(x, by, c1w, bh, "#FFFFFF", LINE, 1.2, 12))
 P.append(text(x + 22, by + 32, "① 时间距离（自己算）", 16.5, weight=800))
 P.append(text(x + 22, by + 54, "源句占位置 1…T，第 i 个译词在位置 T+1+i", 12.5, fill=MUTED))
 hdr = ["T", "原顺序 最短/平均", "倒序 最短/平均/最长"]

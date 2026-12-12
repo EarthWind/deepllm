@@ -3,7 +3,7 @@ from lib import *
 
 P = []
 P.append(header("句向量有意义，长句也不怕：论文图 2 与图 3",
-                "上：LSTM 隐藏状态的二维 PCA 投影（§3.8）；下：测试句按长度 / 平均词频排名排序后的 BLEU（§3.7）。点位和曲线均为图中读数",
+                "蓝 / 橙 = 图 2 里的两组短语；橙 = LSTM，灰 = 基线 SMT。上：隐藏状态的 PCA 投影（§3.8）；下：按句长 / 词频排名排序的 BLEU（§3.7）。点位与曲线均为图中读数",
                 6, "分析 · §3.7 / §3.8 / 图 2 / 图 3 / 表 3"))
 
 ty = 172
@@ -17,7 +17,7 @@ def scatter(x0, y0, title, sub, pts, xr, yr, groups_note):
            text(x0 + 22, y0 + 32, title, 16.5, weight=800),
            text(x0 + 22, y0 + 54, sub, 12.5, fill=MUTED)]
     gx, gy, gw, gh = x0 + 50, y0 + 70, pw - 80, ph1 - 128
-    out.append(rect(gx, gy, gw, gh, PANEL, LINE, 1, 4))
+    out.append(rect(gx, gy, gw, gh, "#FFFFFF", LINE, 1, 4))
     X = lambda v: gx + (v - xr[0]) / (xr[1] - xr[0]) * gw
     Y = lambda v: gy + gh - (v - yr[0]) / (yr[1] - yr[0]) * gh
     for v in (xr[0], 0, xr[1]):
