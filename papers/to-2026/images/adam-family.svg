@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Adam 在优化器家谱里的位置（§5）">
+  <title>Adam 在优化器家谱里的位置（§5）</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">Adam 在优化器家谱里的位置（§5）</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">SGD → 动量 → AdaGrad → RMSProp → Adam；AdaMax 是它的 L∞ 变体</text>
+  <rect x="48" y="125" width="1184" height="330" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="1128" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="640.0" y="177" class="sans head" text-anchor="middle">优化器家谱：每一步都只加一个想法</text>
+  <rect x="80" y="210" width="196" height="92" rx="14" fill="#0f2a3d" stroke="#91aac7" stroke-width="1.6"/>
+  <text x="178" y="246" class="sans head" text-anchor="middle" style="fill:#91aac7;font-size:18px">SGD</text>
+  <text x="178" y="278" class="sans body" text-anchor="middle">θ ← θ − α·g</text>
+  <rect x="300" y="210" width="196" height="92" rx="14" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="398" y="246" class="sans head" text-anchor="middle" style="fill:#36c4d6;font-size:18px">Momentum</text>
+  <text x="398" y="278" class="sans body" text-anchor="middle">m 平均 g</text>
+  <rect x="520" y="210" width="196" height="92" rx="14" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="618" y="246" class="sans head" text-anchor="middle" style="fill:#a98cf0;font-size:18px">AdaGrad 2011</text>
+  <text x="618" y="278" class="sans body" text-anchor="middle">÷ √Σ g²</text>
+  <rect x="740" y="210" width="196" height="92" rx="14" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="838" y="246" class="sans head" text-anchor="middle" style="fill:#a98cf0;font-size:18px">RMSProp 2012</text>
+  <text x="838" y="278" class="sans body" text-anchor="middle">÷ √EMA(g²)</text>
+  <rect x="960" y="210" width="196" height="92" rx="14" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="1058" y="246" class="sans head" text-anchor="middle" style="fill:#ffc15a;font-size:18px">Adam 2014</text>
+  <text x="1058" y="278" class="sans body" text-anchor="middle">m̂ / √v̂ + 偏差校正</text>
+  <line x1="276" y1="256" x2="296" y2="256" stroke="#91aac7" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="496" y1="256" x2="516" y2="256" stroke="#91aac7" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="716" y1="256" x2="736" y2="256" stroke="#91aac7" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="936" y1="256" x2="956" y2="256" stroke="#91aac7" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="398" y="336" class="sans small" text-anchor="middle">加动量</text>
+  <text x="618" y="336" class="sans small" text-anchor="middle">逐参数缩放</text>
+  <text x="838" y="336" class="sans small" text-anchor="middle">累加改成滑动平均</text>
+  <text x="1058" y="336" class="sans small" text-anchor="middle">动量 + 校正</text>
+  <rect x="960" y="360" width="196" height="64" rx="14" fill="#0f2a3d" stroke="#91aac7" stroke-width="1.6"/>
+  <text x="1058" y="388" class="sans head" text-anchor="middle" style="font-size:16px">AdaMax（§7.1）</text>
+  <text x="1058" y="410" class="sans small" text-anchor="middle">L∞：u ← max(β₂u, |g|)</text>
+  <line x1="1058" y1="302" x2="1058" y2="356" stroke="#91aac7" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="80" y="392" class="sans small" text-anchor="start">AdaDelta、vSGD、自然梯度、SFO（拟牛顿）也在 §5 讨论；</text>
+  <text x="80" y="416" class="sans small" text-anchor="start">v̂ 近似 Fisher 信息矩阵的对角，但 Adam 用它的平方根的逆，比自然梯度更保守。</text>
+  <rect x="48" y="475" width="580" height="190" rx="22" fill="#0d2236" stroke="#355773"/>
+  <text x="76" y="512" class="sans head" text-anchor="start" style="fill:#ffc15a">Adam → AdaGrad（§5）</text>
+  <text x="76" y="546" class="sans body" text-anchor="start">取 β₁ = 0、β₂ → 1、α_t = α/√t：</text>
+  <text x="76" y="580" class="math" font-size="19" font-weight="400" text-anchor="start" style="fill:#ffc15a">θ − α·g / √(Σᵢ gᵢ²)</text>
+  <text x="76" y="618" class="sans small" text-anchor="start">自己算：50 个稀疏步后两者相差 5.7×10⁻¹⁰</text>
+  <text x="76" y="642" class="sans small" text-anchor="start">这个对应只在有偏差校正时成立</text>
+  <rect x="652" y="475" width="580" height="190" rx="22" fill="#0d2236" stroke="#355773"/>
+  <text x="680" y="512" class="sans head" text-anchor="start" style="fill:#ffc15a">Adam ≠ RMSProp + 动量（§5）</text>
+  <text x="680" y="546" class="sans body" text-anchor="start">RMSProp+动量：对“缩放后的梯度”做动量；</text>
+  <text x="680" y="572" class="sans body" text-anchor="start">Adam：对原始梯度分别估计一、二阶矩再相除。</text>
+  <text x="680" y="606" class="sans small" text-anchor="start">RMSProp 没有偏差校正：β₂ 接近 1 时早期步长过大，</text>
+  <text x="680" y="630" class="sans small" text-anchor="start">常常发散（§6.4 的 VAE 实验）</text>
+</svg>
