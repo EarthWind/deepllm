@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Adam 方法总览">
+  <title>Adam 方法总览</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">Adam 方法总览</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">一阶矩定方向，二阶矩定尺度，偏差校正消掉零初始化的偏置（arXiv:1412.6980v9，算法 1）</text>
+  <rect x="48" y="125" width="560" height="520" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="504" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="328.0" y="177" class="sans head" text-anchor="middle">算法 1：循环体七行，全部逐元素</text>
+  <rect x="76" y="206" width="504" height="46" rx="10" fill="#0f2a3d" stroke="#91aac7" stroke-width="1.6"/>
+  <text x="96" y="235" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:16px">t ← t + 1</text>
+  <rect x="76" y="262" width="504" height="46" rx="10" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="96" y="291" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:16px">g ← ∇f_t(θ)</text>
+  <text x="560" y="291" class="sans small" text-anchor="end" style="fill:#36c4d6">随机梯度</text>
+  <rect x="76" y="318" width="504" height="46" rx="10" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="96" y="347" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:16px">m ← β₁·m + (1−β₁)·g</text>
+  <text x="560" y="347" class="sans small" text-anchor="end" style="fill:#36c4d6">一阶矩：方向</text>
+  <rect x="76" y="374" width="504" height="46" rx="10" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="96" y="403" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:16px">v ← β₂·v + (1−β₂)·g²</text>
+  <text x="560" y="403" class="sans small" text-anchor="end" style="fill:#a98cf0">二阶原始矩：尺度</text>
+  <rect x="76" y="430" width="504" height="46" rx="10" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="96" y="459" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:16px">m̂ ← m / (1−β₁ᵗ)</text>
+  <text x="560" y="459" class="sans small" text-anchor="end" style="fill:#ffc15a">偏差校正</text>
+  <rect x="76" y="486" width="504" height="46" rx="10" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="96" y="515" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:16px">v̂ ← v / (1−β₂ᵗ)</text>
+  <text x="560" y="515" class="sans small" text-anchor="end" style="fill:#ffc15a">偏差校正</text>
+  <rect x="76" y="542" width="504" height="46" rx="10" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="96" y="571" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:16px">θ ← θ − α·m̂ / (√v̂ + ε)</text>
+  <text x="560" y="571" class="sans small" text-anchor="end" style="fill:#ffc15a">逐元素更新</text>
+  <text x="76" y="618" class="sans small" text-anchor="start">默认 α=0.001，β₁=0.9，β₂=0.999，ε=10⁻⁸；m₀ = v₀ = 0</text>
+  <rect x="672" y="125" width="560" height="520" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="700" y="143" width="504" height="44" rx="14" fill="url(#amber)"/>
+  <text x="952.0" y="177" class="sans head" text-anchor="middle">五个关键部件</text>
+  <rect x="700" y="206" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="722" y="244" class="sans head" text-anchor="start" style="fill:#36c4d6;font-size:18px">动量 m</text>
+  <text x="830" y="244" class="sans body" text-anchor="start">平均掉小批量噪声，决定方向</text>
+  <text x="1188" y="244" class="sans small" text-anchor="end">§2</text>
+  <rect x="700" y="282" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="722" y="320" class="sans head" text-anchor="start" style="fill:#a98cf0;font-size:18px">二阶矩 v</text>
+  <text x="830" y="320" class="sans body" text-anchor="start">每个参数自己的尺度，来自 RMSProp</text>
+  <text x="1188" y="320" class="sans small" text-anchor="end">§2</text>
+  <rect x="700" y="358" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="722" y="396" class="sans head" text-anchor="start" style="fill:#ffc15a;font-size:18px">偏差校正</text>
+  <text x="830" y="396" class="sans body" text-anchor="start">m、v 从 0 起步，除以 1−βᵗ 拉回无偏</text>
+  <text x="1188" y="396" class="sans small" text-anchor="end">§3</text>
+  <rect x="700" y="434" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="722" y="472" class="sans head" text-anchor="start" style="fill:#ffc15a;font-size:18px">有界步长</text>
+  <text x="830" y="472" class="sans body" text-anchor="start">|Δ| ≈ α；与梯度整体缩放无关</text>
+  <text x="1188" y="472" class="sans small" text-anchor="end">§2.1</text>
+  <rect x="700" y="510" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#91aac7" stroke-width="1.6"/>
+  <text x="722" y="548" class="sans head" text-anchor="start" style="fill:#91aac7;font-size:18px">AdaMax</text>
+  <text x="830" y="548" class="sans body" text-anchor="start">L∞ 版本：u ← max(β₂u, |g|)</text>
+  <text x="1188" y="548" class="sans small" text-anchor="end">§7.1</text>
+  <text x="700" y="618" class="sans small" text-anchor="start">作者定位：AdaGrad 擅长稀疏梯度 + RMSProp 擅长非平稳目标（§1）</text>
+  <text x="640" y="686" class="sans small" text-anchor="middle" style="font-size:14px">额外内存：与 θ 同形的两个向量 m、v；每步 O(n) 逐元素运算，无需二阶导数</text>
+</svg>

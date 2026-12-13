@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="论文之后：一个反例、一处解耦、一笔内存账">
+  <title>论文之后：一个反例、一处解耦、一笔内存账</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">论文之后：一个反例、一处解耦、一笔内存账</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">AMSGrad 修补收敛性，AdamW 修正权重衰减，大模型为 m、v 付出显存</text>
+  <rect x="48" y="125" width="376" height="520" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="320" height="44" rx="14" fill="url(#violet)"/>
+  <text x="236.0" y="177" class="sans head" text-anchor="middle">收敛证明有误 → AMSGrad</text>
+  <text x="76" y="218" class="sans body" text-anchor="start">Reddi、Kale、Kumar（ICLR 2018）：</text>
+  <text x="76" y="242" class="sans body" text-anchor="start">定理 4.1 的证明有错；构造出简单的</text>
+  <text x="76" y="266" class="sans body" text-anchor="start">在线凸问题，Adam 不收敛到最优。</text>
+  <text x="76" y="306" class="sans small" text-anchor="start">自己算（C=3，最优点 x = −1）：</text>
+  <rect x="76" y="322" width="320" height="46" rx="10" fill="#2a1b2a" stroke="#f07a7a" stroke-width="1.6"/>
+  <text x="92" y="351" class="sans body" text-anchor="start">Adam：停在 x = +1（最差点）</text>
+  <rect x="76" y="380" width="320" height="46" rx="10" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="92" y="409" class="sans body" text-anchor="start">AMSGrad：到达 x = −1</text>
+  <text x="76" y="462" class="sans small" text-anchor="start">原因：v 的滑动平均会“忘掉”罕见的大梯度，</text>
+  <text x="76" y="486" class="sans small" text-anchor="start">有效学习率不单调下降。</text>
+  <text x="76" y="522" class="sans body" text-anchor="start">AMSGrad：用 v̂ = max(v̂, v) 代替 v</text>
+  <text x="76" y="562" class="sans small" text-anchor="start">实践中 Adam 依然好用，AMSGrad</text>
+  <text x="76" y="586" class="sans small" text-anchor="start">并没有成为默认选择。</text>
+  <rect x="450" y="125" width="376" height="520" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="478" y="143" width="320" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="638.0" y="177" class="sans head" text-anchor="middle">权重衰减要解耦 → AdamW</text>
+  <text x="478" y="218" class="sans body" text-anchor="start">Loshchilov &amp; Hutter（ICLR 2019）：</text>
+  <text x="478" y="242" class="sans body" text-anchor="start">在 Adam 里，L2 正则 ≠ 权重衰减。</text>
+  <text x="478" y="290" class="math" font-size="17" font-weight="400" text-anchor="start" style="fill:#f8fbff">Adam+L2：g ← g + λθ</text>
+  <text x="478" y="316" class="sans small" text-anchor="start">衰减项也被 √v̂ 除，梯度大的参数几乎不衰减</text>
+  <text x="478" y="362" class="math" font-size="17" font-weight="400" text-anchor="start" style="fill:#ffc15a">AdamW：θ ← θ − α(m̂/√v̂ + λθ)</text>
+  <text x="478" y="388" class="sans small" text-anchor="start">所有参数按同一比例收缩</text>
+  <text x="478" y="436" class="sans small" text-anchor="start">自己算，2000 步后：</text>
+  <text x="478" y="466" class="sans small" text-anchor="start">Adam+L2：大梯度权重 1.434，小梯度 −0.017</text>
+  <text x="478" y="494" class="sans small" text-anchor="start">AdamW：大梯度权重 0.468，小梯度 0.090</text>
+  <text x="478" y="546" class="sans body" text-anchor="start">GPT-3、Llama 等大模型训练普遍用</text>
+  <text x="478" y="570" class="sans body" text-anchor="start">AdamW，β₂ 常取 0.95。</text>
+  <rect x="852" y="125" width="376" height="520" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="880" y="143" width="320" height="44" rx="14" fill="url(#amber)"/>
+  <text x="1040.0" y="177" class="sans head" text-anchor="middle">代价：两份状态</text>
+  <text x="880" y="218" class="sans body" text-anchor="start">m、v 与参数同形，fp32 各 4 字节</text>
+  <text x="880" y="262" class="sans small" text-anchor="start">Transformer base 65M</text>
+  <rect x="880" y="270" width="38.1" height="22" rx="4" fill="url(#amber)"/>
+  <text x="926.0975696026766" y="287" class="sans num" text-anchor="start">0.5 GB</text>
+  <text x="880" y="328" class="sans small" text-anchor="start">GPT-3 175B</text>
+  <rect x="880" y="336" width="220.6" height="22" rx="4" fill="url(#amber)"/>
+  <text x="1108.6098656173695" y="353" class="sans num" text-anchor="start">1.4 TB</text>
+  <text x="880" y="394" class="sans small" text-anchor="start">Llama 3 405B</text>
+  <rect x="880" y="402" width="240.0" height="22" rx="4" fill="url(#amber)"/>
+  <text x="1128.0" y="419" class="sans num" text-anchor="start">3.24 TB</text>
+  <text x="880" y="470" class="sans small" text-anchor="start">仅 m + v（对数轴，自己算）</text>
+  <text x="880" y="512" class="sans body" text-anchor="start">混合精度全部状态约 16 字节/参数</text>
+  <text x="880" y="536" class="sans body" text-anchor="start">（ZeRO 的口径），优化器状态占大头。</text>
+  <text x="880" y="576" class="sans small" text-anchor="start">这推动了 ZeRO 分片、8-bit Adam、</text>
+  <text x="880" y="600" class="sans small" text-anchor="start">Adafactor 等省内存方案。</text>
+  <text x="640" y="686" class="sans small" text-anchor="middle" style="font-size:14px">2025 年 Adam 获 ICLR 时间检验奖；十年后它仍是训练大模型的默认优化器</text>
+</svg>
