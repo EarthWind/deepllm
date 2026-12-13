@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adam：给每个参数配两本账，学习率从此不用一个个调</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+
+<h1>Adam：给每个参数配两本账，学习率从此不用一个个调</h1>
+<!-- 备选标题：
+  1. Adam：七行循环、四个默认值，用了十年的优化器是怎么来的
+  2. Adam：为什么要除以 1−βᵗ？一个“从 0 起步”的偏差和它的修正
+-->
+<div class="meta">
+《Adam: A Method for Stochastic Optimization》解读 · 故事版<br>
+Diederik P. Kingma（阿姆斯特丹大学、OpenAI）、Jimmy Lei Ba（多伦多大学）· 2014-12-22 首次上 arXiv · ICLR 2015 会议论文<br>
+论文：<a href="https://arxiv.org/abs/1412.6980">arXiv:1412.6980</a>（本文依据 v9，2017-01-30，15 页）· 本地：<a href="Adam_A_Method_for_Stochastic_Optimization_arXiv_v9.pdf">PDF</a> · 官方代码：论文未公开（算法 1 的循环体只有七行）<br>
+配套：<a href="289_Adam_2014_原理.md">原理导读</a> · <a href="illustrated/adam-illustrated.md">方法图解（8 张）</a> · <a href="../code/adam_minimal.py">零依赖示例代码</a> · 同期：<a href="../288_Seq2Seq_2014/288_Seq2Seq_2014_原理.md">Seq2Seq 导读</a> · 后续：<a href="../00_Transformer_2017/00_Transformer_2017_原理.md">Transformer 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：梯度 g 分两路，m 平均 g 定方向，v 平均 g² 定尺度，偏差校正后按 m̂/√v̂ 走一步">
+<figcaption>图解 00：同一个梯度流，分两路估计，再合成一步</figcaption>
+</figure>
+
+<h2>一、一个所有人都在调的数</h2>
+
+<p>训练神经网络的人，几乎都被同一个数折磨过：学习率。大了，损失一路飙升到 NaN；小了，跑一晚上曲线几乎不动。更麻烦的是，一个网络里有几百万个参数，有的梯度常年很大，有的一年才非零一次，可普通 SGD 只给它们<strong>同一个</strong>学习率。</p>
+
+<p>2014 年底，阿姆斯特丹大学的 Diederik Kingma 和多伦多大学的 Jimmy Ba 在 arXiv 上放出一篇论文，给出的办法只是一段循环体七行的伪代码和四个默认值：$\alpha=0.001$、$\beta_1=0.9$、$\beta_2=0.999$、$\epsilon=10^{-8}$。论文说，这组值在他们测试过的机器学习问题上都是“好的默认设置”，超参数“通常只需很少调整”。</p>
+
+<p>这就是 Adam，名字来自 <strong>ada</strong>ptive <strong>m</strong>oment estimation（自适应矩估计）。十年后，从 Transformer 到 GPT-3、Llama，绝大多数大模型的训练都在用它或它的改版 AdamW。论文脚注里还有个小插曲：两位作者贡献相同，署名顺序是“在 Google Hangout 上抛硬币决定的”；致谢里说，Adam 这个名字是 Ivo Danihelka 和 Tom Schaul 起的。</p>
+
+<h2>二、2014 年：每种优化器都只擅长一半</h2>
+
+<p>当时深度学习的主力是 SGD 加动量：沿着梯度的滑动平均走，抖动小一些，但所有参数共用一个步长。另外两条路线已经在尝试“每个参数自己的步长”：</p>
+
+<p><strong>AdaGrad</strong>（Duchi 等，2011）把每个参数历史上所有梯度的平方加起来，用它的平方根去除当前梯度。很少出现的特征梯度累计小，步子就大，所以它特别擅长<strong>稀疏梯度</strong>。缺点是累计只增不减，训练久了步长越来越小，最后几乎停住。</p>
+
+<p><strong>RMSProp</strong>（Tieleman 和 Hinton，2012，出自一门 Coursera 课的讲义）把“累计”换成“指数滑动平均”，旧梯度会被慢慢忘掉，于是适合目标函数不断变化的<strong>非平稳</strong>场景。但它没有处理滑动平均“从 0 起步”带来的偏差。</p>
+
+<p>Adam 的定位，论文第 1 节写得很直接：</p>
+
+<blockquote>“Our method is designed to combine the advantages of two recently popular methods: AdaGrad (Duchi et al., 2011), which works well with sparse gradients, and RMSProp (Tieleman &amp; Hinton, 2012), which works well in on-line and non-stationary settings.”
+<span class="zh">我们的方法要把两种近来流行的方法的优点结合起来：擅长稀疏梯度的 AdaGrad，和擅长在线、非平稳场景的 RMSProp。</span></blockquote>
+
+<figure>
+<img src="illustrated/04-optimizer-family.png" alt="优化器家谱：SGD、动量、AdaGrad、RMSProp 到 Adam 与 AdaMax，各自加了什么">
+<figcaption>图解 04：从 SGD 到 Adam，每一步只加了一样东西</figcaption>
+</figure>
+
+<h2>三、核心想法：每个参数记两本账</h2>
+
+<p>Adam 给每个参数记两本账。第一本 $m_t$ 记梯度的滑动平均，告诉你“最近大体往哪边走”，这就是动量；第二本 $v_t$ 记梯度<strong>平方</strong>的滑动平均，告诉你“这个参数的梯度通常有多大”。走一步的时候，用第一本账定方向，用第二本账的平方根把步子“归一化”：</p>
+
+$$\theta_t=\theta_{t-1}-\alpha\cdot\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}$$
+
+<p>打个比方：一群人在雾里下山，每个人脚下的坡度差别很大。SGD 让所有人按同样的“坡度 × 系数”迈步，陡坡上的人一步跨过山谷，缓坡上的人原地挪。Adam 让每个人先看自己最近的坡度通常多陡，再除掉这个“陡度”，于是大家的步子都大约是 $\alpha$。陡不陡只决定方向是否可信，不再决定步子多大。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="方法总览：算法 1 的七行循环体，梯度、两条滑动平均、偏差校正、更新">
+<figcaption>图解 01：算法 1 的七行，每一行在做什么</figcaption>
+</figure>
+
+<h2>四、方法拆开看：四个关键设计</h2>
+
+<h3>1. 两条指数滑动平均</h3>
+
+<p>每一步拿到随机梯度 $g_t$ 后，更新两条滑动平均（所有运算都逐元素）：</p>
+
+$$m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2$$
+
+<p>$\beta_1=0.9$ 大约平均最近 10 步的梯度，$\beta_2=0.999$ 大约平均最近 1000 步的梯度平方。论文把它们称作一阶矩（均值）和二阶原点矩（“未中心化的方差”）的估计。代价是每个参数多存两个数：内存是参数量的两倍，每步计算是 $O(n)$。</p>
+
+<h3>2. 偏差校正：从 0 起步的账要补回来</h3>
+
+<p>问题出在开头。$m_0$ 和 $v_0$ 都初始化为 0，第一步 $v_1=(1-\beta_2)g_1^2=0.001\,g_1^2$，比真实的 $g^2$ 小了一千倍。论文第 3 节把 $v_t$ 展开，取期望：</p>
+
+$$\mathbb E[v_t]=\mathbb E[g_t^2]\cdot(1-\beta_2^t)+\zeta$$
+
+<p>梯度分布不变时 $\zeta=0$。剩下的 $(1-\beta_2^t)$ 完全是“从 0 起步”造成的，所以除掉它就行：$\hat m_t=m_t/(1-\beta_1^t)$，$\hat v_t=v_t/(1-\beta_2^t)$。</p>
+
+<p>不除会怎样？$m$ 和 $v$ 都偏小，但 $v$ 被开了平方根，偏得更少，于是比值反而<strong>偏大</strong>。我们用示例代码算了一下：梯度恒为 1 时，按默认值不校正，第一步是 $(1-\beta_1)/\sqrt{1-\beta_2}=3.16$ 倍的 $\alpha$；换成 $\beta_1=0$、$\beta_2=0.9999$，第一步是 100 倍。校正后，每一步都正好是 $\alpha$。</p>
+
+<blockquote>“In case of sparse gradients, for a reliable estimate of the second moment one needs to average over many gradients by chosing a small value of β2; however it is exactly this case of small β2 where a lack of initialisation bias correction would lead to initial steps that are much larger.”
+<span class="zh">梯度稀疏时，要可靠估计二阶矩就得对很多梯度求平均，也就是让 β2 很接近 1（原文写作“small value”，指 1−β2 小）；恰恰在这种情况下，不做偏差校正会让开头几步大得多。</span></blockquote>
+
+<figure>
+<img src="illustrated/02-bias-correction.png" alt="偏差校正：E[v_t] = (1−β₂ᵗ)E[g²]，不校正时第一步是 3.16α，校正后恒为 α">
+<figcaption>图解 02：除以 1−βᵗ，把“从 0 起步”的偏差补回来</figcaption>
+</figure>
+
+<h3>3. 更新规则：步长大约就是 α</h3>
+
+<p>论文第 2.1 节分析了有效步长 $\Delta_t=\alpha\cdot\hat m_t/\sqrt{\hat v_t}$。因为 $|\mathbb E[g]|/\sqrt{\mathbb E[g^2]}\le1$，常见情况下 $|\Delta_t|\lesssim\alpha$。只有最极端的稀疏情形（之前梯度全是 0，只有这一步非零），才会达到上界 $\alpha(1-\beta_1)/\sqrt{1-\beta_2}$。这带来三个好性质：</p>
+
+<p><strong>信赖域。</strong>$\alpha$ 直接给出每步在参数空间里最多走多远。论文说，这让人“比较容易事先知道 $\alpha$ 的合适量级”：如果知道好的解大概在初始点附近多大的范围里，就能推出 $\alpha$。</p>
+
+<p><strong>尺度不变。</strong>所有梯度乘以常数 $c$，$\hat m$ 乘 $c$，$\sqrt{\hat v}$ 也乘 $|c|$，两者抵消。示例代码里把梯度放大或缩小一千倍，训练轨迹一模一样；只有梯度小到接近 $\epsilon$ 时才会失效。</p>
+
+<p><strong>自动退火。</strong>论文把 $\hat m_t/\sqrt{\hat v_t}$ 称作“信噪比”（SNR，作者自己说这是“稍微滥用术语”）。梯度方向一致时，SNR 接近 1，步子大；梯度忽正忽负时，均值被抵消，步子自动变小。接近最优点时梯度往往就是这样，于是 Adam 自己“降温”了。</p>
+
+<figure>
+<img src="illustrated/03-update-rule.png" alt="更新规则：步长上界、尺度不变性、信噪比越低步子越小">
+<figcaption>图解 03：|Δ| ≈ α，与梯度尺度无关，噪声越大步子越小</figcaption>
+</figure>
+
+<h3>4. 和老前辈的关系：AdaGrad 是 Adam 的一个特例</h3>
+
+<p>第 5 节有一个漂亮的推导：令 $\beta_1=0$、$\beta_2$ 无限接近 1、学习率按 $\alpha/\sqrt t$ 衰减，Adam 就<strong>正好</strong>变成 AdaGrad。关键是，这个对应只在有偏差校正时成立；去掉校正，$\beta_2\to1$ 会带来“无穷大的偏差和无穷大的参数更新”。而去掉偏差校正的 Adam，基本就是带动量的 RMSProp。所以偏差校正不是装饰，它是 Adam 和 RMSProp 真正的分界线。</p>
+
+<table>
+<tr><th></th><th>SGD + 动量</th><th>AdaGrad</th><th>RMSProp</th><th>Adam</th></tr>
+<tr><td>每个参数自己的步长</td><td>否</td><td>是</td><td>是</td><td>是</td></tr>
+<tr><td>分母怎么算</td><td>—</td><td>历史 $g^2$ 累加</td><td>$g^2$ 的滑动平均</td><td>$g^2$ 的滑动平均，再做偏差校正</td></tr>
+<tr><td>动量</td><td>有</td><td>无</td><td>可选（作用在缩放后的梯度上）</td><td>$m_t$，直接用一阶矩估计</td></tr>
+<tr><td>擅长</td><td>稠密、平稳问题</td><td>稀疏梯度</td><td>非平稳目标</td><td>两者兼顾（论文的目标）</td></tr>
+<tr><td>额外内存</td><td>1 份</td><td>1 份</td><td>1–2 份</td><td>2 份</td></tr>
+</table>
+
+<h3>两个附送的变体</h3>
+
+<p>第 7 节还给了两个扩展。<strong>AdaMax</strong>：把分母里的 $L^2$ 范数推广到 $L^p$，让 $p\to\infty$，得到一个出奇简单的递推 $u_t=\max(\beta_2u_{t-1},|g_t|)$，不需要偏差校正，步长严格不超过 $\alpha$。<strong>时间平均</strong>：再对参数本身做一次指数滑动平均，同样除以 $1-\beta_2^t$ 校正。今天训练扩散模型、大模型时常用的参数 EMA，就是这一招。</p>
+
+<figure>
+<img src="illustrated/05-convergence-adamax.png" alt="收敛分析的 O(√T) regret 界与 AdaMax 的 L^∞ 推导">
+<figcaption>图解 05：收敛分析与 AdaMax</figcaption>
+</figure>
+
+<h2>五、实验：五组曲线，没有一张数字表</h2>
+
+<p>论文第 4 节在在线凸优化框架下证明了 $O(\sqrt T)$ 的 regret 界，平均 regret 以 $O(1/\sqrt T)$ 趋于 0。第 6 节做了五组实验，所有对比都用同一个初始化，学习率、动量等超参数在“密集网格”上搜索，报告最好的那组。结果全是训练损失曲线，没有表格：</p>
+
+<table>
+<tr><th>实验</th><th>对手</th><th>论文的结论</th></tr>
+<tr><td>MNIST 逻辑回归（凸）</td><td>Nesterov SGD、AdaGrad</td><td>Adam 和 Nesterov SGD 相近，都比 AdaGrad 快</td></tr>
+<tr><td>IMDB 词袋逻辑回归（1 万维稀疏特征，50% dropout）</td><td>AdaGrad、RMSProp、Nesterov SGD</td><td>AdaGrad 大幅领先 SGD；Adam 和 AdaGrad 一样快</td></tr>
+<tr><td>MNIST 两层 MLP（1000 单元，ReLU）</td><td>SFO 拟牛顿法；加 dropout 时对比 AdaGrad、RMSProp、SGD、AdaDelta</td><td>Adam 迭代数和墙钟时间都更快；SFO 每步慢 5–10 倍，且在 dropout 下不收敛</td></tr>
+<tr><td>CIFAR-10 卷积网络（c64-c64-c128-1000）</td><td>AdaGrad、Nesterov SGD</td><td>Adam 与 SGD 最终都明显快于 AdaGrad；Adam 比 SGD 只是略好</td></tr>
+<tr class="hl"><td>VAE（偏差校正消融）</td><td>不校正的版本（即带动量的 RMSProp）</td><td>$\beta_2$ 接近 1 时不校正会不稳定；最好的结果来自 $1-\beta_2$ 小且有校正</td></tr>
+</table>
+
+<p>CNN 那组有一个很诚实的观察：几个 epoch 之后，$\hat v_t$ 几乎变成 0，被 $\epsilon$ 主导了，二阶矩对卷积网络的几何“是很差的近似”，Adam 的提速主要来自一阶矩降低了 minibatch 噪声。作者给的卖点是：Adam 自动给不同层不同的学习率，而 SGD 往往要手工给卷积层设小一点的学习率。</p>
+
+<figure>
+<img src="illustrated/06-experiments.png" alt="五组实验示意：逻辑回归、稀疏特征、MLP、CNN 与 VAE 偏差校正消融">
+<figcaption>图解 06：凸问题、稀疏特征、MLP、CNN、VAE 五组对比</figcaption>
+</figure>
+
+<div class="ps">我们用零依赖 Python 小实验（<a href="../code/adam_minimal.py">adam_minimal.py</a>）逐条核对了论文的说法：两种计算顺序在 $\epsilon=0$ 时结果完全相同；$\beta_1=0$、$\beta_2\to1$、$\alpha_t=\alpha/\sqrt t$ 的 Adam 和 AdaGrad 走 50 步后相差 5.7e-10；梯度均值从 1 降到 0（标准差都是 1）时，平均步长从 0.72α 降到 0.19α；在一个病态二次函数和一个稀疏逻辑回归上，Adam、AdaGrad 都明显好于普通 SGD。这些是玩具实验，不是论文结果，学习率是从一个小网格里手挑的。</div>
+
+<h2>六、这篇论文改变了什么</h2>
+
+<p><strong>技术上</strong>，它把“动量 + 逐参数缩放 + 偏差校正”打包成一个几乎不用调的默认选项。随便换一个模型，先上 Adam、学习率 1e-3 先跑起来，这成了深度学习的默认动作。2025 年，ICLR 把时间检验奖（Test of Time Award）颁给了这篇论文。</p>
+
+<p><strong>大模型时代</strong>，Adam 的地位更稳了。Transformer 原论文用的就是 Adam（$\beta_2=0.98$）；GPT-3、Llama 等用的是 AdamW。它的代价也被放大了：两本账各占一份参数大小的内存。按我们的估算，GPT-3 的 1750 亿参数，光 $m$ 和 $v$ 用 fp32 存就要 1.4 TB；混合精度训练时每个参数要 16 字节（ZeRO 的算法），优化器状态占了大头。ZeRO 之类的分片方案、8 bit 优化器，很大程度上就是在给 Adam 的这两本账“减肥”。</p>
+
+<p><strong>脉络上</strong>，它和同年的 Seq2Seq、Bahdanau 注意力处在同一个时间点：模型越来越深、越来越大，SGD 的学习率越来越难调。没有一个“开箱即用”的优化器，后来的 Transformer 和大模型训练会困难得多。</p>
+
+<h2>七、局限：它没告诉你的事</h2>
+
+<p><strong>收敛证明有误。</strong>2018 年，Reddi、Kale 和 Kumar 在 ICLR 2018 的论文《On the Convergence of Adam and Beyond》里指出，Adam 原证明中有一步不成立，并构造了一个一维的在线凸问题：Adam 会收敛到<strong>最差</strong>的点。他们的修正叫 AMSGrad，让 $v$ 取历史最大值，保证步长不会变大。我们在示例代码里复现了这个反例：Adam 停在 $x=+1$，AMSGrad 走到最优点 $x=-1$。另外，原定理还要求 $\beta_1$ 按 $\lambda^{t-1}$ 衰减、学习率按 $1/\sqrt t$ 衰减，和实际训练里的常数设置并不一样。</p>
+
+<p><strong>权重衰减和 L2 不是一回事。</strong>在 Adam 里把 L2 正则加进损失，衰减项也会被 $\sqrt{\hat v}$ 除掉：梯度大的参数几乎不衰减，梯度小的参数衰减得很猛。Loshchilov 和 Hutter（ICLR 2019）提出把权重衰减从梯度里“解耦”出来，就是 AdamW，后来成了大模型的标配。</p>
+
+<p>我们的判断：第一，实验规模放在今天看很小，最大的是 CIFAR-10 上的三层卷积网络，而且只看训练损失，没有报告测试集上的泛化；后来也有工作（如 Wilson 等，2017）报告自适应方法在某些任务上泛化不如调好的 SGD。第二，“几乎不用调”是相对的：大模型训练里 $\beta_2$ 常改成 0.95，还要配预热（warmup）和学习率衰减，这些论文都没有涉及。第三，CNN 实验里 $\hat v$ 被 $\epsilon$ 主导，说明 $\epsilon$ 并不是一个可以随便忽略的数。</p>
+
+<figure>
+<img src="illustrated/07-after-the-paper.png" alt="论文之后：AMSGrad 反例、AdamW 解耦权重衰减、大模型中优化器状态的内存账">
+<figcaption>图解 07：AMSGrad、AdamW 与大模型时代的内存账</figcaption>
+</figure>
+
+<h2>八、回到开头</h2>
+
+<p>回到那个所有人都在调的数：学习率。</p>
+
+<p>Adam 没有消灭学习率，它改变了学习率的意思。在 SGD 里，学习率乘的是梯度，梯度多大步子就多大；在 Adam 里，梯度先被它自己的“通常大小”除掉，学习率就成了每一步在参数空间里大约走多远。剩下的工作交给两本账和一个小小的修正：从 0 起步的账，要除以 $1-\beta^t$ 补回来。七行循环、四个默认值，就这样用了十年。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>问题</strong>：SGD 给所有参数同一个学习率，梯度尺度相差悬殊、稀疏、带噪时很难调；AdaGrad 擅长稀疏但步长会衰减到停，RMSProp 擅长非平稳但缺少偏差校正。<br>
+2. <strong>解法</strong>：对梯度和梯度平方各做一条指数滑动平均（$m_t$、$v_t$），除以 $1-\beta^t$ 校正“从 0 起步”的偏差，再按 $\alpha\,\hat m_t/(\sqrt{\hat v_t}+\epsilon)$ 更新；步长约为 $\alpha$，与梯度尺度无关。<br>
+3. <strong>结果</strong>：逻辑回归、MLP、CNN、VAE 上收敛都不慢于或快于 SGD、AdaGrad、RMSProp；默认值 0.001 / 0.9 / 0.999 / 1e-8 沿用至今。收敛证明后来被指出有误（AMSGrad），权重衰减后来被解耦（AdamW）。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="289_Adam_2014_原理.md">原理导读</a>：算法 1 逐行解释、偏差校正推导、步长上界、AdaGrad 对应、AdaMax 推导和收敛定理</li>
+<li><a href="illustrated/adam-illustrated.md">方法图解</a>：8 张示意图及说明</li>
+<li><a href="../code/adam_minimal.py">零依赖示例代码</a>：算法 1、偏差校正、步长上界、AdaGrad 特例、AdaMax、时间平均、小型对比、AMSGrad 反例与 AdamW</li>
+<li><a href="Adam_A_Method_for_Stochastic_Optimization_arXiv_v9.pdf">论文本地 PDF（arXiv v9）</a> · <a href="https://arxiv.org/abs/1412.6980">arXiv:1412.6980</a></li>
+<li>论文之后：<a href="https://arxiv.org/abs/1904.09237">Reddi 等 2018，On the Convergence of Adam and Beyond</a> · <a href="https://arxiv.org/abs/1711.05101">Loshchilov &amp; Hutter 2019，Decoupled Weight Decay Regularization（AdamW）</a></li>
+<li>同期与后续：<a href="../288_Seq2Seq_2014/288_Seq2Seq_2014_原理.md">Seq2Seq 导读</a> · <a href="../287_Bahdanau_Attention_2014/287_Bahdanau_Attention_2014_原理.md">Bahdanau Attention 导读</a> · <a href="../00_Transformer_2017/00_Transformer_2017_原理.md">Transformer 导读</a></li>
+</ul>
+
+<div class="golden">Adam 没有消灭学习率，<br>它让学习率变成了“每一步大约走多远”。</div>
+
+</body>
+</html>
