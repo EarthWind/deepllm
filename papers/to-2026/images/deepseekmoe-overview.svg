@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="DeepSeekMoE：把专家切细，再留几个常开的">
+  <title>DeepSeekMoE：把专家切细，再留几个常开的</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">DeepSeekMoE：把专家切细，再留几个常开的</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">两条策略都不增加参数和计算，只改变知识在专家之间怎么分</text>
+  <rect x="48" y="125" width="580" height="520" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="524" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="338.0" y="177" class="sans head" text-anchor="middle">一层 DeepSeekMoE（式 9–11）</text>
+  <rect x="76" y="206" width="524" height="46" rx="10" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="94" y="235" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:15px">h = u + Σ_{i≤Ks} FFN_i(u)</text>
+  <text x="584" y="235" class="sans small" text-anchor="end" style="fill:#ffc15a">共享专家：每个 token 必经</text>
+  <rect x="76" y="262" width="524" height="46" rx="10" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="94" y="291" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:15px">    + Σ_{i&gt;Ks} g_i · FFN_i(u)</text>
+  <text x="584" y="291" class="sans small" text-anchor="end" style="fill:#36c4d6">路由专家：只算被选中的</text>
+  <rect x="76" y="318" width="524" height="46" rx="10" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="94" y="347" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:15px">s_i = Softmax_i(uᵀ e_i)</text>
+  <text x="584" y="347" class="sans small" text-anchor="end" style="fill:#a98cf0">亲和度：token 与专家质心</text>
+  <rect x="76" y="374" width="524" height="46" rx="10" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="94" y="403" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:15px">g_i = s_i  若 s_i ∈ Topk(mK−Ks)</text>
+  <text x="584" y="403" class="sans small" text-anchor="end" style="fill:#36c4d6">否则 g_i = 0</text>
+  <rect x="76" y="430" width="524" height="46" rx="10" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="94" y="459" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:15px">专家宽度 = 标准 FFN / m</text>
+  <text x="584" y="459" class="sans small" text-anchor="end" style="fill:#ffc15a">细粒度切分</text>
+  <rect x="76" y="486" width="524" height="46" rx="10" fill="#0f2a3d" stroke="#91aac7" stroke-width="1.6"/>
+  <text x="94" y="515" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:15px">总专家参数 = N 个 FFN</text>
+  <text x="584" y="515" class="sans small" text-anchor="end" style="fill:#91aac7">与 GShard 相同</text>
+  <rect x="76" y="542" width="524" height="46" rx="10" fill="#0f2a3d" stroke="#91aac7" stroke-width="1.6"/>
+  <text x="94" y="571" class="mono" text-anchor="start" style="fill:#f8fbff;font-size:15px">激活专家参数 = K 个 FFN</text>
+  <text x="584" y="571" class="sans small" text-anchor="end" style="fill:#91aac7">计算量相同</text>
+  <text x="76" y="618" class="sans small" text-anchor="start">2B：m=4，1 共享 + 63 路由选 7；16B：2 共享 + 64 路由选 6</text>
+  <rect x="672" y="125" width="560" height="520" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="700" y="143" width="504" height="44" rx="14" fill="url(#amber)"/>
+  <text x="952.0" y="177" class="sans head" text-anchor="middle">五个关键点</text>
+  <rect x="700" y="206" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="722" y="244" class="sans head" text-anchor="start" style="fill:#36c4d6;font-size:18px">细粒度切分</text>
+  <text x="860" y="244" class="sans body" text-anchor="start">专家切成 m 份，激活数乘 m</text>
+  <text x="1188" y="244" class="sans small" text-anchor="end">§3.1</text>
+  <rect x="700" y="282" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="722" y="320" class="sans head" text-anchor="start" style="fill:#ffc15a;font-size:18px">共享专家隔离</text>
+  <text x="860" y="320" class="sans body" text-anchor="start">Ks 个专家常开，吸收公共知识</text>
+  <text x="1188" y="320" class="sans small" text-anchor="end">§3.2</text>
+  <rect x="700" y="358" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="722" y="396" class="sans head" text-anchor="start" style="fill:#a98cf0;font-size:18px">两级均衡损失</text>
+  <text x="860" y="396" class="sans body" text-anchor="start">专家级防坍缩，设备级管负载</text>
+  <text x="1188" y="396" class="sans small" text-anchor="end">§3.3</text>
+  <rect x="700" y="434" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#7fd6a0" stroke-width="1.6"/>
+  <text x="722" y="472" class="sans head" text-anchor="start" style="fill:#7fd6a0;font-size:18px">接近上界</text>
+  <text x="860" y="472" class="sans body" text-anchor="start">2B 追平 GShard×1.5，逼近 Dense×16</text>
+  <text x="1188" y="472" class="sans small" text-anchor="end">§4.3</text>
+  <rect x="700" y="510" width="504" height="64" rx="12" fill="#0f2a3d" stroke="#91aac7" stroke-width="1.6"/>
+  <text x="722" y="548" class="sans head" text-anchor="start" style="fill:#91aac7;font-size:18px">放大</text>
+  <text x="860" y="548" class="sans body" text-anchor="start">16B ≈ 7B 稠密，只用约 40% 计算</text>
+  <text x="1188" y="548" class="sans small" text-anchor="end">§5–7</text>
+  <text x="700" y="618" class="sans small" text-anchor="start">目标：专家专精——每个专家学到不重叠、集中的知识（§1）</text>
+</svg>
