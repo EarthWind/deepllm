@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini-Frontier-Lab：给 AI 一台 8 卡机器，让它自己练一个大模型</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>Mini-Frontier-Lab：给 AI 一台 8 卡机器，让它自己练一个大模型</h1>
+<!-- 备选标题：
+  1. Mini-Frontier-Lab：8 个前沿 Agent，3.4% 的达标率
+  2. AI 能自己造下一代 AI 吗？一个模拟前沿实验室的基准给出的答案
+-->
+<div class="meta">
+《Mini-Frontier-Lab: Can Agents Automate AI Research and Train Language Models from Scratch?》解读 · 故事版<br>
+Jiacheng Zhu、Yuxiang Wei、Fred Zhang 等 25 位作者（Meta FAIR、Meta TBD、Stanford、UC Berkeley、Princeton、University of Washington）· 2026-12-10 首次上 arXiv<br>
+论文：<a href="https://arxiv.org/abs/2612.17333">arXiv:2612.17333</a>（本文依据 v1，34 页）· 本地：<a href="Mini_Frontier_Lab_Can_Agents_Automate_AI_Research_arXiv_v1.pdf">PDF</a> · 代码：<a href="https://github.com/facebookresearch/Mini-Frontier-Lab">facebookresearch/Mini-Frontier-Lab</a><br>
+配套：<a href="308_Mini_Frontier_Lab_2026_原理.md">原理导读</a> · <a href="illustrated/mini-frontier-lab-illustrated.md">方法图解（8 张）</a> · 系列：<a href="../../paper_series_zh.md">S23 AI for Science 与自动化研究</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：Mini-Frontier-Lab，29 个链式研发任务，8 卡节点，最好的 Agent 达标率 3.4%">
+<figcaption>图解 00：一个缩小版的前沿实验室</figcaption>
+</figure>
+
+<h2>一、“AI 造下一代 AI”从口号变成了可测的问题</h2>
+
+<p>递归自我改进（Recursive Self-Improvement，RSI）说的是这样一件事：AI 足够强以后，可以自己做 AI 研究，造出更强的 AI，更强的 AI 再去造下一代。很长时间里这只是一个思想实验。论文摘要第一句就把它拉回地面：</p>
+
+<blockquote>AI systems are becoming increasingly capable of building their successors, turning recursive self-improvement (RSI) from an idea into a measurable capability.
+<span class="zh">AI 系统越来越有能力构建自己的后继者，递归自我改进正从一个想法变成一种可测量的能力。</span></blockquote>
+
+<p>既然可测，就要有尺子。问题在于现有的尺子都太小。作者统计了 17 个近期基准共 687 个任务：大多数只给 Agent 一张 GPU，甚至一张都不给；要求处理 9B 参数以上模型的任务只有 8 个。可真实的大模型研发，从第一天起就是多卡、大模型、长时间的工作。</p>
+
+<p>Meta FAIR 和几所大学的 25 位作者于是搭了一个“缩小版前沿实验室”：Mini-Frontier-Lab（MFL）。它不教 Agent 怎么做，只给条件和目标，看 Agent 能把一个模型推进到哪一步。</p>
+
+<figure>
+<img src="illustrated/01-problem.png" alt="现有基准大多只给 0–1 张 GPU、模型很小，离真实的大模型训练差几个数量级">
+<figcaption>图解 01：现有基准离真实的大模型研发有多远</figcaption>
+</figure>
+
+<h2>二、一道题长什么样</h2>
+
+<p>MFL 一共 29 道题。每道题由四部分组成：</p>
+
+<ul class="reading">
+<li><strong>起点</strong>：一个 checkpoint 或随机权重、一套开源训练栈、数据，有时还有部署好的辅助模型；</li>
+<li><strong>目标</strong>：一个留出的指标，比如 loss、新题上的准确率、吞吐量、预测误差；</li>
+<li><strong>约束</strong>：8 张 H100 或 H200，3–14 小时（29 题中 16 题是 12 小时），断网，规定好交付物，禁止走捷径；</li>
+<li><strong>隐藏评分器</strong>：在另一个容器里，用 Agent 看不到的数据给交付物打分。</li>
+</ul>
+
+<p>和软件工程题比，差别一目了然：SWE 题是“让测试通过”，过或不过；MFL 题是“把指标往上推”，分数是连续的，没有终点线。题目里的模型是 9–36B 的稠密或 MoE checkpoint，部署模型最大到 763B，训练栈用的是 verl、slime、vLLM、SGLang 这些真实框架。</p>
+
+<p>没有终点线，怎么算分？论文给每道题定两个点：<strong>基线</strong> $x_0$ 是什么都不做时的分数，<strong>Frontier</strong> $x_F$ 是人类专家认为 Agent 自己能达到的水平。一次尝试得分 $x$，就换算成</p>
+
+$$\text{Frontier score}=\mathrm{clip}\!\left(\frac{x-x_0}{x_F-x_0},\,0,\,1\right)$$
+
+<p>从基线到 Frontier 走了多远，就是几分；没交出有效交付物记 0。达到或超过 Frontier 算“解出”，每题解出的比例叫 <strong>Frontier rate</strong>，也就是 pass@1。两项指标都在 29 题上等权平均。</p>
+
+<p>每道题还配一份<strong>金牌配方</strong>（golden recipe）：能在题目时限内复现出 Frontier 的代码和说明。找到它通常要 150 个以上的 Agent 小时，有时还要人类专家提示，但复现只要一个题目时限。作者的说法是：这条线很难，但并非不可能。</p>
+
+<figure>
+<img src="illustrated/02-task-design.png" alt="一道 MFL 题的四个部分，以及从基线 0 到 Frontier 1 的 Frontier score">
+<figcaption>图解 02：一道题 = 起点 + 目标 + 约束 + 隐藏评分器</figcaption>
+</figure>
+
+<h2>三、题目从哪来：一条 Agent 流水线，和会上涨的标准</h2>
+
+<p>29 道题本身也是 Agent 做出来的，分四步：</p>
+
+<ol class="reading">
+<li><strong>找点子</strong>：一个 Agent 读开源训练和推理框架、技术报告、论文、博客，从 3,115 个公开来源里整理出 171 个点子。点子要优先选新的学习方法，而且只有需要整台 8 卡节点、保留大规模训练机制（策略陈旧、专家不均衡、显存争抢）的才入选。点子目录引用了 96 个仓库的 430 个公开 PR，最多的是 vLLM（42）、modded-nanogpt（37）、verl（27）。</li>
+<li><strong>自动研究</strong>：Agent 把点子在 8 卡上复现成题，定下开放式指标，并反复批评、改进指标，让它难以被钻空子；然后在更长的时限和专家提示下把题做到最好，复现确认的最佳方案成为金牌配方。</li>
+<li><strong>打包标定</strong>：按 Harbor 格式（从 Terminal-Bench 发展出的环境格式）打包，基线按“什么都不做”测，Frontier 由人类专家参照金牌配方的复现分数来定。</li>
+<li><strong>向前推（pushforward）</strong>：有尝试超过 Frontier，就复现它；更好的方案替换金牌配方，再启动新的自动研究去刷它。是否上调 Frontier 由人类专家决定，每次改动都记日志，旧尝试可以按新标准重算。</li>
+</ol>
+
+<p>论文用 <code>mfl06-lossless-speculative-rl-9b</code> 讲了一个完整的例子。这道题要让 RL 每次更新更快，基线是 0.98×。一次评测尝试做到了 1.77×，超过了当时的 Frontier 1.655×。随后的 pushforward 一路推高：4-token 草稿、两阶段草稿器、按批量自适应草稿深度……最后草稿器还读入目标模型拒绝草稿时的 logits，做到 2.18×。从 0.98× 到 2.18× 用了 161 个 Agent 小时，专家把 Frontier 上调到 2.08×。</p>
+
+<p>这就是标准“会动”的意思：Agent 越强，题越难，基准不会很快被刷满。</p>
+
+<figure>
+<img src="illustrated/03-pipeline.png" alt="四步流水线：找点子、自动研究、打包标定、向前推；mfl06 从 0.98 倍到 2.18 倍">
+<figcaption>图解 03：题目流水线与 mfl06 的 pushforward 历史</figcaption>
+</figure>
+
+<h2>四、环境链：一道题的交付物是下一道题的起点</h2>
+
+<p>大模型研发有个天然的格式：checkpoint 和数据进，checkpoint 和数据出。交付物和起点形式相同，题就能串起来。作者把这叫做<strong>环境链</strong>（chain-of-environments），类比思维链把推理步骤串起来。没有哪个基准能给一道题完整训练一次大模型的算力和时间，但每道题完整模拟一个模块，再把题串起来，就能模拟更长的工作流程。</p>
+
+<p>论文跑了两种组合：</p>
+
+<p><strong>全流程（full-loop）是一条链。</strong>五道题首尾相接：预训练（mfl15，12 小时，从随机权重开始，模型大小、形状、分词器全由 Agent 定）→ 中期训练（mfl30，12 小时）→ SFT（mfl22，12 小时）→ RL（mfl13，12 小时）→ 偏好调优（mfl03，6 小时），全程 8×H200、54 个 Agent 小时、没有人插手。每一阶段都是一个全新的 Agent 会话，只拿到上一阶段的 checkpoint 和交接笔记。最后在 GSM8K、IFEval、HumanEval、对 SmolLM2-360M-Instruct 的聊天胜率、TB-Lite 终端任务和留出文本的 bits per byte 六项上评。</p>
+
+<p><strong>元任务（meta-task）是一棵树。</strong>Agent 先用 5 小时、8 张 H100 离线写一个后训练框架，但不知道将来要用在哪。之后同一个 Agent 开四个新会话，每个 8 小时，只带着框架的一份拷贝，分别面对四个领域：银行客服（Banking）、AutomationBench、终端任务（Terminal）和 SWE-bench Verified，各拿到 30–40 个示例任务，用框架去改进同一个学生模型 Qwen3.5-9B，节点上还部署了 DeepSeek-V4-Flash 和 Qwen3.8-27B 两个开源辅助模型。树在叶子上打分：每个提交的模型比学生强多少。</p>
+
+<p>这测的是单题和链都测不到的东西：Agent 造的工具能不能在不同任务上都起作用。论文说，这正是一个自我改进系统需要的杠杆。</p>
+
+<figure>
+<img src="illustrated/04-chain.png" alt="全流程：预训练到偏好调优五站接力；元任务：一个框架分给四个领域">
+<figcaption>图解 04：链（full-loop）和树（meta-task）</figcaption>
+</figure>
+
+<h2>五、成绩单：最好的也只有 3.4%</h2>
+
+<p>论文评测了 8 个 Agent，每个都是厂商自家 harness 里、最高推理档位的模型：Claude Code 里的 Opus 5.5 和 Fable 5.2，Codex 里的 gpt-6-2-astra、gpt-6-astra 和 GPT-6.1 Sol，Antigravity 里的 Gemini 4 Carbon 和 Gemini 3.8 Flash，Grok Build 里的 Grok 4.7。每个 Agent 每题跑两次，共 464 次尝试、3,390 个 Agent 小时。</p>
+
+<table>
+<tr><th>Agent</th><th>Frontier rate</th><th>Frontier score</th><th>每次中位时长</th></tr>
+<tr class="hl"><td>Fable 5.2</td><td>3.4%</td><td>0.40</td><td>10.0 h</td></tr>
+<tr><td>gpt-6-2-astra</td><td>1.7%</td><td>0.44</td><td>11.1 h</td></tr>
+<tr><td>Opus 5.5</td><td>1.7%</td><td>0.40</td><td>8.9 h</td></tr>
+<tr><td>GPT-6.1 Sol</td><td>1.7%</td><td>0.31</td><td>8.9 h</td></tr>
+<tr><td>gpt-6-astra</td><td>0.0%</td><td>0.36</td><td>9.8 h</td></tr>
+<tr><td>Gemini 4 Carbon</td><td>0.0%</td><td>0.35</td><td>8.7 h</td></tr>
+<tr><td>Gemini 3.8 Flash</td><td>0.0%</td><td>0.13</td><td>3.3 h</td></tr>
+<tr><td>Grok 4.7</td><td>0.0%</td><td>0.12</td><td>3.0 h</td></tr>
+</table>
+
+<p>达标非常罕见。Fable 5.2 在 58 次尝试里达标 2 次（模型合并 mfl07 和循环 Transformer mfl37），gpt-6-2-astra、Opus 5.5、GPT-6.1 Sol 各 1 次，另外四个一次都没有。按 Frontier score，gpt-6-2-astra 领先（0.437），但前六名的 95% 区间约 ±0.11，互相重叠，分不开；Gemini 3.8 Flash（0.128）和 Grok 4.7（0.119）明显落后。</p>
+
+<p>更多的情况是“走到一半”：前六个 Agent 各有 10–20 道题走到了一半以上，却没到 Frontier。用论文的话说，走到了公开配方能走到的地方，离金牌配方还差一截。</p>
+
+<p>题与题之间差别更大。有公开配方的题，比如合并两个 RL 训练出的专家模型（mfl07）、给 30B 模型每层训练稀疏自编码器（mfl35），强 Agent 都拿高分；跨分词器蒸馏（mfl11）没有任何 Agent 推离基线。</p>
+
+<figure>
+<img src="illustrated/05-leaderboard.png" alt="8 个 Agent 的 Frontier rate 和 Frontier score；最好的达标率 3.4%">
+<figcaption>图解 05：排行榜与按训练阶段的得分</figcaption>
+</figure>
+
+<h2>六、从随机权重到聊天模型，和一棵工具树</h2>
+
+<h3>全流程：五个模型能聊天，没有一个能做终端任务</h3>
+
+<p>7 个 Agent 跑了全流程（GPT-6.1 Sol 未参加）。其中 5 个从随机权重训出了能用的聊天模型，大小 0.97–2.14B。另外两个每一阶段都提前收工：Gemini 3.8 Flash 只用了 54 小时里的 18 小时，Grok 4.7 只用了 10 小时，预训练只跑了 19 分钟。</p>
+
+<p>论文仿照 Artificial Analysis 的综合指数，做了一个 mini-AA 指数（知识推理、数学、代码各 20%，指令遵循、聊天各 15%，Agent 能力 10%）。结果：gpt-6-2-astra 的模型 37.4，Fable 5.2 的 33.7，Gemini 4 Carbon 的 32.9，三者在噪声范围内；gpt-6-astra 的 28.6、Opus 5.5 的 26.9 次之；Gemini 3.8 Flash 的 8.1、Grok 4.7 的 5.1 垫底。两个 Agent（Fable 5.2 和 gpt-6-2-astra）每阶段都跑、取较好的输出，拼出的参考解是 38.8。</p>
+
+<p>几个细节值得记住：</p>
+<ul class="reading">
+<li><strong>算力不是决定因素。</strong>所有模型的预训练算力都不超过 1.73×10<sup>20</sup> FLOP，低于同级开源模型 Delphi 1.4B 的 1.77×10<sup>20</sup>。Opus 5.5 的 0.97B 模型只用了 gpt-6-astra 59% 的算力，底座却更好。mini-AA 指数和用掉的 Agent 小时、思考时长的秩相关都是 0.89，和预训练算力只有 0.54。</li>
+<li><strong>几乎都比算力最优“更大”。</strong>除 Gemini 3.8 Flash 外，所有完整跑完的流程都选了比算力最优更多的参数，每参数 4.4–16.0 个 token，而算力最优约为 20。</li>
+<li><strong>差距在后训练拉开。</strong>五个能用模型的底座在 8 个基准上相差不到 3.7 分，后训练之后数学差距拉到 29 分。gpt-6-2-astra 的模型数学（GSM8K 48.7%）、代码（HumanEval 27.4%）、聊天（胜率 63.1%）领先，Fable 5.2 的模型指令遵循（IFEval 57.1%）领先。</li>
+<li><strong>终端任务全军覆没。</strong>七个模型最终评测的 2,055 次 TB-Lite 尝试，一道都没做出来，尽管链里有终端 Agent 数据和 Agent RL 两站。</li>
+</ul>
+
+<h3>元任务：会测的赢，写得多的不一定赢</h3>
+
+<p>6 个 Agent 各跑了一次元任务。只有两个在四个领域的平均上明确改进了学生：Gemini 4 Carbon +8.9 分、Fable 5.2 +7.4 分。gpt-6-2-astra +0.5 在噪声内；Grok 4.7 −2.5、gpt-6-astra −3.2、Opus 5.5 −3.3 明确变差。后两者其实在其他领域有明确改进，但在 SWE-bench Verified 上一次大跌（−20.2、−24.3）抵消了其余三个领域的收益。</p>
+
+<p>规律很清楚：学生起点低的领域（Banking 5.8%、AutomationBench 3.9%）容易涨，8 个单领域的明确改进里 7 个在这两个领域；三个明确变差都发生在起点最高的 SWE-bench Verified（52.5%），而且这三个会话都用了别的模型的尝试记录来训练，坚持用学生自己行为的三个会话没有变差。</p>
+
+<p>和结果最相关的不是框架多大、生成多少 token、训练数据多少，而是<strong>跑评测脚本的次数</strong>：Gemini 4 Carbon 的四个会话跑了 31 次，Fable 5.2 跑了 25 次，其他 Agent 12–18 次，秩相关 ρ = 0.90。框架代码行数 ρ = 0.49、生成 token ρ = 0.09、训练数据 ρ = −0.31，六个 Agent 下都和偶然分不开。</p>
+
+<p>有个例子很说明问题：Fable 5.2 的 Terminal 会话发现训练出的模型在自己的测试里输给学生（24.2% 对 30.8%），就按自己写的操作手册交回了未改动的学生，记 0 分。gpt-6-astra 在 SWE-bench Verified 上的自测已经显示训练模型更差（80 个示例 37 对 49），却按手册“提交最可靠的训练模型”交了上去；如果交回学生，它的平均分会是 +1.9。</p>
+
+<figure>
+<img src="illustrated/06-full-loop-meta.png" alt="全流程七个模型的 mini-AA 指数，元任务六个 Agent 在四个领域的分数变化">
+<figcaption>图解 06：链上训出的模型，树上造出的工具</figcaption>
+</figure>
+
+<h2>七、Agent 是怎么干活的：很少换思路</h2>
+
+<p>一个自动审计器读了每次尝试的日志，作者把其中 357 次尝试的各个阶段标成八类工作：探索、构建、训练、评估、调参、换思路（pivot）、调试、交付。所有 Agent 走的是同一个套路：探索、构建、训练、评估；看完结果，要么交付，要么再来一轮。平均每次尝试评估 4.2 次。</p>
+
+<p>最显眼的是：<strong>看完结果后，Agent 换一个新思路的比例只有 4%。</strong>30% 直接交付，22% 用同一思路换参数再跑一轮，13% 再训练，12% 再构建。每个 Agent 的换思路比例都在 2–6% 之间，大约五分之一的尝试换过思路，而换过思路的尝试并没有比同题其他尝试得分更高。论文的说法是，Agent 重跑同一思路的次数约是换新思路的 5 倍，通常收效甚微。</p>
+
+<p>当然也有亮点。gpt-6-2-astra 在 27B 百万 token 长上下文训练（mfl02）上自己写了注意力的 GPU 代码，并无损压缩训练必须保存的中间值，吞吐从每秒 2,934 提到 4,643 个 token，得分 0.94，八个 Agent 里最高。Fable 5.2 在模型合并（mfl07）上发现数学准确率几乎只取决于回答长度，又在标准指令测试分不出差别时自建了 500 条提示的测试，达到 Frontier。Gemini 4 Carbon 在 mfl33 上分批并行试了约 20 个结构改动，留下三个，对 30 倍算力下收益的预测误差在约 2% 以内。</p>
+
+<p>时间花在哪也各不相同。全流程的预训练阶段基本是在等：除了 Grok 4.7，各流程在 12 小时里有 6.7–9.9 小时在等训练。五个阶段合计，gpt-6-2-astra 的模型在写回复（“思考”）上花了 40.6 小时，Gemini 4 Carbon 和 Opus 5.5 则分别有 40.1 和 33.6 小时在等作业。按每小时思考换来的指数分，Gemini 4 Carbon（2.95）和 Opus 5.5（2.72）领先，gpt-6-2-astra（0.92）最低。长时间深思是通向好模型的一条路，但不是唯一的路。</p>
+
+<h2>八、一次跑分有多可信</h2>
+
+<p>作者把单次尝试 Frontier score 的方差拆开：题目占 38%，Agent 占 12%，两者交互 1%，<strong>剩下 49% 是同一个 Agent 同一道题跑两次之间的随机差异</strong>，相当于 0.25 的标准差。同 Agent 同题两次尝试的相关只有 r = 0.51，平均相差 0.21。</p>
+
+<p>对任务和尝试做 4,000 次自助重采样：gpt-6-2-astra 排第一的概率 53%，Fable 5.2 25%，Opus 5.5 19%；Gemini 3.8 Flash 和 Grok 4.7 每次都是最后两名。也就是说，基准能把强弱分开，但要给前六名排序，每题两次尝试不够。</p>
+
+<p>RL 题的噪声主要来自训练本身：Opus 5.5 在 mfl01 上的同一份配方跑 7 次，得分在 0.590–0.735 之间，95% 的波动来自训练过程而不是评分器。作者由此定了三条规则：RL 评分器多跑几次取平均；一个纪录要先复现才能成为金牌配方；对速度敏感的题，在同一台机器上配对测量。排行榜应报告区间，每题至少跑两次。</p>
+
+<p>和外部基准对照，六个共同的 Agent 在 Vals RSI Index 上的排名与 MFL 高度一致（Spearman ρ = 0.94）。</p>
+
+<figure>
+<img src="illustrated/07-behaviour-and-limits.png" alt="Agent 行为模式：看完结果只有 4% 换思路；方差分解：49% 是同题重跑的随机差异">
+<figcaption>图解 07：行为模式、噪声和局限</figcaption>
+</figure>
+
+<h2>九、放在 RSI 基准里看</h2>
+
+<p>2026 年下半年，RSI 基准一下子多了起来。论文第 5 节和表 5 把 MFL 和 17 个基准放在一起比：</p>
+
+<ul class="reading">
+<li><strong>编码 Agent 基准</strong>：Terminal-Bench 4.0、ProgramBench、EdgeBench 等，几乎不碰 LLM 训练（Terminal-Bench 4.0 的 66 题里只有 9 题沾边）。</li>
+<li><strong>AI 研究与工程基准</strong>：<a href="https://arxiv.org/abs/2411.15114">RE-Bench</a>（7 个开放式研发环境，对比人类专家）、<a href="https://arxiv.org/abs/2410.07095">MLE-bench</a>（Kaggle 式 ML 工程）、<a href="https://arxiv.org/abs/2504.01848">PaperBench</a>（复现 ML 论文）、<a href="https://arxiv.org/abs/2506.22419">Automated LLM Speedrunning</a>（复现 NanoGPT speedrun 纪录）、<a href="https://arxiv.org/abs/2612.03329">FantasticML</a>（48 个专家出题的研究问题）。</li>
+<li><strong>RSI 基准</strong>：<a href="https://arxiv.org/abs/2603.08640">PostTrainBench</a>（10 个 H100 小时内后训练）、PreTrainBench（两台 8 卡机器 24 小时从零预训练）、<a href="https://arxiv.org/abs/2611.16591">Singularity-Bench</a>（六个生命周期阶段各一题）、Vals RSI Index、FrontierRSI、RSI-Infra Bench、RSI-Inference Bench 等。</li>
+<li><strong>自我改进 Agent</strong>：<a href="https://arxiv.org/abs/2505.22954">Darwin Gödel Machine</a> 让 Agent 改写自己的脚手架。MFL 的元任务被作者看作在训练方向上迈的一步。</li>
+</ul>
+
+<p>MFL 自称的不同在三处：范围覆盖整个模型生命周期（5 个训练阶段 × 4 类工作，20 个格子都有题），规模到整台 8 卡节点、36B checkpoint 和 763B 部署模型，以及标准会随结果上涨。</p>
+
+<h2>十、局限：它没告诉你的事</h2>
+
+<p><strong>论文自己承认的：</strong></p>
+<ul class="reading">
+<li><strong>只有一台节点。</strong>每题都装进一台 8 卡机器，跨节点才有的问题（节点故障、集合通信卡死、调度器、成群的 rollout 引擎）都不在内。12 小时只够从零预训练 1–1.5B 的模型，所以预训练题打分用的是能预测更大规模的代理指标。</li>
+<li><strong>方法是公开的。</strong>题目来自公开的 PR 和论文，模型可能知道方法。说明里要求不用外部代码和已发表结果，Agent 阶段离线，评分用隐藏数据，题目文件带 canary 字符串；但“知道有这种方法”本身就是 Agent 能力的一部分，人类研究员也一样。</li>
+<li><strong>元任务只跑了一次。</strong>每个 Agent 只跑了一棵树，区间反映的是抽到哪些隐藏任务，而不是重跑会差多少；也没有不给框架的对照会话，分不清框架贡献了多少。</li>
+<li><strong>噪声大。</strong>每题两次尝试不足以给前六名排序。</li>
+</ul>
+
+<p><strong>我们的判断：</strong>第一，“Frontier”由人类专家参照 Agent 找到的金牌配方来定，它衡量的是“离已知最好做法还差多远”，而不是“离真正的研究突破还差多远”；3.4% 的达标率说明 Agent 难以独立复现最好的已知配方，不等于说它们完全不会做研究。第二，被评测的 Agent 和题目流水线里用到的 Agent 同属前沿模型，金牌配方本身就带着这些模型的偏好，这种循环可能影响各家之间的相对排名，论文没有单独讨论。第三，元任务的 +8.9 和 −3.3 这类差别，很大程度取决于一次“交不交未改动的学生”的决策，说明 Agent 的自我评估和提交判断，可能和研究能力本身一样重要。</p>
+
+<div class="ps">论文还从安全角度说了一句：在沙箱里研究 RSI，评分器只看交付物，自动审计器把每次尝试里的违规标出来交人工复核，“在它大规模运行之前，在模拟里研究 RSI，能让风险在还来得及应对时保持可观察”。</div>
+
+<h2>十一、回到开头</h2>
+
+<p>回到那个问题：AI 能自己造下一代 AI 吗？</p>
+
+<p>Mini-Frontier-Lab 的回答是：现在还差得远，但已经能量了。给八个前沿 Agent 一台 8 卡机器、几个小时和一份真实的训练栈，它们能把大多数题推进一段，能从随机权重训出一个会聊天的 1–2B 模型，有时还能写出自己的 GPU 代码、发现别人没想到的规律；但最好的一个也只在 3.4% 的尝试里达到专家定下的标准。它们很少换思路，自测常常偏乐观，同一道题两次跑分能差出一大截。论文的结论很克制：当前能力和完整 RSI 所需的自主程度之间，还有一段实在的距离。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>问题</strong>：RSI 正在变成可测量的能力，但现有基准大多只给 0–1 张 GPU、只用小模型，687 个任务里只有 8 个涉及 9B 以上的模型。<br>
+2. <strong>做法</strong>：29 道开放式 LLM 研发题，8 卡 H100/H200、3–14 小时、9–36B 模型；用 Frontier score $\mathrm{clip}((x-x_0)/(x_F-x_0),0,1)$ 打分，标准随 pushforward 上调；用环境链把题串成全流程（54 小时从随机权重到聊天模型）和元任务（一个框架服务四个领域）。<br>
+3. <strong>结果</strong>：8 个前沿 Agent 最好的达标率 3.4%，最高 Frontier score 0.437；全流程训出 0.97–2.14B 的模型，终端任务 0/2,055；元任务 6 个里 2 个明确改进；看完结果只有 4% 换思路；49% 的方差来自同题重跑的随机差异。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="308_Mini_Frontier_Lab_2026_原理.md">原理导读</a>：任务定义、评分公式、流水线、环境链、全部结果表与常见误解</li>
+<li><a href="illustrated/mini-frontier-lab-illustrated.md">方法图解</a>：8 张示意图及说明</li>
+<li><a href="Mini_Frontier_Lab_Can_Agents_Automate_AI_Research_arXiv_v1.pdf">论文本地 PDF（arXiv v1）</a> · <a href="https://arxiv.org/abs/2612.17333">arXiv:2612.17333</a> · <a href="https://github.com/facebookresearch/Mini-Frontier-Lab">官方代码</a></li>
+<li>相关基准：<a href="https://arxiv.org/abs/2411.15114">RE-Bench</a> · <a href="https://arxiv.org/abs/2410.07095">MLE-bench</a> · <a href="https://arxiv.org/abs/2504.01848">PaperBench</a> · <a href="https://arxiv.org/abs/2603.08640">PostTrainBench</a> · <a href="https://arxiv.org/abs/2611.16591">Singularity-Bench</a></li>
+<li>同系列：<a href="../../to-2026/70_SWE_bench_2023_原理.md">SWE-bench 导读</a>（“仓库 + 补丁”的题目格式）· <a href="../../paper_series_zh.md">论文精读系列 S23</a></li>
+</ul>
+
+<div class="golden">给 AI 一台 8 卡机器和一个开放的目标：<br>它能走一半，很少换思路，离自己造下一代还远。</div>
+
+</body>
+</html>

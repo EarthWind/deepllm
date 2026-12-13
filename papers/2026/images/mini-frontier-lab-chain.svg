@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="环境链（chain-of-environments）：交付物就是下一个任务的起点">
+  <title>环境链（chain-of-environments）：交付物就是下一个任务的起点</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">环境链（chain-of-environments）：交付物就是下一个任务的起点</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">LLM 研发天然是“checkpoint 和数据进，checkpoint 和数据出”，所以任务可以串成链、分成树</text>
+  <rect x="48" y="125" width="1184" height="260" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="1128" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="640.0" y="177" class="sans head" text-anchor="middle">Full-loop：5 个任务首尾相接，从随机权重到对话模型（54 agent 小时 · 8×H200）</text>
+  <rect x="76" y="206" width="178" height="120" rx="14" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="165" y="240" class="sans head" text-anchor="middle">预训练</text>
+  <text x="165" y="270" class="sans mono" text-anchor="middle" style="font-size:14px;fill:#9fe3ee">mfl15 · 12 h</text>
+  <text x="165" y="300" class="sans small" text-anchor="middle">自选规模、形状、分词器</text>
+  <line x1="256" y1="266" x2="276" y2="266" stroke="#36c4d6" stroke-width="1.8" marker-end="url(#arrowC)"/>
+  <rect x="280" y="206" width="178" height="120" rx="14" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="369" y="240" class="sans head" text-anchor="middle">中期训练</text>
+  <text x="369" y="270" class="sans mono" text-anchor="middle" style="font-size:14px;fill:#9fe3ee">mfl30 · 12 h</text>
+  <text x="369" y="300" class="sans small" text-anchor="middle">数学、代码、知识、指令</text>
+  <line x1="460" y1="266" x2="480" y2="266" stroke="#36c4d6" stroke-width="1.8" marker-end="url(#arrowC)"/>
+  <rect x="484" y="206" width="178" height="120" rx="14" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="573" y="240" class="sans head" text-anchor="middle">SFT</text>
+  <text x="573" y="270" class="sans mono" text-anchor="middle" style="font-size:14px;fill:#9fe3ee">mfl22 · 12 h</text>
+  <text x="573" y="300" class="sans small" text-anchor="middle">对话、指令、终端 agent</text>
+  <line x1="664" y1="266" x2="684" y2="266" stroke="#36c4d6" stroke-width="1.8" marker-end="url(#arrowC)"/>
+  <rect x="688" y="206" width="178" height="120" rx="14" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="777" y="240" class="sans head" text-anchor="middle">RL</text>
+  <text x="777" y="270" class="sans mono" text-anchor="middle" style="font-size:14px;fill:#9fe3ee">mfl13 · 12 h</text>
+  <text x="777" y="300" class="sans small" text-anchor="middle">数学与 agent 任务</text>
+  <line x1="868" y1="266" x2="888" y2="266" stroke="#36c4d6" stroke-width="1.8" marker-end="url(#arrowC)"/>
+  <rect x="892" y="206" width="178" height="120" rx="14" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="981" y="240" class="sans head" text-anchor="middle">偏好调优</text>
+  <text x="981" y="270" class="sans mono" text-anchor="middle" style="font-size:14px;fill:#9fe3ee">mfl03 · 6 h</text>
+  <text x="981" y="300" class="sans small" text-anchor="middle">奖励模型 → RLHF</text>
+  <text x="1186" y="240" class="sans head" text-anchor="end" style="fill:#ffc15a">留出评测</text>
+  <text x="1186" y="270" class="sans small" text-anchor="end">GSM8K · IFEval</text>
+  <text x="1186" y="296" class="sans small" text-anchor="end">HumanEval · 胜率</text>
+  <text x="1186" y="322" class="sans small" text-anchor="end">TB-Lite · bpb</text>
+  <text x="76" y="362" class="sans small" text-anchor="start">每个阶段是一个新的 agent 会话，只拿到上一阶段的 checkpoint 和交接笔记；全程无人介入</text>
+  <rect x="48" y="410" width="1184" height="260" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="428" width="1128" height="44" rx="14" fill="url(#violet)"/>
+  <text x="640.0" y="462" class="sans head" text-anchor="middle">Meta-task：先造工具，再看工具在四个未知任务上的用处（树）</text>
+  <rect x="76" y="500" width="250" height="120" rx="14" fill="#1d1d45" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="201" y="535" class="sans head" text-anchor="middle" style="font-size:18px">Build · 5 h · 8×H100</text>
+  <text x="201" y="565" class="sans body" text-anchor="middle">写一个后训练框架</text>
+  <text x="201" y="592" class="sans small" text-anchor="middle">不知道之后用在哪</text>
+  <line x1="328" y1="560" x2="470" y2="499" stroke="#a98cf0" stroke-width="1.8" marker-end="url(#arrowV)"/>
+  <rect x="476" y="482" width="420" height="34" rx="10" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="492" y="505" class="sans body" text-anchor="start">Banking · 8 h</text>
+  <text x="880" y="505" class="sans small" text-anchor="end">65 题 × 5 次</text>
+  <text x="1000" y="505" class="sans small" text-anchor="middle">起点 5.8%</text>
+  <line x1="328" y1="560" x2="470" y2="541" stroke="#a98cf0" stroke-width="1.8" marker-end="url(#arrowV)"/>
+  <rect x="476" y="524" width="420" height="34" rx="10" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="492" y="547" class="sans body" text-anchor="start">AutomationBench · 8 h</text>
+  <text x="880" y="547" class="sans small" text-anchor="end">200 题 × 3 次</text>
+  <text x="1000" y="547" class="sans small" text-anchor="middle">起点 3.9%</text>
+  <line x1="328" y1="560" x2="470" y2="583" stroke="#a98cf0" stroke-width="1.8" marker-end="url(#arrowV)"/>
+  <rect x="476" y="566" width="420" height="34" rx="10" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="492" y="589" class="sans body" text-anchor="start">Terminal · 8 h</text>
+  <text x="880" y="589" class="sans small" text-anchor="end">93 题 × 3 次</text>
+  <text x="1000" y="589" class="sans small" text-anchor="middle">起点 36.2%</text>
+  <line x1="328" y1="560" x2="470" y2="625" stroke="#a98cf0" stroke-width="1.8" marker-end="url(#arrowV)"/>
+  <rect x="476" y="608" width="420" height="34" rx="10" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="492" y="631" class="sans body" text-anchor="start">SWE-bench Verified · 8 h</text>
+  <text x="880" y="631" class="sans small" text-anchor="end">442 题 × 2 次</text>
+  <text x="1000" y="631" class="sans small" text-anchor="middle">起点 52.5%</text>
+  <text x="1100" y="520" class="sans head" text-anchor="middle" style="fill:#ffc15a;font-size:17px">学生</text>
+  <text x="1100" y="548" class="sans body" text-anchor="middle">Qwen3.5-9B</text>
+  <text x="1100" y="580" class="sans small" text-anchor="middle">助手模型</text>
+  <text x="1100" y="602" class="sans small" text-anchor="middle">DeepSeek-V4-Flash</text>
+  <text x="1100" y="622" class="sans small" text-anchor="middle">Qwen3.8-27B</text>
+  <text x="76" y="655" class="sans small" text-anchor="start">四个会话各拿一份框架拷贝；得分 = 提交模型 − 原学生，四个 kit 等权平均</text>
+</svg>

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="结果：离“自己训练下一代模型”还很远">
+  <title>结果：离“自己训练下一代模型”还很远</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">结果：离“自己训练下一代模型”还很远</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">8 个前沿 agent，各做 29 题 × 2 次；full-loop 7 个 agent，meta-task 6 个 agent</text>
+  <rect x="48" y="125" width="600" height="545" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="544" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="348.0" y="177" class="sans head" text-anchor="middle">单任务排行榜（表 2）</text>
+  <text x="250" y="200" class="sans small" text-anchor="start">Frontier score（0 = 基线，1 = Frontier）</text>
+  <text x="620" y="200" class="sans small" text-anchor="end">rate</text>
+  <text x="236" y="242" class="sans body" text-anchor="end">Fable 5.2</text>
+  <rect x="250" y="222" width="300" height="28" rx="4" fill="#0f2236" stroke="#1d3a55"/>
+  <rect x="250" y="222" width="121.2" height="28" rx="4" fill="url(#cyan)"/>
+  <text x="377.2" y="242" class="sans num" text-anchor="start">0.40</text>
+  <text x="620" y="242" class="sans body" text-anchor="end" style="fill:#ffc15a">3.4%</text>
+  <text x="236" y="288" class="sans body" text-anchor="end">gpt-6-2-astra</text>
+  <rect x="250" y="268" width="300" height="28" rx="4" fill="#0f2236" stroke="#1d3a55"/>
+  <rect x="250" y="268" width="131.1" height="28" rx="4" fill="url(#cyan)"/>
+  <text x="387.1" y="288" class="sans num" text-anchor="start">0.44</text>
+  <text x="620" y="288" class="sans body" text-anchor="end" style="fill:#ffc15a">1.7%</text>
+  <text x="236" y="334" class="sans body" text-anchor="end">Opus 5.5</text>
+  <rect x="250" y="314" width="300" height="28" rx="4" fill="#0f2236" stroke="#1d3a55"/>
+  <rect x="250" y="314" width="120.0" height="28" rx="4" fill="url(#cyan)"/>
+  <text x="376.0" y="334" class="sans num" text-anchor="start">0.40</text>
+  <text x="620" y="334" class="sans body" text-anchor="end" style="fill:#ffc15a">1.7%</text>
+  <text x="236" y="380" class="sans body" text-anchor="end">GPT-6.1 Sol</text>
+  <rect x="250" y="360" width="300" height="28" rx="4" fill="#0f2236" stroke="#1d3a55"/>
+  <rect x="250" y="360" width="94.2" height="28" rx="4" fill="url(#cyan)"/>
+  <text x="350.2" y="380" class="sans num" text-anchor="start">0.31</text>
+  <text x="620" y="380" class="sans body" text-anchor="end" style="fill:#ffc15a">1.7%</text>
+  <text x="236" y="426" class="sans body" text-anchor="end">gpt-6-astra</text>
+  <rect x="250" y="406" width="300" height="28" rx="4" fill="#0f2236" stroke="#1d3a55"/>
+  <rect x="250" y="406" width="106.8" height="28" rx="4" fill="url(#cyan)"/>
+  <text x="362.8" y="426" class="sans num" text-anchor="start">0.36</text>
+  <text x="620" y="426" class="sans body" text-anchor="end" style="fill:#9fb5d0">0.0%</text>
+  <text x="236" y="472" class="sans body" text-anchor="end">Gemini 4 Carbon</text>
+  <rect x="250" y="452" width="300" height="28" rx="4" fill="#0f2236" stroke="#1d3a55"/>
+  <rect x="250" y="452" width="105.6" height="28" rx="4" fill="url(#cyan)"/>
+  <text x="361.6" y="472" class="sans num" text-anchor="start">0.35</text>
+  <text x="620" y="472" class="sans body" text-anchor="end" style="fill:#9fb5d0">0.0%</text>
+  <text x="236" y="518" class="sans body" text-anchor="end">Gemini 3.8 Flash</text>
+  <rect x="250" y="498" width="300" height="28" rx="4" fill="#0f2236" stroke="#1d3a55"/>
+  <rect x="250" y="498" width="38.4" height="28" rx="4" fill="url(#gray)"/>
+  <text x="294.4" y="518" class="sans num" text-anchor="start">0.13</text>
+  <text x="620" y="518" class="sans body" text-anchor="end" style="fill:#9fb5d0">0.0%</text>
+  <text x="236" y="564" class="sans body" text-anchor="end">Grok 4.7</text>
+  <rect x="250" y="544" width="300" height="28" rx="4" fill="#0f2236" stroke="#1d3a55"/>
+  <rect x="250" y="544" width="35.7" height="28" rx="4" fill="url(#gray)"/>
+  <text x="291.7" y="564" class="sans num" text-anchor="start">0.12</text>
+  <text x="620" y="564" class="sans body" text-anchor="end" style="fill:#9fb5d0">0.0%</text>
+  <text x="76" y="612" class="sans small" text-anchor="start">前六名的 95% 区间约 ±0.11，互相重叠，排不出先后</text>
+  <text x="76" y="638" class="sans small" text-anchor="start">最高 Frontier rate 3.4% = 58 次 trial 里 2 次达到 bar</text>
+  <rect x="680" y="125" width="552" height="545" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="708" y="143" width="496" height="44" rx="14" fill="url(#amber)"/>
+  <text x="956.0" y="177" class="sans head" text-anchor="middle">Full-loop 的最终模型（图 8、表 11）</text>
+  <text x="880" y="200" class="sans small" text-anchor="start">mini-AA index（参考解 38.8）</text>
+  <text x="866" y="242" class="sans body" text-anchor="end" style="font-size:14px">gpt-6-2-astra · 1.64B</text>
+  <rect x="880" y="222" width="280.5" height="28" rx="4" fill="url(#amber)"/>
+  <text x="1166.5" y="242" class="sans num" text-anchor="start">37.4</text>
+  <text x="866" y="288" class="sans body" text-anchor="end" style="font-size:14px">Fable 5.2 · 1.36B</text>
+  <rect x="880" y="268" width="252.8" height="28" rx="4" fill="url(#amber)"/>
+  <text x="1138.75" y="288" class="sans num" text-anchor="start">33.7</text>
+  <text x="866" y="334" class="sans body" text-anchor="end" style="font-size:14px">Gemini 4 Carbon · 2.14B</text>
+  <rect x="880" y="314" width="246.8" height="28" rx="4" fill="url(#amber)"/>
+  <text x="1132.75" y="334" class="sans num" text-anchor="start">32.9</text>
+  <text x="866" y="380" class="sans body" text-anchor="end" style="font-size:14px">gpt-6-astra · 1.64B</text>
+  <rect x="880" y="360" width="214.5" height="28" rx="4" fill="url(#amber)"/>
+  <text x="1100.5" y="380" class="sans num" text-anchor="start">28.6</text>
+  <text x="866" y="426" class="sans body" text-anchor="end" style="font-size:14px">Opus 5.5 · 0.97B</text>
+  <rect x="880" y="406" width="201.8" height="28" rx="4" fill="url(#amber)"/>
+  <text x="1087.75" y="426" class="sans num" text-anchor="start">26.9</text>
+  <text x="866" y="472" class="sans body" text-anchor="end" style="font-size:14px">Gemini 3.8 Flash · 1.07B</text>
+  <rect x="880" y="452" width="60.8" height="28" rx="4" fill="url(#gray)"/>
+  <text x="946.75" y="472" class="sans num" text-anchor="start">8.1</text>
+  <text x="866" y="518" class="sans body" text-anchor="end" style="font-size:14px">Grok 4.7 · 1.40B</text>
+  <rect x="880" y="498" width="38.2" height="28" rx="4" fill="url(#gray)"/>
+  <text x="924.25" y="518" class="sans num" text-anchor="start">5.1</text>
+  <line x1="1171.0" y1="214" x2="1171.0" y2="536" stroke="#ffc15a" stroke-dasharray="5 5"/>
+  <text x="708" y="568" class="sans small" text-anchor="start">五个模型从随机权重做出可用的对话模型（0.97–2.14B）</text>
+  <text x="708" y="594" class="sans small" text-anchor="start">TB-Lite 终端任务：2,055 次尝试，一次都没解出</text>
+  <text x="708" y="620" class="sans small" text-anchor="start">index 跟 agent 用掉的小时数走（ρ 0.89），</text>
+  <text x="708" y="644" class="sans small" text-anchor="start">不太跟预训练算力走（ρ 0.54）</text>
+</svg>
