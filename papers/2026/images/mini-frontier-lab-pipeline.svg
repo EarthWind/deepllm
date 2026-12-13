@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="任务流水线与 pushforward：bar 会随纪录上涨">
+  <title>任务流水线与 pushforward：bar 会随纪录上涨</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">任务流水线与 pushforward：bar 会随纪录上涨</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">好的 golden recipe 回放能在任务时钟内达到 Frontier；破纪录后由专家决定是否上调</text>
+  <rect x="48" y="125" width="520" height="540" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="464" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="308.0" y="177" class="sans head" text-anchor="middle">任务怎么造出来（图 3）</text>
+  <rect x="76" y="192" width="464" height="96" rx="12" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <text x="96" y="222" class="sans head" text-anchor="start" style="fill:#36c4d6;font-size:18px">01 找想法</text>
+  <text x="96" y="250" class="sans body" text-anchor="start">读开源框架、技术报告、论文、博客</text>
+  <text x="96" y="276" class="sans small" text-anchor="start">3,115 个来源 → 171 个想法</text>
+  <line x1="308" y1="290" x2="308" y2="302" stroke="#91aac7" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="76" y="304" width="464" height="96" rx="12" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <text x="96" y="334" class="sans head" text-anchor="start" style="fill:#ffc15a;font-size:18px">02 自动研究</text>
+  <text x="96" y="362" class="sans body" text-anchor="start">agent 在 8 卡上复现、定指标、反复求解</text>
+  <text x="96" y="388" class="sans small" text-anchor="start">golden recipe 常需 ≥150 agent 小时</text>
+  <line x1="308" y1="402" x2="308" y2="414" stroke="#91aac7" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="76" y="416" width="464" height="96" rx="12" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="96" y="446" class="sans head" text-anchor="start" style="fill:#a98cf0;font-size:18px">03 打包校准</text>
+  <text x="96" y="474" class="sans body" text-anchor="start">Harbor 格式；基线 = 什么都不做</text>
+  <text x="96" y="500" class="sans small" text-anchor="start">专家参照 recipe 回放分数定 Frontier</text>
+  <line x1="308" y1="514" x2="308" y2="526" stroke="#91aac7" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="76" y="528" width="464" height="96" rx="12" fill="#0f2a3d" stroke="#7fd6a0" stroke-width="1.6"/>
+  <text x="96" y="558" class="sans head" text-anchor="start" style="fill:#7fd6a0;font-size:18px">04 Pushforward</text>
+  <text x="96" y="586" class="sans body" text-anchor="start">破纪录的解先回放确认，再继续推进</text>
+  <text x="96" y="612" class="sans small" text-anchor="start">专家决定是否上调 bar，旧 trial 重算</text>
+  <rect x="600" y="125" width="632" height="540" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="628" y="143" width="576" height="44" rx="14" fill="url(#amber)"/>
+  <text x="916.0" y="177" class="sans head" text-anchor="middle">mfl06：一个任务的 bar 怎样上涨</text>
+  <line x1="660" y1="600" x2="1200" y2="600" stroke="#355773"/>
+  <line x1="660" y1="573.6" x2="1200" y2="573.6" stroke="#1d3a55" stroke-dasharray="3 5"/>
+  <text x="652" y="578.5714285714286" class="sans small" text-anchor="end">1.0×</text>
+  <line x1="660" y1="441.4" x2="1200" y2="441.4" stroke="#1d3a55" stroke-dasharray="3 5"/>
+  <text x="652" y="446.42857142857144" class="sans small" text-anchor="end">1.5×</text>
+  <line x1="660" y1="309.3" x2="1200" y2="309.3" stroke="#1d3a55" stroke-dasharray="3 5"/>
+  <text x="652" y="314.2857142857143" class="sans small" text-anchor="end">2.0×</text>
+  <line x1="660" y1="400.5" x2="1200" y2="400.5" stroke="#91aac7" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="1200" y="420.46428571428567" class="sans small" text-anchor="end">旧 Frontier 1.655×</text>
+  <rect x="660" y="280.1" width="540" height="16" fill="#ffc15a" opacity="0.16"/>
+  <line x1="660" y1="288.1" x2="1200" y2="288.1" stroke="#ffc15a" stroke-width="2.4"/>
+  <text x="666" y="274.1428571428571" class="sans small" text-anchor="start" style="fill:#ffc15a">上调后的 Frontier 2.08×（±1 SD 条带）</text>
+  <line x1="660" y1="578.9" x2="1200" y2="578.9" stroke="#f07a7a" stroke-width="1.6"/>
+  <text x="1200" y="570.8571428571429" class="sans small" text-anchor="end" style="fill:#f07a7a">基线 0.98×</text>
+  <path d="M700.0,438.8 L770.0,370.1 L840.0,351.6 L910.0,335.7 L980.0,319.9 L1050.0,269.6 L1120.0,261.7" fill="none" stroke="#36c4d6" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="700" cy="438.8" r="7" fill="#36c4d6"/>
+  <text x="700" y="424.7857142857143" class="sans num" text-anchor="middle">1.51</text>
+  <circle cx="770" cy="370.1" r="7" fill="#36c4d6"/>
+  <text x="770" y="356.07142857142856" class="sans num" text-anchor="middle">1.77</text>
+  <circle cx="840" cy="351.6" r="7" fill="#36c4d6"/>
+  <text x="840" y="337.57142857142856" class="sans num" text-anchor="middle">1.84</text>
+  <circle cx="910" cy="335.7" r="7" fill="#36c4d6"/>
+  <text x="910" y="321.7142857142857" class="sans num" text-anchor="middle">1.90</text>
+  <circle cx="980" cy="319.9" r="7" fill="#36c4d6"/>
+  <text x="980" y="305.85714285714283" class="sans num" text-anchor="middle">1.96</text>
+  <circle cx="1050" cy="269.6" r="7" fill="#ffc15a"/>
+  <text x="1050" y="295.6428571428571" class="sans num" text-anchor="middle">2.15</text>
+  <circle cx="1120" cy="261.7" r="7" fill="#ffc15a"/>
+  <text x="1120" y="287.71428571428567" class="sans num" text-anchor="middle">2.18</text>
+  <text x="660" y="634" class="sans small" text-anchor="start">一次 trial 达到 1.77×，超过当时的 bar；pushforward 推到 2.18×，专家把 bar 定在 2.08×</text>
+</svg>

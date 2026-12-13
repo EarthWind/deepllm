@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="agent 怎么做研究：很少换思路，结果很吵">
+  <title>agent 怎么做研究：很少换思路，结果很吵</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">agent 怎么做研究：很少换思路，结果很吵</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">357 次 trial 按八类工作打标签；方差分解用 29 任务 × 8 agent × 2 trial</text>
+  <rect x="48" y="125" width="380" height="545" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="324" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="238.0" y="177" class="sans head" text-anchor="middle">看到结果之后做什么（图 13、15）</text>
+  <text x="76" y="230" class="sans body" text-anchor="start">交付</text>
+  <rect x="76" y="240" width="255.0" height="20" rx="4" fill="#7fd6a0"/>
+  <text x="339.0" y="256" class="sans num" text-anchor="start">30%</text>
+  <text x="76" y="290" class="sans body" text-anchor="start">同一思路再调一轮</text>
+  <rect x="76" y="300" width="187.0" height="20" rx="4" fill="#36c4d6"/>
+  <text x="271.0" y="316" class="sans num" text-anchor="start">22%</text>
+  <text x="76" y="350" class="sans body" text-anchor="start">再训练</text>
+  <rect x="76" y="360" width="110.5" height="20" rx="4" fill="#91aac7"/>
+  <text x="194.5" y="376" class="sans num" text-anchor="start">13%</text>
+  <text x="76" y="410" class="sans body" text-anchor="start">再写代码</text>
+  <rect x="76" y="420" width="102.0" height="20" rx="4" fill="#91aac7"/>
+  <text x="186.0" y="436" class="sans num" text-anchor="start">12%</text>
+  <text x="76" y="470" class="sans body" text-anchor="start">换新思路（pivot）</text>
+  <rect x="76" y="480" width="34.0" height="20" rx="4" fill="#f07a7a"/>
+  <text x="118.0" y="496" class="sans num" text-anchor="start">4%</text>
+  <text x="76" y="530" class="sans body" text-anchor="start">其他</text>
+  <rect x="76" y="540" width="161.5" height="20" rx="4" fill="#55657d"/>
+  <text x="245.5" y="556" class="sans num" text-anchor="start">19%</text>
+  <text x="76" y="600" class="sans small" text-anchor="start">调参 : 换思路 ≈ 5 : 1；约五分之一的 trial</text>
+  <text x="76" y="624" class="sans small" text-anchor="start">换过思路，它们的分数并不更高</text>
+  <rect x="450" y="125" width="380" height="545" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="478" y="143" width="324" height="44" rx="14" fill="url(#amber)"/>
+  <text x="640.0" y="177" class="sans head" text-anchor="middle">一次 trial 的方差从哪来（附录 I）</text>
+  <rect x="478" y="210" width="123.1" height="60" rx="4" fill="url(#amber)"/>
+  <rect x="601.12" y="210" width="38.9" height="60" rx="4" fill="url(#cyan)"/>
+  <rect x="640.0" y="210" width="3.2" height="60" rx="4" fill="url(#violet)"/>
+  <rect x="643.24" y="210" width="158.8" height="60" rx="4" fill="url(#gray)"/>
+  <rect x="478" y="296" width="16" height="16" rx="3" fill="#ffc15a"/>
+  <text x="504" y="310" class="sans body" text-anchor="start">任务  38%</text>
+  <rect x="478" y="330" width="16" height="16" rx="3" fill="#36c4d6"/>
+  <text x="504" y="344" class="sans body" text-anchor="start">agent  12%</text>
+  <rect x="478" y="364" width="16" height="16" rx="3" fill="#a98cf0"/>
+  <text x="504" y="378" class="sans body" text-anchor="start">交互  1%</text>
+  <rect x="478" y="398" width="16" height="16" rx="3" fill="#91aac7"/>
+  <text x="504" y="412" class="sans body" text-anchor="start">这次运气  49%</text>
+  <text x="478" y="470" class="sans small" text-anchor="start">同 agent 同任务两次 trial：r = 0.51，平均差 0.21</text>
+  <text x="478" y="496" class="sans small" text-anchor="start">run-to-run 标准差 0.25</text>
+  <text x="478" y="530" class="sans small" text-anchor="start">4,000 次 bootstrap：gpt-6-2-astra 第一</text>
+  <text x="478" y="554" class="sans small" text-anchor="start">占 53%，Fable 5.2 25%，Opus 5.5 19%</text>
+  <text x="478" y="590" class="sans body" text-anchor="start" style="fill:#ffc15a">结论：每题至少两次 trial，报告区间</text>
+  <rect x="852" y="125" width="380" height="545" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="880" y="143" width="324" height="44" rx="14" fill="url(#violet)"/>
+  <text x="1042.0" y="177" class="sans head" text-anchor="middle">meta-task：多测才会好（图 12）</text>
+  <line x1="900" y1="423.3" x2="1200" y2="423.3" stroke="#355773" stroke-dasharray="4 4"/>
+  <line x1="900" y1="520" x2="1200" y2="520" stroke="#355773"/>
+  <line x1="900" y1="520" x2="900" y2="230" stroke="#355773"/>
+  <circle cx="1162.5" cy="251.3" r="7" fill="#a98cf0"/>
+  <text x="1152.5" y="239.26666666666665" class="sans small" text-anchor="end">Gemini 4 Carbon +8.9</text>
+  <circle cx="1087.5" cy="280.3" r="7" fill="#a98cf0"/>
+  <text x="1077.5" y="268.26666666666665" class="sans small" text-anchor="end">Fable 5.2 +7.4</text>
+  <circle cx="1000.0" cy="413.7" r="7" fill="#a98cf0"/>
+  <text x="1010.0" y="401.6666666666667" class="sans small" text-anchor="start">gpt-6-2-astra +0.5</text>
+  <circle cx="987.5" cy="471.7" r="7" fill="#a98cf0"/>
+  <text x="997.5" y="457.6666666666667" class="sans small" text-anchor="start">Grok 4.7 -2.5</text>
+  <circle cx="925.0" cy="485.2" r="7" fill="#a98cf0"/>
+  <text x="911.0" y="511.2" class="sans small" text-anchor="start">gpt-6-astra -3.2</text>
+  <circle cx="987.5" cy="487.1" r="7" fill="#a98cf0"/>
+  <text x="1001.5" y="492.1333333333333" class="sans small" text-anchor="start">Opus 5.5 -3.3</text>
+  <text x="1050.0" y="550" class="sans small" text-anchor="middle">四个会话跑 kit evaluator 的次数</text>
+  <text x="892" y="428.33333333333337" class="sans small" text-anchor="end">0</text>
+  <text x="880" y="596" class="sans small" text-anchor="start">Spearman ρ = 0.90；框架行数 0.49，</text>
+  <text x="880" y="620" class="sans small" text-anchor="start">生成 token 0.09，训练数据 −0.31</text>
+</svg>
