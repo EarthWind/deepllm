@@ -1,12 +1,12 @@
 # 论文精读系列（按主题细分）
 
-全部 300 篇（含 2026 年必读清单 40 篇）按主题分成 **7 个大类、24 个系列**；每个系列内部按首次公开日期从早到晚排列，已做成全套的论文留在各自位置上。
+全部 309 篇（含 2026 年必读清单 40 篇）按主题分成 **7 个大类、24 个系列**；每个系列内部按首次公开日期从早到晚排列，已做成全套的论文留在各自位置上。
 
 ## 规则
 
 - **归属唯一**：每篇编号论文只属于一个主系列，计数不重复；与别的系列也相关时，在那边列为“相关”。
 - **排序**：按首次公开日期，同日按编号；S07 先按模型系列分组，再在组内排序。日期取 arXiv v1；不在 arXiv 的取正式公开时间，只核实到月份的写到月。
-- **编号**：沿用导读编号（`00`—`299`），只作标识。新增论文取下一个编号，按日期插入所属系列即可。`175`—`214` 是 [2026 年必读清单](2026/llm_must_read_papers_zh.md) 中的 40 篇，`215`—`229` 是补充的 Transformer 之外的架构论文，`230`—`285` 是补充的大模型技术报告，`286`—`288` 是从前置论文转入 S01 的 word2vec、Bahdanau Attention 和 Seq2Seq，`289` 是从前置论文转入 S05 的 Adam，`290`—`299` 是 S05 补充的权重空间学习论文（以 Theta 为终点）。
+- **编号**：沿用导读编号（`00`—`308`），只作标识。新增论文取下一个编号，按日期插入所属系列即可。`175`—`214` 是 [2026 年必读清单](2026/llm_must_read_papers_zh.md) 中的 40 篇，`215`—`229` 是补充的 Transformer 之外的架构论文，`230`—`285` 是补充的大模型技术报告，`286`—`288` 是从前置论文转入 S01 的 word2vec、Bahdanau Attention 和 Seq2Seq，`289` 是从前置论文转入 S05 的 Adam，`290`—`299` 是 S05 补充的权重空间学习论文（以 Theta 为终点），`300`—`308` 是 S23 补充的 AI 研发自动化评测论文（以 Mini-Frontier-Lab 为终点）。
 - **★**：LLM 主线论文，共 86 篇，时间有限时优先。
 - **状态**：✅ 全套 = PDF、原理导读、方法图解、故事版都已入库；📄 仅导读；⬜ 未开始。
 - **全套目录**：`NN_名称_年份/`，内含论文 PDF、`NN_名称_年份_原理.md`、`名称_年份_storytelling.html`、`illustrated/`。公众号文件目前未入库。
@@ -46,9 +46,9 @@
 | S21 | 语音与音频 | 6 | 0 | 1 | 5 |
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
-| S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
+| S23 | AI for Science 与自动化研究 | 17 | 0 | 3 | 14 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **300** | **27** | **74** | **199** |
+| **合计** | | **309** | **27** | **74** | **208** |
 
 ## 一、基础篇
 
@@ -605,7 +605,7 @@ KV cache、注意力核与更长的窗口。
 | 2023-06-09 | 68 | [MT-Bench / Chatbot Arena](to-2026/68_MT_Bench_Chatbot_Arena_2023_原理.md) | LLM 当评委 | 📄 仅导读 |
 | 2023-11-20 | 157 | [GPQA](https://arxiv.org/abs/2311.12022) | 研究生级问答 | ⬜ 未开始 |
 
-相关：[Codex / HumanEval](to-2026/52_Codex_HumanEval_2021_原理.md)（S15）、[SWE-bench](to-2026/70_SWE_bench_2023_原理.md)（S15）、[Lost in the Middle](to-2026/69_Lost_in_the_Middle_2023_原理.md)（S08）
+相关：[Codex / HumanEval](to-2026/52_Codex_HumanEval_2021_原理.md)（S15）、[SWE-bench](to-2026/70_SWE_bench_2023_原理.md)（S15）、[Lost in the Middle](to-2026/69_Lost_in_the_Middle_2023_原理.md)（S08）、[RE-Bench](https://arxiv.org/abs/2411.15114)（S23）、[Mini-Frontier-Lab](https://arxiv.org/abs/2612.17333)（S23）
 
 ### S17 安全、可解释性与治理
 
@@ -730,12 +730,21 @@ KV cache、注意力核与更长的窗口。
 |:---:|---:|---|---|:---:|
 | 2021-07-15 | 77 | [AlphaFold2](to-2026/77_AlphaFold2_2021_原理.md) | 蛋白质结构预测 | 📄 仅导读 |
 | 2024-01-17 | 84 | [AlphaGeometry](to-2026/84_AlphaGeometry_2024_原理.md) | 神经 + 符号几何 | 📄 仅导读 |
+| 2024-10-09 | 300 | [MLE-bench](https://arxiv.org/abs/2410.07095) | 75 个 Kaggle 赛题评测 ML 工程 Agent | ⬜ 未开始 |
+| 2024-11-22 | 301 | [RE-Bench](https://arxiv.org/abs/2411.15114) | 7 个开放式 AI 研发环境，Agent 与人类专家对比 | ⬜ 未开始 |
+| 2025-04-02 | 302 | [PaperBench](https://arxiv.org/abs/2504.01848) | 从零复现 ICML 论文 | ⬜ 未开始 |
 | 2025-04-30 | 89 | [DeepSeek-Prover-V2](to-2026/89_DeepSeek_Prover_V2_2025_原理.md) | Lean 形式证明 | 📄 仅导读 |
+| 2025-05-29 | 303 | [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) | 改写自身代码、开放式进化的自改进 Agent | ⬜ 未开始 |
+| 2025-06-27 | 304 | [The Automated LLM Speedrunning Benchmark](https://arxiv.org/abs/2506.22419) | 复现 NanoGPT speedrun 的历次改进 | ⬜ 未开始 |
 | 2026-02-10 | 180 | [Towards Autonomous Mathematics Research（Aletheia）](https://arxiv.org/abs/2602.10177) | 数学研究 Agent | ⬜ 未开始 |
+| 2026-03-09 | 305 | [PostTrainBench](https://arxiv.org/abs/2603.08640) | Agent 在 10 H100 小时内后训练基座模型 | ⬜ 未开始 |
 | 2026-03-31 | 184 | [Towards End-to-End Automation of AI Research（AI Scientist）](https://arxiv.org/abs/2606.15497) | 端到端自动化 AI 研究 | ⬜ 未开始 |
 | 2026-05-05 | 187 | [TRIBE v2](https://arxiv.org/abs/2605.04326) | 视听语言脑活动基础模型 | ⬜ 未开始 |
 | 2026-08-27 | 198 | [Accelerating Scientific Research with Gemini in the Real-World](https://arxiv.org/abs/2608.26701) | 真实科研闭环案例 | ⬜ 未开始 |
 | 2026-10-15 | 209 | [LLM 发现量子电路](https://arxiv.org/abs/2610.22367) | 进化框架刷新电路资源记录 | ⬜ 未开始 |
+| 2026-11-12 | 306 | [Singularity-Bench](https://arxiv.org/abs/2611.16591) | Agent 能否造 Agent：模型生命周期六阶段各一题 | ⬜ 未开始 |
+| 2026-12-02 | 307 | [FantasticML](https://arxiv.org/abs/2612.03329) | 48 个专家出题的 ML 前沿研究问题 | ⬜ 未开始 |
+| 2026-12-10 | 308 | [Mini-Frontier-Lab](https://arxiv.org/abs/2612.17333) | 8 卡节点上从零训练 LLM 的 29 个链式研发任务 | ⬜ 未开始 |
 
 ### S24 World Model 与具身智能
 
