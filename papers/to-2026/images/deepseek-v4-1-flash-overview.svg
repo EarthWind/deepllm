@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="DeepSeek-V4.1-Flash 方法总览">
+  <title>DeepSeek-V4.1-Flash 方法总览</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="green" x1="0" x2="1"><stop stop-color="#45d39a"/><stop offset="1" stop-color="#2a9d8f"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:15px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.big{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:40px;font-weight:800;fill:#fff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start" >DeepSeek-V4.1-Flash：把 KV cache 压到每 token 890 字节</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start" >552B 主干 + 196B Engram · 预填充激活 8B / 解码激活 16B · 1M 上下文 · 原生图文多模态 · 45T token 预训练</text>
+  <rect x="40" y="120" width="1200" height="230" rx="16" fill="#0e2038" stroke="#2c4466" filter="url(#shadow)"/>
+  <text x="68" y="158" class="sans head" text-anchor="start" >40 层 = 20 层因果编码器 + 20 层解码器（按官方 config 的 kv_source / index_source 画）</text>
+  <rect x="70" y="184" width="24" height="56" rx="4" fill="#475569" stroke="none"/>
+  <rect x="98" y="184" width="24" height="56" rx="4" fill="#475569" stroke="none"/>
+  <rect x="126" y="184" width="24" height="56" rx="4" fill="url(#green)" stroke="none"/>
+  <text x="138.0" y="217.0" class="sans dark" text-anchor="middle" >F</text>
+  <rect x="154" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="182" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="210" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="238" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="266" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="294" y="184" width="24" height="56" rx="4" fill="url(#green)" stroke="none"/>
+  <text x="306.0" y="217.0" class="sans dark" text-anchor="middle" >F</text>
+  <rect x="322" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="350" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="378" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="406" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="434" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="462" y="184" width="24" height="56" rx="4" fill="url(#green)" stroke="none"/>
+  <text x="474.0" y="217.0" class="sans dark" text-anchor="middle" >F</text>
+  <rect x="490" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="518" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="546" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="574" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="602" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="644" y="184" width="24" height="56" rx="4" fill="url(#green)" stroke="none"/>
+  <text x="656.0" y="217.0" class="sans dark" text-anchor="middle" >F</text>
+  <rect x="672" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="700" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="728" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="756" y="184" width="24" height="56" rx="4" fill="url(#cyan)" stroke="none"/>
+  <text x="768.0" y="217.0" class="sans dark" text-anchor="middle" >R</text>
+  <rect x="784" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="812" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="840" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="868" y="184" width="24" height="56" rx="4" fill="url(#cyan)" stroke="none"/>
+  <text x="880.0" y="217.0" class="sans dark" text-anchor="middle" >R</text>
+  <rect x="896" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="924" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="952" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="980" y="184" width="24" height="56" rx="4" fill="url(#cyan)" stroke="none"/>
+  <text x="992.0" y="217.0" class="sans dark" text-anchor="middle" >R</text>
+  <rect x="1008" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="1036" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="1064" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="1092" y="184" width="24" height="56" rx="4" fill="url(#cyan)" stroke="none"/>
+  <text x="1104.0" y="217.0" class="sans dark" text-anchor="middle" >R</text>
+  <rect x="1120" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="1148" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <rect x="1176" y="184" width="24" height="56" rx="4" fill="#2b3a5c" stroke="none"/>
+  <text x="70" y="270" class="sans body" text-anchor="start" >编码器：前 2 层只有滑窗；之后 3 组 × [Full + 5 Reuse]，压缩率 m = 2</text>
+  <text x="675" y="270" class="sans body" text-anchor="start" >解码器：[Full + 3 Reuse] + 4 组 × [Reindex + 3 Reuse]，m = 1</text>
+  <rect x="70" y="292" width="22" height="22" rx="4" fill="#475569" stroke="none"/>
+  <text x="100" y="309" class="sans small" text-anchor="start" >仅滑窗</text>
+  <rect x="330" y="292" width="22" height="22" rx="4" fill="url(#green)" stroke="none"/>
+  <text x="360" y="309" class="sans small" text-anchor="start" >F = 自算 KV 与 indexer</text>
+  <rect x="590" y="292" width="22" height="22" rx="4" fill="url(#cyan)" stroke="none"/>
+  <text x="620" y="309" class="sans small" text-anchor="start" >R = 复用 KV，重新选 top-k</text>
+  <rect x="850" y="292" width="22" height="22" rx="4" fill="#2b3a5c" stroke="none"/>
+  <text x="880" y="309" class="sans small" text-anchor="start" >复用 KV 与 top-k</text>
+  <text x="70" y="336" class="sans small" text-anchor="start" >整网只有 4 层存全局 KV、8 层跑 indexer；解码器的全局 KV 全部来自编码器输出 H_{L/2}（CED）</text>
+  <rect x="40" y="372" width="384" height="300" rx="16" fill="#0e2038" stroke="#2c4466" filter="url(#shadow)"/>
+  <rect x="40" y="372" width="384" height="8" rx="4" fill="url(#cyan)" stroke="none"/>
+  <text x="64" y="414" class="sans head" text-anchor="start" >架构：少算</text>
+  <text x="64" y="452" class="sans body" text-anchor="start" >CED：预填充只跑编码器一半层，</text>
+  <text x="64" y="492" class="sans body" text-anchor="start" >复杂度 O(NL) → ≈ O(NL/2)</text>
+  <text x="64" y="532" class="sans body" text-anchor="start" >CSA2：KV、indexer K、top-k 跨层复用</text>
+  <text x="64" y="572" class="sans body" text-anchor="start" >分层稀疏 indexer：深层只在 16,384 个</text>
+  <text x="64" y="612" class="sans body" text-anchor="start" >候选里挑 top-512</text>
+  <rect x="448" y="372" width="384" height="300" rx="16" fill="#0e2038" stroke="#2c4466" filter="url(#shadow)"/>
+  <rect x="448" y="372" width="384" height="8" rx="4" fill="url(#green)" stroke="none"/>
+  <text x="472" y="414" class="sans head" text-anchor="start" >缓存：少存</text>
+  <text x="472" y="452" class="sans body" text-anchor="start" >全局 KV 890 B/token（常驻 HBM）</text>
+  <text x="472" y="492" class="sans body" text-anchor="start" >≈ V4-Flash 的 1/4、V1 的 1/437</text>
+  <text x="472" y="532" class="sans body" text-anchor="start" >主 KV 用 FP4（E2M1 + 每 16 通道 E4M3）</text>
+  <text x="472" y="572" class="sans body" text-anchor="start" >SWA Bounded Replay：SWA KV 不落盘</text>
+  <text x="472" y="612" class="sans body" text-anchor="start" >持久化 KV ≈ V4-Flash 的 1/8</text>
+  <rect x="856" y="372" width="384" height="300" rx="16" fill="#0e2038" stroke="#2c4466" filter="url(#shadow)"/>
+  <rect x="856" y="372" width="384" height="8" rx="4" fill="url(#amber)" stroke="none"/>
+  <text x="880" y="414" class="sans head" text-anchor="start" >训练：不换算法，换数据</text>
+  <text x="880" y="452" class="sans body" text-anchor="start" >Single-Pass mHC、Engram、DSpark 接入</text>
+  <text x="880" y="492" class="sans body" text-anchor="start" >head-wise Muon + Sinkhorn 平衡更新</text>
+  <text x="880" y="532" class="sans body" text-anchor="start" >后训练 SFT → RL → OPD，无新算法</text>
+  <text x="880" y="572" class="sans body" text-anchor="start" >大规模合成任务与沙箱环境（DSec）</text>
+  <text x="880" y="612" class="sans body" text-anchor="start" >推理强度 b ∈ 1–100，API 档 50/75/100</text>
+  <text x="1240" y="704" class="sans small" text-anchor="end" >数据：arXiv:2609.19969v1 §2、§4.2.1；层排布按官方 inference/config.json</text>
+</svg>

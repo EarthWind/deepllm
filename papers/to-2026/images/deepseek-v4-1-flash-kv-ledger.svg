@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="DeepSeek-V4.1-Flash 全局 KV 账本">
+  <title>DeepSeek-V4.1-Flash 全局 KV 账本</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="green" x1="0" x2="1"><stop stop-color="#45d39a"/><stop offset="1" stop-color="#2a9d8f"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020617" flood-opacity=".42"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:15px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.big{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:40px;font-weight:800;fill:#fff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start" >890 字节是怎么来的</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start" >左：图 1(b) 的历代全局 KV（字节/token，对数刻度）；右：按公开配置自己算的分解，与论文 890 吻合</text>
+  <rect x="40" y="120" width="560" height="552" rx="16" fill="#0e2038" stroke="#2c4466" filter="url(#shadow)"/>
+  <text x="68" y="170" class="sans body" text-anchor="start" >DeepSeek-V1</text>
+  <rect x="68" y="184" width="335.7838174330668" height="40" rx="8" fill="#64748b" stroke="none"/>
+  <text x="415.7838174330668" y="211" class="sans head" text-anchor="start" >389,120</text>
+  <text x="68" y="280" class="sans body" text-anchor="start" >DeepSeek-V3.2</text>
+  <rect x="68" y="294" width="237.81665045357153" height="40" rx="8" fill="#64748b" stroke="none"/>
+  <text x="317.8166504535715" y="321" class="sans head" text-anchor="start" >48,068</text>
+  <text x="68" y="390" class="sans body" text-anchor="start" >DeepSeek-V4-Flash</text>
+  <rect x="68" y="404" width="115.27464334987701" height="40" rx="8" fill="#8aa1c1" stroke="none"/>
+  <text x="195.274643349877" y="431" class="sans head" text-anchor="start" >3,514</text>
+  <text x="68" y="500" class="sans body" text-anchor="start" >DeepSeek-V4.1-Flash</text>
+  <rect x="68" y="514" width="50.94189687113803" height="40" rx="8" fill="url(#cyan)" stroke="none"/>
+  <text x="130.94189687113803" y="541" class="sans head" text-anchor="start" >890</text>
+  <text x="68" y="612" class="sans body" text-anchor="start" >V4.1-Flash：≈ V4-Flash 的 1/3.9，V1 的 1/437</text>
+  <text x="68" y="640" class="sans small" text-anchor="start" >1M token 请求的全局 KV：0.87 GiB（V4-Flash 3.43 GiB，自己算）</text>
+  <rect x="620" y="120" width="620" height="552" rx="16" fill="#0e2038" stroke="#2c4466" filter="url(#shadow)"/>
+  <text x="648" y="160" class="sans head" text-anchor="start" >每个存 KV 的 Full 层，每个压缩条目：</text>
+  <text x="648" y="196" class="sans mono" text-anchor="start" >main KV  512 × FP4 (0.5 B) + 32 个 E4M3 缩放 = 288 B</text>
+  <text x="648" y="224" class="sans mono" text-anchor="start" >indexer K 128 × FP4 (0.5 B) +  4 个 E8M0 缩放 =  68 B</text>
+  <text x="648" y="258" class="sans body" text-anchor="start" style="font-weight:700">合计 356 B / 条目</text>
+  <rect x="648" y="290" width="320.4" height="52" rx="8" fill="url(#green)" stroke="none"/>
+  <rect x="968.4" y="290" width="213.6" height="52" rx="8" fill="url(#cyan)" stroke="none"/>
+  <text x="808.2" y="322" class="sans dark" text-anchor="middle" >编码器 3 层 × 356 / 2 = 534</text>
+  <text x="1075.2" y="322" class="sans dark" text-anchor="middle" >解码器 356</text>
+  <text x="1196.0" y="324" class="sans head" text-anchor="start" >= 890</text>
+  <text x="648" y="392" class="sans head" text-anchor="start" >如果不做某一项（自己算）：</text>
+  <text x="648" y="420" class="sans small" text-anchor="start" >不跨层共享（38 个 CSA2 层各存一份）</text>
+  <rect x="648" y="430" width="400.0" height="34" rx="6" fill="#64748b" stroke="none"/>
+  <text x="1058.0" y="454" class="sans body" text-anchor="start" >10,324 B（11.6×）</text>
+  <text x="648" y="496" class="sans small" text-anchor="start" >共享，但 main KV 沿用 V4 的 FP8+BF16</text>
+  <rect x="648" y="506" width="62.378922898101514" height="34" rx="6" fill="#8aa1c1" stroke="none"/>
+  <text x="720.3789228981016" y="530" class="sans body" text-anchor="start" >1,610 B（1.81×）</text>
+  <text x="648" y="572" class="sans small" text-anchor="start" >V4.1-Flash 实际</text>
+  <rect x="648" y="582" width="34.48275862068966" height="34" rx="6" fill="url(#cyan)" stroke="none"/>
+  <text x="692.4827586206897" y="606" class="sans body" text-anchor="start" >890 B</text>
+  <text x="648" y="652" class="sans small" text-anchor="start" >SWA KV 仍是 FP8；量化发生在 RoPE 之后</text>
+</svg>
