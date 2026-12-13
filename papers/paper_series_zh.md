@@ -46,9 +46,9 @@
 | S21 | 语音与音频 | 6 | 0 | 1 | 5 |
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
-| S23 | AI for Science 与自动化研究 | 17 | 0 | 3 | 14 |
+| S23 | AI for Science 与自动化研究 | 17 | 1 | 3 | 13 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **309** | **27** | **74** | **208** |
+| **合计** | | **309** | **28** | **74** | **207** |
 
 ## 一、基础篇
 
@@ -605,7 +605,7 @@ KV cache、注意力核与更长的窗口。
 | 2023-06-09 | 68 | [MT-Bench / Chatbot Arena](to-2026/68_MT_Bench_Chatbot_Arena_2023_原理.md) | LLM 当评委 | 📄 仅导读 |
 | 2023-11-20 | 157 | [GPQA](https://arxiv.org/abs/2311.12022) | 研究生级问答 | ⬜ 未开始 |
 
-相关：[Codex / HumanEval](to-2026/52_Codex_HumanEval_2021_原理.md)（S15）、[SWE-bench](to-2026/70_SWE_bench_2023_原理.md)（S15）、[Lost in the Middle](to-2026/69_Lost_in_the_Middle_2023_原理.md)（S08）、[RE-Bench](https://arxiv.org/abs/2411.15114)（S23）、[Mini-Frontier-Lab](https://arxiv.org/abs/2612.17333)（S23）
+相关：[Codex / HumanEval](to-2026/52_Codex_HumanEval_2021_原理.md)（S15）、[SWE-bench](to-2026/70_SWE_bench_2023_原理.md)（S15）、[Lost in the Middle](to-2026/69_Lost_in_the_Middle_2023_原理.md)（S08）、[RE-Bench](https://arxiv.org/abs/2411.15114)（S23）、[Mini-Frontier-Lab](2026/308_Mini_Frontier_Lab_2026/308_Mini_Frontier_Lab_2026_原理.md)（S23）
 
 ### S17 安全、可解释性与治理
 
@@ -744,7 +744,13 @@ KV cache、注意力核与更长的窗口。
 | 2026-10-15 | 209 | [LLM 发现量子电路](https://arxiv.org/abs/2610.22367) | 进化框架刷新电路资源记录 | ⬜ 未开始 |
 | 2026-11-12 | 306 | [Singularity-Bench](https://arxiv.org/abs/2611.16591) | Agent 能否造 Agent：模型生命周期六阶段各一题 | ⬜ 未开始 |
 | 2026-12-02 | 307 | [FantasticML](https://arxiv.org/abs/2612.03329) | 48 个专家出题的 ML 前沿研究问题 | ⬜ 未开始 |
-| 2026-12-10 | 308 | [Mini-Frontier-Lab](https://arxiv.org/abs/2612.17333) | 8 卡节点上从零训练 LLM 的 29 个链式研发任务 | ⬜ 未开始 |
+| 2026-12-10 | 308 | [Mini-Frontier-Lab](2026/308_Mini_Frontier_Lab_2026/308_Mini_Frontier_Lab_2026_原理.md) | 8 卡节点上从零训练 LLM 的 29 个链式研发任务 | ✅ 全套 |
+
+**成品入口**
+
+| 编号 | 论文 | 故事版 | 图解 |
+|---:|---|---|---|
+| 308 | [Mini-Frontier-Lab](2026/308_Mini_Frontier_Lab_2026/308_Mini_Frontier_Lab_2026_原理.md) | [故事版](2026/308_Mini_Frontier_Lab_2026/Mini_Frontier_Lab_2026_storytelling.html) | [图解](2026/308_Mini_Frontier_Lab_2026/illustrated/mini-frontier-lab-illustrated.md) |
 
 ### S24 World Model 与具身智能
 
