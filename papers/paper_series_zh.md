@@ -24,7 +24,7 @@
 | **二、大模型训练篇** | | | | | |
 | S04 | 规模规律与数据 | 8 | 0 | 3 | 5 |
 | S05 | 训练系统与优化器 | 17 | 1 | 2 | 14 |
-| S06 | MoE 混合专家 | 5 | 0 | 2 | 3 |
+| S06 | MoE 混合专家 | 5 | 1 | 2 | 2 |
 | S07 | 大模型技术报告 | 71 | 5 | 8 | 58 |
 | **三、效率篇** | | | | | |
 | S08 | 高效注意力与长上下文 | 11 | 1 | 4 | 6 |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 8 | 0 | 3 | 5 |
 | S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
-| **合计** | | **300** | **26** | **74** | **200** |
+| **合计** | | **300** | **27** | **74** | **199** |
 
 ## 一、基础篇
 
@@ -211,7 +211,13 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2020-06-30 | 100 | ★ [GShard](https://arxiv.org/abs/2006.16668) | MoE 遇上 Transformer | ⬜ 未开始 |
 | 2021-01-11 | 16 | ★ [Switch Transformer](to-2026/16_Switch_Transformer_2021_原理.md) | 简化 MoE 路由 | 📄 仅导读 |
 | 2024-01-08 | 27 | ★ [Mixtral](to-2026/27_Mixtral_2024_原理.md) | 开放 MoE | 📄 仅导读 |
-| 2024-01-11 | 113 | ★ [DeepSeekMoE](https://arxiv.org/abs/2401.06066) | 细粒度专家 | ⬜ 未开始 |
+| 2024-01-11 | 113 | ★ [DeepSeekMoE](to-2026/113_DeepSeekMoE_2024/113_DeepSeekMoE_2024_原理.md) | 细粒度专家加共享专家，DeepSeek-V2/V3 的 MoE 基础 | ✅ 全套 |
+
+**成品入口**
+
+| 编号 | 论文 | 故事版 | 图解 |
+|---:|---|---|---|
+| 113 | [DeepSeekMoE](to-2026/113_DeepSeekMoE_2024/113_DeepSeekMoE_2024_原理.md) | [故事版](to-2026/113_DeepSeekMoE_2024/DeepSeekMoE_2024_storytelling.html) | [图解](to-2026/113_DeepSeekMoE_2024/illustrated/deepseekmoe-illustrated.md) |
 
 相关：[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)（S07）、[DeepSeek-V3](to-2026/50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md)（S07）、[Kimi K2](https://arxiv.org/abs/2507.20534)（S07）
 
@@ -283,7 +289,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2025-12-02 | 256 | [DeepSeek-V3.2](to-2026/256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md) | DeepSeek 稀疏注意力 + 大规模 RL | ✅ 全套 |
 | 2026-04-26 | 258 | ★ [DeepSeek-V4](to-2026/258_DeepSeek_V4_2026/258_DeepSeek_V4_2026_原理.md) | 高效的百万 token 上下文 | ✅ 全套 |
 
-相关：[DeepSeekMoE](https://arxiv.org/abs/2401.06066)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](to-2026/201_DeepSeek_V4_1_Flash_2026/201_DeepSeek_V4_1_Flash_2026_原理.md)（S08）
+相关：[DeepSeekMoE](to-2026/113_DeepSeekMoE_2024/113_DeepSeekMoE_2024_原理.md)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](to-2026/201_DeepSeek_V4_1_Flash_2026/201_DeepSeek_V4_1_Flash_2026_原理.md)（S08）
 
 **OLMo**
 

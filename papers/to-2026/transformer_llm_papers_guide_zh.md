@@ -612,7 +612,7 @@
 | 110 | [phi-1 (2023)](https://arxiv.org/abs/2306.11644) — `Textbooks Are All You Need` | 用“教科书级”数据训练小代码模型，推动了合成数据路线。 | 数据质量、合成习题、污染分析。 |
 | 111 | [YaRN (2023)](https://arxiv.org/abs/2309.00071) — `Efficient Context Window Extension of Large Language Models` | 低成本扩展 RoPE 的上下文窗口，是常用的长上下文方案。 | RoPE 插值、分频缩放、注意力温度。 |
 | 112 | [Sleeper Agents (2024)](https://arxiv.org/abs/2401.05566) — `Training Deceptive LLMs that Persist Through Safety Training` | 研究植入的后门行为能否在安全训练后继续存在。 | 后门触发、安全训练的局限、研究设定的边界。 |
-| 113 | [DeepSeekMoE (2024)](https://arxiv.org/abs/2401.06066) — `Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models` | 细粒度专家加共享专家，是 DeepSeek-V2 / V3 的 MoE 基础。 | 细粒度切分、共享专家隔离。 |
+| 113 | [DeepSeekMoE (2024)](https://arxiv.org/abs/2401.06066) — `Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models` · [中文详解](113_DeepSeekMoE_2024/113_DeepSeekMoE_2024_原理.md) | 细粒度专家加共享专家，是 DeepSeek-V2 / V3 的 MoE 基础。 | 细粒度切分、共享专家隔离。 |
 | 114 | [Medusa (2024)](https://arxiv.org/abs/2401.10774) — `Simple LLM Inference Acceleration Framework with Multiple Decoding Heads` | 不用单独的草稿模型，用多个解码头并行预测后续 token。 | 多头预测、树状注意力、验收策略。 |
 | 115 | [EAGLE (2024)](https://arxiv.org/abs/2401.15077) — `Speculative Sampling Requires Rethinking Feature Uncertainty` | 在特征层面做草稿，提高投机采样的接受率。 | 特征级自回归、token 错位输入、树状草稿。 |
 | 116 | [Instruction Hierarchy (2024)](https://arxiv.org/abs/2404.13208) — `Training LLMs to Prioritize Privileged Instructions` | 让模型区分系统、开发者与用户指令的优先级，应对提示注入。 | 指令权限、冲突数据构造、鲁棒性与过度拒答。 |

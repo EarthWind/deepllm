@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="验证实验：同样大小，loss 追平 1.5 倍的 GShard">
+  <title>验证实验：同样大小，loss 追平 1.5 倍的 GShard</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">验证实验：同样大小，loss 追平 1.5 倍的 GShard</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">左：表 1、表 2 的 Pile loss；右：图 5，DeepSeekMoE 2B 激活专家数与 loss</text>
+  <rect x="48" y="125" width="560" height="540" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="504" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="328.0" y="177" class="sans head" text-anchor="middle">表 1/2：2B 规模，100B token，Pile loss</text>
+  <text x="76" y="216" class="sans body" text-anchor="start">Dense 0.2B</text>
+  <rect x="190" y="200" width="270.0" height="24" rx="4" fill="url(#gray)"/>
+  <text x="468.0" y="218" class="sans num" text-anchor="start">2.060</text>
+  <text x="584" y="218" class="sans small" text-anchor="end">0.2B 激活</text>
+  <text x="76" y="268" class="sans body" text-anchor="start">Hash Layer</text>
+  <rect x="190" y="252" width="174.0" height="24" rx="4" fill="url(#gray)"/>
+  <text x="371.9999999999999" y="270" class="sans num" text-anchor="start">1.932</text>
+  <text x="584" y="270" class="sans small" text-anchor="end">0.2B</text>
+  <text x="76" y="320" class="sans body" text-anchor="start">Switch</text>
+  <rect x="190" y="304" width="135.8" height="24" rx="4" fill="url(#gray)"/>
+  <text x="333.75" y="322" class="sans num" text-anchor="start">1.881</text>
+  <text x="584" y="322" class="sans small" text-anchor="end">0.2B</text>
+  <text x="76" y="372" class="sans body" text-anchor="start">GShard</text>
+  <rect x="190" y="356" width="125.2" height="24" rx="4" fill="url(#violet)"/>
+  <text x="323.25" y="374" class="sans num" text-anchor="start">1.867</text>
+  <text x="584" y="374" class="sans small" text-anchor="end">0.3B · 4.3T</text>
+  <text x="76" y="424" class="sans body" text-anchor="start">DeepSeekMoE</text>
+  <rect x="190" y="408" width="81.0" height="24" rx="4" fill="url(#amber)"/>
+  <text x="279.00000000000006" y="426" class="sans num" text-anchor="start">1.808</text>
+  <text x="584" y="426" class="sans small" text-anchor="end">0.3B · 4.3T</text>
+  <text x="76" y="476" class="sans body" text-anchor="start">GShard×1.5</text>
+  <rect x="190" y="460" width="81.0" height="24" rx="4" fill="url(#violet)"/>
+  <text x="279.00000000000006" y="478" class="sans num" text-anchor="start">1.808</text>
+  <text x="584" y="478" class="sans small" text-anchor="end">5.8T FLOPs</text>
+  <text x="76" y="528" class="sans body" text-anchor="start">Dense×16</text>
+  <rect x="190" y="512" width="79.5" height="24" rx="4" fill="url(#gray)"/>
+  <text x="277.50000000000006" y="530" class="sans num" text-anchor="start">1.806</text>
+  <text x="584" y="530" class="sans small" text-anchor="end">24.6T FLOPs</text>
+  <text x="76" y="580" class="sans small" text-anchor="start">横轴从 1.70 起；越短越好。FLOPs 为每 2K token。</text>
+  <text x="76" y="606" class="sans small" text-anchor="start" style="fill:#ffc15a">DeepSeekMoE = GShard×1.5 的 loss，只用 74% 计算；</text>
+  <text x="76" y="630" class="sans small" text-anchor="start" style="fill:#ffc15a">与 16 倍 FFN 的稠密模型只差 0.002。</text>
+  <rect x="672" y="125" width="560" height="540" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="700" y="143" width="504" height="44" rx="14" fill="url(#amber)"/>
+  <text x="952.0" y="177" class="sans head" text-anchor="middle">图 5：少激活几个专家也够</text>
+  <rect x="740" y="200" width="440" height="300" fill="none" stroke="#355773"/>
+  <line x1="740" y1="464.7" x2="1180" y2="464.7" stroke="#ffffff" stroke-opacity=".07"/>
+  <text x="732" y="468.70588235294116" class="sans num" text-anchor="end">1.82</text>
+  <line x1="740" y1="394.1" x2="1180" y2="394.1" stroke="#ffffff" stroke-opacity=".07"/>
+  <text x="732" y="398.1176470588234" class="sans num" text-anchor="end">1.86</text>
+  <line x1="740" y1="323.5" x2="1180" y2="323.5" stroke="#ffffff" stroke-opacity=".07"/>
+  <text x="732" y="327.529411764706" class="sans num" text-anchor="end">1.90</text>
+  <line x1="740" y1="252.9" x2="1180" y2="252.9" stroke="#ffffff" stroke-opacity=".07"/>
+  <text x="732" y="256.9411764705883" class="sans num" text-anchor="end">1.94</text>
+  <line x1="740" y1="381.8" x2="1180" y2="381.8" stroke="#a98cf0" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="1174" y="373.764705882353" class="sans small" text-anchor="end" style="fill:#a98cf0">GShard（2 个整专家）1.867</text>
+  <path d="M740.0,224.7 L850.0,381.8 L960.0,445.3 L1070.0,475.3 L1180.0,485.9" fill="none" stroke="#ffc15a" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="740.0" cy="224.7" r="5" fill="#ffc15a"/>
+  <text x="740.0" y="524" class="sans num" text-anchor="middle">3</text>
+  <circle cx="850.0" cy="381.8" r="5" fill="#ffc15a"/>
+  <text x="850.0" y="524" class="sans num" text-anchor="middle">4</text>
+  <circle cx="960.0" cy="445.3" r="5" fill="#ffc15a"/>
+  <text x="960.0" y="524" class="sans num" text-anchor="middle">5</text>
+  <circle cx="1070.0" cy="475.3" r="5" fill="#ffc15a"/>
+  <text x="1070.0" y="524" class="sans num" text-anchor="middle">6</text>
+  <circle cx="1180.0" cy="485.9" r="5" fill="#ffc15a"/>
+  <text x="1180.0" y="524" class="sans num" text-anchor="middle">7</text>
+  <text x="960.0" y="548" class="sans small" text-anchor="middle">激活的路由专家数（另有 1 个共享专家）</text>
+  <text x="700" y="600" class="sans small" text-anchor="start">4 个路由专家（激活参数约为 GShard 的 5/8）就追平 GShard；</text>
+  <text x="700" y="624" class="sans small" text-anchor="start" style="fill:#ffc15a">数值读图近似。共享专家关掉、改开 1 个路由专家：1.808 → 2.414</text>
+</svg>

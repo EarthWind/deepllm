@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="细粒度切分：参数一个不多，组合多出七个数量级">
+  <title>细粒度切分：参数一个不多，组合多出七个数量级</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">细粒度切分：参数一个不多，组合多出七个数量级</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">左：切分只是换了记账方式；右：每个 token 能选的专家组合数</text>
+  <rect x="48" y="125" width="560" height="540" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="76" y="143" width="504" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="328.0" y="177" class="sans head" text-anchor="middle">切分是精确的：大专家 = 小专家之和</text>
+  <text x="76" y="204" class="sans body" text-anchor="start">SwiGLU FFN：W₂ · (SiLU(W₁u) ⊙ W₃u)</text>
+  <text x="76" y="226" class="sans small" text-anchor="start">激活逐个隐藏单元作用，所以可以按隐藏维切开：</text>
+  <rect x="96" y="250" width="52" height="40" rx="4" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <rect x="154" y="250" width="52" height="40" rx="4" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <rect x="212" y="250" width="52" height="40" rx="4" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <rect x="270" y="250" width="52" height="40" rx="4" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <rect x="328" y="250" width="52" height="40" rx="4" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <rect x="386" y="250" width="52" height="40" rx="4" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <rect x="444" y="250" width="52" height="40" rx="4" fill="#0f2a3d" stroke="#7fd6a0" stroke-width="1.6"/>
+  <rect x="502" y="250" width="52" height="40" rx="4" fill="#0f2a3d" stroke="#7fd6a0" stroke-width="1.6"/>
+  <text x="76" y="312" class="sans small" text-anchor="start">一个宽 H 的专家（8 段隐藏单元示意）</text>
+  <line x1="330" y1="322" x2="330" y2="356" stroke="#91aac7" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="86" y="364" width="112" height="52" rx="8" fill="#0f2a3d" stroke="#36c4d6" stroke-width="1.6"/>
+  <rect x="94" y="372" width="44" height="36" rx="4" fill="#163246" stroke="#36c4d6"/>
+  <rect x="146" y="372" width="44" height="36" rx="4" fill="#163246" stroke="#36c4d6"/>
+  <rect x="208" y="364" width="112" height="52" rx="8" fill="#0f2a3d" stroke="#a98cf0" stroke-width="1.6"/>
+  <rect x="216" y="372" width="44" height="36" rx="4" fill="#163246" stroke="#a98cf0"/>
+  <rect x="268" y="372" width="44" height="36" rx="4" fill="#163246" stroke="#a98cf0"/>
+  <rect x="330" y="364" width="112" height="52" rx="8" fill="#0f2a3d" stroke="#ffc15a" stroke-width="1.6"/>
+  <rect x="338" y="372" width="44" height="36" rx="4" fill="#163246" stroke="#ffc15a"/>
+  <rect x="390" y="372" width="44" height="36" rx="4" fill="#163246" stroke="#ffc15a"/>
+  <rect x="452" y="364" width="112" height="52" rx="8" fill="#0f2a3d" stroke="#7fd6a0" stroke-width="1.6"/>
+  <rect x="460" y="372" width="44" height="36" rx="4" fill="#163246" stroke="#7fd6a0"/>
+  <rect x="512" y="372" width="44" height="36" rx="4" fill="#163246" stroke="#7fd6a0"/>
+  <text x="76" y="440" class="sans small" text-anchor="start">m = 4 个宽 H/4 的小专家；输出相加与原专家完全一致</text>
+  <text x="76" y="482" class="mono" text-anchor="start" style="fill:#ffc15a;font-size:15px">FFN(u) = Σ_j FFN_j(u)   误差 1e-16</text>
+  <text x="76" y="522" class="sans body" text-anchor="start">所以“选中某粗专家”= 选中它的全部 m 个切片：</text>
+  <text x="76" y="548" class="sans body" text-anchor="start">粗路由是细路由的特例；细路由还能只取其中几片，</text>
+  <text x="76" y="574" class="sans body" text-anchor="start">再与别的专家的切片拼起来。</text>
+  <text x="76" y="640" class="sans small" text-anchor="start">代价：小专家矩阵更窄，GPU 效率下降——16B 没再切得更细（§5.1.2）</text>
+  <rect x="672" y="125" width="560" height="540" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="700" y="143" width="504" height="44" rx="14" fill="url(#amber)"/>
+  <text x="952.0" y="177" class="sans head" text-anchor="middle">可选的激活组合数（对数刻度）</text>
+  <text x="700" y="220" class="sans body" text-anchor="start">16 选 2（论文例）</text>
+  <rect x="860" y="204" width="27.3" height="24" rx="4" fill="url(#gray)"/>
+  <text x="897.3263820909117" y="222" class="sans num" text-anchor="start">120</text>
+  <text x="700" y="274" class="sans body" text-anchor="start">64 选 8（切 4 份）</text>
+  <rect x="860" y="258" width="126.8" height="24" rx="4" fill="url(#cyan)"/>
+  <text x="996.7763632129802" y="276" class="sans num" text-anchor="start">4,426,165,368</text>
+  <text x="700" y="328" class="sans body" text-anchor="start">63 选 7（2B）</text>
+  <rect x="860" y="312" width="114.9" height="24" rx="4" fill="url(#cyan)"/>
+  <text x="984.9071805268004" y="330" class="sans num" text-anchor="start">553,270,671</text>
+  <text x="700" y="382" class="sans body" text-anchor="start">64 选 6（16B）</text>
+  <rect x="860" y="366" width="103.5" height="24" rx="4" fill="url(#cyan)"/>
+  <text x="973.4988541208247" y="384" class="sans num" text-anchor="start">74,974,368</text>
+  <text x="700" y="436" class="sans body" text-anchor="start">160 选 6（V2）</text>
+  <rect x="860" y="420" width="135.7" height="24" rx="4" fill="url(#violet)"/>
+  <text x="1005.7157404959834" y="438" class="sans num" text-anchor="start">≈ 2.1×10^10</text>
+  <text x="700" y="490" class="sans body" text-anchor="start">128 选 12（145B）</text>
+  <rect x="860" y="474" width="215.2" height="24" rx="4" fill="url(#amber)"/>
+  <text x="1085.2172475719071" y="492" class="sans num" text-anchor="start">≈ 2.4×10^16</text>
+  <text x="700" y="544" class="sans body" text-anchor="start">256 选 8（V3）</text>
+  <rect x="860" y="528" width="192.0" height="24" rx="4" fill="url(#violet)"/>
+  <text x="1062.0490468554813" y="546" class="sans num" text-anchor="start">≈ 4.1×10^14</text>
+  <text x="700" y="600" class="sans small" text-anchor="start">120 → 4,426,165,368：同样的计算量，</text>
+  <text x="700" y="622" class="sans small" text-anchor="start">组合数多了约 3.7×10⁷ 倍（§3.1）</text>
+</svg>

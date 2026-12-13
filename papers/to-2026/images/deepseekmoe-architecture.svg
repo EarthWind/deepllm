@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="图 2 重画：同样的参数，三种切法">
+  <title>图 2 重画：同样的参数，三种切法</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061522"/><stop offset="1" stop-color="#1b2140"/></linearGradient>
+    <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#36c4d6"/><stop offset="1" stop-color="#3878dc"/></linearGradient>
+    <linearGradient id="violet" x1="0" x2="1"><stop stop-color="#7d63e8"/><stop offset="1" stop-color="#bc62be"/></linearGradient>
+    <linearGradient id="amber" x1="0" x2="1"><stop stop-color="#ffc15a"/><stop offset="1" stop-color="#ec7c42"/></linearGradient>
+    <linearGradient id="gray" x1="0" x2="1"><stop stop-color="#7a8ba3"/><stop offset="1" stop-color="#55657d"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#91aac7"/></marker>
+    <marker id="arrowA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffc15a"/></marker>
+    <marker id="arrowC" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36c4d6"/></marker>
+    <marker id="arrowV" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a98cf0"/></marker>
+    <style>.sans{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}.title{font-size:34px;font-weight:760;fill:#f8fbff}.sub{font-size:16px;fill:#9fb5d0}.head{font-size:20px;font-weight:760;fill:#fff}.body{font-size:15px;fill:#dce8f6}.small{font-size:13px;fill:#9fb5d0}.dark{font-size:16px;font-weight:700;fill:#10213a}.mono{font-family:"SFMono-Regular","DejaVu Sans Mono",Consolas,monospace;font-size:15px;fill:#e9f2ff}.num{font-family:Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif;font-size:13px;fill:#dce8f6}.math{font-family:"DejaVu Serif","Times New Roman",serif;fill:#f8fbff}</style>
+  </defs>
+  <rect width="1280" height="720" rx="28" fill="url(#bg)"/>
+  <text x="52" y="59" class="sans title" text-anchor="start">图 2 重画：同样的参数，三种切法</text>
+  <text x="52" y="91" class="sans sub" text-anchor="start">(a) GShard 式 top-2 → (b) 每个专家切 4 份、激活 4 倍 → (c) 再拿出 1 个常开的共享专家</text>
+  <rect x="40" y="125" width="388" height="470" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="68" y="143" width="332" height="44" rx="14" fill="url(#gray)"/>
+  <text x="234.0" y="177" class="sans head" text-anchor="middle">(a) 传统 top-2</text>
+  <text x="234.0" y="214" class="sans body" text-anchor="middle">16 个专家，选 2</text>
+  <rect x="72.0" y="250" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="113.0" y="250" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="154.0" y="250" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="195.0" y="250" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="236.0" y="250" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="277.0" y="250" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="318.0" y="250" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="359.0" y="250" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="72.0" y="304" width="37.0" height="44" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="113.0" y="304" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="154.0" y="304" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="195.0" y="304" width="37.0" height="44" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="236.0" y="304" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="277.0" y="304" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="318.0" y="304" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="359.0" y="304" width="37.0" height="44" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="144.0" y="378" width="180" height="40" rx="20.0" fill="#1d1d45" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="234.0" y="403.0" class="sans body" text-anchor="middle">Router  K = 2</text>
+  <line x1="234.0" y1="468" x2="234.0" y2="424" stroke="#a98cf0" stroke-width="1.8" marker-end="url(#arrowV)"/>
+  <text x="234.0" y="490" class="sans small" text-anchor="middle">输入 u</text>
+  <text x="70" y="560" class="sans small" text-anchor="start">专家宽度 1 个 FFN</text>
+  <text x="70" y="582" class="sans small" text-anchor="start" style="fill:#ffc15a">激活：2 个 FFN</text>
+  <rect x="446" y="125" width="388" height="470" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="474" y="143" width="332" height="44" rx="14" fill="url(#cyan)"/>
+  <text x="640.0" y="177" class="sans head" text-anchor="middle">(b) + 细粒度切分</text>
+  <text x="640.0" y="214" class="sans body" text-anchor="middle">64 个 1/4 专家，选 8</text>
+  <rect x="478.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="498.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="519.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="539.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="560.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="580.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="601.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="621.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="642.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="662.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="683.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="703.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="724.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="744.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="765.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="785.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="478.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="498.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="519.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="539.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="560.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="580.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="601.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="621.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="642.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="662.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="683.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="703.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="724.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="744.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="765.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="785.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="478.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="498.5" y="330" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="519.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="539.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="560.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="580.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="601.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="621.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="642.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="662.5" y="330" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="683.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="703.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="724.0" y="330" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="744.5" y="330" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="765.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="785.5" y="330" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="478.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="498.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="519.0" y="370" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="539.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="560.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="580.5" y="370" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="601.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="621.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="642.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="662.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="683.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="703.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="724.0" y="370" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="744.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="765.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="785.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="550.0" y="430" width="180" height="40" rx="20.0" fill="#1d1d45" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="640.0" y="455.0" class="sans body" text-anchor="middle">Router  K = 8</text>
+  <line x1="640.0" y1="520" x2="640.0" y2="476" stroke="#a98cf0" stroke-width="1.8" marker-end="url(#arrowV)"/>
+  <text x="640.0" y="542" class="sans small" text-anchor="middle">输入 u</text>
+  <text x="476" y="560" class="sans small" text-anchor="start">专家宽度 1/4 个 FFN</text>
+  <text x="476" y="582" class="sans small" text-anchor="start" style="fill:#ffc15a">激活：8 × 1/4 = 2 个 FFN</text>
+  <rect x="852" y="125" width="388" height="470" rx="22" fill="#0d2236" stroke="#355773"/>
+  <rect x="880" y="143" width="332" height="44" rx="14" fill="url(#amber)"/>
+  <text x="1046.0" y="177" class="sans head" text-anchor="middle">(c) + 共享专家（DeepSeekMoE）</text>
+  <text x="1046.0" y="214" class="sans body" text-anchor="middle">1 共享 + 63 路由，选 7</text>
+  <rect x="884.0" y="250" width="16.5" height="30" rx="4" fill="#4a3a18" stroke="#ffc15a" stroke-width="1.4"/>
+  <rect x="904.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="925.0" y="250" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="945.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="966.0" y="250" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="986.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1007.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1027.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1048.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1068.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1089.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1109.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1130.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1150.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1171.0" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1191.5" y="250" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="884.0" y="290" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="904.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="925.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="945.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="966.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="986.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1007.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1027.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1048.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1068.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1089.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1109.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1130.0" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1150.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1171.0" y="290" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="1191.5" y="290" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="884.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="904.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="925.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="945.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="966.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="986.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1007.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1027.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1048.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1068.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1089.0" y="330" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="1109.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1130.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1150.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1171.0" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1191.5" y="330" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="884.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="904.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="925.0" y="370" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="945.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="966.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="986.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1007.0" y="370" width="16.5" height="30" rx="4" fill="#164a5e" stroke="#36c4d6" stroke-width="1.4"/>
+  <rect x="1027.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1048.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1068.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1089.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1109.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1130.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1150.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1171.0" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="1191.5" y="370" width="16.5" height="30" rx="4" fill="#0f2236" stroke="#355773" stroke-width="1.4"/>
+  <rect x="956.0" y="430" width="180" height="40" rx="20.0" fill="#1d1d45" stroke="#a98cf0" stroke-width="1.6"/>
+  <text x="1046.0" y="455.0" class="sans body" text-anchor="middle">Router  K = 7</text>
+  <line x1="1046.0" y1="520" x2="1046.0" y2="476" stroke="#a98cf0" stroke-width="1.8" marker-end="url(#arrowV)"/>
+  <text x="1046.0" y="542" class="sans small" text-anchor="middle">输入 u</text>
+  <text x="882" y="560" class="sans small" text-anchor="start">专家宽度 1/4 个 FFN</text>
+  <text x="882" y="582" class="sans small" text-anchor="start" style="fill:#ffc15a">激活：(1 + 7) × 1/4 = 2 个 FFN</text>
+  <rect x="40" y="612" width="1200" height="70" rx="16" fill="#0d2236" stroke="#355773" stroke-width="1.6"/>
+  <text x="64" y="642" class="sans body" text-anchor="start">三种结构的总专家参数都是 16 个 FFN，激活参数都是 2 个 FFN（式 6–11；脚本 [1] 检查）。</text>
+  <text x="64" y="668" class="sans small" text-anchor="start">图例：琥珀 = 共享专家（不经路由）；青 = 本 token 被选中的路由专家；暗 = 未选中。选中位置为示意。</text>
+</svg>
