@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开源 7B 第一次在竞赛数学上过半：一半功劳在网页里，一半在 GRPO</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>开源 7B 第一次在竞赛数学上过半：一半功劳在网页里，一半在 GRPO</h1>
+<!-- 备选标题：
+  1. 7B 打过 540B：DeepSeekMath 从网页里淘出 120B 数学 token
+  2. 删掉一个和模型一样大的“评委”，数学反而更强：GRPO 的来历
+-->
+<div class="meta">
+《DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models》解读 · 故事版<br>
+Zhihong Shao、Peiyi Wang、Qihao Zhu 等（DeepSeek-AI、清华大学、北京大学）· 2024-02-05 首次上 arXiv<br>
+论文：<a href="https://arxiv.org/abs/2402.03300">arXiv:2402.03300</a>（本文依据 v3，2024-04-27，30 页）· 本地：<a href="DeepSeekMath_Pushing_the_Limits_of_Mathematical_Reasoning_arXiv_v3.pdf">PDF</a> · 官方代码与权重：<a href="https://github.com/deepseek-ai/DeepSeek-Math">deepseek-ai/DeepSeek-Math</a>（推理与评测代码；训练与 GRPO 代码未公开）<br>
+配套：<a href="57_DeepSeekMath_2024_原理.md">原理导读</a> · <a href="illustrated/deepseekmath-illustrated.md">方法图解（8 张）</a> · <a href="../code/deepseekmath_grpo_minimal.py">零依赖代码（去污染、组内优势、过程监督、KL 估计、Maj@K / Pass@K）</a> · 前作：<a href="../239_DeepSeek_LLM_2024/239_DeepSeek_LLM_2024_原理.md">DeepSeek LLM 导读</a> · 后续：<a href="../30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md">DeepSeek-R1 导读</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：DeepSeekMath 的三个阶段与关键数字">
+<figcaption>图解 00：继续预训练 → SFT → GRPO，三个阶段各出一个 7B 模型</figcaption>
+</figure>
+
+<h2>一、一道竞赛题，难住了所有开源模型</h2>
+
+<p>2024 年初，如果你拿一道高中数学竞赛题去问开源大模型，答对的概率不到一半。MATH 是一个收集了 AMC、AIME 等竞赛题的评测集，当时开源模型不用工具的最好成绩是 InternLM2-Math 20B 的 37.7%，72B 的 Qwen 只有 35.2%（论文表 5）。GPT-4 是 52.9%，Gemini Ultra 是 53.2%，那条 50% 的线，开源模型够不着。</p>
+
+<p>DeepSeekMath 用一个 7B 的模型越过了这条线：不调 Python，不多次采样投票，答一次，MATH 51.7%。同一个模型采 64 个答案再投票，是 60.9%。</p>
+
+<p>更让人意外的是它的基础模型。还没做任何微调时，它在 GSM8K 和 MATH 上是 64.2% 和 36.2%，超过了 Google 的 Minerva 540B（58.8% 和 33.6%），后者大了 77 倍，而且专门在数学文本上训过。</p>
+
+<p>你可能会想，这一定是某个巧妙的新架构。并不是。DeepSeekMath 的架构就是普通的 7B Transformer。它的功劳一半在数据：从公开网页里淘出 120B token 的数学内容；另一半在一个新的强化学习算法：GRPO。后来 DeepSeek-R1 用的，就是这个 GRPO。</p>
+
+<h2>二、数学数据为什么这么难找</h2>
+
+<p>训练数学模型，最直接的想法是多喂数学文本。可数学文本在哪？</p>
+
+<p>互联网上最大的公开文本库是 Common Crawl，几十亿个网页，数学内容混在新闻、广告、论坛和商品页里。此前的公开数学语料有几种做法：OpenWebMath 用规则从网页里筛，得到 13.6B token；MathPile 汇集了教材、维基、arXiv 等来源，85% 以上是 arXiv 论文，一共 8.9B token；Proof-Pile-2 把 OpenWebMath、数学代码和 arXiv 拼在一起，51.9B token。</p>
+
+<p>这些语料都不算大。为了训满一个预算，小语料只能反复读，读到第三遍、第四遍，模型就学不到新东西了。论文图 3 里，这几条学习曲线都较早进入了平台期。</p>
+
+<p>那么问题就变成：Common Crawl 里到底有多少数学内容？能不能用一种可扩展的方式把它们找出来？</p>
+
+<h2>三、核心洞察：让分类器和网站结构互相纠错</h2>
+
+<p>DeepSeekMath 的数据团队想得很朴素。先拿一份已知的好数学网页当“样本”，训一个便宜的分类器，让它去海量网页里找“长得像”的页面。找到之后，再看这些页面来自哪些网站，把网站里分类器漏掉的数学页面补回来，当成新样本重新训分类器。</p>
+
+<p>打个比方，这像在一座大城市里找书店。你先认识几家书店，总结出“门口有书架、橱窗里有书”的特征，上街去找。找着找着发现，某条街上一半的店都是书店，那这条街剩下的那些店，哪怕门面不像，也很可能卖书。你把它们也记下来，下次认书店就更准了。</p>
+
+<figure>
+<img src="illustrated/02-data-pipeline.png" alt="四步迭代：训练 fastText、召回数学网页、找数学域名、人工标 URL 路径">
+<figcaption>图解 02：用 fastText 从 Common Crawl 迭代挖数学网页，4 轮得到 120B token</figcaption>
+</figure>
+
+<h2>四、方法详解：三个阶段，各解决一件事</h2>
+
+<h3>第一步：迭代挖数据</h3>
+
+<p>第一轮的种子是 OpenWebMath：随机取 50 万页当正例，再从 Common Crawl 随机取 50 万页当负例，训一个 fastText 分类器。fastText 是一种很轻的文本分类器，几乎只看词和词组的出现，快到可以给几十亿网页打分。Common Crawl 先做了 URL 去重和近似去重，剩下 40B 个 HTML 页面，分类器逐页打分，只留分数最高的一部分。</p>
+
+<p>留多少？论文没有拍脑袋，而是做了预训练实验，比较留 top 40B、80B、120B、160B token 时的效果，第一轮选了 40B。</p>
+
+<p>补漏这一步是整套流程的关键。论文写道：</p>
+
+<blockquote>Domains where over 10% of the web pages have been collected are classified as math-related (e.g., mathoverflow.net). Subsequently, we manually annotate the URLs associated with mathematical content within these identified domains (e.g., mathoverflow.net/questions).<br><span class="zh">一个域名下超过 10% 的网页被收录，就判为数学相关（如 mathoverflow.net）。然后人工标出这些域名里数学内容的 URL 路径（如 mathoverflow.net/questions）。</span></blockquote>
+
+<p>人只需要判断“这个网站的哪个目录是数学”，一次判断就能覆盖成千上万个页面。这些路径下还没被收录的网页加入种子，分类器重训，进入下一轮。到第 4 轮时，约 98% 的数据已经在第 3 轮收过了，于是停下。最终是 35.5M 个网页、120B token，大约是 OpenWebMath 的 9 倍。</p>
+
+<p>为了防止评测题混进训练数据，论文还做了去污染：训练文本里只要有一段 10 个词与 GSM8K、MATH、CMATH、AGIEval 的题目完全一样，这段文本就删掉。</p>
+
+<h3>第二步：从代码模型出发，继续预训练</h3>
+
+<p>DeepSeekMath 没有从通用语言模型出发，而是从代码模型 DeepSeek-Coder-Base-v1.5 7B 出发，继续训练 500B token：56% 是新挖的数学网页，20% 是 GitHub 代码，10% 是 arXiv，10% 是中英通用文本，4% 是数学代码 AlgebraicStack。</p>
+
+<p>为什么从代码出发？论文用 1.3B 的小模型做了一组对照实验（表 6、表 7）。先训 400B 代码再训 150B 数学，GSM8K / MATH 是 21.9% / 15.3%；把代码换成通用文本，只有 19.1% / 14.4%。用 Python 解题的差距更大：17.4% / 9.4% 对 14.3% / 6.7%。论文的结论很克制：</p>
+
+<blockquote>This offers a partial answer to the long-standing question: does code training improve reasoning abilities? We believe it does, at least for mathematical reasoning.<br><span class="zh">这为“代码训练能否提升推理能力”这个老问题给出了部分答案：我们认为能，至少对数学推理如此。</span></blockquote>
+
+<p>代价也写得清楚：先学代码再学数学，代码会被忘掉，HumanEval 从 25.0% 掉到 12.2%。所以最终的配方里留了 20% 代码，一边学数学一边温习。</p>
+
+<p>还有一个反直觉的发现：arXiv 论文没用。把 MathPile 或 ArXiv-RedPajama 单独拿来训，在所测的 GSM8K、MATH、miniF2F 上都没提升，甚至变差。作者也说这个结论“should be taken with a grain of salt”：没测定理非形式化等任务，没测混合数据，没测更大的模型。</p>
+
+<figure>
+<img src="illustrated/03-code-and-arxiv.png" alt="代码训练对数学的影响与 arXiv 消融">
+<figcaption>图解 03：先学代码对数学有帮助，arXiv 论文却没有</figcaption>
+</figure>
+
+<h3>第三步：SFT，再用 GRPO 强化</h3>
+
+<p>Base 模型之后，用 776K 条中英文数学样本做监督微调，得到 Instruct 模型。样本有三种格式：自然语言一步步推导（CoT），写 Python 程序让解释器算（PoT），以及推理和代码交替的工具集成推理。</p>
+
+<p>最后是强化学习。数学题有个好处：答案对不对，往往能检查。于是可以让模型自己做题，做对的加强，做错的削弱。业界当时的标准做法是 PPO，它需要四个模型同时在场：要训练的策略模型，打分的奖励模型，防止跑偏的参考模型，还有一个价值模型。</p>
+
+<p>价值模型是 PPO 里的“预估评委”：模型每写一个 token，它就估计“照这样写下去，最终能得几分”，用来判断这一步比预期好还是差。问题是，它通常和策略模型一样大，7B 的策略就要再配一个 7B 的评委，显存和计算多一份。更麻烦的是，奖励模型往往只给最后一个 token 打分，要让价值模型在每个 token 上都估得准，本身就很难。</p>
+
+<figure>
+<img src="illustrated/04-ppo-to-grpo.png" alt="PPO 与 GRPO 的结构对比">
+<figcaption>图解 04：从 PPO 到 GRPO，去掉价值模型，基线改用同题一组回答的平均分</figcaption>
+</figure>
+
+<p>GRPO 的想法很直接：不要预估评委了。同一道题让模型答 $G$ 次（DeepSeekMath 取 $G=64$），用这 64 个答案的平均分当基线。论文这样描述：</p>
+
+<blockquote>GRPO foregoes the critic model, instead estimating the baseline from group scores, significantly reducing training resources.<br><span class="zh">GRPO 不要价值模型，改用一组回答的分数估计基线，大幅减少了训练资源。</span></blockquote>
+
+<p>这就像老师判卷。PPO 的做法是请一位专家，事先估计每道题“一般学生能得几分”，再拿每个学生的分数和这个估计比。GRPO 的做法是：让同一个学生把这道题做 64 遍，比这 64 遍里哪几遍高于平均。不需要专家，标准就在这一组答案里。</p>
+
+<p>具体地，每个答案的优势是它的分数减去组内均值，再除以组内标准差：</p>
+
+$$\hat A_{i,t}=\tilde r_i=\frac{r_i-\operatorname{mean}(\mathbf r)}{\operatorname{std}(\mathbf r)}$$
+
+<p>优势为正，这个答案里每个 token 的概率都调高；为负就调低。其余部分沿用 PPO 的裁剪目标，再把与参考模型的 KL 散度直接加进损失，而不是像 PPO 那样掺进奖励里：</p>
+
+$$\mathcal J_{\mathrm{GRPO}}(\theta)=\mathbb E\Big[\frac1G\sum_{i=1}^{G}\frac1{|o_i|}\sum_{t=1}^{|o_i|}\Big\{\min\big(\rho_{i,t}\hat A_{i,t},\ \operatorname{clip}(\rho_{i,t},1-\varepsilon,1+\varepsilon)\hat A_{i,t}\big)-\beta\,\mathbb D_{\mathrm{KL}}\big[\pi_\theta\|\pi_{\mathrm{ref}}\big]\Big\}\Big]$$
+
+<p>这里 $\rho_{i,t}$ 是新旧策略在这个 token 上的概率比。KL 用的是一个始终非负的估计：$\frac{\pi_{\mathrm{ref}}}{\pi_\theta}-\log\frac{\pi_{\mathrm{ref}}}{\pi_\theta}-1$。本仓库的零依赖实现把这两步写成了几行：</p>
+
+<pre><code>def group_normalize(values, epsilon=1e-8):
+    """A_i = (r_i - mean(r)) / std(r)，零方差组安全返回全 0。"""
+    mean = sum(values) / len(values)
+    variance = sum((value - mean) ** 2 for value in values) / len(values)
+    std = math.sqrt(variance)
+    if std &lt; epsilon:
+        return [0.0] * len(values)
+    return [(value - mean) / std for value in values]
+
+def positive_kl_estimator(new_logp, ref_logp):
+    """论文采用的单样本 KL 估计：x - log(x) - 1，x = pi_ref / pi_theta。"""
+    log_x = ref_logp - new_logp
+    x = math.exp(log_x)
+    return x - log_x - 1.0</code></pre>
+<p class="code-cap">papers/to-2026/code/deepseekmath_grpo_minimal.py:74–84、135–140（本仓库的教学实现，省略了参数检查；官方仓库没有公开训练代码）</p>
+
+<p>注意一个细节：如果 64 个答案全对或全错，标准差为 0，这道题就没有任何学习信号。题目必须“有对有错”，GRPO 才学得到东西。</p>
+
+<p>论文还试了两种打分粒度。结果监督只在答案结尾打一个分，整条答案共用一个优势；过程监督在每个推理步骤结尾都打分，每个 token 的优势是它之后所有步骤归一化分数之和。打个比方，前者像只看期末总分，后者像每道小题都有批注，学生知道错在哪一步。</p>
+
+<figure>
+<img src="illustrated/05-group-advantage.png" alt="结果监督与过程监督的优势计算">
+<figcaption>图解 05：组相对优势怎么算，结果监督与过程监督</figcaption>
+</figure>
+
+<p>和旧方法放在一起看，差别更清楚：</p>
+
+<table>
+<tr><th></th><th>PPO</th><th>GRPO</th></tr>
+<tr><td>每题采样</td><td>1 个回答</td><td>$G$ 个回答（DeepSeekMath 用 64）</td></tr>
+<tr><td>基线从哪来</td><td>价值模型逐 token 预估</td><td>同组回答的平均奖励</td></tr>
+<tr><td>需要价值模型</td><td>需要，通常与策略同规模</td><td>不需要</td></tr>
+<tr><td>KL 怎么加</td><td>按 token 扣在奖励里</td><td>直接加在损失里</td></tr>
+<tr class="hl"><td>需要奖励模型</td><td>需要</td><td>仍然需要（DeepSeekMath 用学出来的奖励模型）</td></tr>
+</table>
+
+<p>最后一行容易被忽略。GRPO 删掉的是价值模型，不是奖励模型。DeepSeekMath-RL 的奖励来自一个基于 Base 7B 训出来的奖励模型；后来 R1-Zero 换成按规则判答案对错，那是另一回事。</p>
+
+<h2>五、效果：只训两类题，全面上涨</h2>
+
+<p>RL 阶段只用了 SFT 数据里 GSM8K 和 MATH 类的 CoT 题，大约 144K 道。其他题是刻意不用的，好看看没训过的任务会不会跟着涨。结果（表 5）：</p>
+
+<table>
+<tr><th>CoT，Top-1</th><th>Instruct 7B</th><th>RL 7B</th><th>是否训过</th></tr>
+<tr><td>GSM8K</td><td>82.9%</td><td>88.2%</td><td>训过</td></tr>
+<tr class="hl"><td>MATH</td><td>46.8%</td><td>51.7%</td><td>训过</td></tr>
+<tr><td>MGSM-zh（中文）</td><td>73.2%</td><td>79.6%</td><td>没训过</td></tr>
+<tr><td>CMATH（中文）</td><td>84.6%</td><td>88.8%</td><td>没训过</td></tr>
+</table>
+
+<p>没训过的中文题也涨了 4–6 个点。工具集成推理的四项也全部上涨，只是 MATH 只多了 1.4 个点（57.4% → 58.8%）。RL 的效果并不只是记住了训练题。</p>
+
+<p>论文还把 SFT、RFT、DPO、PPO、GRPO 统一成一个公式：它们的梯度都是“某个系数 × 对数概率的梯度”，差别只在数据从哪来、奖励怎么给、系数怎么算。在 1.3B 模型上比一比（图 5）：在线采样胜过离线采样，GRPO 这种好的加、差的减的系数，胜过只奖励答对的 Online RFT；按步骤给分的过程监督，又胜过只看结尾的结果监督。</p>
+
+<figure>
+<img src="illustrated/06-unified-paradigm.png" alt="统一范式表与图 5、图 6">
+<figcaption>图解 06：统一范式，数据源 × 奖励 × 梯度系数</figcaption>
+</figure>
+
+<p>不过，论文最有分量的一张图是图 7。他们让 Instruct 和 RL 模型各采 K 个答案，看两个指标：Maj@K（K 个答案投票，多数是否正确）和 Pass@K（K 个答案里至少有一个正确）。</p>
+
+<p>结果是 RL 提高了 Maj@K，Pass@K 却几乎没变。MATH 上 Pass@64 大约都在 87% 上下。也就是说，RL 之前，模型采 64 次已经能碰到正确答案；RL 只是让正确答案更常出现。论文的原话是：</p>
+
+<blockquote>…it seems that the improvement is attributed to boosting the correct response from TopK rather than the enhancement of fundamental capabilities.<br><span class="zh">……提升看起来来自把 Top-K 里的正确答案往前推，而不是根本能力的增强。</span></blockquote>
+
+<figure>
+<img src="illustrated/07-results-and-why.png" alt="Instruct 与 RL 对比，以及 Maj@K 与 Pass@K 曲线">
+<figcaption>图解 07：RL 主要提高 Maj@K，Pass@K 几乎没变</figcaption>
+</figure>
+
+<p>这像一个学生的草稿纸。RL 之前，他做 64 遍，其中总有几遍是对的，只是对的那几遍不多，投票会输。RL 之后，他做对的次数变多了，投票能赢；但那些他 64 遍都做不对的题，RL 之后还是做不对。</p>
+
+<h2>六、这篇论文改变了什么</h2>
+
+<p><strong>对数据工程</strong>：它证明了公开网页里的数学内容远比想象的多，关键是有一套能迭代的发现机制。“种子 → 分类器 → 按网站结构补漏 → 新种子”的流程不依赖数学，论文自己也说可以用于代码等其他领域。</p>
+
+<p><strong>对强化学习</strong>：GRPO 用很简单的办法去掉了 PPO 里最贵的一个模型。一年后，DeepSeek-R1 用 GRPO 加规则奖励，从基础模型直接练出了长链推理；Qwen3 等后来的推理模型也采用了 GRPO，DAPO 等工作则在它的基础上继续修改。</p>
+
+<p><strong>对研究方法</strong>：Maj@K 与 Pass@K 的对比，为后来“RL 到底有没有教会模型新东西”的讨论开了头。2025 年的一些研究（如本仓库收录的 <a href="../88_Limits_of_RLVR_2025_原理.md">Limits of RLVR</a>）在更大规模上重新检验了这个问题。</p>
+
+<h2>七、局限：它没告诉你的事</h2>
+
+<p><strong>作者自己承认的：</strong>几何和定理证明仍明显弱于闭源模型，论文提到在试跑中模型处理不了三角形和椭圆的题，可能是数据选择有偏。受模型规模限制，它的少样本能力也不如 GPT-4，给不给示例，分数差不多。RL 只用了 SFT 阶段的题和朴素的采样，这可能正是只提高 Maj@K 的原因。</p>
+
+<p><strong>我们的判断：</strong>第一，数据流程可以理解，但不能复现：35.5M 网页的清单、清洗代码、776K 的 SFT 数据、奖励模型及其训练数据都没有公开，官方仓库只有推理与评测代码。第二，去污染只做了精确的 10-gram 匹配，改写、翻译或换了数字的题抓不到。第三，“代码有用”和“arXiv 没用”这两个结论主要来自 1.3B 模型和 150B token 的控制实验，放到 7B 以上和不同配比是否依然成立，论文没有给出直接证据。</p>
+
+<p>还有一个复现时的小坑：分数对提示词很敏感。官方 README 明确要求用固定的 CoT 提示，答案放进 <code>\boxed{}</code>，评测脚本再把它抽出来：</p>
+
+<pre><code># README.md:196（英文 CoT 提示）
+{question}\nPlease reason step by step, and put your final answer within \\boxed{}.
+
+# evaluation/data_processing/answer_extraction.py:177–192
+def extract_boxed_answers(text):
+    answers = []
+    for piece in text.split('boxed{')[1:]:
+        n = 0
+        for i in range(len(piece)):
+            if piece[i] == '{':
+                n += 1
+            elif piece[i] == '}':
+                n -= 1
+                if n &lt; 0:
+                    ...
+                    answers.append(piece[:i])
+                    break
+    return answers</code></pre>
+<p class="code-cap">官方仓库 deepseek-ai/DeepSeek-Math：提示词与答案抽取（中间一个特殊分支省略为 ...）</p>
+
+<p>换一个提示或换一个答案解析器，51.7 这个数就可能变。比较不同论文的分数时，要先确认协议一样。</p>
+
+<h2>八、回到开头</h2>
+
+<p>回到那道竞赛题：一个 7B 的开源模型，凭什么第一次在 MATH 上越过 50%？</p>
+
+<p>DeepSeekMath 的答案分成两半。前一半在网页里：一个会自己纠错的数据流程，从 Common Crawl 淘出 120B token 数学内容，再从代码模型出发学下去，基础模型就超过了 540B 的 Minerva。后一半在 GRPO：删掉和模型一样大的价值模型，让同一道题的 64 个答案互相比较，把已经会的正确解法推到前面。它也老实地告诉你，这一步主要是“更稳地答对”，还不是“学会新本事”。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>数据</strong>：fastText 分类器加上“域名 → URL 路径”的人工补漏，迭代 4 轮，从 Common Crawl 得到 35.5M 网页、120B token；在代码模型上继续训练 500B token，Base 7B 的 GSM8K / MATH 达到 64.2% / 36.2%，超过 Minerva 540B。<br>
+2. <strong>GRPO</strong>：每题采 $G$ 个回答，优势 = (奖励 − 组均值) / 组标准差，不要价值模型，KL 直接加在损失里；只用约 144K 道题，MATH 从 46.8% 提到 51.7%，没训过的中文题也涨。<br>
+3. <strong>边界</strong>：RL 提高了 Maj@K，没有提高 Pass@K；几何与定理证明仍弱；数据与训练代码未公开，难以端到端复现。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="57_DeepSeekMath_2024_原理.md">原理导读</a>：三个模型与评测协议、数据流水线、500B 配比、GRPO 公式逐项拆解、统一范式、常见误读</li>
+<li><a href="illustrated/deepseekmath-illustrated.md">方法图解</a>：8 张示意图及说明</li>
+<li><a href="DeepSeekMath_Pushing_the_Limits_of_Mathematical_Reasoning_arXiv_v3.pdf">论文本地 PDF（arXiv v3）</a> · <a href="https://arxiv.org/abs/2402.03300">arXiv:2402.03300</a> · <a href="https://github.com/deepseek-ai/DeepSeek-Math">官方代码与权重</a></li>
+<li>前置：<a href="../53_Training_Verifiers_2021_原理.md">Training Verifiers（GSM8K）</a> · <a href="../52_Codex_HumanEval_2021_原理.md">Codex / HumanEval</a> · <a href="../25_Lets_Verify_Step_by_Step_2023_原理.md">Let's Verify Step by Step（PRM800K）</a> · <a href="../239_DeepSeek_LLM_2024/239_DeepSeek_LLM_2024_原理.md">DeepSeek LLM</a></li>
+<li>后续：<a href="../30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md">DeepSeek-R1 导读</a> · <a href="../86_DAPO_2025_原理.md">DAPO 导读</a> · <a href="../88_Limits_of_RLVR_2025_原理.md">Limits of RLVR 导读</a> · <a href="../89_DeepSeek_Prover_V2_2025_原理.md">DeepSeek-Prover-V2 导读</a></li>
+</ul>
+
+<div class="golden">前一半在网页里，后一半在一组答案里：<br>不请评委，让 64 个答案互相比，正确的那个就会站到前面。</div>
+
+</body>
+</html>
