@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEPA 从哪来：青少年 20 小时学会开车，AI 为什么不行？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>JEPA 从哪来：青少年 20 小时学会开车，AI 为什么不行？</h1>
+<!-- 备选标题：
+  1. 预测树叶怎么晃是白费力：JEPA 只预测“车往哪拐”
+  2. 不生成像素，只预测表示：JEPA 这条路是从哪篇文章开始的
+  3. 青少年练 20 小时就会开车，AI 为什么不行？LeCun 的 62 页答案（原标题）
+-->
+<div class="meta">
+《A Path Towards Autonomous Machine Intelligence》解读 · 故事版<br>
+Yann LeCun（NYU Courant 研究所、Meta FAIR）· 2022-06-27 发布于 OpenReview（Version 0.9.2，62 页）<br>
+论文：<a href="https://openreview.net/forum?id=BZ5a1r-kVsf">OpenReview</a> · 本地：<a href="A_Path_Towards_Autonomous_Machine_Intelligence_v0.9.2.pdf">PDF</a> · 代码：无（立场论文，没有实验和官方代码）<br>
+配套：<a href="309_Autonomous_Machine_Intelligence_2022_原理.md">原理导读</a> · <a href="illustrated/jepa-ami-illustrated.md">方法图解（8 张）</a> · 系列：<a href="../../paper_series_zh.md">S24 World Model 与具身智能</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：JEPA 的结构，两个编码器、一个预测器，能量是表示空间里的预测误差">
+<figcaption>图解 00：在表示空间里预测，而不是在像素里生成</figcaption>
+</figure>
+
+<h2>一、一个让人尴尬的对比</h2>
+
+<p>一个十七八岁的青少年，在教练旁边练大约 20 个小时，就能上路开车。他没有撞过一千次墙，也没有冲下过悬崖，却知道“弯道开太快会甩出去”。</p>
+
+<p>再看机器。自动驾驶系统喂了海量的人类驾驶数据，在模拟器里跑过数以百万计的强化学习试验，工程师还手写了几百条规则，可它在真实道路上的可靠性仍然比不上人。</p>
+
+<p>2022 年 6 月，Yann LeCun 在 OpenReview 上发了一篇 62 页的长文，开头就摆出这个对比，然后问：差距到底在哪？</p>
+
+<blockquote>“How is it possible for an adolescent to learn to drive a car in about 20 hours of practice and for children to learn language with what amounts to a small exposure.”<br><span class="zh">一个青少年怎么能只练大约 20 小时就学会开车？孩子怎么只接触那么一点点语言就学会说话？</span></blockquote>
+
+<p>他的答案只有两个字：<strong>世界模型</strong>。你脑子里有一个关于“世界怎么运转”的模型，所以不用亲自去试，就能预测“这样做会怎样”。这篇文章要回答的是：怎样让机器也学会这样一个模型。它后来被看作 JEPA 这条路线的源头。</p>
+
+<h2>二、为什么不让模型直接预测下一帧画面</h2>
+
+<p>最直接的想法是：既然要学“世界怎么变化”，就让模型看视频，预测下一帧。语言模型不就是这么做的吗？预测下一个词，越大越好。</p>
+
+<p>问题在于，视频和文字不一样。你可以试着预测一下：窗外那棵树，下一秒每片叶子会摆到哪里？池塘的涟漪下一秒是什么形状？地毯上的纹理在镜头移动后每个像素是什么颜色？这些细节根本预测不准，而且就算预测准了，对“我要不要踩刹车”也毫无帮助。</p>
+
+<p>早年的研究就碰到过这个问题：让网络直接预测下一帧，得到的是一团模糊的画面。因为未来有很多种可能，模型只好把它们平均在一起。语言模型躲开了这个难题，是因为词表是有限的，它可以给每个词打一个概率；而视频是连续的、高维的，没法这样做。</p>
+
+<p>LeCun 在文中给的另一个例子更好懂：前面有辆车开到岔路口。你不知道它会左转还是右转，但你知道它“要么在左边、要么在右边”，不会在路中间凭空消失。一个好的世界模型应该能表达这种“两种可能”，而不是给你一张左右叠在一起的模糊照片。</p>
+
+<h2>三、核心洞察：只预测“要紧的部分”</h2>
+
+<p>这篇文章的核心想法可以用一句话说完：<strong>不要预测 y 本身，只预测 y 的表示。</strong></p>
+
+<blockquote>“The main advantage of JEPA is that it performs predictions in representation space, eschewing the need to predict every detail of y.”<br><span class="zh">JEPA 的主要优势在于它在表示空间里做预测，不需要预测 y 的每个细节。</span></blockquote>
+
+<p>打个比方。你听天气预报，播音员不会告诉你明天下午三点零七分、你家窗外第三棵树上第五十片叶子往哪边晃。他只说“明天有大风，记得收衣服”。天气预报好用，恰恰是因为它<strong>扔掉了预测不了、也没必要预测的细节</strong>，只保留对你做决定有用的那一层。</p>
+
+<p>JEPA（Joint Embedding Predictive Architecture，联合嵌入预测架构）就是一台“天气预报机”：先用编码器把画面压成抽象的描述，再在描述的层面上预测未来。</p>
+
+<h2>四、JEPA 长什么样</h2>
+
+<figure>
+<img src="illustrated/04-jepa.png" alt="JEPA 的结构，以及表示多模态的两条途径：编码器的不变性和预测器的潜变量">
+<figcaption>图解 04：JEPA 的结构与两条表示“多种未来”的途径</figcaption>
+</figure>
+
+<p>结构很简单。观察到的部分 x（比如前几秒的视频）和要预测的部分 y（后几秒的视频）各过一个编码器，得到两个表示 s<sub>x</sub> 和 s<sub>y</sub>。中间一个预测器，试着从 s<sub>x</sub> 猜出 s<sub>y</sub>。猜得准不准，用两者的距离衡量，作者把这个距离叫做<strong>能量</strong>：</p>
+
+<p>$$E_w(x, y, z) = D\big(s_y,\ \mathrm{Pred}(s_x, z)\big)$$</p>
+
+<p>能量低，说明 x 和 y 是“相容”的，y 是 x 的合理后续；能量高，说明对不上。注意这里的思路转变：模型不再负责“画出未来”，只负责回答“这个未来说得通吗”。</p>
+
+<p>公式里还有一个 z，这是 JEPA 处理“多种可能”的第二件武器。回到岔路口的例子，z 可以是一个只有两个取值的变量：0 代表左转，1 代表右转。预测器拿着 z=0 预测出“车在左边”，拿着 z=1 预测出“车在右边”。真实答案是哪个，就取能量更低的那个：</p>
+
+<p>$$F_w(x, y) = \min_{z} D\big(s_y,\ \mathrm{Pred}(s_x, z)\big)$$</p>
+
+<p>第一件武器是编码器本身。树叶往这边晃还是那边晃，如果编码器把它们编成同一个表示，那这些不同的 y 能量就完全一样，模型根本不用操心。作者的原话很坦白：用 JEPA，“我们失去了生成输出的能力，但获得了一种表示输入输出之间多模态依赖的有力方法”。</p>
+
+<p>论文没有代码，本仓库用十几行纯 Python 把岔路口的例子跑了一遍：</p>
+
+<pre><code>def energy(x, y, latents=(0, 1)):
+    """F(x, y) = min_z D(s_y, Pred(s_x, z))，D 取平方误差。返回 (能量, 最优 z)。"""
+    sx, sy = enc_x(x), enc_y(y)
+    best = min(latents, key=lambda z: (sy - pred(sx, z)) ** 2)
+    return (sy - pred(sx, best)) ** 2, best</code></pre>
+<p class="code-cap">papers/to-2026/code/jepa_ami_minimal.py:33–37（本仓库的示意实现，不是官方代码）</p>
+
+<p>车在 s<sub>x</sub>=0，左支在 −1、右支在 +1。输出显示：s<sub>y</sub>=±1 时能量为 0，正中间 s<sub>y</sub>=0 时能量最高。能量面是两个“井”，正好对应“要么左、要么右”。</p>
+
+<h2>五、最大的坑：模型学会了“偷懒”</h2>
+
+<figure>
+<img src="illustrated/03-ebm-collapse.png" alt="能量模型、四种架构的坍缩情况，以及对比方法与正则化方法">
+<figcaption>图解 03：能量面一旦“变平”，模型就什么都没学到</figcaption>
+</figure>
+
+<p>这种设计有一个致命漏洞。你想想，如果两个编码器都偷懒，不管输入什么，都输出同一个常数，会怎样？预测器只要输出这个常数，预测误差就永远是 0。损失函数完美，模型却什么都没学到。作者把这叫做<strong>坍缩</strong>：能量面变平了，什么 y 都“说得通”。</p>
+
+<p>业界防坍缩的主流办法叫<strong>对比学习</strong>，比如 SimCLR、MoCo：不光要让正确的配对能量低，还要拿一堆“错误答案”出来，把它们的能量抬高。这就像考试时，老师不光告诉你正确答案，还要把所有错误答案一个个划掉。</p>
+
+<p>LeCun 认为这条路走不远。错误答案在高维空间里多得数不清：</p>
+
+<blockquote>“Because of the curse of dimensionality, in the worst case, the number of contrastive samples may grow exponentially with the dimension of the representation. This is the main reason why I will argue against contrastive methods.”<br><span class="zh">由于维度灾难，在最坏情况下，需要的对比样本数可能随表示的维度指数增长。这是我反对对比方法的主要理由。</span></blockquote>
+
+<p>有意思的是，他对“对比方法”的定义比一般人宽得多：GAN、去噪自编码器，甚至 BERT 式的掩码预测，在这篇文章里都被归入对比方法，因为它们都要靠某种方式“造错误答案”。读这篇文章时要先接受他的分类，否则很容易误会。</p>
+
+<h2>六、换个思路：不划错误答案，而是逼它多记点东西</h2>
+
+<figure>
+<img src="illustrated/05-training-jepa.png" alt="训练 JEPA 的四条准则、潜变量坍缩的思想实验，以及 VICReg 的三项损失">
+<figcaption>图解 05：表示要信息多，潜变量要信息少</figcaption>
+</figure>
+
+<p>作者主张的是另一类方法，叫<strong>正则化方法</strong>（他也叫非对比方法）。思路是：不去造错误答案，而是直接规定“表示必须包含足够多的信息”。如果编码器输出的是常数，它就不含任何信息，直接违规。</p>
+
+<p>他给 JEPA 定了四条训练准则：s<sub>x</sub> 要尽量包含 x 的信息；s<sub>y</sub> 要尽量包含 y 的信息；s<sub>y</sub> 要容易从 s<sub>x</sub> 预测出来；潜变量 z 包含的信息要尽量少。</p>
+
+<p>前三条好理解，第四条值得多说一句。z 本来是用来表示“左转还是右转”这种预测不了的信息的。可如果 z 的容量太大，比如和 s<sub>y</sub> 一样大，预测器就可以耍赖：不看 s<sub>x</sub>，直接把 z 原样输出。那么不管 y 是什么，都能找到一个 z 让误差为 0，又坍缩了。这就像考试允许带一张小抄：小抄写一行，是帮你提个醒；允许把整本书抄上去，考试就没有意义了。所以 z 要被限制：只能取几个离散值、维度要低、要稀疏，或者加上噪声。</p>
+
+<p>前两条准则怎么落地？作者推荐了自己团队 2021 年的方法 VICReg。它在一个批次的数据上算三项：<strong>方差</strong>（每个维度在批次里不能都一样）、<strong>不变</strong>（预测误差要小）、<strong>协方差</strong>（不同维度之间不要重复记同一件事）。他的总结很精辟：对比方法让<em>样本</em>之间彼此不同，VICReg 让<em>维度</em>之间彼此不同，后者不需要成堆的错误答案。</p>
+
+<p>本仓库的示意代码算了两个批次：正常的表示，方差项是 0.048；把所有表示都换成同一个常数，不变项变成 0（看起来“完美”），方差项却升到 1.98。只看预测误差，坍缩是最优解；方差项把它挡住了。</p>
+
+<h2>七、世界模型拿来干什么：先在脑子里试一遍</h2>
+
+<figure>
+<img src="illustrated/02-two-modes.png" alt="Mode-1 反应式、Mode-2 用世界模型规划，以及从 Mode-2 到 Mode-1 的蒸馏">
+<figcaption>图解 02：Mode-2 就是用学出来的世界模型做 MPC</figcaption>
+</figure>
+
+<p>有了能预测未来的世界模型，下一步是用它做决定。作者借用了心理学家卡尼曼“系统 1 / 系统 2”的说法，给智能体设计了两种模式。</p>
+
+<p><strong>Mode-1</strong> 是条件反射：看到情况，策略网络直接给出动作，不想后果。<strong>Mode-2</strong> 是三思而后行：先提出一串动作，用世界模型在脑子里推演“这样做之后世界会变成什么样”，再用代价函数给每一步打分，然后沿着代价的梯度调整动作，直到找到一串代价最低的动作，只执行第一步，下一刻再重新规划。</p>
+
+<p>熟悉控制理论的人会认出来，这就是<strong>模型预测控制</strong>（MPC），工业界用了几十年。区别在于：传统 MPC 的模型是工程师写的，这里的世界模型和代价函数都是学出来的。下面是示意代码里 Mode-2 的核心，梯度下降的对象是动作序列，不是网络参数：</p>
+
+<pre><code>def plan(s0, horizon=5, steps=300, lr=0.05):
+    """对动作序列做梯度下降（梯度沿展开的世界模型反传，这里手写解析梯度）。"""
+    acts = [0.0] * horizon
+    for _ in range(steps):
+        states = rollout(s0, acts)
+        grads = []
+        for t in range(horizon):
+            # a[t] 影响 s[t+1..T]，每个 s 的代价梯度 2(s-GOAL)；再加上 a[t] 自身的 1.0*a
+            g = sum(2 * (states[k] - GOAL) for k in range(t + 1, horizon + 1)) + 1.0 * acts[t]
+            grads.append(g)
+        acts = [a - lr * g for a, g in zip(acts, grads)]
+    return acts</code></pre>
+<p class="code-cap">papers/to-2026/code/jepa_ami_minimal.py:97–108（本仓库的示意实现）</p>
+
+<p>Mode-2 很累，一次只能专注一件事。所以作者又加了一步：把 Mode-2 想出来的最优动作当作“标准答案”，训练一个 Mode-1 的策略网络去模仿它。用他的话说，技能被“编译”成了反应。这和你学开车的经历一模一样：刚开始每打一次方向盘都要想，开熟了之后几乎是下意识的。</p>
+
+<h2>八、更长的计划：让高层给低层布置作业</h2>
+
+<figure>
+<img src="illustrated/06-hierarchy.png" alt="H-JEPA 两层规划：高层的动作变成低层的子目标">
+<figcaption>图解 06：高层的“动作”是给低层设的子目标</figcaption>
+</figure>
+
+<p>只靠一层世界模型，规划不了太远。你能准确预测接下来三秒车会开到哪，却预测不了半小时后的精确轨迹，因为路上有红绿灯、行人、别的车。但你能预测“我大概八点半到公司”。</p>
+
+<p>所以作者把 JEPA 叠成多层，叫 <strong>H-JEPA</strong>：低层用细节丰富的表示做短期预测，高层用更抽象的表示做长期预测。规划时，高层先决定一串“抽象动作”，这些动作不是真的去执行，而是变成给低层的<strong>子目标</strong>，低层再去想具体怎么做。“去上班”拆成“开车去火车站、坐火车”，“开车去火车站”再拆成“走出家门、发动车”，一直拆到每毫秒的肌肉控制。</p>
+
+<p>他还给这个智能体配了一整套“器官”：感知、世界模型、代价、短期记忆、行动者，外加一个负责按任务调配其他模块的<strong>配置器</strong>。其中代价模块里有一部分是写死的“内在代价”，相当于疼痛和饥饿，智能体自己不能改。作者特别强调它必须不可变，这是防止智能体学坏的护栏。</p>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="六个可微模块：配置器、感知、世界模型、代价、短期记忆、行动者">
+<figcaption>图解 01：六个可微模块组成一个自主智能体</figcaption>
+</figure>
+
+<h2>九、这篇文章意味着什么</h2>
+
+<p><strong>从技术上看</strong>，它给了一个清楚的判据：在表示空间里预测，而不是在输入空间里生成。之后 Meta 的一串工作都沿着这句话走：2023 年的 I-JEPA 在图像上用一块区域预测其他区域的表示；2024 年的 V-JEPA 把它搬到视频；2025 年的 V-JEPA 2 用超过 100 万小时的网络视频预训练，再用不到 62 小时的机器人视频训练出一个动作条件世界模型，在两个实验室的机械臂上零样本完成了抓取和放置。V-JEPA 2 摘要的第一句话，几乎就是照抄这篇文章提出的第一个挑战。</p>
+
+<p><strong>从路线之争看</strong>，这是一篇“唱反调”的文章。2022 年，“把语言模型做大就够了”的声音正响，LeCun 明确写道他不相信只靠扩大规模就能达到人类水平；他也不同意“奖励就足够了”，认为大部分知识应该通过预测世界来学，奖励只是配角。三年多过去，这场争论还没有结论，但“世界模型”已经从一个冷门词变成了各家实验室都在做的方向。</p>
+
+<p><strong>从方法论看</strong>，它示范了另一种写论文的方式：不报实验，只把一堆前人的想法（能量模型、非对比学习、潜变量、MPC、分层控制）拼成一张完整的蓝图，然后诚实地列出哪些地方还不知道怎么做。作者在序言里就说，几乎所有想法都有人提过，他不争优先权。</p>
+
+<h2>十、局限：一张蓝图，不是一栋房子</h2>
+
+<p>作者自己在“还缺什么”一节里列了一长串：H-JEPA 能不能真的从视频里训出来，不知道；潜变量用哪种限制最好，不知道；配置器怎样把复杂任务拆成子目标，他直接称之为整个方案里“最神秘”的部分。全文没有一个实验，也就没有一个可以被实验推翻的具体预言。</p>
+
+<p>我还想补充两点。第一，“对比样本随维度指数增长”是最坏情况分析，实际中 SimCLR、MoCo 用几千到几万个负样本就工作得不错。第二，后来的 I-JEPA 和 V-JEPA 防坍缩用的并不是文中主推的 VICReg，而是“老师网络缓慢跟随学生网络”的 EMA 加停止梯度技巧；直到 2025 年的 LeJEPA，才又回到“用正则项防坍缩”的思路。蓝图和真正盖起来的房子，并不完全一样。</p>
+
+<h2>十一、回到那个青少年</h2>
+
+<p>回到开头的问题：为什么一个青少年 20 小时就能学会开车？</p>
+
+<p>LeCun 的回答是：因为他上车之前，已经用十几年的眼睛和身体学会了一个世界模型。他知道物体有惯性、东西会被挡住、车不会凭空消失。他学开车时并不是从零开始试错，而是在脑子里先推演一遍，再用少量的真实练习去校准。他预测的也不是每片树叶，而是“前面那辆车大概会往哪走”。</p>
+
+<p>JEPA 想教给机器的，正是这种本事：看得懂世界，知道该忽略什么，在脑子里试过再动手。这篇文章没有造出这样的机器，但它把图纸画了出来。</p>
+
+<figure>
+<img src="illustrated/07-position-and-legacy.png" alt="作者的立场、自述的缺口，以及之后的 JEPA 工作时间轴">
+<figcaption>图解 07：立场、开放问题与后续工作</figcaption>
+</figure>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>问题</strong>：人和动物靠世界模型，很少试错就能学会新技能；直接预测像素会被预测不了的细节拖垮。<br>
+2. <strong>做法</strong>：JEPA 用两个编码器得到表示，只在表示空间里预测，能量 $D(s_y, \mathrm{Pred}(s_x, z))$；用 VICReg 一类非对比准则防坍缩，用受限的潜变量 z 表示多种未来；Mode-2 在世界模型里做 MPC，H-JEPA 让高层给低层设子目标。<br>
+3. <strong>定位</strong>：62 页立场论文，没有实验；I-JEPA、V-JEPA、V-JEPA 2、LeJEPA 等后续工作逐步实现了其中一部分，配置器、分层规划等仍然开放。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="309_Autonomous_Machine_Intelligence_2022_原理.md">原理导读</a>：六个模块、两种模式、能量模型、JEPA、四条准则、H-JEPA 与常见误解</li>
+<li><a href="illustrated/jepa-ami-illustrated.md">方法图解</a>：8 张示意图及说明</li>
+<li><a href="A_Path_Towards_Autonomous_Machine_Intelligence_v0.9.2.pdf">论文本地 PDF（Version 0.9.2）</a> · <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">OpenReview</a></li>
+<li>后续工作：<a href="https://arxiv.org/abs/2301.08243">I-JEPA</a> · <a href="https://arxiv.org/abs/2404.08471">V-JEPA</a> · <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> · <a href="https://arxiv.org/abs/2511.08544">LeJEPA</a> · <a href="https://arxiv.org/abs/2105.04906">VICReg</a></li>
+<li>同系列：<a href="../../paper_series_zh.md">论文精读系列 S24 World Model 与具身智能</a></li>
+</ul>
+
+<div class="golden">好的世界模型不预测每一片树叶，<br>它只预测那辆车会往哪拐。</div>
+
+</body>
+</html>

@@ -47,8 +47,8 @@
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 17 | 1 | 3 | 13 |
-| S24 | World Model 与具身智能 | 16 | 0 | 0 | 16 |
-| **合计** | | **309** | **28** | **74** | **207** |
+| S24 | World Model 与具身智能 | 16 | 1 | 0 | 15 |
+| **合计** | | **325** | **29** | **74** | **222** |
 
 ## 一、基础篇
 
@@ -768,7 +768,7 @@ KV cache、注意力核与更长的窗口。
 
 | 首次公开 | 编号 | 论文 | 一句话 | 状态 |
 |:---:|---:|---|---|:---:|
-| 2022-06-27 | 309 | [A Path Towards Autonomous Machine Intelligence](https://openreview.net/forum?id=BZ5a1r-kVsf) | LeCun 的自主智能路线图，提出 JEPA 与分层世界模型 | ⬜ 未开始 |
+| 2022-06-27 | 309 | [A Path Towards Autonomous Machine Intelligence](to-2026/309_Autonomous_Machine_Intelligence_2022/309_Autonomous_Machine_Intelligence_2022_原理.md) | LeCun 的自主智能路线图，提出 JEPA 与分层世界模型 | ✅ 全套 |
 | 2025-02-20 | 315 | [PLDM](https://arxiv.org/abs/2502.14819) | 无奖励离线数据上用潜空间动力学模型做规划 | ⬜ 未开始 |
 | 2025-06-11 | 316 | [V-JEPA 2](https://arxiv.org/abs/2506.09985) | 百万小时视频预训练，再用少量机器人数据做规划 | ⬜ 未开始 |
 | 2026-02-09 | 178 | [stable-worldmodel-v1](https://arxiv.org/abs/2602.08968) | 可复现的 World Model 研究生态 | ⬜ 未开始 |
@@ -784,6 +784,12 @@ KV cache、注意力核与更长的窗口。
 | 2026-09-29 | 204 | [Rho](https://arxiv.org/abs/2609.38164) | 可高效适配的开放 VLA | ⬜ 未开始 |
 | 2026-09-30 | 205 | [IronMind](https://arxiv.org/abs/2609.39403) | 人形灵巧操作的第一人称预训练 | ⬜ 未开始 |
 | 2026-10-05 | 324 | [H-JEPA](https://arxiv.org/abs/2610.06805) | 端到端学习分层世界模型做视觉规划 | ⬜ 未开始 |
+
+**成品入口**
+
+| 编号 | 论文 | 故事版 | 图解 |
+|---:|---|---|---|
+| 309 | [A Path Towards Autonomous Machine Intelligence](to-2026/309_Autonomous_Machine_Intelligence_2022/309_Autonomous_Machine_Intelligence_2022_原理.md) | [故事版](to-2026/309_Autonomous_Machine_Intelligence_2022/Autonomous_Machine_Intelligence_2022_storytelling.html) | [图解](to-2026/309_Autonomous_Machine_Intelligence_2022/illustrated/jepa-ami-illustrated.md) |
 
 相关：[I-JEPA](https://arxiv.org/abs/2301.08243)（S18）、[V-JEPA](https://arxiv.org/abs/2404.08471)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
 
