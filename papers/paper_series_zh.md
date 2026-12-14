@@ -1,12 +1,12 @@
 # 论文精读系列（按主题细分）
 
-全部 309 篇（含 2026 年必读清单 40 篇）按主题分成 **7 个大类、24 个系列**；每个系列内部按首次公开日期从早到晚排列，已做成全套的论文留在各自位置上。
+全部 325 篇（含 2026 年必读清单 40 篇）按主题分成 **7 个大类、24 个系列**；每个系列内部按首次公开日期从早到晚排列，已做成全套的论文留在各自位置上。
 
 ## 规则
 
 - **归属唯一**：每篇编号论文只属于一个主系列，计数不重复；与别的系列也相关时，在那边列为“相关”。
 - **排序**：按首次公开日期，同日按编号；S07 先按模型系列分组，再在组内排序。日期取 arXiv v1；不在 arXiv 的取正式公开时间，只核实到月份的写到月。
-- **编号**：沿用导读编号（`00`—`308`），只作标识。新增论文取下一个编号，按日期插入所属系列即可。`175`—`214` 是 [2026 年必读清单](2026/llm_must_read_papers_zh.md) 中的 40 篇，`215`—`229` 是补充的 Transformer 之外的架构论文，`230`—`285` 是补充的大模型技术报告，`286`—`288` 是从前置论文转入 S01 的 word2vec、Bahdanau Attention 和 Seq2Seq，`289` 是从前置论文转入 S05 的 Adam，`290`—`299` 是 S05 补充的权重空间学习论文（以 Theta 为终点），`300`—`308` 是 S23 补充的 AI 研发自动化评测论文（以 Mini-Frontier-Lab 为终点）。
+- **编号**：沿用导读编号（`00`—`324`），只作标识。新增论文取下一个编号，按日期插入所属系列即可。`175`—`214` 是 [2026 年必读清单](2026/llm_must_read_papers_zh.md) 中的 40 篇，`215`—`229` 是补充的 Transformer 之外的架构论文，`230`—`285` 是补充的大模型技术报告，`286`—`288` 是从前置论文转入 S01 的 word2vec、Bahdanau Attention 和 Seq2Seq，`289` 是从前置论文转入 S05 的 Adam，`290`—`299` 是 S05 补充的权重空间学习论文（以 Theta 为终点），`300`—`308` 是 S23 补充的 AI 研发自动化评测论文（以 Mini-Frontier-Lab 为终点），`309`—`324` 是补充的 JEPA（联合嵌入预测架构）系列论文，按领域分入 S03、S18、S20、S21、S24。
 - **★**：LLM 主线论文，共 86 篇，时间有限时优先。
 - **状态**：✅ 全套 = PDF、原理导读、方法图解、故事版都已入库；📄 仅导读；⬜ 未开始。
 - **全套目录**：`NN_名称_年份/`，内含论文 PDF、`NN_名称_年份_原理.md`、`名称_年份_storytelling.html`、`illustrated/`。公众号文件目前未入库。
@@ -20,7 +20,7 @@
 | **一、基础篇** | | | | | |
 | S01 | 语言模型主线 | 15 | 15 | 0 | 0 |
 | S02 | 基础架构 | 3 | 3 | 0 | 0 |
-| S03 | Transformer 之外的架构 | 18 | 0 | 1 | 17 |
+| S03 | Transformer 之外的架构 | 19 | 0 | 1 | 18 |
 | **二、大模型训练篇** | | | | | |
 | S04 | 规模规律与数据 | 8 | 0 | 3 | 5 |
 | S05 | 训练系统与优化器 | 17 | 1 | 2 | 14 |
@@ -40,14 +40,14 @@
 | S16 | 评测 | 6 | 0 | 3 | 3 |
 | S17 | 安全、可解释性与治理 | 11 | 0 | 3 | 8 |
 | **六、多模态篇** | | | | | |
-| S18 | 图像理解与视觉语言 | 11 | 0 | 3 | 8 |
+| S18 | 图像理解与视觉语言 | 15 | 0 | 3 | 12 |
 | S19 | 图像与 3D 生成 | 15 | 0 | 2 | 13 |
-| S20 | 视频理解与生成 | 15 | 0 | 0 | 15 |
-| S21 | 语音与音频 | 6 | 0 | 1 | 5 |
+| S20 | 视频理解与生成 | 19 | 0 | 0 | 19 |
+| S21 | 语音与音频 | 7 | 0 | 1 | 6 |
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 17 | 1 | 3 | 13 |
-| S24 | World Model 与具身智能 | 10 | 0 | 0 | 10 |
+| S24 | World Model 与具身智能 | 16 | 0 | 0 | 16 |
 | **合计** | | **309** | **28** | **74** | **207** |
 
 ## 一、基础篇
@@ -147,6 +147,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2024-12-31 | 226 | [Titans](https://arxiv.org/abs/2501.00663) | 测试时学习的神经长期记忆 | ⬜ 未开始 |
 | 2025-01-14 | 227 | [MiniMax-01](https://arxiv.org/abs/2501.08313) | lightning attention 混合架构的大规模落地 | ⬜ 未开始 |
 | 2025-02-14 | 228 | [LLaDA](https://arxiv.org/abs/2502.09992) | 扩散式语言模型 | ⬜ 未开始 |
+| 2025-09-11 | 317 | [LLM-JEPA](https://arxiv.org/abs/2509.14252) | 在 next-token 损失之外，加一项嵌入空间里的视图预测 | ⬜ 未开始 |
 | 2025-10-30 | 229 | ★ [Kimi Linear](https://arxiv.org/abs/2510.26692) | KDA 线性注意力混合架构 | ⬜ 未开始 |
 | 2026-04-14 | 185 | ★ [Nemotron 3 Super](https://arxiv.org/abs/2604.12374) | 混合 Mamba–Transformer + LatentMoE + NVFP4 | ⬜ 未开始 |
 | 2026-08-31 | 199 | ★ [Qwen3.8-Next 架构设计](https://arxiv.org/abs/2608.30320) | Gated DeltaNet / 全注意力 3:1 混合的系统消融 | ⬜ 未开始 |
@@ -638,12 +639,16 @@ KV cache、注意力核与更长的窗口。
 | 2020-10-22 | 74 | [Vision Transformer](to-2026/74_Vision_Transformer_2020_原理.md) | 图像切块进 Transformer | 📄 仅导读 |
 | 2021-02-26 | 76 | [CLIP](to-2026/76_CLIP_2021_原理.md) | 图文对比学习 | 📄 仅导读 |
 | 2022-04-29 | 101 | [Flamingo](https://arxiv.org/abs/2204.14198) | 图文 few-shot | ⬜ 未开始 |
+| 2023-01-19 | 310 | [I-JEPA](https://arxiv.org/abs/2301.08243) | 在表示空间预测被遮住图块，不重建像素 | ⬜ 未开始 |
 | 2023-01-30 | 107 | [BLIP-2](https://arxiv.org/abs/2301.12597) | 连接冻结模型 | ⬜ 未开始 |
 | 2023-03-27 | 150 | [SigLIP](https://arxiv.org/abs/2303.15343) | sigmoid 图文对比 | ⬜ 未开始 |
 | 2023-04-05 | 83 | [Segment Anything](to-2026/83_Segment_Anything_2023_原理.md) | 可提示分割 | 📄 仅导读 |
 | 2023-04-14 | 151 | [DINOv2](https://arxiv.org/abs/2304.07193) | 自监督视觉特征 | ⬜ 未开始 |
 | 2023-04-17 | 97 | ★ [LLaVA](https://arxiv.org/abs/2304.08485) | 视觉指令微调 | ⬜ 未开始 |
+| 2024-03-01 | 314 | [Image World Models（IWM）](https://arxiv.org/abs/2403.00504) | 在潜空间学习图像变换的世界模型 | ⬜ 未开始 |
 | 2024-09-18 | 171 | [Qwen2-VL](https://arxiv.org/abs/2409.12191) | 任意分辨率输入 | ⬜ 未开始 |
+| 2025-11-11 | 318 | [LeJEPA](https://arxiv.org/abs/2511.08544) | 用 SIGReg 约束嵌入分布，去掉 EMA、stop-grad 等经验技巧 | ⬜ 未开始 |
+| 2025-12-11 | 319 | [VL-JEPA](https://arxiv.org/abs/2512.10942) | 视觉语言模型预测文本嵌入而非逐 token 生成 | ⬜ 未开始 |
 | 2026-03-04 | 183 | [Phi-4-reasoning-vision-15B](https://arxiv.org/abs/2603.03975) | 紧凑型多模态推理 | ⬜ 未开始 |
 | 2026-06-09 | 190 | [ARM](https://arxiv.org/abs/2606.11188) | 离散表示统一理解、生成与编辑 | ⬜ 未开始 |
 
@@ -682,14 +687,18 @@ KV cache、注意力核与更长的窗口。
 | 2022-04-07 | 140 | [Video Diffusion Models](https://arxiv.org/abs/2204.03458) | 扩散模型进入视频 | ⬜ 未开始 |
 | 2022-09-29 | 146 | [Make-A-Video](https://arxiv.org/abs/2209.14792) | 不依赖成对文本视频数据 | ⬜ 未开始 |
 | 2023-04-18 | 152 | [Video LDM](https://arxiv.org/abs/2304.08818) | 潜空间视频扩散 | ⬜ 未开始 |
+| 2023-07-24 | 311 | [MC-JEPA](https://arxiv.org/abs/2307.12698) | 同一编码器同时学运动（光流）与内容特征 | ⬜ 未开始 |
 | 2023-11-16 | 156 | [Video-LLaVA](https://arxiv.org/abs/2311.10122) | 图像视频统一理解 | ⬜ 未开始 |
 | 2023-11-25 | 158 | [Stable Video Diffusion](https://arxiv.org/abs/2311.15127) | 视频数据与训练阶段 | ⬜ 未开始 |
 | 2023-12-21 | 160 | [VideoPoet](https://arxiv.org/abs/2312.14125) | 语言模型式视频生成 | ⬜ 未开始 |
 | 2024-02-15 | 164 | [Sora 技术报告](https://openai.com/index/video-generation-models-as-world-simulators/) | 时空 patch 与规模（细节披露有限） | ⬜ 未开始 |
+| 2024-02-15 | 313 | [V-JEPA](https://arxiv.org/abs/2404.08471) | 只靠特征预测做视频自监督 | ⬜ 未开始 |
 | 2024-08-12 | 169 | [CogVideoX](https://arxiv.org/abs/2408.06072) | 视频专家 Transformer | ⬜ 未开始 |
 | 2024-10-17 | 172 | [Movie Gen](https://arxiv.org/abs/2410.13720) | 音视频基础模型 | ⬜ 未开始 |
 | 2024-12-03 | 173 | [HunyuanVideo](https://arxiv.org/abs/2412.03603) | 开放大视频模型 | ⬜ 未开始 |
 | 2025-03-26 | 174 | [Wan](https://arxiv.org/abs/2503.20314) | 开放视频生成模型 | ⬜ 未开始 |
+| 2026-03-15 | 322 | [V-JEPA 2.1](https://arxiv.org/abs/2603.14482) | 让视频自监督也学到稠密特征 | ⬜ 未开始 |
+| 2026-08-27 | 323 | [LeVJEPA](https://arxiv.org/abs/2608.27395) | 把 LeJEPA 的去经验技巧做法扩展到视频预训练 | ⬜ 未开始 |
 | 2026-10-04 | 207 | [Kandinsky 6.0 Video](https://arxiv.org/abs/2610.05608) | 音视频同步生成 | ⬜ 未开始 |
 | 2026-11-19 | 214 | [WeMM-Video](https://arxiv.org/abs/2611.26409) | 开源全模态视频理解 | ⬜ 未开始 |
 
@@ -706,6 +715,7 @@ KV cache、注意力核与更长的窗口。
 | 2022-09-07 | 145 | [AudioLM](https://arxiv.org/abs/2209.03143) | 语言模型式音频生成 | ⬜ 未开始 |
 | 2022-12-06 | 82 | [Whisper](to-2026/82_Whisper_2022_原理.md) | 弱监督语音识别 | 📄 仅导读 |
 | 2023-01-05 | 148 | [VALL-E](https://arxiv.org/abs/2301.02111) | 零样本语音合成 | ⬜ 未开始 |
+| 2023-11-27 | 312 | [A-JEPA](https://arxiv.org/abs/2311.15830) | JEPA 用于音频频谱 | ⬜ 未开始 |
 | 2024-09-17 | 170 | [Moshi](https://arxiv.org/abs/2410.00037) | 实时语音对话 | ⬜ 未开始 |
 
 ## 七、广义 AI 篇
@@ -758,9 +768,14 @@ KV cache、注意力核与更长的窗口。
 
 | 首次公开 | 编号 | 论文 | 一句话 | 状态 |
 |:---:|---:|---|---|:---:|
+| 2022-06-27 | 309 | [A Path Towards Autonomous Machine Intelligence](https://openreview.net/forum?id=BZ5a1r-kVsf) | LeCun 的自主智能路线图，提出 JEPA 与分层世界模型 | ⬜ 未开始 |
+| 2025-02-20 | 315 | [PLDM](https://arxiv.org/abs/2502.14819) | 无奖励离线数据上用潜空间动力学模型做规划 | ⬜ 未开始 |
+| 2025-06-11 | 316 | [V-JEPA 2](https://arxiv.org/abs/2506.09985) | 百万小时视频预训练，再用少量机器人数据做规划 | ⬜ 未开始 |
 | 2026-02-09 | 178 | [stable-worldmodel-v1](https://arxiv.org/abs/2602.08968) | 可复现的 World Model 研究生态 | ⬜ 未开始 |
 | 2026-02-09 | 179 | [WorldArena](https://arxiv.org/abs/2602.08971) | 视觉质量与决策效用一起评 | ⬜ 未开始 |
 | 2026-02-11 | 181 | [LAP](https://arxiv.org/abs/2602.10556) | 动作即语言，零样本跨本体 | ⬜ 未开始 |
+| 2026-02-11 | 320 | [Causal-JEPA](https://arxiv.org/abs/2602.11389) | 对象级潜空间遮蔽学习世界模型 | ⬜ 未开始 |
+| 2026-03-13 | 321 | [LeWorldModel](https://arxiv.org/abs/2603.19312) | 从像素端到端稳定训练 JEPA 世界模型 | ⬜ 未开始 |
 | 2026-05-28 | 189 | [Qwen-VLA](https://arxiv.org/abs/2605.30280) | 统一操作、导航与多机器人本体 | ⬜ 未开始 |
 | 2026-07-07 | 192 | [A Definition and Roadmap for World Models](https://arxiv.org/abs/2607.06401) | World Model 的定义与路线图 | ⬜ 未开始 |
 | 2026-08-02 | 194 | [MiniWorld](https://arxiv.org/abs/2608.01127) | 从零训练视频 World Model 的配方 | ⬜ 未开始 |
@@ -768,8 +783,9 @@ KV cache、注意力核与更长的窗口。
 | 2026-08-25 | 197 | [WorldEcho / WorldSync](https://arxiv.org/abs/2608.24885) | World Model 是否真按动作生成 | ⬜ 未开始 |
 | 2026-09-29 | 204 | [Rho](https://arxiv.org/abs/2609.38164) | 可高效适配的开放 VLA | ⬜ 未开始 |
 | 2026-09-30 | 205 | [IronMind](https://arxiv.org/abs/2609.39403) | 人形灵巧操作的第一人称预训练 | ⬜ 未开始 |
+| 2026-10-05 | 324 | [H-JEPA](https://arxiv.org/abs/2610.06805) | 端到端学习分层世界模型做视觉规划 | ⬜ 未开始 |
 
-相关：[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
+相关：[I-JEPA](https://arxiv.org/abs/2301.08243)（S18）、[V-JEPA](https://arxiv.org/abs/2404.08471)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
 
 阅读时区分三个问题：能否预测世界、预测能否帮助决策、策略能否迁移到新的任务、环境和机器人本体。
 
