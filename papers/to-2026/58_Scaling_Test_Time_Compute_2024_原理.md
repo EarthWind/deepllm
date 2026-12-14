@@ -8,7 +8,7 @@
 > **本文依据**：[arXiv v1](https://arxiv.org/abs/2408.03314) · [论文 HTML](https://arxiv.org/html/2408.03314v1) · [论文 PDF](https://arxiv.org/pdf/2408.03314) · [ICLR 2025 Oral 页面](https://openreview.net/forum?id=4FWAwZtd2n)<br>
 > **关键词**：Test-Time Compute、Inference Scaling、Compute-Optimal Routing、Best-of-N、Process Reward Model、Beam Search、Revision Model<br>
 > **配套代码**：[test_time_compute_optimal_minimal.py](code/test_time_compute_optimal_minimal.py)<br>
-> **前置阅读**：[Scaling Laws](06_Scaling_Laws_2020_原理.md) · [Self-Consistency](18_Self_Consistency_2022_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [Let's Verify Step by Step](25_Lets_Verify_Step_by_Step_2023_原理.md) · [Tree of Thoughts](26_Tree_of_Thoughts_2023_原理.md) · [DeepSeekMath](57_DeepSeekMath_2024_原理.md)
+> **前置阅读**：[Scaling Laws](06_Scaling_Laws_2020_原理.md) · [Self-Consistency](18_Self_Consistency_2022_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [Let's Verify Step by Step](25_Lets_Verify_Step_by_Step_2023_原理.md) · [Tree of Thoughts](26_Tree_of_Thoughts_2023_原理.md) · [DeepSeekMath](57_DeepSeekMath_2024/57_DeepSeekMath_2024_原理.md)
 
 > [!IMPORTANT]
 > 本文解读的是 **2024 年 arXiv v1**，不是对后来所有 reasoning model 的统一解释。论文实验集中在 MATH 的 500 题测试集、未公开参数规模的 PaLM 2 系列、专门微调的 PRM 与 revision model。作者没有公开模型 checkpoint、完整生成数据或官方训练代码；因此本文代码复现的是预算与路由数学，不是 PaLM 2 实验分数。

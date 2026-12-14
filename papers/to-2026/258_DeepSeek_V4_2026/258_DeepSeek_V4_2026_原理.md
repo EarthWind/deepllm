@@ -797,7 +797,7 @@ OPD 在学生自己生成的轨迹上用反向 KL 对齐多个教师，V4 还按
 | [DeepSeek-V3](../50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) | DeepSeekMoE、无辅助损失均衡、MTP、FP8、DualPipe |
 | [DeepSeek-V3.2](../256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md) | DSA、后训练流程、思考保留、discard-all；效率对比的基线 |
 | [NSA (2025)](https://arxiv.org/abs/2502.11089) | 同团队的原生稀疏注意力，压缩、选择、滑窗三分支；CSA/HCA + 滑窗与之思路相近 |
-| [DeepSeekMath](../57_DeepSeekMath_2024_原理.md) / [DeepSeek-R1](../30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) | GRPO 的出处 |
+| [DeepSeekMath](../57_DeepSeekMath_2024/57_DeepSeekMath_2024_原理.md) / [DeepSeek-R1](../30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) | GRPO 的出处 |
 | Hyper-Connections（Zhu et al., 2025）/ mHC（Xie et al., 2026） | 扩宽残差流；mHC 把残差矩阵约束到 Birkhoff 多面体，V4 直接采用 |
 | Muon（Jordan et al., 2024）/ Moonlight（Liu et al., 2025） | 优化器、weight decay、RMS 重标、QK-Clip；V4 改为混合 Newton-Schulz、不用 QK-Clip |
 | MiniLLM（Gu et al., 2024）/ On-Policy Distillation（Lu & Thinking Machines Lab, 2025） | 反向 KL 与 on-policy 蒸馏；V4 扩展到十多个教师、全词表 logit |
