@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024"><rect width="1536" height="1024" fill="#ffffff"/>
+<path d="M 470 450 L 720 450" stroke="#c9d1dc" stroke-width="56" stroke-linecap="round" fill="none"/>
+<path d="M 720 450 C 800 450 840 320 1000 300" stroke="#c9d1dc" stroke-width="56" stroke-linecap="round" fill="none"/>
+<path d="M 720 450 C 800 450 840 580 1000 600" stroke="#c9d1dc" stroke-width="56" stroke-linecap="round" fill="none"/>
+<rect x="520" y="420" width="96" height="60" rx="14" fill="#1f4e9e"/>
+<path d="M 640 450 L 690 450" stroke="#e8711a" stroke-width="10" stroke-linecap="round"/>
+<path d="M 686 432 L 714 450 L 686 468 Z" fill="#e8711a"/>
+<circle cx="1040" cy="296" r="44" fill="#d6e0f2" stroke="#1f4e9e" stroke-width="8" stroke-dasharray="16 10"/>
+<circle cx="1040" cy="604" r="44" fill="#d6e0f2" stroke="#1f4e9e" stroke-width="8" stroke-dasharray="16 10"/>
+<text x="768" y="790" text-anchor="middle" font-family="Noto Sans CJK SC, Noto Sans, sans-serif" font-size="120" font-weight="800" fill="#1f4e9e" letter-spacing="8">JEPA</text>
+</svg>
