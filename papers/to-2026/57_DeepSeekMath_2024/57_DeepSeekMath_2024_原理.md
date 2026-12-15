@@ -1,15 +1,16 @@
 # DeepSeekMath 详解：从 120B 数学网页、代码底座到 GRPO 的原始论文
 
-![DeepSeekMath：从网页数学语料筛选，到数学模型预训练与组相对强化学习](images/deepseekmath-hero.png)
+![DeepSeekMath：从网页数学语料筛选，到数学模型预训练与组相对强化学习](../images/deepseekmath-hero.png)
 
 > **论文**：*DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models*<br>
-> **作者**：DeepSeek-AI<br>
-> **首次公开**：2024 年 2 月<br>
-> **本文依据**：[arXiv v3（2024-04-27）](https://arxiv.org/abs/2402.03300) · [论文 PDF](https://arxiv.org/pdf/2402.03300) · [官方代码与模型说明](https://github.com/deepseek-ai/DeepSeek-Math)<br>
+> **作者**：Zhihong Shao、Peiyi Wang、Qihao Zhu、Runxin Xu、Junxiao Song、Xiao Bi、Haowei Zhang、Mingchuan Zhang、Y.K. Li、Y. Wu、Daya Guo（DeepSeek-AI；清华大学、北京大学）<br>
+> **首次公开**：2024-02-05（arXiv v1）<br>
+> **本文依据**：[arXiv v3（2024-04-27）](https://arxiv.org/abs/2402.03300) · [本地 PDF](./DeepSeekMath_Pushing_the_Limits_of_Mathematical_Reasoning_arXiv_v3.pdf) · [官方代码与模型说明](https://github.com/deepseek-ai/DeepSeek-Math)<br>
 > **关键词**：Math Pretraining、Data Mining、Continued Pretraining、CoT、PoT、Tool-integrated Reasoning、GRPO、Process Reward Model<br>
-> **配套代码**：[deepseekmath_grpo_minimal.py](code/deepseekmath_grpo_minimal.py)<br>
-> **前置阅读**：[The Pile](37_The_Pile_2020_原理.md) · [Codex / HumanEval](52_Codex_HumanEval_2021_原理.md) · [Training Verifiers](53_Training_Verifiers_2021_原理.md) · [Chain-of-Thought](11_Chain_of_Thought_2022_原理.md) · [Let's Verify Step by Step](25_Lets_Verify_Step_by_Step_2023_原理.md)<br>
-> **后续阅读**：[DeepSeek-V2](49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) · [DeepSeek-V3](50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) · [DeepSeek-R1](30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)
+> **配套代码**：[deepseekmath_grpo_minimal.py](../code/deepseekmath_grpo_minimal.py)<br>
+> **配套**：[方法图解（8 张）](./illustrated/deepseekmath-illustrated.md) · [故事版](./DeepSeekMath_2024_storytelling.html)<br>
+> **前置阅读**：[The Pile](../37_The_Pile_2020_原理.md) · [Codex / HumanEval](../52_Codex_HumanEval_2021_原理.md) · [Training Verifiers](../53_Training_Verifiers_2021_原理.md) · [Chain-of-Thought](../11_Chain_of_Thought_2022_原理.md) · [Let's Verify Step by Step](../25_Lets_Verify_Step_by_Step_2023_原理.md)<br>
+> **后续阅读**：[DeepSeek-V2](../49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md) · [DeepSeek-V3](../50_DeepSeek_V3_2024/50_DeepSeek_V3_2024_原理.md) · [DeepSeek-R1](../30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)
 
 > [!IMPORTANT]
 > DeepSeekMath 是 **7B 数学模型系列**，不是 DeepSeek-R1 的别名。它从代码模型继续预训练，先得到 `Base`，再用 776K 样本得到 `Instruct`，最后从约 144K 个数学问题出发，用**学习式奖励模型**和 GRPO 得到 `RL`。后来的 R1-Zero 把 GRPO 与规则奖励、大规模推理探索结合起来，但不能把 R1 的训练配方倒灌回这篇 2024 年论文。
@@ -71,7 +72,7 @@ $$
 
 ## 1. 先分清三个模型、四类数据和三种推理格式
 
-![DeepSeekMath 的三阶段训练与 500B token 配比](images/deepseekmath-training-pipeline.svg)
+![DeepSeekMath 的三阶段训练与 500B token 配比](../images/deepseekmath-training-pipeline.svg)
 
 ### 1.1 三个 checkpoint
 
@@ -117,7 +118,7 @@ CoT 把计算留在模型的 token 生成中；PoT 把精确运算交给解释�
 
 ## 2. 数据工程：怎样从 Common Crawl 找出 120B 数学 token
 
-![DeepSeekMath 数学网页迭代挖掘与 benchmark 去污染](images/deepseekmath-data-loop.svg)
+![DeepSeekMath 数学网页迭代挖掘与 benchmark 去污染](../images/deepseekmath-data-loop.svg)
 
 Common Crawl 不是一个已经贴好“数学”标签的教科书仓库。网页里可能同时有公式、导航、广告、评论、代码和重复模板。DeepSeekMath 的做法不是写一条关键词规则，而是建立一个迭代发现流程。
 
@@ -422,7 +423,9 @@ DeepSeekMath-Base 相比初始化 checkpoint 提高了 MMLU / BBH，并大体保
 
 ## 6. arXiv 消融为什么容易被误读
 
-论文尝试用规则从 MathPile 和 RedPajama 的 arXiv 文本中构造数学语料。在 1.3B 与 7B 的控制实验中，这类 arXiv-only 数学继续训练没有在所选 benchmark 上带来明显收益，部分结果甚至下降。
+论文直接拿两份现成的 arXiv 语料做控制实验：MathPile（8.9B token，85% 以上来自 arXiv 论文）和 ArXiv-RedPajama（28.0B token，去掉导言、注释、宏和参考文献的全部 arXiv LaTeX）。DeepSeek-LLM 1.3B 在每份语料上训练 150B token，DeepSeek-Coder-Base-v1.5 7B 训练 40B token。这类 arXiv-only 数学继续训练没有在所选 benchmark 上带来明显收益，部分结果甚至下降：7B 模型的 miniF2F-test 从 21.7 掉到 16.4（MathPile）和 11.9（ArXiv-RedPajama）。
+
+作者自己也列了三条没研究的情况：arXiv 对定理非形式化等特定任务的作用、与其他数据混合后的作用、以及更大模型上是否显现收益。
 
 不能据此写成“学术论文对数学模型无用”，原因有四个：
 
@@ -515,7 +518,7 @@ $$
 
 ## 9. GRPO 的完整目标
 
-![DeepSeekMath 原始 GRPO：组采样、两种监督与无 Critic 更新](images/deepseekmath-grpo.svg)
+![DeepSeekMath 原始 GRPO：组采样、两种监督与无 Critic 更新](../images/deepseekmath-grpo.svg)
 
 ### 9.1 组相对优势
 
@@ -782,7 +785,7 @@ $$
 
 ## 12. 结果：Base、Instruct、RL 分别贡献了什么
 
-![DeepSeekMath Base、Instruct 与 RL 的代表评测结果](images/deepseekmath-results.svg)
+![DeepSeekMath Base、Instruct 与 RL 的代表评测结果](../images/deepseekmath-results.svg)
 
 ### 12.1 CoT Top-1
 

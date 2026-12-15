@@ -33,7 +33,7 @@
 | **四、后训练篇** | | | | | |
 | S11 | 参数高效微调 | 5 | 0 | 2 | 3 |
 | S12 | 指令微调与对齐 | 10 | 0 | 5 | 5 |
-| S13 | 思维推理（Reasoning） | 19 | 1 | 13 | 5 |
+| S13 | 思维推理（Reasoning） | 19 | 2 | 12 | 5 |
 | **五、应用与评测篇** | | | | | |
 | S14 | 检索增强（RAG） | 9 | 0 | 6 | 3 |
 | S15 | Agent 与代码 | 11 | 0 | 7 | 4 |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 17 | 1 | 3 | 13 |
 | S24 | World Model 与具身智能 | 16 | 1 | 0 | 15 |
-| **合计** | | **325** | **30** | **74** | **221** |
+| **合计** | | **325** | **31** | **73** | **221** |
 
 ## 一、基础篇
 
@@ -290,7 +290,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2025-12-02 | 256 | [DeepSeek-V3.2](to-2026/256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md) | DeepSeek 稀疏注意力 + 大规模 RL | ✅ 全套 |
 | 2026-04-26 | 258 | ★ [DeepSeek-V4](to-2026/258_DeepSeek_V4_2026/258_DeepSeek_V4_2026_原理.md) | 高效的百万 token 上下文 | ✅ 全套 |
 
-相关：[DeepSeekMoE](to-2026/113_DeepSeekMoE_2024/113_DeepSeekMoE_2024_原理.md)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](to-2026/201_DeepSeek_V4_1_Flash_2026/201_DeepSeek_V4_1_Flash_2026_原理.md)（S08）
+相关：[DeepSeekMoE](to-2026/113_DeepSeekMoE_2024/113_DeepSeekMoE_2024_原理.md)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](to-2026/201_DeepSeek_V4_1_Flash_2026/201_DeepSeek_V4_1_Flash_2026_原理.md)（S08）
 
 **OLMo**
 
@@ -533,7 +533,7 @@ KV cache、注意力核与更长的窗口。
 | 2022-03-28 | 55 | [STaR](to-2026/55_STaR_2022_原理.md) | 推理自举 | 📄 仅导读 |
 | 2023-05-17 | 26 | [Tree of Thoughts](to-2026/26_Tree_of_Thoughts_2023_原理.md) | 搜索多条思路 | 📄 仅导读 |
 | 2023-05-31 | 25 | ★ [Let's Verify Step by Step](to-2026/25_Lets_Verify_Step_by_Step_2023_原理.md) | 过程监督 | 📄 仅导读 |
-| 2024-02-05 | 57 | ★ [DeepSeekMath](to-2026/57_DeepSeekMath_2024_原理.md) | GRPO 首次提出 | 📄 仅导读 |
+| 2024-02-05 | 57 | ★ [DeepSeekMath](to-2026/57_DeepSeekMath_2024/57_DeepSeekMath_2024_原理.md) | 120B 数学网页 + GRPO 首次提出 | ✅ 全套 |
 | 2024-08-06 | 58 | ★ [Scaling LLM Test-Time Compute Optimally](to-2026/58_Scaling_Test_Time_Compute_2024_原理.md) | 推理时计算预算 | 📄 仅导读 |
 | 2025-01-22 | 30 | ★ [DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) | RL 训练推理模型 | ✅ 全套 |
 | 2025-01-22 | 60 | [Kimi k1.5](to-2026/60_Kimi_k1.5_2025_原理.md) | 长 CoT 强化学习 | 📄 仅导读 |
@@ -553,6 +553,7 @@ KV cache、注意力核与更长的窗口。
 
 | 编号 | 论文 | 故事版 | 图解 |
 |---:|---|---|---|
+| 57 | [DeepSeekMath](to-2026/57_DeepSeekMath_2024/57_DeepSeekMath_2024_原理.md) | [故事版](to-2026/57_DeepSeekMath_2024/DeepSeekMath_2024_storytelling.html) | [图解](to-2026/57_DeepSeekMath_2024/illustrated/deepseekmath-illustrated.md) |
 | 30 | [DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md) | [故事版](to-2026/30_DeepSeek_R1_2025/DeepSeek_R1_2025_storytelling.html) | [图解](to-2026/30_DeepSeek_R1_2025/illustrated/deepseek-r1-illustrated.md) |
 
 ## 五、应用与评测篇
