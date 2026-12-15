@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>遮住一半，只猜“意思”：第一个真正训练出来的 JEPA</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>遮住一半，只猜“意思”：第一个真正训练出来的 JEPA</h1>
+<!-- 备选标题：
+  1. 不画像素，只猜表示：I-JEPA 用 1/10 的算力追上了 iBOT
+  2. LeCun 的 JEPA 第一次跑起来：一张图挖掉 4 块，猜它们的“意思”
+  3. 不做数据增强也能学出好特征：I-JEPA 把 JEPA 从纸面搬进实验
+-->
+<div class="meta">
+《Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture》解读 · 故事版<br>
+Mahmoud Assran、Quentin Duval、Ishan Misra、Piotr Bojanowski、Pascal Vincent、Michael Rabbat、Yann LeCun、Nicolas Ballas（Meta AI FAIR、McGill、Mila、NYU）· 2023-01-19 首次公开 · ICCV 2023<br>
+论文：<a href="https://arxiv.org/abs/2301.08243">arXiv:2301.08243</a> · 本地：<a href="I_JEPA_Self_Supervised_Learning_from_Images_arXiv_v3.pdf">PDF（v3）</a> · 代码：<a href="https://github.com/facebookresearch/ijepa">facebookresearch/ijepa</a><br>
+配套：<a href="310_I_JEPA_2023_原理.md">原理导读</a> · <a href="illustrated/i-jepa-illustrated.md">方法图解（8 张）</a> · 前一篇：<a href="../309_Autonomous_Machine_Intelligence_2022/Autonomous_Machine_Intelligence_2022_storytelling.html">JEPA 从哪来</a> · 系列：<a href="../../paper_series_zh.md">S18 图像理解与视觉语言</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：一次 multi-block 采样，蓝色上下文、橙色 4 个目标块，以及 I-JEPA 的一次前向">
+<figcaption>图解 00：用一个上下文块，预测同一张图里几个目标块的表示</figcaption>
+</figure>
+
+<h2>一、一张被撕掉几块的照片</h2>
+
+<p>给你一张照片，上面有一只站在树枝上的鸟，但照片被撕掉了几块：一块正好盖住鸟背，一块盖住树枝的一段。问你：被撕掉的地方是什么？</p>
+
+<p>你不会去回答“第 37 行第 52 列的像素是 RGB(112, 98, 75)”。你会说：“那里应该是鸟背，羽毛大概是棕色的，朝右；那一段是树枝。”你猜的是<strong>意思</strong>，不是像素。羽毛具体有几根、每根什么颜色，你猜不准，也没必要猜。</p>
+
+<p>2022 年 6 月，LeCun 在一篇 62 页的立场论文里把这个直觉写成了一个架构，叫 JEPA：不要预测 y 本身，只在表示空间里预测 y 的表示。那篇文章没有一个实验。七个月后，Meta FAIR 的八位作者（LeCun 也在其中）发表了 I-JEPA，第一次把这个想法真正训练出来，而且正面挑战了当时最强的图像自监督方法。</p>
+
+<p>论文摘要里的一句话，就是全部方法：</p>
+
+<blockquote>“The idea behind I-JEPA is simple: from a single context block, predict the representations of various target blocks in the same image.”<br><span class="zh">I-JEPA 的想法很简单：从一个上下文块出发，预测同一张图里若干目标块的表示。</span></blockquote>
+
+<h2>二、自监督学习的两条路，各有毛病</h2>
+
+<p>没有标签，怎么让网络学会“看懂”图片？2023 年初，主要有两条路。</p>
+
+<p><strong>第一条路：同一张图，换个样子还认得。</strong>SimCLR、BYOL、DINO、iBOT 都属于这一派。把一张图随机裁剪、缩放、调颜色，得到两个“视图”，要求网络给它们相近的表示。学出来的特征语义很强，冻结住直接接一个线性分类器就很好用。毛病在于，这些增强是人手写的规则：“裁一块还是同一个东西”“颜色变了还是同一个东西”。规则里藏着人的偏见，比如数鸟的数量时，“裁一块”恰恰会改变答案；而且这些规则是为图像定制的，换到音频就不知道该怎么做。</p>
+
+<p><strong>第二条路：遮住一部分，补回来。</strong>MAE、BEiT 属于这一派，相当于图像版的完形填空：随机遮住 75% 的小块，让网络把被遮的像素画回来。它几乎不需要人为规则，什么模态都能做。毛病在于，像素里有大量和语义无关的细节，纹理、噪声、光照的细小变化，网络被迫把力气花在这些地方。所以 MAE 的特征直接拿来做线性分类，效果一般，要再整体微调一遍才好用。</p>
+
+<p>I-JEPA 想要两边的好处：<strong>像 MAE 一样不靠手写增强，又像 DINO 一样学出语义强的特征。</strong></p>
+
+<h2>三、核心洞察：猜表示，不猜像素</h2>
+
+<p>办法就是开头那张撕掉几块的照片：还是遮住一部分再去猜，但不猜像素，改猜“意思”。</p>
+
+<p>“意思”从哪里来？让另一个网络来定义。I-JEPA 有一个<strong>目标编码器</strong>，它看完整张图，给每个图块一个表示。被遮住的地方，答案就是目标编码器在那个位置给出的表示。像素里那些预测不了、也没用的细节，在目标编码器这一步已经被丢掉了，网络不用再为它们操心。</p>
+
+<p>论文把三种自监督架构摆在一起比较，差别只在一个地方：损失算在哪里。</p>
+
+<blockquote>“a key difference is that the loss function is applied in embedding space, not input space.”<br><span class="zh">关键差别在于，损失函数作用在嵌入空间，而不是输入空间。</span></blockquote>
+
+<h2>四、I-JEPA 长什么样</h2>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="左：三种自监督架构；右：I-JEPA 的一次前向，上下文编码器、预测器、EMA 目标编码器">
+<figcaption>图解 01：上下文分支（蓝）预测，目标分支（橙）出答案</figcaption>
+</figure>
+
+<p>三个网络，全是 Vision Transformer：</p>
+
+<ul class="reading">
+<li><strong>上下文编码器</strong>：只看没被遮住的那些图块，输出上下文表示 $s_x$；</li>
+<li><strong>预测器</strong>：拿着 $s_x$，再告诉它“要猜哪几个位置”，输出这些位置的预测表示 $\hat s_y$；</li>
+<li><strong>目标编码器</strong>：看整张图，输出每个图块的表示，再从里面挖出目标块，作为标准答案 $s_y$。</li>
+</ul>
+
+<p>损失就是预测和答案之间的平方距离，在 M 个目标块上取平均：</p>
+
+$$\frac{1}{M}\sum_{i=1}^{M}\sum_{j \in B_i} \big\lVert \hat s_{y_j} - s_{y_j} \big\rVert_2^2$$
+
+<p>本仓库用几行纯 Python 写出了这个式子：</p>
+
+<pre><code>def jepa_loss(pred, target, blocks):
+    """pred / target: {图块下标: 表示向量}；blocks: M 个目标块。返回 (1/M) Σ_i Σ_{j∈B_i} ||ŝ_j − s_j||²。"""
+    total = 0.0
+    for b in blocks:
+        total += sum(sum((p - t) ** 2 for p, t in zip(pred[j], target[j])) for j in b)
+    return total / len(blocks)</code></pre>
+<p class="code-cap">papers/to-2026/code/i_jepa_minimal.py:97–102（本仓库的示意实现；官方代码用的是 smooth L1，并先对目标做 layer norm）</p>
+
+<p>有一个细节作者特别强调：目标是<strong>先把整张图编码，再在输出上挖块</strong>，而不是先把块剪下来单独编码。这样每个目标图块的表示都“看过”整张图，带着上下文的语义。附录里换成在输入上挖块，1% ImageNet 线性探测从 67.3 掉到 56.1。</p>
+
+<p>训练完以后，预测器扔掉不用，拿编码器的输出做平均池化，就是一张图的特征。</p>
+
+<h2>五、怎么遮：全文影响最大的一个设计</h2>
+
+<figure>
+<img src="illustrated/02-multi-block-masking.png" alt="multi-block 掩码采样三步，以及 multi-block、rasterized、block、random 四种策略的对比">
+<figcaption>图解 02：4 个中等大小的目标块，加 1 个大而分散的上下文</figcaption>
+</figure>
+
+<p>思路简单，难在遮哪里。I-JEPA 的做法叫 <strong>multi-block</strong>：</p>
+
+<ol class="reading">
+<li>随机挑 4 个矩形当目标，每个占全图 15%–20%，大约是一个“物体部件”的大小；</li>
+<li>再挑一个占全图 85%–100% 的大正方形当上下文；</li>
+<li>把上下文里和目标重叠的部分挖掉，不然答案就摆在眼前了。</li>
+</ol>
+
+<p>为什么非要这样？论文做了对比，四种遮法，其余全都一样：</p>
+
+<table>
+<tr><th>遮法</th><th>做法</th><th>Top-1（1% ImageNet）</th></tr>
+<tr class="hl"><td>multi-block</td><td>4 个中等目标 + 1 个大上下文</td><td>54.2</td></tr>
+<tr><td>rasterized</td><td>看 1 个象限，猜其余 3 个</td><td>15.5</td></tr>
+<tr><td>block</td><td>猜 1 个占 60% 的大块</td><td>20.2</td></tr>
+<tr><td>random</td><td>随机遮 60% 的小块（MAE 的做法）</td><td>17.6</td></tr>
+</table>
+
+<p>差距大得惊人。看 random：遮住的是零零散散的小块，每个小块周围都有可见的邻居，照着邻居描一描就能猜个八九不离十，网络根本不需要理解“这是一只鸟”。再看 rasterized：上下文和 multi-block 一样多，但只看到图的一个角，看不到物体的其余部分，怎么猜都是瞎猜。</p>
+
+<p>multi-block 的目标够大，靠描邻居猜不出来；上下文够大、够分散，又给了足够线索。网络只好去理解图里有什么。</p>
+
+<div class="ps">一个论文没写的细节：官方代码为了把一批图拼成张量，会把所有图的上下文截到这批里最短的那个长度。本仓库模拟发现，单张图上下文约占全图 46%，每卡 128 张图截断后只剩约 26%，正好对上论文表 6 写的 0.25。也就是说，上下文编码器实际只看了大约四分之一的图块，这也是 I-JEPA 省算力的原因之一。</div>
+
+<h2>六、预测器：告诉它“猜哪里”</h2>
+
+<figure>
+<img src="illustrated/03-predictor.png" alt="预测器的结构：上下文 token 加 mask token 过一个窄 ViT；右侧是目标在哪里挖、预测器深度和宽度三个消融">
+<figcaption>图解 03：mask token = 共享向量 + 目标位置的位置编码</figcaption>
+</figure>
+
+<p>预测器怎么知道要猜哪一块？给它一排“空白占位符”（mask token）。每个占位符都是同一个可学习向量，加上目标位置的位置编码。这就像在撕掉的地方贴上小纸条，写着“第 3 行第 8 列”。上下文和这些纸条一起过一个 Transformer，最后只取纸条位置的输出，就是预测。</p>
+
+<p>有意思的是，预测器被故意做得很<strong>窄</strong>：只有 384 维，而编码器是 1280 维。附录的消融显示，384 维的预测器比 1024 维的还好（70.7 对 68.4）。道理是：预测器太强，它自己就能把答案“记住”，编码器就偷懒了；预测器窄一点，有用的信息只能放进编码器输出的表示里。我们要的恰恰是编码器。</p>
+
+<h2>七、最大的坑：什么都不学，损失也是 0</h2>
+
+<figure>
+<img src="illustrated/04-collapse-ema.png" alt="平凡解、三处不对称、EMA 动量曲线，以及 VICReg、EMA、SIGReg 三条防坍缩路线">
+<figcaption>图解 04：不加正则项，靠“不对称”挡住坍缩</figcaption>
+</figure>
+
+<p>这种设计有个致命漏洞。如果两个编码器都偷懒，不管看到什么都输出同一个向量，预测器只要也输出这个向量，误差就永远是 0。损失完美，网络什么都没学到。这叫<strong>坍缩</strong>。</p>
+
+<p>LeCun 在 2022 年那篇文章里主推用 VICReg 一类正则项防坍缩：直接要求表示的每个维度都要有变化。可 I-JEPA 没用这一套，而是沿用了 BYOL、data2vec 的老办法，靠三处<strong>不对称</strong>：</p>
+
+<ul class="reading">
+<li>只有上下文这一支回传梯度，目标编码器不接收梯度；</li>
+<li>目标编码器不单独训练，而是上下文编码器权重的<strong>滑动平均</strong>（EMA）：$\bar\theta \leftarrow m\,\bar\theta + (1-m)\,\theta$，动量 m 从 0.996 慢慢升到 1.0。它像一个总是慢半拍的老师，学生没法拉着老师一起滑向常数；</li>
+<li>只有上下文这一支有预测器，两边结构不同，没法靠“两边一起输出同一个常数”逃掉。</li>
+</ul>
+
+<p>原文说得很直接：</p>
+
+<blockquote>“we leverage an asymmetric architecture between the x- and y-encoders to avoid representation collapse.”<br><span class="zh">我们利用 x 编码器和 y 编码器之间的不对称结构来避免表示坍缩。</span></blockquote>
+
+<p>需要老实说的是：这一招经验上管用，但为什么管用，目前只在简化设定下有理论解释，论文附录也承认这一点。本仓库代码还顺带验证了一件事：对目标做 layer norm 挡不住坍缩，因为常数向量归一化之后就是全 0，预测全 0 照样零损失。</p>
+
+<h2>八、证据：猜表示真的比猜像素好吗</h2>
+
+<figure>
+<img src="illustrated/05-ablations.png" alt="消融：预测表示 66.9 对预测像素 40.7；目标块面积、上下文面积、目标块数量">
+<figcaption>图解 05：只把预测目标换成像素，掉了 26 个点</figcaption>
+</figure>
+
+<p>全文最有说服力的一组对比是这样的：同一套 I-JEPA，什么都不改，只把“猜目标编码器的输出”换成“猜像素”。</p>
+
+<table>
+<tr><th>预测目标</th><th>训练轮数</th><th>Top-1（1% ImageNet，ViT-L/16）</th></tr>
+<tr class="hl"><td>目标编码器的表示</td><td>500</td><td>66.9</td></tr>
+<tr><td>像素</td><td>800</td><td>40.7</td></tr>
+</table>
+
+<p>猜像素的版本多训了 300 轮，还是差了 26 个点。这是“在表示空间里预测”最直接的一条证据。</p>
+
+<p>其他消融也印证了第五节的直觉：目标块太小（7.5%–20%）只有 19.2，太大（20%–30%）只有 33.6，15%–20% 最好；只猜 1 个目标块，几乎什么也学不到（9.0）。</p>
+
+<h2>九、结果：不用增强，追平增强，算力还省</h2>
+
+<figure>
+<img src="illustrated/06-results.png" alt="ImageNet 线性探测、1% 半监督、迁移与局部任务、算力">
+<figcaption>图解 06：蓝色是 I-JEPA，灰色是其他方法</figcaption>
+</figure>
+
+<table>
+<tr><th>方法</th><th>视图增强</th><th>训练轮数</th><th>ImageNet 线性探测</th></tr>
+<tr><td>MAE ViT-H/14</td><td>不用</td><td>1600</td><td>77.2</td></tr>
+<tr><td>data2vec ViT-L/16</td><td>不用</td><td>1600</td><td>77.3</td></tr>
+<tr class="hl"><td>I-JEPA ViT-H/14</td><td>不用</td><td>300</td><td>79.3</td></tr>
+<tr class="hl"><td>I-JEPA ViT-H/16（448 分辨率）</td><td>不用</td><td>300</td><td>81.1</td></tr>
+<tr><td>iBOT ViT-L/16</td><td>用</td><td>250</td><td>81.0</td></tr>
+</table>
+
+<p>三个看点：</p>
+
+<p><strong>第一，同一阵营里领先。</strong>不用视图增强的方法里，I-JEPA 训 300 轮就超过了训 1600 轮的 MAE 和 data2vec。</p>
+
+<p><strong>第二，追平了对手阵营。</strong>最大的模型和用了视图增强的 iBOT 打平（81.1 对 81.0）。每类只给 12–13 张有标签图时（1% ImageNet），I-JEPA 77.3%，比所有对比方法都高。</p>
+
+<p><strong>第三，便宜。</strong>ViT-H/14 在 16 张 A100 上不到 72 小时训完，不到 1200 GPU 小时。每一步比 MAE 慢约 7%（多跑一个目标编码器），但收敛只要 MAE 大约五分之一的迭代次数。论文说它比 MAE 的同尺寸模型省 10 倍以上算力。</p>
+
+<p>还有一个值得注意的地方。在 Clevr 数据集上估计物体深度，I-JEPA 72.4，DINO 只有 53.4，iBOT 62.8。视图不变方法要求“裁一块、换个颜色还是一样”，顺手把位置、距离这些局部信息也“不变”掉了；I-JEPA 没有这个包袱。反过来，在细粒度的物种分类 iNat18 上，I-JEPA 47.6，仍落后 iBOT 约 10 个点（57.3）。</p>
+
+<h2>十、它到底学到了什么</h2>
+
+<figure>
+<img src="illustrated/07-what-it-learns.png" alt="RCDM 可视化示意、JEPA 系列前后脉络时间轴，以及局限">
+<figcaption>图解 07：可视化、前后脉络与局限（左侧采样图为示意）</figcaption>
+</figure>
+
+<p>表示空间里的预测是一串数字，看不见。作者用了个巧办法：训练一个扩散模型，把预测器输出的表示“画”回像素，同一个表示换不同随机种子多画几次。</p>
+
+<p>结果很有意思。几次画出来<strong>都一样</strong>的东西：物体部件的形状、姿态和位置，比如鸟的背、汽车的车顶。<strong>每次都不一样</strong>的东西：精确的纹理、颜色、背景。前者是表示里有的，后者是表示里没有的。</p>
+
+<p>这就是开头那张撕掉几块的照片：你知道那里是鸟背、朝右，但说不出每根羽毛的颜色。I-JEPA 学会的，正是这种“猜意思”的本事。LeCun 2022 年那篇文章说“编码器会丢掉预测不了的细节”，这里第一次有了看得见的证据。</p>
+
+<h2>十一、这篇论文意味着什么</h2>
+
+<p><strong>从 JEPA 这条线看</strong>，它把一张蓝图变成了能跑、能比较、能复现的方法。它定下来的几件事，后来都被沿用：目标是另一个编码器的输出，不是像素；用大块、少量的目标逼网络学语义；窄预测器加位置占位符；上下文编码器只处理可见块。一年后的 V-JEPA 把同一套方法搬到了视频上，再往后的 V-JEPA 2 用百万小时视频预训练，加上动作条件去控制机械臂。</p>
+
+<p><strong>从自监督学习看</strong>，它给了第三种选择：不靠手写增强，也不在像素上重建。“去掉增强”这件事的意义在于它有机会推广到别的模态，后来的 A-JEPA 就把它用到了音频频谱上。</p>
+
+<h2>十二、局限：几点要打折扣的地方</h2>
+
+<p>论文自己显示的：细粒度分类还差 iBOT 一截；如果允许整体微调，I-JEPA 87.1 还不如 MAE 的 87.8；掩码超参很敏感，目标块面积从 15%–20% 改成 10%–20%，Top-1 就从 54.2 掉到 39.2。</p>
+
+<p>我还想补充几点。第一，<strong>“不用手工增强”有一半是换了一种手工设计</strong>：multi-block 的四个参数（目标大小、长宽比、数量、上下文大小）是精心调出来的，而且只在 ImageNet 上调过。第二，<strong>“不用增强”也不完全准确</strong>：官方配置里每张图仍然会做一次随机缩放裁剪，它不用的是“一张图变两个视图再比较”。第三，<strong>防坍缩没有保证</strong>：EMA 加停止梯度是经验做法，论文没报告失败的训练。这正是两年后 LeJEPA 用正则项把 EMA 去掉的出发点。第四，<strong>和 MAE 的比较训练量不对等</strong>（300 对 1600 轮）：这正是作者想强调的效率，但“同样训练量下谁更好”这个问题没有回答。</p>
+
+<h2>十三、回到那张撕掉几块的照片</h2>
+
+<p>为什么你看一眼就知道被撕掉的地方是鸟背？因为你不是在“补像素”，而是在“补理解”。你知道鸟长什么样，知道背在头和尾巴之间，知道它大概朝哪个方向。</p>
+
+<p>I-JEPA 的全部巧思都在逼网络走这条路：目标够大，靠描邻居猜不出来；上下文够分散，给足线索；答案是“意思”而不是像素，细节不算分。结果网络真的学会了猜意思，而且学得比别人快。</p>
+
+<p>LeCun 画的图纸里，这还只是第一块砖：它只看静止的图片，没有时间，也没有动作，离“预测世界会怎样变化”的世界模型还很远。但这块砖证明了，图纸上那句“在表示空间里预测”是能盖起房子的。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>问题</strong>：视图不变方法依赖手写增强，像素重建方法语义偏低；能不能两头都要？<br>
+2. <strong>做法</strong>：从一个大而分散的上下文块，预测 4 个中等大小目标块在 EMA 目标编码器输出上的表示；损失在表示空间，靠 EMA + 停止梯度 + 窄预测器的不对称防坍缩。<br>
+3. <strong>结果</strong>：ViT-H/14 300 轮线性探测 79.3%，超过 1600 轮的 MAE；最大模型 81.1% 追平 iBOT；16 张 A100 不到 72 小时；预测像素换成预测表示，1% 线性探测从 40.7 升到 66.9。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="310_I_JEPA_2023_原理.md">原理导读</a>：四个部件、防坍缩、掩码消融、主结果、论文与官方代码的差别、常见误解与自测题</li>
+<li><a href="illustrated/i-jepa-illustrated.md">方法图解</a>：8 张示意图及说明</li>
+<li><a href="../code/i_jepa_minimal.py">最小实现</a>：零依赖的 multi-block 掩码、损失与 EMA 演示</li>
+<li><a href="I_JEPA_Self_Supervised_Learning_from_Images_arXiv_v3.pdf">论文本地 PDF（v3）</a> · <a href="https://arxiv.org/abs/2301.08243">arXiv</a> · <a href="https://github.com/facebookresearch/ijepa">官方代码</a></li>
+<li>前一篇：<a href="../309_Autonomous_Machine_Intelligence_2022/Autonomous_Machine_Intelligence_2022_storytelling.html">JEPA 从哪来（A Path Towards Autonomous Machine Intelligence）</a></li>
+<li>前作与后续：<a href="https://arxiv.org/abs/2111.06377">MAE</a> · <a href="https://arxiv.org/abs/2202.03555">data2vec</a> · <a href="https://arxiv.org/abs/2404.08471">V-JEPA</a> · <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> · <a href="https://arxiv.org/abs/2511.08544">LeJEPA</a></li>
+<li>同系列：<a href="../../paper_series_zh.md">论文精读系列 S18 图像理解与视觉语言</a></li>
+</ul>
+
+<div class="golden">被撕掉的那块不用一笔一笔画回来，<br>知道那里是鸟背，就够了。</div>
+
+</body>
+</html>

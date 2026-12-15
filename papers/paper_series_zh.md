@@ -40,7 +40,7 @@
 | S16 | 评测 | 6 | 0 | 3 | 3 |
 | S17 | 安全、可解释性与治理 | 11 | 0 | 3 | 8 |
 | **六、多模态篇** | | | | | |
-| S18 | 图像理解与视觉语言 | 15 | 0 | 3 | 12 |
+| S18 | 图像理解与视觉语言 | 15 | 1 | 3 | 11 |
 | S19 | 图像与 3D 生成 | 15 | 0 | 2 | 13 |
 | S20 | 视频理解与生成 | 19 | 0 | 0 | 19 |
 | S21 | 语音与音频 | 7 | 0 | 1 | 6 |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 17 | 1 | 3 | 13 |
 | S24 | World Model 与具身智能 | 16 | 1 | 0 | 15 |
-| **合计** | | **325** | **29** | **74** | **222** |
+| **合计** | | **325** | **30** | **74** | **221** |
 
 ## 一、基础篇
 
@@ -639,7 +639,7 @@ KV cache、注意力核与更长的窗口。
 | 2020-10-22 | 74 | [Vision Transformer](to-2026/74_Vision_Transformer_2020_原理.md) | 图像切块进 Transformer | 📄 仅导读 |
 | 2021-02-26 | 76 | [CLIP](to-2026/76_CLIP_2021_原理.md) | 图文对比学习 | 📄 仅导读 |
 | 2022-04-29 | 101 | [Flamingo](https://arxiv.org/abs/2204.14198) | 图文 few-shot | ⬜ 未开始 |
-| 2023-01-19 | 310 | [I-JEPA](https://arxiv.org/abs/2301.08243) | 在表示空间预测被遮住图块，不重建像素 | ⬜ 未开始 |
+| 2023-01-19 | 310 | [I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md) | 在表示空间预测被遮住图块，不重建像素 | ✅ 全套 |
 | 2023-01-30 | 107 | [BLIP-2](https://arxiv.org/abs/2301.12597) | 连接冻结模型 | ⬜ 未开始 |
 | 2023-03-27 | 150 | [SigLIP](https://arxiv.org/abs/2303.15343) | sigmoid 图文对比 | ⬜ 未开始 |
 | 2023-04-05 | 83 | [Segment Anything](to-2026/83_Segment_Anything_2023_原理.md) | 可提示分割 | 📄 仅导读 |
@@ -651,6 +651,12 @@ KV cache、注意力核与更长的窗口。
 | 2025-12-11 | 319 | [VL-JEPA](https://arxiv.org/abs/2512.10942) | 视觉语言模型预测文本嵌入而非逐 token 生成 | ⬜ 未开始 |
 | 2026-03-04 | 183 | [Phi-4-reasoning-vision-15B](https://arxiv.org/abs/2603.03975) | 紧凑型多模态推理 | ⬜ 未开始 |
 | 2026-06-09 | 190 | [ARM](https://arxiv.org/abs/2606.11188) | 离散表示统一理解、生成与编辑 | ⬜ 未开始 |
+
+**成品入口**
+
+| 编号 | 论文 | 故事版 | 图解 |
+|---:|---|---|---|
+| 310 | [I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md) | [故事版](to-2026/310_I_JEPA_2023/I_JEPA_2023_storytelling.html) | [图解](to-2026/310_I_JEPA_2023/illustrated/i-jepa-illustrated.md) |
 
 相关：[GPT-4 Technical Report](to-2026/56_GPT4_2023/56_GPT4_2023_原理.md)（S01）、[Gemini](to-2026/28_Gemini_2023_原理.md)（S07）、[Gemma 3](to-2026/87_Gemma_3_2025_原理.md)（S07）、[Kimi K2.5](https://arxiv.org/abs/2602.02276)（S07）
 
@@ -791,7 +797,7 @@ KV cache、注意力核与更长的窗口。
 |---:|---|---|---|
 | 309 | [A Path Towards Autonomous Machine Intelligence](to-2026/309_Autonomous_Machine_Intelligence_2022/309_Autonomous_Machine_Intelligence_2022_原理.md) | [故事版](to-2026/309_Autonomous_Machine_Intelligence_2022/Autonomous_Machine_Intelligence_2022_storytelling.html) | [图解](to-2026/309_Autonomous_Machine_Intelligence_2022/illustrated/jepa-ami-illustrated.md) |
 
-相关：[I-JEPA](https://arxiv.org/abs/2301.08243)（S18）、[V-JEPA](https://arxiv.org/abs/2404.08471)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
+相关：[I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md)（S18）、[V-JEPA](https://arxiv.org/abs/2404.08471)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
 
 阅读时区分三个问题：能否预测世界、预测能否帮助决策、策略能否迁移到新的任务、环境和机器人本体。
 
