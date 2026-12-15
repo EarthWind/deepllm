@@ -640,7 +640,7 @@ def energy(x, y, latents=(0, 1)):
 
 ### 读完接着看
 
-- [I-JEPA](https://arxiv.org/abs/2301.08243)：第一个大规模实现；
+- [I-JEPA](https://arxiv.org/abs/2301.08243)（[中文详解](../310_I_JEPA_2023/310_I_JEPA_2023_原理.md)）：第一个大规模实现；
 - [V-JEPA](https://arxiv.org/abs/2404.08471) 与 [V-JEPA 2](https://arxiv.org/abs/2506.09985)：从视频表示到规划；
 - [LeJEPA](https://arxiv.org/abs/2511.08544)：重新回到“正则项防坍缩”；
 - [VICReg](https://arxiv.org/abs/2105.04906)：本文主推的非对比方法。
