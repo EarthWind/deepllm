@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V-JEPA：挡住视频的一大块，只猜那里的“意思”</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>V-JEPA：挡住视频的一大块，只猜那里的“意思”</h1>
+<!-- 备选标题：
+  1. 不重建像素，也能从视频里学会看运动：V-JEPA 解读
+  2. I-JEPA 搬到视频上：V-JEPA 只靠特征预测，SSv2 比 DINOv2 高 21 个点
+  3. 前排观众挡住了银幕一角：V-JEPA 怎样从 200 万段视频里学表示
+-->
+<div class="meta">
+《Revisiting Feature Prediction for Learning Visual Representations from Video》解读 · 故事版<br>
+Adrien Bardes、Quentin Garrido、Jean Ponce、Xinlei Chen、Michael Rabbat、Yann LeCun、Mahmoud Assran、Nicolas Ballas（FAIR at Meta、Inria、ENS / CNRS / PSL、Univ. Gustave Eiffel、NYU）· arXiv 页面标注 2024-02-15 提交<br>
+论文：<a href="https://arxiv.org/abs/2404.08471">arXiv:2404.08471</a> · 本地：<a href="V_JEPA_Revisiting_Feature_Prediction_from_Video_arXiv_v1.pdf">PDF（v1）</a> · 代码：<a href="https://github.com/facebookresearch/jepa">facebookresearch/jepa</a><br>
+配套：<a href="313_V_JEPA_2024_原理.md">原理导读</a> · <a href="illustrated/v-jepa-illustrated.md">方法图解（8 张）</a> · 前一篇：<a href="../310_I_JEPA_2023/I_JEPA_2023_storytelling.html">I-JEPA 故事版</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：一个 16 帧片段的 3D 掩码，橙色目标贯穿所有帧，以及 V-JEPA 的一次前向">
+<figcaption>图解 00：遮住贯穿全部帧的时空大块，在表示空间里预测它们</figcaption>
+</figure>
+
+<h2>一、前排观众的后脑勺</h2>
+
+<p>电影院里，前排有人坐得太高，他的后脑勺正好挡住了银幕的左下角，整场电影都挡着。银幕上，一个人把杯子推向桌边，杯子从挡住的那一块后面滑过去，再出现时已经掉在地上了。</p>
+
+<p>你没看到杯子滑过那一角的过程，但你知道那里发生了什么：杯子在往左移动，越过了桌沿。你不会去想那一块里每个像素的颜色，你补上的是<strong>事情本身</strong>：什么东西、在往哪儿动。</p>
+
+<p>2023 年的 I-JEPA 用这个思路处理静止的图片：遮住几块，只猜被遮部分的表示，不猜像素。V-JEPA 把同一个配方搬到了视频上。遮挡就像那颗后脑勺，从第一帧挡到最后一帧，模型只能从别的位置、别的时刻推断被挡住的地方在发生什么。论文摘要开头这样定位自己：</p>
+
+<blockquote>“This paper explores feature prediction as a stand-alone objective for unsupervised learning from video and introduces V-JEPA, a collection of vision models trained solely using a feature prediction objective, without the use of pretrained image encoders, text, negative examples, reconstruction, or other sources of supervision.”<br><span class="zh">本文把特征预测当作从视频中做无监督学习的独立目标，并提出 V-JEPA：一组只用特征预测目标训练的视觉模型，不用预训练的图像编码器、文本、负样本、重建或其他监督来源。</span></blockquote>
+
+<h2>二、从视频里学“看”，难在哪里</h2>
+
+<p>2024 年初，想从视频里学通用视觉特征，主要有两类做法。</p>
+
+<p><strong>第一类：直接拿图像模型来用。</strong>DINOv2、OpenCLIP 在海量图片上训练，特征很强，可以逐帧编码视频。认物体、认场景，它们非常好用。但一帧一帧看，看不出东西在怎么动：把杯子往左推和往右推，单看某一帧几乎一样。</p>
+
+<p><strong>第二类：视频版的完形填空。</strong>VideoMAE、OmniMAE、Hiera 遮住视频里的大部分小块，让网络把被遮的像素画回来。它们能学到运动，但要花很多力气在像素细节上：树叶每一帧怎么晃、水面怎么反光。这些细节预测不了，也没什么用。论文的说法是：</p>
+
+<blockquote>“approaches that predict in latent space have the flexibility to eliminate irrelevant or unpredictable pixel-level details from the target representation.”<br><span class="zh">在隐空间里做预测的方法，可以把无关或无法预测的像素级细节从目标表示里去掉。</span></blockquote>
+
+<p>V-JEPA 想证明的是：只靠“在表示空间里预测”这一个目标，不借助图像模型、不借助文本，也能从视频里学出既懂运动、又懂外观的特征。题目里的 “Revisiting” 就是这个意思：特征预测不是新想法，但 ViT、掩码建模、JEPA 和大数据集都成熟了，值得认真重测一次。</p>
+
+<h2>三、V-JEPA 长什么样</h2>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="左：JEPA 的一般形式；右：V-JEPA 的一次前向，x-encoder、预测器、EMA y-encoder">
+<figcaption>图解 01：上下文分支（蓝）预测，目标分支（橙）出答案</figcaption>
+</figure>
+
+<p>先把一段视频切成小块。一个片段 16 帧、每帧 224×224，用一个 2×16×16 的 3D 卷积切开：时间上每 2 帧合成一层，空间上每 16×16 像素一块，得到 8×14×14 = 1568 个 token。接下来是三个网络，都是 Vision Transformer：</p>
+
+<ul class="reading">
+<li><strong>x-encoder</strong> $E_\theta$：只看没被遮住的 token，输出上下文表示；</li>
+<li><strong>预测器</strong> $P_\phi$：一个 12 层、384 维的窄 ViT。拿着上下文表示，再加上一排 mask token（可学习向量 + 被遮位置的 3D 位置编码），告诉它“要猜哪些时空位置”，输出这些位置的预测；</li>
+<li><strong>y-encoder</strong>：看完整的片段，输出每个 token 的表示，再挖出被遮的位置作为标准答案。它的权重是 x-encoder 的指数滑动平均（EMA），不回传梯度。</li>
+</ul>
+
+<p>损失是预测和答案之差的绝对值，也就是 L1。写成代码，核心只有几行：</p>
+
+<pre><code>def vjepa_loss(video, mask, x_enc, predictor, y_enc):
+    tokens = patchify_3d(video)                  # 1568 个时空 token
+    ctx = x_enc(tokens[~mask])                   # 只看可见部分
+    pred = predictor(ctx, positions=mask)        # 猜被遮位置的表示
+    with torch.no_grad():                        # 目标不回传梯度
+        target = layer_norm(y_enc(tokens))[mask] # 先编码整段，再挖出被遮位置
+    return (pred - target).abs().mean()          # L1</code></pre>
+<p class="code-cap">示意代码，省略了批处理和两种掩码；官方实现见 <code>app/vjepa/train.py</code>。</p>
+
+<p>预训练结束后，预测器扔掉不要，只留下编码器。数据是 VideoMix2M：把 HowTo100M、Kinetics-710 和 Something-Something-v2 合在一起，约 200 万段视频。</p>
+
+<h2>四、怎么遮：从第一帧挡到最后一帧</h2>
+
+<figure>
+<img src="illustrated/02-masking-3d.png" alt="切 token、short-range 与 long-range 掩码、信息泄漏距离、四种遮法的对比">
+<figcaption>图解 02：遮大块，并且在时间上贯穿</figcaption>
+</figure>
+
+<p>视频有个麻烦：相邻两帧几乎一模一样。如果只遮第 5 帧的某一块，模型看一眼第 4 帧同一位置就能把答案抄过来，什么都学不到。所以 V-JEPA 的遮挡是“管子”形的：空间上选一块区域，从第一帧一直遮到最后一帧，就像那颗后脑勺。</p>
+
+<p>空间上也不能遮得太零碎。逐个 token 随机遮掉 90%，被遮的 token 旁边几乎总有一个露出来的邻居，照着描就能猜对。本仓库算了一下，被遮 token 到最近可见 token 的平均距离只有 1.13 个 token。V-JEPA 每个片段同时采两种掩码：</p>
+
+<ul class="reading">
+<li><strong>short-range</strong>：8 个块，每块占一帧面积的 15%，取并集；</li>
+<li><strong>long-range</strong>：2 个块，每块占 70%，取并集。</li>
+</ul>
+
+<p>到最近线索的距离被拉到 2.20 和 4.66，模型只能从远处推断。表 4 比较了四种遮法（ViT-L/16，冻结评估）：</p>
+
+<table>
+<tr><th>遮法</th><th>K400</th><th>SSv2</th><th>IN1K</th></tr>
+<tr><td>随机遮 90% 的“管子”（random-tube）</td><td>51.5</td><td>46.4</td><td>55.6</td></tr>
+<tr><td>只用前 6 帧预测后面（causal）</td><td>61.3</td><td>49.8</td><td>66.9</td></tr>
+<tr><td>只用前 12 帧预测后面（causal）</td><td>71.9</td><td>63.6</td><td>72.2</td></tr>
+<tr class="hl"><td>multi-block（默认）</td><td>72.9</td><td>67.4</td><td>72.8</td></tr>
+</table>
+
+<p>有意思的是，“只看过去、预测未来”反而不如双向遮挡。对学表示来说，能从四面八方找线索比严格守时间顺序更有用。</p>
+
+<div class="ps">两个论文没写清楚的地方：论文说两种掩码的平均掩码率约 90%，本仓库按官方代码模拟，short-range 约 63%、long-range 约 82%，都低于 90%。另外官方代码会把一批视频的上下文和目标都截到这批里最短的长度才能拼成张量（<code>multiblock3d.py</code> 第 197、200 行），论文正文没有提。</div>
+
+<h2>五、损失为什么换成 L1</h2>
+
+<figure>
+<img src="illustrated/03-objective-collapse.png" alt="平凡解、L1 下最优预测器是中位数、调度器只走到 80%、论文与代码的差别">
+<figcaption>图解 03：L1 + EMA + stop-grad，没有正则项</figcaption>
+</figure>
+
+<p>这类方法都有一个老坑：如果两个编码器把什么视频都编码成同一个常数，预测器也输出这个常数，损失就是 0，网络什么都没学到，这叫坍缩。V-JEPA 和 I-JEPA 一样，不加任何正则项，靠三处不对称挡住它：只有上下文一侧回传梯度，目标编码器是慢半拍的 EMA，只有一侧有预测器。</p>
+
+<p>和 I-JEPA 唯一明显的区别是损失从 L2 换成了 L1，论文给的理由只有一句 “more stable”。§3.1 给了一个借自 BYOL 的理论动机：在 L1 下，最好的预测器输出的是<strong>条件中位数</strong>，这时编码器的梯度在做一件事：减小“看了上下文之后，答案还剩多少不确定性”。常数表示让不确定性最大，所以不会是最优解。</p>
+
+<p>中位数和均值有什么区别？举个例子：被遮的那块里，70% 的可能是杯子还在桌上，30% 的可能是已经掉下去了。L2 的最优答案是两者的平均，一个“半掉不掉”的状态，哪个都不像；L1 的最优答案落在多数那一边。图中的数值例子里，L1 给出 −0.97，紧挨着多数那一团；L2 给出 −0.15，落在两团中间。</p>
+
+<p>不过这个论证有个前提：预测器要一直接近最优。论文认为 EMA 让目标变得慢，预测器能“跑得比编码器快”，一直跟得上。原文用的词是 hypothesis，这是假设，不是证明。</p>
+
+<div class="ps">还有一个训练细节：学习率、权重衰减和 EMA 动量的调度都按 112,500 步设计，但只训到 90,000 步就停了。按官方代码算，停下时学习率还在 7.5e-5，EMA 动量是 0.9996，都没走到名义终点。</div>
+
+<h2>六、证据：猜表示真的比猜像素好吗</h2>
+
+<figure>
+<img src="illustrated/04-ablations.png" alt="表 1 特征对像素、表 2 预训练数据、附录 E.4 掩码细节">
+<figcaption>图解 04：特征比像素好，数据越杂越稳</figcaption>
+</figure>
+
+<p>最直接的检验：两个一模一样的 ViT-L/16，一个预测 y-encoder 的表示，一个预测归一化后的像素，其他都不变（表 1）：</p>
+
+<table>
+<tr><th>预测目标</th><th>K400 冻结</th><th>SSv2 冻结</th><th>IN1K 冻结</th><th>K400 微调</th></tr>
+<tr><td>像素</td><td>68.6</td><td>66.0</td><td>73.3</td><td>85.4</td></tr>
+<tr class="hl"><td>表示</td><td>73.7</td><td>66.2</td><td>74.8</td><td>85.6</td></tr>
+</table>
+
+<p>表示每一项都赢，但要老实说：差距没有 I-JEPA 那么大。I-JEPA 的同一个消融是 66.9 对 40.7；这里只有 K400 冻结差了 5.1 个点，SSv2 和微调只差 0.2。“在表示空间里预测”在视频上依然更好，但优势主要体现在冻结评估和训练效率上。</p>
+
+<p>数据方面（表 2），数据越多越杂，平均分越高，VideoMix2M 平均最好；但单项上，SSv2 最好的是包含 SSv2 的组合，K400 最好的是只用 Kinetics。预训练数据和下游任务越像，那一项就越好。</p>
+
+<h2>七、怎么考：冻住编码器，只训一个注意力探针</h2>
+
+<figure>
+<img src="illustrated/05-attentive-probe.png" alt="attentive probe 的结构、平均池化与 attentive probe 的对比、多片段评估">
+<figcaption>图解 05：所有对比模型都换上同一个 probe 重新测</figcaption>
+</figure>
+
+<p>V-JEPA 主打“冻结评估”：编码器一个参数都不动，只在上面训一个小分类器。通常的做法是把所有 token 的特征平均一下，接一个线性层。但 V-JEPA 的损失没有做任何归一化，没理由指望特征线性可分。作者换成了 <strong>attentive probe</strong>：一个可学习的查询向量，对编码器输出的全部 token 做一次交叉注意力，挑出有用的部分，再接分类器。</p>
+
+<p>效果很明显：V-JEPA ViT-L 在 K400 上从 56.7 升到 73.7，SSv2 从 50.1 升到 66.2，各涨了 16–17 个点。为了公平，作者给 VideoMAE、DINOv2、OpenCLIP 等对比模型也都换上同一个 probe 重新测，它们大多也涨了分。</p>
+
+<div class="ps">读结果时要记住口径：后面的数字都是“冻结 + attentive probe + 多片段”这个协议下的。K400 会取 8 个片段（约 16 秒）分别编码再拼起来，单个片段只有约 2 秒。这套协议是作者重新设计的，和各模型原论文报告的线性探测数字不能直接比。</div>
+
+<h2>八、结果：运动大幅领先，外观追近图像模型</h2>
+
+<figure>
+<img src="illustrated/06-results.png" alt="SSv2、K400、ImageNet 上与图像、视频模型的比较，表 5 与像素预测方法的比较，预训练样本数">
+<figcaption>图解 06：蓝 = V-JEPA，深灰 = 视频模型，浅灰 = 图像模型</figcaption>
+</figure>
+
+<table>
+<tr><th>模型</th><th>K400</th><th>SSv2</th><th>IN1K</th></tr>
+<tr><td>DINOv2 ViT-g/14（图像）</td><td>83.4</td><td>50.6</td><td>86.2</td></tr>
+<tr><td>OpenCLIP ViT-G/14（图像 + 文本）</td><td>81.8</td><td>34.8</td><td>85.3</td></tr>
+<tr><td>VideoMAE ViT-H/16（视频，像素）</td><td>79.8</td><td>66.2</td><td>72.3</td></tr>
+<tr><td>MVD ViT-L/16（视频，像素蒸馏）</td><td>79.4</td><td>66.5</td><td>73.3</td></tr>
+<tr class="hl"><td>V-JEPA ViT-H/16-384</td><td>81.9</td><td>72.2</td><td>77.4</td></tr>
+</table>
+
+<p>三列讲了三件事：</p>
+
+<ul class="reading">
+<li><strong>SSv2 要看懂运动</strong>（比如“把东西从左推到右”），V-JEPA 72.2，比所有视频模型高至少 5 个点，比 DINOv2 高 21.6 个点。单看一帧的图像模型在这里吃了大亏；</li>
+<li><strong>K400 看外观就够</strong>（打篮球、弹吉他），V-JEPA 81.9，DINOv2 83.4 仍略好；</li>
+<li><strong>ImageNet 是静态图片</strong>，V-JEPA 77.4 是视频模型里最好的，但比 DINOv2 低 8.8 个点。作者的解释是视频数据集太窄，缺少互联网规模图片的多样性。</li>
+</ul>
+
+<p>和同尺寸的像素预测方法比（表 5，ViT-L），V-JEPA 在冻结评估上除了 ImageNet 全部最好，而预训练只看了 2.7 亿个样本，VideoMAE 是 4.1 亿，OmniMAE 是 24 亿。论文图 5 估计，挂钟时间大约是大型像素预测模型的一半。</p>
+
+<div class="ps">一处要打折扣的地方：论文把“比最大的视频模型在 IN1K、iNat21、Places205 上至少高 X 个点”归给 ViT-H/16，但按表 6，224 分辨率的 H/16 在 IN1K（75.9 对 76.3）和 iNat21（67.9 对 72.4）上其实还落后 OmniMAE，这几项的领先要用 384 分辨率的模型才成立。</div>
+
+<h2>九、标签越少，优势越大</h2>
+
+<figure>
+<img src="illustrated/07-label-efficiency-and-legacy.png" alt="表 7 低样本评估曲线、扩散解码器可视化示意、JEPA 系列脉络与局限">
+<figcaption>图解 07：标签越少优势越大；预测器学到了连贯的运动</figcaption>
+</figure>
+
+<p>如果训练 probe 时只给 5% 的标签呢（表 7）？K400 上，标签从 50% 降到 5%，V-JEPA H/16-384 从 80.6 掉到 68.2，掉了 12.4 个点；VideoMAEv2 从 67.8 掉到 37.0，掉了 30.8 个点。SSv2 上也是一样：V-JEPA 掉 13.9，VideoMAE 掉 19.1。表示里已经编码好的东西越多，下游需要的标签就越少。</p>
+
+<h2>十、预测器到底学到了什么</h2>
+
+<p>表示是一串数字，看不见。作者的办法是：冻住 x-encoder 和预测器，另外训练一个扩散模型，只给它被遮区域的<strong>预测表示</strong>，让它把这些表示“画”回像素。它完全看不到可见区域，每次换一个随机种子采样。</p>
+
+<p>结果（论文图 6）：画出来的东西和周围露出来的部分在时空上对得上，运动是连贯的；不同种子画出来的物体位置略有不同，说明预测器把“位置不太确定”也表达了出来。有些样本里，物体被遮挡之后依然保持一致，论文说这体现了一定的物体恒存性。论文的原话是：</p>
+
+<blockquote>“the V-JEPA feature predictions are indeed grounded, and exhibit spatio-temporal consistency with the unmasked regions of the video.”<br><span class="zh">V-JEPA 的特征预测确实是“落地”的，和视频里没被遮住的区域保持时空一致。</span></blockquote>
+
+<h2>十一、这篇论文意味着什么</h2>
+
+<p>在 LeCun 2022 年那份路线图里，JEPA 的最终目标是从视频里学一个世界模型：看着世界怎么变，学会预测接下来会发生什么。I-JEPA 只看静止图片，V-JEPA 是第一次把 JEPA 放到有时间的数据上，并且证明只靠特征预测，就能学出懂运动的表示。</p>
+
+<p>它也定下了后续的基本配方：3D 掩码、EMA 目标编码器、L1 损失、attentive probe 评估。一年多以后的 V-JEPA 2 用百万小时的视频训练，再加上动作条件，已经可以拿来给机器人做规划。到了 LeJEPA，EMA 和 stop-grad 这些经验技巧又被一个有理论保证的正则项替换掉。</p>
+
+<h2>十二、局限：几点要打折扣的地方</h2>
+
+<ul class="reading">
+<li><strong>外观任务不如大型图像模型</strong>：ImageNet 77.4 对 DINOv2 86.2，iNat21 72.6 对 88.8；全量微调也不占优，K400 86.6 对 MVD 87.2；</li>
+<li><strong>评估协议是作者设计的</strong>：attentive probe 加多片段，领先幅度要放在这个协议下理解；</li>
+<li><strong>防坍缩没有保证</strong>：靠的是经验做法，§3.1 的论证依赖一个假设；</li>
+<li><strong>论文与代码有出入</strong>：掩码率、批内截断、权重衰减曲线、mask token 数量都和论文描述不完全一样；</li>
+<li><strong>时间跨度很短</strong>：一个片段只有约 2 秒，更长的时间结构靠评估时拼片段，编码器自己没有学过。</li>
+</ul>
+
+<h2>十三、回到那颗后脑勺</h2>
+
+<p>电影院里那颗后脑勺挡了整场电影，你依然看懂了。不是因为你在脑子里把被挡住的像素一点一点补了出来，而是因为你从别的位置、别的时刻，推出了那里正在发生的事。</p>
+
+<p>V-JEPA 的全部设计都在逼网络这样做：遮挡贯穿时间，没法从前后帧抄答案；遮挡面积够大，没法照着邻居描；答案是表示而不是像素，树叶怎么晃不算分。结果网络学会了看运动，而且学得比画像素的方法更快、更省标签。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>问题</strong>：只靠“在表示空间里预测”，不借助图像模型、文本和像素重建，能不能从视频里学出通用视觉特征？<br>
+2. <strong>做法</strong>：把 16 帧片段切成 1568 个时空 token，遮掉贯穿全部帧的大块，用 x-encoder 加窄预测器去猜 EMA y-encoder 在被遮位置的表示，损失是 L1，没有正则项。<br>
+3. <strong>结果</strong>：冻结编码器 + attentive probe，SSv2 72.2%，比 DINOv2 高 21.6 个点，K400 81.9%；预训练样本比像素方法少得多；只用 5% 标签时优势更大。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="313_V_JEPA_2024_原理.md">原理导读</a>：方法、3D 掩码、训练细节、评估协议、消融、主结果、论文与官方代码的差别、常见误解与自测题</li>
+<li><a href="illustrated/v-jepa-illustrated.md">方法图解</a>：8 张示意图及说明</li>
+<li><a href="../code/v_jepa_minimal.py">最小实现</a>：零依赖的 3D 掩码、信息泄漏、L1 最优预测器与调度器演示</li>
+<li><a href="V_JEPA_Revisiting_Feature_Prediction_from_Video_arXiv_v1.pdf">论文本地 PDF（v1）</a> · <a href="https://arxiv.org/abs/2404.08471">arXiv</a> · <a href="https://github.com/facebookresearch/jepa">官方代码</a></li>
+<li>前一篇：<a href="../310_I_JEPA_2023/I_JEPA_2023_storytelling.html">I-JEPA：遮住一半，只猜“意思”的第一个 JEPA</a></li>
+<li>前作与后续：<a href="https://arxiv.org/abs/2006.07733">BYOL</a> · <a href="https://arxiv.org/abs/2203.12602">VideoMAE</a> · <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> · <a href="https://arxiv.org/abs/2511.08544">LeJEPA</a></li>
+<li>同系列：<a href="../../paper_series_zh.md">论文精读系列</a></li>
+</ul>
+
+<div class="golden">被挡住的那一块不用一帧一帧画回来，<br>知道杯子正滑向桌边，就够了。</div>
+
+</body>
+</html>

@@ -42,13 +42,13 @@
 | **六、多模态篇** | | | | | |
 | S18 | 图像理解与视觉语言 | 15 | 1 | 3 | 11 |
 | S19 | 图像与 3D 生成 | 15 | 0 | 2 | 13 |
-| S20 | 视频理解与生成 | 19 | 0 | 0 | 19 |
+| S20 | 视频理解与生成 | 19 | 1 | 0 | 18 |
 | S21 | 语音与音频 | 7 | 0 | 1 | 6 |
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 17 | 1 | 3 | 13 |
 | S24 | World Model 与具身智能 | 16 | 1 | 0 | 15 |
-| **合计** | | **325** | **31** | **73** | **221** |
+| **合计** | | **325** | **32** | **73** | **220** |
 
 ## 一、基础篇
 
@@ -699,7 +699,7 @@ KV cache、注意力核与更长的窗口。
 | 2023-11-25 | 158 | [Stable Video Diffusion](https://arxiv.org/abs/2311.15127) | 视频数据与训练阶段 | ⬜ 未开始 |
 | 2023-12-21 | 160 | [VideoPoet](https://arxiv.org/abs/2312.14125) | 语言模型式视频生成 | ⬜ 未开始 |
 | 2024-02-15 | 164 | [Sora 技术报告](https://openai.com/index/video-generation-models-as-world-simulators/) | 时空 patch 与规模（细节披露有限） | ⬜ 未开始 |
-| 2024-02-15 | 313 | [V-JEPA](https://arxiv.org/abs/2404.08471) | 只靠特征预测做视频自监督 | ⬜ 未开始 |
+| 2024-02-15 | 313 | [V-JEPA](to-2026/313_V_JEPA_2024/313_V_JEPA_2024_原理.md) | 只靠特征预测做视频自监督 | ✅ 全套 |
 | 2024-08-12 | 169 | [CogVideoX](https://arxiv.org/abs/2408.06072) | 视频专家 Transformer | ⬜ 未开始 |
 | 2024-10-17 | 172 | [Movie Gen](https://arxiv.org/abs/2410.13720) | 音视频基础模型 | ⬜ 未开始 |
 | 2024-12-03 | 173 | [HunyuanVideo](https://arxiv.org/abs/2412.03603) | 开放大视频模型 | ⬜ 未开始 |
@@ -708,6 +708,12 @@ KV cache、注意力核与更长的窗口。
 | 2026-08-27 | 323 | [LeVJEPA](https://arxiv.org/abs/2608.27395) | 把 LeJEPA 的去经验技巧做法扩展到视频预训练 | ⬜ 未开始 |
 | 2026-10-04 | 207 | [Kandinsky 6.0 Video](https://arxiv.org/abs/2610.05608) | 音视频同步生成 | ⬜ 未开始 |
 | 2026-11-19 | 214 | [WeMM-Video](https://arxiv.org/abs/2611.26409) | 开源全模态视频理解 | ⬜ 未开始 |
+
+**成品入口**
+
+| 编号 | 论文 | 故事版 | 图解 |
+|---:|---|---|---|
+| 313 | [V-JEPA](to-2026/313_V_JEPA_2024/313_V_JEPA_2024_原理.md) | [故事版](to-2026/313_V_JEPA_2024/V_JEPA_2024_storytelling.html) | [图解](to-2026/313_V_JEPA_2024/illustrated/v-jepa-illustrated.md) |
 
 相关：[DDPM](to-2026/75_DDPM_2020_原理.md)（S19）、[Latent Diffusion](to-2026/80_Latent_Diffusion_2021_原理.md)（S19）、[DiT](https://arxiv.org/abs/2212.09748)（S19）
 
@@ -798,7 +804,7 @@ KV cache、注意力核与更长的窗口。
 |---:|---|---|---|
 | 309 | [A Path Towards Autonomous Machine Intelligence](to-2026/309_Autonomous_Machine_Intelligence_2022/309_Autonomous_Machine_Intelligence_2022_原理.md) | [故事版](to-2026/309_Autonomous_Machine_Intelligence_2022/Autonomous_Machine_Intelligence_2022_storytelling.html) | [图解](to-2026/309_Autonomous_Machine_Intelligence_2022/illustrated/jepa-ami-illustrated.md) |
 
-相关：[I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md)（S18）、[V-JEPA](https://arxiv.org/abs/2404.08471)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
+相关：[I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md)（S18）、[V-JEPA](to-2026/313_V_JEPA_2024/313_V_JEPA_2024_原理.md)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
 
 阅读时区分三个问题：能否预测世界、预测能否帮助决策、策略能否迁移到新的任务、环境和机器人本体。
 
