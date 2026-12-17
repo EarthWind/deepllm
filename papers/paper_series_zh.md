@@ -27,7 +27,7 @@
 | S06 | MoE 混合专家 | 5 | 1 | 2 | 2 |
 | S07 | 大模型技术报告 | 71 | 5 | 8 | 58 |
 | **三、效率篇** | | | | | |
-| S08 | 高效注意力与长上下文 | 11 | 1 | 4 | 6 |
+| S08 | 高效注意力与长上下文 | 11 | 2 | 4 | 5 |
 | S09 | 推理加速与服务（Inference） | 7 | 0 | 1 | 6 |
 | S10 | 量化 | 6 | 0 | 2 | 4 |
 | **四、后训练篇** | | | | | |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 17 | 1 | 3 | 13 |
 | S24 | World Model 与具身智能 | 16 | 1 | 0 | 15 |
-| **合计** | | **325** | **32** | **73** | **220** |
+| **合计** | | **325** | **33** | **73** | **219** |
 
 ## 一、基础篇
 
@@ -152,7 +152,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2026-04-14 | 185 | ★ [Nemotron 3 Super](https://arxiv.org/abs/2604.12374) | 混合 Mamba–Transformer + LatentMoE + NVFP4 | ⬜ 未开始 |
 | 2026-08-31 | 199 | ★ [Qwen3.8-Next 架构设计](https://arxiv.org/abs/2608.30320) | Gated DeltaNet / 全注意力 3:1 混合的系统消融 | ⬜ 未开始 |
 
-相关：[Mixtral](to-2026/27_Mixtral_2024_原理.md)（S06）、[Nemotron 3.5 Super / Lightning](https://arxiv.org/abs/2610.38095)（S07）、[NSA](https://arxiv.org/abs/2502.11089)（S08）
+相关：[Mixtral](to-2026/27_Mixtral_2024_原理.md)（S06）、[Nemotron 3.5 Super / Lightning](https://arxiv.org/abs/2610.38095)（S07）、[NSA](to-2026/119_NSA_2025/119_NSA_2025_原理.md)（S08）
 
 建议顺序：先读 Linear Transformers 和 S4 建立两条源头，再读 Mamba → Mamba-2 看两者怎样汇合；Gated DeltaNet、Kimi Linear、Qwen3.8-Next 是 2025—2026 年混合架构的主线。
 ## 二、大模型训练篇
@@ -290,7 +290,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 2025-12-02 | 256 | [DeepSeek-V3.2](to-2026/256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md) | DeepSeek 稀疏注意力 + 大规模 RL | ✅ 全套 |
 | 2026-04-26 | 258 | ★ [DeepSeek-V4](to-2026/258_DeepSeek_V4_2026/258_DeepSeek_V4_2026_原理.md) | 高效的百万 token 上下文 | ✅ 全套 |
 
-相关：[DeepSeekMoE](to-2026/113_DeepSeekMoE_2024/113_DeepSeekMoE_2024_原理.md)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](https://arxiv.org/abs/2502.11089)（S08）、[DeepSeek-V4.1-Flash](to-2026/201_DeepSeek_V4_1_Flash_2026/201_DeepSeek_V4_1_Flash_2026_原理.md)（S08）
+相关：[DeepSeekMoE](to-2026/113_DeepSeekMoE_2024/113_DeepSeekMoE_2024_原理.md)（S06）、[DeepSeekMath](to-2026/57_DeepSeekMath_2024/57_DeepSeekMath_2024_原理.md)（S13）、[DeepSeek-R1](to-2026/30_DeepSeek_R1_2025/30_DeepSeek_R1_2025_原理.md)（S13）、[NSA](to-2026/119_NSA_2025/119_NSA_2025_原理.md)（S08）、[DeepSeek-V4.1-Flash](to-2026/201_DeepSeek_V4_1_Flash_2026/201_DeepSeek_V4_1_Flash_2026_原理.md)（S08）
 
 **OLMo**
 
@@ -446,7 +446,7 @@ KV cache、注意力核与更长的窗口。
 | 2023-07-17 | 46 | [FlashAttention-2](to-2026/46_FlashAttention2_2023_原理.md) | 更快的注意力核 | 📄 仅导读 |
 | 2023-08-31 | 111 | ★ [YaRN](https://arxiv.org/abs/2309.00071) | 扩展上下文 | ⬜ 未开始 |
 | 2023-10-03 | 155 | [Ring Attention](https://arxiv.org/abs/2310.01889) | 跨设备环形注意力 | ⬜ 未开始 |
-| 2025-02-16 | 119 | ★ [NSA](https://arxiv.org/abs/2502.11089) | 原生稀疏注意力 | ⬜ 未开始 |
+| 2025-02-16 | 119 | ★ [NSA](to-2026/119_NSA_2025/119_NSA_2025_原理.md) | 原生稀疏注意力 | ✅ 全套 |
 | 2026-09-17 | 201 | ★ [DeepSeek-V4.1-Flash](to-2026/201_DeepSeek_V4_1_Flash_2026/201_DeepSeek_V4_1_Flash_2026_原理.md) | 百万上下文下的 KV cache 压缩 | ✅ 全套 |
 
 相关：[RoFormer / RoPE](to-2026/09_RoFormer_RoPE_2021/09_RoFormer_RoPE_2021_原理.md)（S02）、[DeepSeek-V2](to-2026/49_DeepSeek_V2_2024/49_DeepSeek_V2_2024_原理.md)（S07）、[DeepSeek-V4](to-2026/258_DeepSeek_V4_2026/258_DeepSeek_V4_2026_原理.md)（S07）
@@ -455,6 +455,7 @@ KV cache、注意力核与更长的窗口。
 
 | 编号 | 论文 | 故事版 | 图解 |
 |---:|---|---|---|
+| 119 | [NSA](to-2026/119_NSA_2025/119_NSA_2025_原理.md) | [故事版](to-2026/119_NSA_2025/NSA_2025_storytelling.html) | [图解](to-2026/119_NSA_2025/illustrated/nsa-illustrated.md) |
 | 201 | [DeepSeek-V4.1-Flash](to-2026/201_DeepSeek_V4_1_Flash_2026/201_DeepSeek_V4_1_Flash_2026_原理.md) | [故事版](to-2026/201_DeepSeek_V4_1_Flash_2026/DeepSeek_V4_1_Flash_2026_storytelling.html) | [图解](to-2026/201_DeepSeek_V4_1_Flash_2026/illustrated/deepseek-v4-1-flash-illustrated.md) |
 
 ### S09 推理加速与服务（Inference）

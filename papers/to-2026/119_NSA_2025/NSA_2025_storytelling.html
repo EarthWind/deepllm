@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSA：翻厚书的三种读法，从预训练就学会稀疏</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>NSA：翻厚书的三种读法，从预训练就学会稀疏</h1>
+<!-- 备选标题：
+  1. 不看全部历史也不掉分：DeepSeek 的原生稀疏注意力 NSA 解读
+  2. 压缩、挑块、看最近：NSA 让 64k 训练前向快 9 倍
+  3. 稀疏注意力为什么常常“理论省、实际慢”：从 NSA 讲起
+-->
+<div class="meta">
+《Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention》解读 · 故事版<br>
+Jingyang Yuan、Huazuo Gao、Damai Dai、Junyu Luo、Liang Zhao、Zhengyan Zhang、Zhenda Xie、Y. X. Wei、Lean Wang、Zhiping Xiao、Yuqing Wang、Chong Ruan、Ming Zhang、Wenfeng Liang、Wangding Zeng（DeepSeek-AI、北京大学、华盛顿大学）· arXiv v1 2025-02-16 · ACL 2025 最佳论文<br>
+论文：<a href="https://arxiv.org/abs/2502.11089">arXiv:2502.11089</a> · 本地：<a href="NSA_Native_Sparse_Attention_arXiv_v2.pdf">PDF（v2）</a> · 官方代码：未公开（社区实现：<a href="https://github.com/fla-org/native-sparse-attention">fla-org/native-sparse-attention</a>）<br>
+配套：<a href="119_NSA_2025_原理.md">原理导读</a> · <a href="illustrated/nsa-illustrated.md">方法图解（8 张）</a> · <a href="../code/nsa_minimal.py">最小实现</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="NSA 封面：一个 query 的压缩、选择、滑窗三条分支">
+<figcaption>一个 query 在长序列上看什么：橙色是压缩后的概要，蓝色是挑中的块，绿色是最近的一段</figcaption>
+</figure>
+
+<h2>一、怎样读一本一千页的书</h2>
+
+<p>假设你要回答一个关于某本一千页的书的问题，书摊在桌上，随便翻。</p>
+
+<p>没有人会从第一页读到最后一页。正常的做法是三件事一起来：先扫一遍目录和每章的小结，知道全书大概讲了什么；再根据小结判断哪几章跟问题有关，翻过去细读那几页；同时，刚刚读过的那一页一直记在脑子里。</p>
+
+<p>Transformer 的注意力恰恰是那个“从第一页读到最后一页”的人：每生成一个 token，都要把之前所有 token 看一遍。上下文到 64k 时，论文引用的估算是：解码延迟里 70%–80% 花在注意力上。</p>
+
+<p>DeepSeek 这篇 NSA（Native Sparse Attention，原生稀疏注意力）做的事情，就是让模型学会上面那三种读法，而且<strong>从预训练第一步就这样读</strong>，不是训练完再改。</p>
+
+<blockquote>“NSA employs a dynamic hierarchical sparse strategy, combining coarse-grained token compression with fine-grained token selection to preserve both global context awareness and local precision.”<br><span class="zh">NSA 采用动态的分层稀疏策略，把粗粒度的 token 压缩和细粒度的 token 选择结合起来，既保留对全局上下文的感知，又保留局部的精确性。</span></blockquote>
+
+<h2>二、稀疏注意力不是新想法，为什么一直没用起来</h2>
+
+<p>“注意力本身是稀疏的”早就是共识：大部分注意力权重集中在少数 key 上。2023–2024 年冒出了一大批方法：H2O 按重要性淘汰 KV cache，Quest、InfLLM 按块挑选，MagicPIG 用哈希采样。论文第 2 节把它们的问题归成两类。</p>
+
+<figure>
+<img src="illustrated/03-why-native.png" alt="为什么要原生稀疏：两个错觉、两个迷思、梯度流、替代方案">
+<figcaption>图解第 3 页：只在推理时稀疏，往往不快、会掉分、也训练不了</figcaption>
+</figure>
+
+<p><strong>第一类是“错觉”：省了计算，不等于省了时间。</strong></p>
+<ul class="reading">
+<li>很多方法只稀疏一个阶段。H2O 预填充时还要先算完整的注意力图，另一些方法只稀疏预填充、解码时照样全量。读长文档摘要主要卡在预填充，写长思维链主要卡在解码，只优化一头总有一头慢。</li>
+<li>和 GQA 不兼容。现在的大模型几乎都用 GQA：一组头共享一份 KV。Quest 这类方法让每个头各选各的块，可一组头要读的是所有头选择的<strong>并集</strong>。本文的最小实现模拟了一下：一组 16 个头各选 16 块，并集约 119 块；如果统一选，只要读 16 块，差 7.4 倍。解码的瓶颈恰恰是读 KV，算是省了，读没省多少。</li>
+</ul>
+
+<p><strong>第二类是“迷思”：推理时能稀疏，不等于能训练。</strong></p>
+<ul class="reading">
+<li>事后稀疏会掉分。论文引用 MagicPIG 的观察：top 20% 的 key 只覆盖约 70% 的注意力权重。模型训练时习惯了看全部，推理时突然只给它看一部分，某些依赖长距离检索的注意力头很容易被剪坏。</li>
+<li>训练不起来。k-means 聚类、SimHash 是离散操作，梯度传不进去；按单个 token 挑选的方法，反向传播时要零散地读大量 token，用不上 FlashAttention 那种按块计算。</li>
+</ul>
+
+<blockquote>“Applying sparsity post-hoc forces models to deviate from their pretrained optimization trajectory.”<br><span class="zh">训练完再施加稀疏，会迫使模型偏离它预训练时的优化轨迹。</span></blockquote>
+
+<p>所以 NSA 定了两个目标：<strong>三个阶段（训练、预填充、解码）都要真的快</strong>；<strong>稀疏结构要能端到端训练</strong>。</p>
+
+<h2>三、三种读法，一个门</h2>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="NSA 方法总览：三条分支、三种注意力模式、超参">
+<figcaption>图解第 1 页：对第 t 个 query，历史 KV 被处理成三组，各算一次注意力，再用门控相加</figcaption>
+</figure>
+
+<p>对第 t 个 query，NSA 不再看全部历史 k<sub>:t</sub>、v<sub>:t</sub>，而是把它们重新组织成三组更紧凑的 key/value，各算一次注意力：</p>
+
+<ul class="reading">
+<li><strong>压缩（扫目录）</strong>：每 32 个 token 为一块（步长 16，相邻块重叠一半），用一个带块内位置编码的小 MLP 压成 1 个 token。64k 的上下文压完约 4094 个 token，粗，但看得全。</li>
+<li><strong>选择（翻到相关章节）</strong>：把序列切成 64 个 token 一块，挑 16 块，读块里的原始 token。开头 1 块和最近 2 块固定选上，其余 13 块按分数挑。</li>
+<li><strong>滑窗（记住刚读的那页）</strong>：最近 512 个 token，单独一路。</li>
+</ul>
+
+<p>三路的输出各乘一个门控值再相加。门控是每个 token、每条分支一个 0 到 1 之间的数，由输入特征经 MLP 和 sigmoid 算出来，模型自己学什么时候更信哪一路。</p>
+
+<p>64k 时一个 query 最多看约 4094 + 1024 + 512 ≈ 5630 个 token，是全长的 8.6%。</p>
+
+<p>有一个设计值得单独说：<strong>为什么滑窗要单独一路？</strong>论文的解释是，局部模式学得最快，如果混在一起，模型会偷懒只学局部，压缩和选择两路就学不起来。所以把局部单独拎出来，三路还各用一套独立的 K/V，防止互相“抄近路”。</p>
+
+<blockquote>“local patterns typically adapt faster and can dominate the learning process, potentially preventing the model from effectively learning from compression and selection tokens.”<br><span class="zh">局部模式通常适应得更快，会主导学习过程，可能让模型没法从压缩 token 和选择 token 中有效学习。</span></blockquote>
+
+<h2>四、怎样决定翻到哪一章</h2>
+
+<figure>
+<img src="illustrated/02-compress-select.png" alt="两种切块、打分取 top-n、GQA 组内共享、为什么按块选">
+<figcaption>图解第 2 页：选择分支直接用压缩分支的注意力分数挑块，GQA 一组头共用一组块</figcaption>
+</figure>
+
+<p>挑块需要打分，再单独算一遍打分就太浪费了。NSA 的巧思是：<strong>压缩分支本来就要算 query 对每个压缩 token 的注意力分数，这个分数直接拿来当块的重要性。</strong>就像扫目录时你已经知道哪几章的小结跟问题相关，不需要再做一次判断。</p>
+
+<p>压缩块（长 32、步长 16）和选择块（长 64）对不齐，论文用式 9 做了换算：一个选择块覆盖的 5 个压缩块，按 1、2、2、2、1 加权求和。本文的最小实现验证了这组权重。</p>
+
+<p>然后是对 GQA 的处理：同一组 16 个头的分数先相加，再统一取 top-16。这样一组头读的块完全相同，一个块读进来，16 个头都能用。这一步看起来只是个小决定，却是后面 kernel 能快起来的前提。</p>
+
+<p>为什么按块选，不按单个 token 选？两个理由。一是硬件：GPU 读连续内存远快于按随机下标读。二是注意力本身就成块：论文在自己训练的全注意力模型上画了注意力图，高分区域是一片一片聚在一起的，相邻 key 的重要性往往相近。</p>
+
+<div class="ps">一个容易误解的地方：top-n 选择本身不可导，梯度不经过“选哪几块”。那选块的质量怎么提高？靠压缩分支：它为了让自己的输出有用，会学着把注意力放在重要的块上，而它的分数又直接决定选哪些块。选块的本事是被间接训练出来的。</div>
+
+<h2>五、让稀疏真正变成速度</h2>
+
+<figure>
+<img src="illustrated/04-kernel.png" alt="算术强度、query 分组方式、选择注意力 kernel">
+<figcaption>图解第 4 页：FlashAttention 按连续位置分组；NSA 按 GQA 组分组，一组头共享读取的 KV 块</figcaption>
+</figure>
+
+<p>算法上省了，不代表 GPU 上就快。这篇论文标题里的 “Hardware-Aligned（硬件对齐）” 指的就是这一部分。</p>
+
+<p>FlashAttention 的做法是把连续位置的 query 放在一组，一起读 KV。可在稀疏选择下，相邻位置的 query 选的块各不相同，一组要读的是并集，访存又变零散了。</p>
+
+<p>NSA 换了一种分组：<strong>同一个位置、同一个 GQA 组的 16 个头放在一组</strong>。这 16 个头选的块完全一样（上一节的组内共享），于是 kernel 把它们的 query 一起读进片上的 SRAM，然后按块下标依次读连续的 KV 块，每读一块，16 个头一起算。外层循环交给 Triton 调度，因为每个程序要读的块数都一样，负载天然均衡。</p>
+
+<p>压缩和滑窗两路是规整的注意力，直接用 FlashAttention-2。</p>
+
+<h2>六、稀疏了，还能一样聪明吗</h2>
+
+<figure>
+<img src="illustrated/05-quality.png" alt="通用基准、AIME、实验设置">
+<figcaption>图解第 5 页：27B MoE（3B 激活），全注意力与 NSA 走同一套训练流程</figcaption>
+</figure>
+
+<p>实验设置很干净：一个 27B 总参数、3B 激活的 MoE 模型，GQA 4 组共 64 头。全注意力版和 NSA 版用完全相同的数据和流程训练：8k 长度预训练（约 270B token；引言里写的是 260B，两处不一致），再在 32k 上继续训练和 SFT，两边都训到收敛。</p>
+
+<table>
+<tr><th>评测</th><th>全注意力</th><th>NSA</th></tr>
+<tr><td>9 项通用基准平均（表 1）</td><td>0.443</td><td>0.456</td></tr>
+<tr><td>DROP</td><td>0.503</td><td>0.545</td></tr>
+<tr><td>GSM8K</td><td>0.486</td><td>0.520</td></tr>
+<tr><td>MMLU</td><td>0.567</td><td>0.565</td></tr>
+<tr><td>MBPP</td><td>0.482</td><td>0.466</td></tr>
+<tr class="hl"><td>AIME 24，生成上限 8k（表 3，R1 蒸馏后）</td><td>0.046</td><td>0.121</td></tr>
+<tr class="hl"><td>AIME 24，生成上限 16k</td><td>0.092</td><td>0.146</td></tr>
+</table>
+
+<p>9 项里 7 项 NSA 更好，MMLU 和 MBPP 略低。论文的解释是稀疏迫使模型聚焦重要信息、过滤掉无关的注意力路径。</p>
+
+<div class="ps">这里要打个折扣：每种配置只训了一次，没有误差范围，平均差 0.013 不算大。更稳妥的说法是“稀疏了也不输”，而不是“稀疏让模型更聪明”。“过滤噪声”的解释论文也没有直接验证。AIME 的绝对分数很低（3B 激活），8k 下全注意力只有 4.6%，差距可能有一部分来自谁能在 8k 以内把推理写完，论文没有拆开分析。</div>
+
+<h2>七、长文档：同样的预算，谁读得更好</h2>
+
+<figure>
+<img src="illustrated/06-long-context.png" alt="LongBench 各子集、NSA 相对全注意力的差、64k 大海捞针">
+<figcaption>图解第 6 页：所有稀疏方法每个 query 都只看 2560 个 token</figcaption>
+</figure>
+
+<p>长上下文才是稀疏注意力的主场。在 64k 的大海捞针测试里，不管针放在什么深度、什么长度，NSA 都找对了。</p>
+
+<p>LongBench 的比较更有意思。为了公平，所有推理时稀疏的方法都给同样的预算：每个 query 看 2560 个 token（含开头 128 个、最近 512 个），这个数正好约等于 NSA 处理 32k 序列时平均激活的 token 数。</p>
+
+<table>
+<tr><th>方法</th><th>LongBench 平均</th></tr>
+<tr><td>H2O</td><td>0.303</td></tr>
+<tr><td>InfLLM</td><td>0.383</td></tr>
+<tr><td>Quest</td><td>0.392</td></tr>
+<tr><td>Exact-Top（先算完整注意力再挑 top-n）</td><td>0.423</td></tr>
+<tr><td>全注意力</td><td>0.437</td></tr>
+<tr class="hl"><td>NSA</td><td>0.469</td></tr>
+</table>
+
+<p>最值得看的是 Exact-Top 这一行。它是“理想的事后稀疏”：先把完整的注意力算出来，再挑分数最高的 token，选得不可能更准了。可它仍然比全注意力低 0.014，而 NSA 比它高 0.046。<strong>同样是只看一部分，训练时就这样看的模型，比训练完才被要求这样看的模型好得多。</strong>这是“稀疏要从预训练开始”最直接的证据。</p>
+
+<p>NSA 涨得最多的是多跳问答（HotpotQA +0.087、2WikiMQA +0.051）和代码（LCC +0.069），这些任务都需要在长文里跳着找好几处信息。</p>
+
+<h2>八、到底快了多少</h2>
+
+<figure>
+<img src="illustrated/07-efficiency-and-legacy.png" alt="训练 kernel 加速、解码读取量、前后脉络与局限">
+<figcaption>图解第 7 页：序列越长，加速越明显</figcaption>
+</figure>
+
+<table>
+<tr><th>序列长度</th><th>8k</th><th>16k</th><th>32k</th><th>64k</th></tr>
+<tr><td>训练前向（图 6，实测）</td><td>2.1×</td><td>3.8×</td><td>6.3×</td><td>9.0×</td></tr>
+<tr><td>训练反向（图 6，实测）</td><td>1.1×</td><td>2.0×</td><td>3.4×</td><td>6.0×</td></tr>
+<tr><td>解码（表 4，按读取量估计）</td><td>4×</td><td>6.4×</td><td>9.1×</td><td>11.6×</td></tr>
+</table>
+
+<p>训练加速是在 8 张 A100 上实测的，对比的是 Triton 版 FlashAttention-2，只测注意力本身。前向已经很接近按 token 数算的理论上限（64k 时 9.2×），反向差一些，8k 时几乎不快。</p>
+
+<div class="ps">解码那一行要看清口径：论文表 4 写的是 “Expected Speedup”，是按每步要读的 KV token 数估计的（64k 时 NSA 读 5632 个，全注意力读 65536 个），没有给实测延迟。还有一点常被误解：NSA <strong>不减少</strong> KV cache 的存储量，所有原始 K/V 都要留着，因为每一步都可能选到任何一块。它省的是每一步要读、要算的量。</div>
+
+<h2>九、这篇论文意味着什么</h2>
+
+<p>在 NSA 之前，稀疏注意力给人的印象是“推理加速的小技巧”：训练还是全注意力，推理时省一点，掉一点分。NSA 说明的是另一件事：<strong>稀疏可以是架构的一部分，从预训练就开始，效果不输，三个阶段都真的快。</strong></p>
+
+<p>它的设计处处“跟着硬件走”：按块选，是因为 GPU 喜欢连续读；组内共享选择，是因为解码瓶颈在读 KV；单独的滑窗分支，是为了训练时不让局部模式抢戏。</p>
+
+<p>后来的发展也印证了这条路。约半年后 DeepSeek-V3.2 推出 DSA，改成 token 级选择，在已训练好的模型上继续训练引入稀疏；再往后，DeepSeek-V4 系列用上了压缩注意力加滑窗的结构。具体做法各有改动，“组内共享选择”和“专门写稀疏 kernel”这两点基本保留了下来。</p>
+
+<h2>十、局限：几处要打折扣的地方</h2>
+
+<ul class="reading">
+<li>只在一个模型规模上验证（27B MoE / 3B 激活），每种配置训一次；块长、块数、窗口、门控、独立 K/V 都没有单独消融。</li>
+<li>效率只测了 A100 上的注意力 kernel；解码加速是估算。</li>
+<li>没有公开代码和模型。社区实现（fla-org）用平均池化代替 MLP 压缩、三路共享 K/V，和论文并不一致，独立复现很难一一对应。</li>
+<li>每个 query 固定看 16 块，任务需要同时关注很多分散位置时，这个预算可能不够，论文没有讨论（这是我的判断）。</li>
+<li>短序列收益小：8k 时反向只有 1.1×。</li>
+</ul>
+
+<h2>十一、回到那本书</h2>
+
+<p>好的读者读厚书，不会逐字读完，也不会只读开头结尾。他扫目录知道全书讲什么，翻到相关章节细读，同时记着刚读过的那页。这三件事不是读完书再学的技巧，而是从学会读书开始就这样读。</p>
+
+<p>NSA 让注意力也这样读：压缩看概要，选择看细节，滑窗看眼前，门控决定信哪一路；而且从预训练第一步就这样学。结果是读得更少，读得不比原来差。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>问题</strong>：稀疏注意力大多只在推理时用，常常理论省、实际不快，还会掉分，也没法训练。<br>
+2. <strong>做法</strong>：每个 query 走三路：压缩（每 32 个 token 压成一个）、选择（按压缩分数挑 16 个 64-token 块）、滑窗（最近 512 个），门控相加；GQA 组内共享选择，配专门的 Triton kernel；从预训练开始就用。<br>
+3. <strong>结果</strong>：27B MoE 上通用基准、LongBench、AIME 都不低于全注意力；64k 时训练前向 9.0×、反向 6.0×，解码按读取量估计 11.6×。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="119_NSA_2025_原理.md">原理导读</a>：三条分支、打分与选块、kernel、实验、效率、社区实现与论文的差别、常见误解与自测题</li>
+<li><a href="illustrated/nsa-illustrated.md">方法图解</a>：8 张示意图及说明</li>
+<li><a href="../code/nsa_minimal.py">最小实现</a>：零依赖的读取量账本、式 9 权重、单个 query 的 NSA 前向与 GQA 并集模拟</li>
+<li><a href="NSA_Native_Sparse_Attention_arXiv_v2.pdf">论文本地 PDF（v2）</a> · <a href="https://arxiv.org/abs/2502.11089">arXiv</a> · <a href="https://github.com/fla-org/native-sparse-attention">社区实现</a></li>
+<li>前置：<a href="../14_FlashAttention_2022_原理.md">FlashAttention</a> · <a href="../44_GQA_2023_原理.md">GQA</a> · <a href="../00_Transformer_2017/00_Transformer_2017_原理.md">Transformer</a></li>
+<li>后续：<a href="../256_DeepSeek_V3_2_2025/256_DeepSeek_V3_2_2025_原理.md">DeepSeek-V3.2（DSA）</a> · 同期的 <a href="https://arxiv.org/abs/2502.13189">MoBA</a></li>
+<li>同系列：<a href="../../paper_series_zh.md">论文精读系列</a></li>
+</ul>
+
+<div class="golden">一千页的书，扫目录、翻重点、记着眼前这页，<br>从学会读书的第一天就这样读。</div>
+
+</body>
+</html>
