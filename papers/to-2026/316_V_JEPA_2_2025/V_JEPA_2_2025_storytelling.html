@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V-JEPA 2：先看一百万小时视频，再用 62 小时学会动手</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0 .4rem;border:1px solid var(--border)}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+tr.hl td{background:#fff7ed;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+</head>
+<body>
+
+<h1>V-JEPA 2：先看一百万小时视频，再用 62 小时学会动手</h1>
+<!-- 备选标题：
+  1. 从看视频到动手：V-JEPA 2 怎样在表示空间里规划机器人动作
+  2. V-JEPA 2 解读：不生成像素的世界模型，规划一个动作只要 16 秒
+  3. 看过很多做饭视频的人，第一次进别人家厨房：V-JEPA 2 解读
+-->
+<div class="meta">
+《V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning》解读 · 故事版<br>
+Mahmoud Assran、Adrien Bardes、David Fan、Quentin Garrido 等 29 人，末位作者 Yann LeCun、Michael Rabbat、Nicolas Ballas（FAIR at Meta、Mila）· arXiv 页面标注 2025-06-11 提交<br>
+论文：<a href="https://arxiv.org/abs/2506.09985">arXiv:2506.09985</a> · 本地：<a href="V_JEPA_2_Understanding_Prediction_Planning_arXiv_v1.pdf">PDF（v1）</a> · 代码：<a href="https://github.com/facebookresearch/vjepa2">facebookresearch/vjepa2</a><br>
+配套：<a href="316_V_JEPA_2_2025_原理.md">原理导读</a> · <a href="illustrated/v-jepa-2-illustrated.md">方法图解（8 张）</a> · 前一篇：<a href="../313_V_JEPA_2024/V_JEPA_2024_storytelling.html">V-JEPA 故事版</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="封面：被遮的视频片段进编码器；逐帧表示和动作交替送进 V-JEPA 2-AC，预测与目标图的表示算 L1 能量">
+<figcaption>图解 00：先看视频学表示，再加一点机器人数据学“动作会带来什么”</figcaption>
+</figure>
+
+<h2>一、看过很多做饭视频的人</h2>
+
+<p>有个人从没下过厨，但看了上千小时的做饭视频。他知道鸡蛋磕在碗边会裂开，知道锅铲往右推、菜就往右走，知道油热了会冒烟。这些他都是看会的，没有人给他打过分。</p>
+
+<p>有一天他第一次走进朋友家的厨房。灶台的位置、锅的大小都和视频里不一样，他也没在这儿练过。但只要先试着动几下，看看手一推、东西会怎么动，他很快就能照着一张“做好的样子”的照片，一步步把菜摆成那样。</p>
+
+<p>V-JEPA 2 想让机器走同样一条路：先用超过 100 万小时的网络视频学会“看”，这一步不需要任何动作和标签；再用不到 62 小时的机器人视频，学会“我这样动，画面会变成什么样”；最后把它放到两个从没见过的实验室里，只给一张目标图片，让机械臂自己规划动作。论文摘要的最后一句话：</p>
+
+<blockquote>“This work demonstrates how self-supervised learning from web-scale data and a small amount of robot interaction data can yield a world model capable of planning in the physical world.”<br><span class="zh">这项工作展示了：从网络规模的数据和少量机器人交互数据中做自监督学习，可以得到一个能在物理世界里做规划的世界模型。</span></blockquote>
+
+<h2>二、难在哪里</h2>
+
+<p>想让机器人“先想再做”，需要一个<strong>世界模型</strong>：给它当前的画面和一个动作，它能预测接下来会发生什么。2025 年之前主要有两条路。</p>
+
+<p><strong>第一条：全靠交互数据。</strong>让机器人在环境里动、记录“状态—动作—结果”，再学一个模型，往往还要环境给奖励。问题是真实世界的交互数据又贵又少，规模上不去。</p>
+
+<p><strong>第二条：生成视频。</strong>用网络视频加交互数据训练一个动作条件的视频生成模型，想象未来的画面。英伟达的 Cosmos 就是这类。但生成视频要把每片树叶、每处反光都画出来，用它来规划非常慢。论文在引言里点出了这一点：</p>
+
+<blockquote>“this line of research often emphasizes the evaluation of the faithfulness of the predictions and visual quality instead of planning capabilities, perhaps due to the computational cost of planning by generating video.”<br><span class="zh">这类研究往往更看重预测是否逼真、画面质量好不好，而不是规划能力，可能正是因为靠生成视频来规划计算代价太高。</span></blockquote>
+
+<p>V-JEPA 2 走的是第三条路，也就是 LeCun 2022 年提出的 JEPA：不预测像素，只在学到的<strong>表示空间</strong>里预测。网络视频虽然没有动作，但足够让模型学会表示；动作的后果只需要少量机器人数据去补。</p>
+
+<h2>三、两阶段：先看，再动手</h2>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="第一阶段：遮挡视频，在表示空间里预测；第二阶段：冻结编码器，加动作和状态训练 V-JEPA 2-AC；四种用法">
+<figcaption>图解 01：第一阶段没有动作，第二阶段只训练一个新的预测器</figcaption>
+</figure>
+
+<ul class="reading">
+<li><strong>第一阶段：看视频</strong>。沿用 V-JEPA 的做法：遮掉视频里贯穿所有帧的大块，让编码器加预测器去猜被遮部分经过 EMA 目标编码器之后的表示，损失是 L1。这一步只用视频和图片，不需要动作、标签和文本。</li>
+<li><strong>第二阶段：动手</strong>。把第一阶段的编码器冻结，用它逐帧编码机器人视频，再训练一个新的预测器 V-JEPA 2-AC，输入加上机械臂的动作和状态，预测下一帧的表示。</li>
+</ul>
+
+<p>第一阶段的编码器还能单独拿去用：做视频分类、预判人接下来要做的动作、接上语言模型回答关于视频的问题。论文用这些任务说明表示本身学得好，机器人规划是最后一块。</p>
+
+<h2>四、第一阶段：把 V-JEPA 放大</h2>
+
+<figure>
+<img src="illustrated/02-scaling.png" alt="四个放大因素的瀑布图、VM22M 数据组成、学习率日程、渐进分辨率省下的算力">
+<figcaption>图解 02：数据、模型、训练时长、分辨率，每一步都加一点</figcaption>
+</figure>
+
+<p>训练目标几乎没变，变的是规模。论文用 ViT-L 和 V-JEPA 原来的数据做起点（6 项分类平均 84.2），一项一项往上加：</p>
+
+<table>
+<tr><th>放大什么</th><th>怎么放大</th><th>平均提升</th></tr>
+<tr><td>数据</td><td>VideoMix2M → VM22M（2200 万样本，超过 100 万小时视频 + 100 万张图片）</td><td>+1.0</td></tr>
+<tr><td>模型</td><td>ViT-L（3 亿参数）→ ViT-g（10 亿参数）</td><td>+1.5</td></tr>
+<tr><td>训练</td><td>9 万步 → 25.2 万步</td><td>+0.8</td></tr>
+<tr><td>分辨率</td><td>最后 1.2 万步升到 384² × 64 帧</td><td>+0.7</td></tr>
+<tr class="hl"><td colspan="2">合计</td><td>84.2 → 88.2</td></tr>
+</table>
+
+<p>VM22M 里最大的一块是 YouTube 视频（1900 万段）。直接用效果不好，论文先用 DINOv2 特征把 3 亿多个场景聚成 150 万类，只保留和目标任务相近的约 21 万类，这一步在 ViT-L 上带来 +1.4。</p>
+
+<p>分辨率的处理很省：前 24 万步都用 16 帧、256² 的低分辨率（2048 个 token），只在最后 1.2 万步的冷却阶段换成 64 帧、384²（18432 个 token）。论文估算比全程高分辨率省 8.4 倍算力。其他配方也更简单了：位置编码换成 3D-RoPE，学习率预热之后保持恒定，权重衰减和 EMA 动量全程固定。</p>
+
+<div class="ps">论文内部有几处数字对不上：模型放大的收益正文写 +1.5、图 5 图注写 +1.7；省下的算力正文写 8.4 倍、图注写“最多 8 倍”；图注还把主训练写成 25.2 万步再加冷却，正文和官方配置都是 24 万 + 1.2 万。另外，官方公开的预训练配置只用了 K710、SSv2 和 HowTo100M 三个来源，没有筛选后的 YouTube 视频和 ImageNet，用它复现不出论文里的编码器。</div>
+
+<h2>五、第二阶段：学会“动作会带来什么”</h2>
+
+<figure>
+<img src="illustrated/03-action-conditioned.png" alt="输入组织：逐帧表示、状态、动作；块因果注意力；teacher forcing 和 rollout 两种损失">
+<figcaption>图解 03：编码器冻结，只训练一个按帧因果的预测器</figcaption>
+</figure>
+
+<p>机器人数据来自公开的 Droid 数据集，只用左侧相机，不到 62 小时、约 2.3 万条轨迹。论文说它是“无标注”的：没有任务说明，没有成功与否，也没有奖励，只有画面和机械臂自己记录的位姿。</p>
+
+<ul class="reading">
+<li><strong>画面</strong>：每帧单独用冻结的编码器编码，得到 16×16 个图像块的表示 $z_k$；</li>
+<li><strong>状态</strong> $s_k$：机械臂末端的位置（3 维）、姿态（3 维）和夹爪开合（1 维）；</li>
+<li><strong>动作</strong> $a_k$：相邻两帧状态的差，$a_k = s_{k+1} - s_k$。</li>
+</ul>
+
+<p>V-JEPA 2-AC 是一个 3 亿参数的 Transformer。每个时间步排成 [动作、状态、256 个图像块] 共 258 个 token，注意力是“按帧因果”的：能看当前帧和之前的帧，看不到之后的。训练时同时用两种损失：</p>
+
+<pre><code>def ac_loss(z, s, a, predictor):
+    # teacher forcing：每一步都喂真实的表示
+    z_hat = predictor(z[:-1], s[:-1], a[:-1])        # 预测 z_2 … z_T
+    loss_tf = (z_hat - z[1:]).abs().mean()
+    # rollout：从真实的 z_1 出发，后面喂自己的预测
+    z_roll = [z[0]]
+    for k in range(2):
+        z_roll.append(predictor(z_roll, s[:k+1], a[:k+1])[-1])
+    loss_roll = (stack(z_roll[1:]) - z[1:3]).abs().mean()
+    return loss_tf + loss_roll                         # 只更新预测器</code></pre>
+<p class="code-cap">示意代码，省略了批处理和 layer norm；rollout 里状态仍用真实值。官方实现见 <code>app/vjepa_droid/train.py</code>。</p>
+
+<p>teacher forcing 让模型学会单步预测；rollout 让它习惯“输入是自己的预测”，规划时往前推几步才不会越推越偏。</p>
+
+<div class="ps">论文说训练片段是 4 秒、16 帧；官方配置 <code>droid-256px-8f.yaml</code> 用的是 8 帧（2 秒）。步数和批大小都对得上。</div>
+
+<h2>六、怎么规划：在脑子里试动作</h2>
+
+<figure>
+<img src="illustrated/04-planning.png" alt="能量函数、能量地形、CEM 迭代、MPC 循环、论文与代码的出入">
+<figcaption>图解 04：能量越小，想象中的下一帧越像目标图</figcaption>
+</figure>
+
+<p>回到厨房：你手里有一张“菜摆好的样子”的照片，规划就是在脑子里试几种动作，挑一个最能让画面变得像照片的。V-JEPA 2-AC 做的是同一件事，只是“像不像”在表示空间里比较：</p>
+
+<p style="text-align:center">$E(\hat a) = \left\| P(\hat a;\, s_k, z_k) - z_g \right\|_1$</p>
+
+<p>其中 $z_k$ 是当前画面的表示，$z_g$ 是目标图的表示，$P$ 是 V-JEPA 2-AC。能量越小越好。找最小值用的是交叉熵方法（CEM）：</p>
+
+<ol>
+<li>从一个高斯分布里采 800 个候选动作；</li>
+<li>每个都让世界模型预测一遍，算能量；</li>
+<li>取能量最小的 10 个，用它们的均值和方差更新高斯；</li>
+<li>重复 10 轮，返回均值。</li>
+</ol>
+
+<p>然后只执行这个动作，拍一张新画面，再规划下一步（模型预测控制，MPC）。每个动作在一块 RTX 4090 上大约 16 秒。用生成视频的 Cosmos 做同样的事，每个动作要 4 分钟。</p>
+
+<div class="ps">一个小笔误：论文说动作被限制在“半径 0.075 的 L1 球”里，每步最多移动约 13 cm。但 L1 球最远只能到 0.075 m；13 cm ≈ 0.075 × √3，对应的是每轴各限 ±0.075 的方盒。官方 CEM 代码也是每轴单独截断。代码还有几处和论文描述不同：初始标准差不是单位方差，均值和方差带动量更新，姿态的 3 维直接置 0。</div>
+
+<h2>七、在没见过的实验室里动手</h2>
+
+<figure>
+<img src="illustrated/05-robot.png" alt="表 2 成功率柱状图、和 Cosmos 的对比、伸手曲线、相机敏感性">
+<figcaption>图解 05：伸手大家都会，差别出在要碰物体的任务上</figcaption>
+</figure>
+
+<p>两个实验室的 Franka 机械臂都不在 Droid 数据里，相机是一个没有标定的普通单目 RGB 相机，两边用完全相同的模型和代码，没有在现场采过任何数据。论文强调：</p>
+
+<blockquote>“Notably, this is achieved without collecting any data from the robots in these environments, and without any task-specific training or reward.”<br><span class="zh">值得注意的是，做到这些既没有在这些环境里从机器人上采集任何数据，也没有针对任务的训练或奖励。</span></blockquote>
+
+<p>对比方法是 Octo：一个在 Droid 全量数据上用目标图片微调过的行为克隆策略。表 2 是两个实验室的平均成功率，每项 10 次：</p>
+
+<table>
+<tr><th>任务</th><th>Octo</th><th>V-JEPA 2-AC</th></tr>
+<tr><td>伸手到位</td><td>100%</td><td>100%</td></tr>
+<tr><td>抓取（杯 / 盒）</td><td>15% / 0%</td><td>65% / 25%</td></tr>
+<tr><td>抓着东西移动（杯 / 盒）</td><td>15% / 70%</td><td>75% / 75%</td></tr>
+<tr class="hl"><td>抓起再放下（杯 / 盒）</td><td>15% / 10%</td><td>80% / 65%</td></tr>
+</table>
+
+<p>抓起再放下不是一次规划完成的：人先给三张子目标图（抓起、移到位、放下），分别规划 4、10、4 步。在第二个实验室还和 Cosmos 比过：Cosmos 伸手 80%、抓放都是 0%，V-JEPA 2-AC 伸手 100%、抓放 80% / 50%。</p>
+
+<p>论文也老实写了一个弱点：模型要从画面里推断“往前”是哪个方向，相机一换位置，推断出的坐标轴就会转一个角度。实验里他们手动试了几个相机位置，挑了一个效果好的固定下来。</p>
+
+<h2>八、编码器本身学得怎么样</h2>
+
+<figure>
+<img src="illustrated/06-understanding.png" alt="表 4 冻结分类热力表；表 5 EK100 动作预判柱状图；表 20 编码器与预测器的贡献">
+<figcaption>图解 06：动作类任务明显领先，外观类追近图文模型</figcaption>
+</figure>
+
+<p>把编码器冻结，只训练一个 4 层的 attentive probe 做分类，所有模型同一套协议：</p>
+
+<ul class="reading">
+<li><strong>看动作</strong>：Something-Something v2 上 77.3%，比最好的图文模型 PE-core G（55.4%）高 21.9 个点；Diving-48、Jester 也都最高；</li>
+<li><strong>看外观</strong>：ImageNet 85.1%，仍低于 SigLIP2 的 88.0%；</li>
+<li><strong>预判动作</strong>：Epic-Kitchens-100 上提前 1 秒预判人要做什么，recall@5 达到 39.7，比之前最好的 8B 模型 PlausiVL（27.6）相对高 44%。不过附录表 20 显示，只用编码器输出就有 39.1，提升主要来自编码器，而不是预测器“想象未来”的能力。</li>
+</ul>
+
+<figure>
+<img src="illustrated/07-vidqa-and-legacy.png" alt="表 6 只换编码器的问答对比；表 8 对比 PLM 8B；JEPA 系列脉络；局限">
+<figcaption>图解 07：没见过语言的编码器，接上 LLM 也能做视频问答</figcaption>
+</figure>
+
+<p>最出人意料的是视频问答。V-JEPA 2 训练时从没见过文字，但把它接到语言模型上（LLaVA 式训练），在同一个 LLM、同样数据下只换编码器，它在 7 项问答里有 6 项超过 DINOv2、SigLIP2 和 PE。用完整的 8850 万条数据接上 Llama 3.1 8B 之后，PerceptionTest 84.0、TempCompass 76.9，平均 59.5，高于 PLM 8B 的 56.7。</p>
+
+<div class="ps">问答的对比要打点折扣：PerceptionTest 的 84.0 是在测试集上做过 SFT 的数字，其他模型是零样本；TVBench 和 MVBench 上仍落后 PLM，TVBench 上 InternVL-2.5 也比它高。</div>
+
+<h2>九、局限</h2>
+
+<p>论文自己列了三条：对相机位置敏感；长视野规划难；目标只能用图片给。关于后两条：</p>
+
+<blockquote>“long-horizon planning is necessary for solving non-greedy prediction tasks, e.g., pick-and-place without image sub-goals.”<br><span class="zh">要解决非贪心的预测任务，比如不给子目标图的抓放，就需要长视野规划。</span></blockquote>
+
+<blockquote>“when deploying robots in-the-wild, it may be more natural to express goals in other forms, such as with language.”<br><span class="zh">在真实环境里部署机器人时，用语言等其他形式表达目标可能更自然。</span></blockquote>
+
+<p>我再补几条：</p>
+
+<ul class="reading">
+<li><strong>证据量小</strong>：每项任务只有 10 次试验，没有误差范围；和 Cosmos 的比较只在一个实验室做过；</li>
+<li><strong>比较不完全对等</strong>：Octo 一次前向就给出动作，V-JEPA 2-AC 每步要搜索 16 秒；</li>
+<li><strong>任务偏“贪心”</strong>：规划视野只有 1 步，抓放靠人给的子目标图拆开；</li>
+<li><strong>复现有缺口</strong>：官方配置和论文在预训练数据、机器人片段长度上不一致。</li>
+</ul>
+
+<h2>十、回到厨房</h2>
+
+<p>那个看了上千小时做饭视频的人，进了朋友家的厨房，不需要重新学怎么看锅里的东西。他只需要动几下，弄清楚“我的手这样动，东西会那样走”，然后看着照片一步步去做。</p>
+
+<p>V-JEPA 2 把这件事在真实的机械臂上走了一遍：看视频的部分用了 100 万小时，学动作的部分只用了 62 小时，规划时不画任何一帧画面，只在表示空间里比较“像不像”。它离真正的家务机器人还很远：要人给子目标图，要手动挑相机位置，一步只能想一步。但从 2022 年那篇立场论文里的设想，到两台没见过的机械臂把杯子拿起来放好，这是第一次走通。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>1. <strong>问题</strong>：能不能主要靠看网络视频学一个世界模型，只用少量机器人数据，就让机械臂在新环境里按目标图规划动作？<br>
+2. <strong>做法</strong>：先把 V-JEPA 放大到 10 亿参数、超过 100 万小时视频，学出视频表示；再冻结编码器，用不到 62 小时 Droid 视频训练按帧因果的动作条件预测器 V-JEPA 2-AC；规划时用 CEM 找让预测表示最接近目标图表示的动作，执行一步、再规划。<br>
+3. <strong>结果</strong>：SSv2 77.3%、EK100 39.7、PerceptionTest 84.0；两个没见过的实验室零样本抓放 80% / 65%，每个动作 16 秒，生成视频的 Cosmos 要 4 分钟。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="316_V_JEPA_2_2025_原理.md">原理导读</a>：两阶段训练、放大配方、动作条件预测器、规划、机器人实验、理解与问答、论文与官方代码的差别、常见误解与自测题</li>
+<li><a href="illustrated/v-jepa-2-illustrated.md">方法图解</a>：8 张示意图及说明</li>
+<li><a href="../code/v_jepa_2_minimal.py">最小实现</a>：零依赖的放大收益、渐进分辨率估算、块因果掩码、L1 球与方盒、CEM + MPC 玩具演示</li>
+<li><a href="V_JEPA_2_Understanding_Prediction_Planning_arXiv_v1.pdf">论文本地 PDF（v1）</a> · <a href="https://arxiv.org/abs/2506.09985">arXiv</a> · <a href="https://github.com/facebookresearch/vjepa2">官方代码</a></li>
+<li>前作：<a href="../309_Autonomous_Machine_Intelligence_2022/309_Autonomous_Machine_Intelligence_2022_原理.md">A Path Towards Autonomous Machine Intelligence</a> · <a href="../310_I_JEPA_2023/I_JEPA_2023_storytelling.html">I-JEPA</a> · <a href="../313_V_JEPA_2024/V_JEPA_2024_storytelling.html">V-JEPA</a></li>
+<li>相关：<a href="https://arxiv.org/abs/2403.12945">Droid</a> · <a href="https://arxiv.org/abs/2501.03575">Cosmos</a> · <a href="https://arxiv.org/abs/2405.12213">Octo</a></li>
+<li>同系列：<a href="../../paper_series_zh.md">论文精读系列</a></li>
+</ul>
+
+<div class="golden">不用把未来一帧一帧画出来，<br>知道这一推会让杯子往哪儿走，就够了。</div>
+
+</body>
+</html>

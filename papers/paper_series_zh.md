@@ -47,8 +47,8 @@
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 17 | 1 | 3 | 13 |
-| S24 | World Model 与具身智能 | 16 | 1 | 0 | 15 |
-| **合计** | | **325** | **33** | **73** | **219** |
+| S24 | World Model 与具身智能 | 16 | 2 | 0 | 14 |
+| **合计** | | **325** | **34** | **73** | **218** |
 
 ## 一、基础篇
 
@@ -784,7 +784,7 @@ KV cache、注意力核与更长的窗口。
 |:---:|---:|---|---|:---:|
 | 2022-06-27 | 309 | [A Path Towards Autonomous Machine Intelligence](to-2026/309_Autonomous_Machine_Intelligence_2022/309_Autonomous_Machine_Intelligence_2022_原理.md) | LeCun 的自主智能路线图，提出 JEPA 与分层世界模型 | ✅ 全套 |
 | 2025-02-20 | 315 | [PLDM](https://arxiv.org/abs/2502.14819) | 无奖励离线数据上用潜空间动力学模型做规划 | ⬜ 未开始 |
-| 2025-06-11 | 316 | [V-JEPA 2](https://arxiv.org/abs/2506.09985) | 百万小时视频预训练，再用少量机器人数据做规划 | ⬜ 未开始 |
+| 2025-06-11 | 316 | [V-JEPA 2](to-2026/316_V_JEPA_2_2025/316_V_JEPA_2_2025_原理.md) | 百万小时视频预训练，再用少量机器人数据做规划 | ✅ 全套 |
 | 2026-02-09 | 178 | [stable-worldmodel-v1](https://arxiv.org/abs/2602.08968) | 可复现的 World Model 研究生态 | ⬜ 未开始 |
 | 2026-02-09 | 179 | [WorldArena](https://arxiv.org/abs/2602.08971) | 视觉质量与决策效用一起评 | ⬜ 未开始 |
 | 2026-02-11 | 181 | [LAP](https://arxiv.org/abs/2602.10556) | 动作即语言，零样本跨本体 | ⬜ 未开始 |
@@ -804,6 +804,7 @@ KV cache、注意力核与更长的窗口。
 | 编号 | 论文 | 故事版 | 图解 |
 |---:|---|---|---|
 | 309 | [A Path Towards Autonomous Machine Intelligence](to-2026/309_Autonomous_Machine_Intelligence_2022/309_Autonomous_Machine_Intelligence_2022_原理.md) | [故事版](to-2026/309_Autonomous_Machine_Intelligence_2022/Autonomous_Machine_Intelligence_2022_storytelling.html) | [图解](to-2026/309_Autonomous_Machine_Intelligence_2022/illustrated/jepa-ami-illustrated.md) |
+| 316 | [V-JEPA 2](to-2026/316_V_JEPA_2_2025/316_V_JEPA_2_2025_原理.md) | [故事版](to-2026/316_V_JEPA_2_2025/V_JEPA_2_2025_storytelling.html) | [图解](to-2026/316_V_JEPA_2_2025/illustrated/v-jepa-2-illustrated.md) |
 
 相关：[I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md)（S18）、[V-JEPA](to-2026/313_V_JEPA_2024/313_V_JEPA_2024_原理.md)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
 
