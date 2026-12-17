@@ -739,7 +739,7 @@ MTP 与主干一起预训练；DSpark 在预训练后冻结主干单独训练，
 | DSpark（Cheng et al., 2026） | 置信度调度的半自回归投机解码；取代 MTP |
 | Muon / Moonlight、SinkGD、Adafactor、Adam-mini | head-wise Muon 与 Sinkhorn 平衡更新的背景 |
 | NVFP4 / MXFP4（Microscaling） | FP4 KV 的格式来源 |
-| [NSA (2025)](https://arxiv.org/abs/2502.11089) | 同团队的原生稀疏注意力；压缩 + 选择 + 滑窗的三分支思路 |
+| [NSA (2025)](../119_NSA_2025/119_NSA_2025_原理.md) | 同团队的原生稀疏注意力；压缩 + 选择 + 滑窗的三分支思路 |
 | MiniLLM / On-Policy Distillation | 全词表 OPD 的出处 |
 
 ---
