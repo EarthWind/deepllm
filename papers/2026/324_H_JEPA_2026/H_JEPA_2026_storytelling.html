@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H-JEPA 走迷宫，为什么认路时可以忘掉腿？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<!-- KaTeX 0.16.9 pre-rendered to MathML -->
+<h1>H-JEPA 走迷宫，为什么认路时可以忘掉腿？</h1>
+<!-- 备选标题
+1. 从 18% 到 73%，H-JEPA 把一座迷宫分成几段路
+2. 机器人快到终点了，却还在纠结该抬哪条腿
+-->
+<div class="meta">
+《H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning》解读 · 故事版<br>
+Wancong Zhang、Basile Terver、Michael Rabbat、Yann LeCun、Randall Balestriero · arXiv，2026 年 10 月首发，11 月修订<br>
+链接：<a href="https://arxiv.org/abs/2610.06805v2">论文 v2</a> · <a href="H_JEPA_Hierarchical_World_Models_for_Visual_Planning_arXiv_v2.pdf">本地 PDF</a> · <a href="https://h-jepa.com/">作者演示</a> · <a href="https://github.com/kevinghst/H-JEPA">官方代码</a><br>
+链接：<a href="324_H_JEPA_2026_原理.md">原理导读</a> · <a href="illustrated/h-jepa-illustrated.md">方法图解（8 张）</a> · <a href="../../to-2026/316_V_JEPA_2_2025/V_JEPA_2_2025_storytelling.html">上一篇 · V-JEPA 2</a>
+</div>
+
+<figure>
+<img src="illustrated/00-cover.png" alt="机器人绕过迷宫中央的隔墙，Visual AntMaze 仿真成功率从 18.0% 提高到 73.3%">
+<figcaption>图解 00　从蓝点出发，走到第一个拐角后，得先朝远离橙点的方向走。</figcaption>
+</figure>
+
+<h2>一、终点拍了两张照片</h2>
+
+<p>把一只四足机器人带到迷宫出口，给它拍张照。等它抬起左前腿，再拍一张。</p>
+<p>现在把机器人送回起点。你从两张照片里随便挑一张交给它，说，走到这里来。</p>
+<p>你觉得换一张照片，会让它选一条不同的路吗？</p>
+<p>对人来说，这两张照片指的是同一个地方。对一台靠预测下一步来走路的机器，左前腿着地和悬空，接下来能做的动作可就差远了。它辛辛苦苦学会区分这两种姿势，现在你又希望它在认路时忘掉这点区别。</p>
+<p>这是读 H-JEPA 时可以先做的一个思想实验。论文里真正受测的四足机器人，出发和目标画面都采用中性姿态。判它有没有走到终点，仿真器看的是身体在平面上的位置。</p>
+<p>同一副身体，落脚要看腿，认路要看位置。<strong>能不能让机器人在想下一步时记得很细，想下一段路时又忘掉一点？</strong></p>
+
+<h2>二、会预测下一步，离会走迷宫还有多远</h2>
+
+<p>上一篇讲 V-JEPA 2 时，我们说到一种让机械臂先想再动的办法。摄像头拍下桌子和杯子，编码器把画面压成一串数字。给预测器一个动作，它能估计做完动作后，这串数字会变成什么样。</p>
+<p>这串数字叫作<strong>表示</strong>。如果把未来画面也送进同一个编码器，就知道预测准不准。训练的时候，摄像头负责提供答案。真要动手的时候，机器人可以留在原地，把十几种动作都想一遍，看看哪一种的结果更接近目标照片的表示。</p>
+<p>换到迷宫里，事情变难了。论文里这组题，专家从起点走到终点平均需要 82 个环境步。四足机器人每一步都有八个关节控制量要决定。假如把后面整段路的动作排成一行，光是给这 82 步填数字，就要填 656 个。</p>
+<p>你当然可以只往前看几步。可再看一眼开头那张图，机器人要绕到墙的另一边，得有一段路越走离终点越远。只试眼前几步，走对了路反而可能得低分。</p>
+<p>作者在引言里用一句很短的话概括了两种目标的差别。</p>
+<blockquote>“a location to reach rather than a pose to match”<br><span class="zh">要到达一个地方，未必要摆出同样的姿势。（原文 §1）</span></blockquote>
+
+<h2>三、同一段路，三只钟</h2>
+
+<figure>
+<img src="illustrated/01-method-overview.png" alt="同一时间轴上，三个预测器分别每隔 5、10、20 个环境步预测一次">
+<figcaption>图解 01　找到横轴上的 20。底层已经做了四次预测，最高层才做完第一次。</figcaption>
+</figure>
+
+<p>不妨在机器人身上装三只钟。第一只每过 5 个环境步响一次，第二只每过 10 步响一次，第三只要等 20 步。每只钟都配一位记录员，钟一响，他就猜下次响的时候，机器人会是什么样。</p>
+<p>第一位记录员有相机，还能读到机器人的关节位置和速度。他得弄清楚，刚才几条腿怎么配合，才让身体往前挪了一点。第二位拿到第一位的记录，自己再写一份。第三位读第二位的笔记，看的是更长的一段路。</p>
+<p>这里藏着 H-JEPA 和另一类分层模型的差别。三位记录员可以共用一本笔记，也可以各自决定该记些什么。作者把两种办法都试了一遍。</p>
+
+<table>
+<thead><tr><th>世界模型</th><th>多久预测一次</th><th>用什么描述状态</th></tr></thead>
+<tbody>
+<tr><td>LeWM</td><td>一种间隔</td><td>一套表示</td></tr>
+<tr><td>HWM 对照</td><td>多种间隔</td><td>各层共用一套</td></tr>
+<tr class="hl"><td>H-JEPA</td><td>多种间隔</td><td>每层自己学一套</td></tr>
+</tbody>
+</table>
+
+<p>要让上层看得远，视频可以跳着看，动作却得从头到尾交代清楚。想想一段行车记录，前半段右转，后半段直行。只留头尾两张照片，倒还看得出你去了哪儿。导航软件如果只收到直行那个动作，就很难解释你怎么拐进了旁边的街。</p>
+
+<figure>
+<img src="illustrated/02-alignment.png" alt="上层跳过中间的状态 z1，却同时汇总动作 a0 与 a1">
+<figcaption>图解 02　灰色的 z1 留在底层。它前后两段动作，合起来解释从 Z0 到 Z1 的变化。</figcaption>
+</figure>
+
+<p>论文把每次朝前挪几格叫<strong>步幅</strong>，把每次读取几格叫<strong>窗口</strong>。仿真主实验中，上层步幅为 2，窗口为 1。也就是说，上层拿到一个状态，把两段动作合起来，去猜下一个状态。把相邻两帧取平均，会得到另一种模型。</p>
+
+<h2>四、到底哪一层还记得腿</h2>
+
+<p>现在有个麻烦。三位记录员都用一串串数字写笔记。你怎么知道第三位真的把腿省掉了？</p>
+<p>研究者等训练结束，固定住模型，给每一层各配一个小网络，专门从这层的表示里读出机器人在迷宫里的位置。再换一道题，让它读出躯干和关节的状态。这种事后测试叫作<strong>探针</strong>。</p>
+<p>论文图 4 里，读位置这道题，从底层到高层都答得不错。读身体状态这道题，越往上越难。研究者还把表示还原成画面给人看，随着层级上升，迷宫还在，机器人在哪儿也看得出来，几条腿却渐渐模糊了。</p>
+<p>这里有个很好的对照。换一间屋子，画面里只放两个点。一个点听你的指挥，另一个点自己到处跑，偶尔会从一个地方突然跳到别处。这个干扰点平时走得很平稳，平均每 35 步突然换一次位置。</p>
+<p>预测五步以后，干扰点可能还沿原方向移动。预测二十步以后，碰上一次突然跳走的机会就大了。论文里，到了高层，越来越难读出这个点的位置，听指挥的那个点却依然清楚。</p>
+<p>没有人提前给编码器列一张清单，说腿可以忘，位置必须记住。每一层都要为自己的预测误差负责。那些在它的时间跨度上难以预料的细节，留在笔记里会增加答题的难度。</p>
+
+<h2>五、高层想好了一条路，拿什么交给底层</h2>
+
+<p>假设最高层往前想五次，每次 20 步，就已经能看到一百步外了。它在自己的表示里试了许多条路线，选出一条终点最接近目标的。下面该怎么办？</p>
+
+<blockquote>“predictions become subgoals”<br><span class="zh">上层作出的预测，会成为下层的子目标。（原文摘要）</span></blockquote>
+
+<p>这句话用在这里很具体。最高层试走一百步，先把自己预测的<strong>第二十步的状态</strong>交给中层。中层一次能走十步，就想两次，看怎么走到那里。它再把自己预测的<strong>第十步的状态</strong>交给底层。</p>
+
+<figure>
+<img src="illustrated/04-planning.png" alt="上层的第一步预测成为下层的目标，下层推演两步再投影比较">
+<figcaption>图解 04　上层指出要去的地方。下层把两步后的预测翻译成上层读得懂的表示，再核对距离。</figcaption>
+</figure>
+
+<p>仔细看向上的橙色箭头。中层和底层各有一本笔记，即使都用了 384 个数字，第一个数字也未必在说同一件事。底层得先把自己的预测交给中层编码器，才能跟收到的路标比较。</p>
+<p>如果下层接到 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi></mrow><annotation encoding="application/x-tex">K</annotation></semantics></math></span> 个路标，每个相隔 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span> 步，在论文使用的单状态窗口下，下层要走的步数就很容易算了。</p>
+<p>下层的预测长度为 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mi>K</mi><mo>×</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">H=K\times s</annotation></semantics></math></span>。</p>
+<p>一个路标，间隔两步，就往前推演两次。等会儿讲到真实机械臂，它一次接收 12 个路标，每个相隔 3 步，于是整条计划有 36 步。</p>
+
+<p>作者公开的求解器里有两行很容易跳过的代码。</p>
+<pre><code>num_subgoals = self._level_plan_config(level + 1).num_subgoals
+first_pred_idx = 1 if subgoal_latents.shape[1] &gt; 1 else 0</code></pre>
+<p class="code-cap">h_jepa/hierarchical_solver.py 第 160–161 行，提交 3cae9e3。</p>
+<p>第一行读出该拿几个路标。第二行决定从哪儿拿。轨迹开头放着机器人现在的位置，所以有后续预测时要从下标 1 开始。往前错一格，底层得到的命令可能就变成“请走到你现在站着的地方”。</p>
+<p>仿真里，底层通常执行十个环境步就停下来重新观察。假如脚刚才滑了一下，模型会从实际落脚的地方重新计划。最高层可以想得很远，机器人只需要为眼前这一小段动作负责。</p>
+
+<h2>六、18%、16.7% 和 73.3%</h2>
+
+<p>如果你只看摘要，会记住一组数。四足机器人走迷宫，成功率从 18% 升到 73%。往后翻到表 1，却会看到一个很像起点的数字，16.7%。</p>
+<p>两者差在哪里？想象你请来两位选手。第一位从头到尾都独自训练，独自比赛，他就是单层的 LeWM，得了 18.0%。第二位平常在三人队里训练，今天让他一个人上场，他是三层 H-JEPA 的底层，得了 16.7%。</p>
+<p>为了弄清队友帮了什么忙，作者给第二位选手出了三次完全相同的题。每次都由他独自想好动作，只换最后给路线打分的人。</p>
+
+<figure>
+<img src="illustrated/05-costs.png" alt="三层模型只换打分空间为 16.7%、20.7%、22.0%，完整分层规划为 73.3%">
+<figcaption>图解 05　前三行固定底层的预测与搜索，最后一行才让三层一起规划。数值来自论文表 1。</figcaption>
+</figure>
+
+<p>让底层自己打分，16.7%。把最后的预测和目标都交给中层编码器，再比距离，20.7%。交给最高层，22.0%。到这里，三次比赛的选手都没换。</p>
+<p>接下来让队友一起参与规划，一层一层地交路标，成绩到了 <strong>73.3%</strong>。这项实验告诉我们，换一种方式衡量距离确实有帮助，可光凭这件事，解释不了完整方法的成绩。</p>
+<p>再看一项更直接的检查。研究者找来已经走通的专家路线，沿途问模型，剩下的距离是不是在变小？用一个最高为 1 的指标记录这个趋势。越接近 1，沿正确路线前进时，距离分数下降得越稳定。</p>
+<p>底层一路盯着终点，迷宫里这个数是 0.48。分段以后，每一段从真实起点重新出发，只看离下个路标多远，变成了 0.94。共用一套表示的 HWM 分段后也拿到 0.94。可见哪怕暂时不换表示，缩短每一次要判断的路程也有价值。</p>
+
+<h2>七、再加一层，为什么反而走不动了</h2>
+
+<figure>
+<img src="illustrated/06-results.png" alt="四个仿真任务的深度比较，Push-T 在两层时得分最高">
+<figcaption>图解 06　论文表 1、9 的成功率均值。每项用 50 个测试任务，合并三组配对种子的结果。</figcaption>
+</figure>
+
+<p>顺着最后一行读。任务是把桌面上一块 T 形积木推到指定的位置。用两层，成功率 45.3%。加到第三层，只剩 17.3%。第四层，0.7%。</p>
+<p>作者回头去数每轮训练到底还能取出多少段录像。要明白他们为什么数这个，拿张纸画四个点试试。</p>
+<p>最上层训练要用四个状态，四个点之间有三段路。往下拆一层，每段路一分为二，变成六段，要画七个点。再往下拆，要画十三个点。到了四层，底下要有二十五个点，才能凑够最上面那四个。</p>
+<p>底层每隔五步才取一个点。从第一个点到第二十五个点，算上开头那帧，连续记录至少要有 121 帧。偏偏推积木这组数据，平均一回合才 125 步。</p>
+<p>如果这一回合结束时积木在桌角，下一回合开始时又在桌心，你没法把两段录像接起来，告诉机器人它一松手积木就会自己跳回去。丢掉跨回合的片段以后，四层模型每轮能用的片段只剩单层的 <strong>14%</strong>。</p>
+<p>这是作者给出的一种解释。要确认它能解释多少，还得让不同层数的模型看到相当数量的有效数据，再比一次。以后拿自己的机器人录像试这个方法，我会先数一数，在选定的时间跨度下，还剩多少条能用的训练片段。</p>
+
+<h2>八、换到厨房，最容易预测的成了桌子</h2>
+
+<p>走迷宫时，记住位置、忘掉腿的摆动，听起来很聪明。照这个思路继续问，厨房里比机械臂的位置更稳定的东西是什么？</p>
+<p>桌子。</p>
+<p>在 DROID 这个真实机器人视频集里，上一段可能是在木桌上拿杯子，下一段换成在白色台面上摆盘子。要是给每间厨房编一个号，再问下一帧的编号，照抄上一帧几乎总能答对。</p>
+<p>这种解法能骗过两道检查。第一道看下一帧猜得准不准，它答得很准。第二道检查一批画面的表示有没有全都挤成同一个值。厨房够多，编号足够分散，这一关它也可能过。可机械臂在同一间厨房里从左边移到右边，记录的数字纹丝不动。</p>
+
+<blockquote>“the encoder keeps the scene identity”<br><span class="zh">编码器记住了这是哪个场景。（原文 §4.3）</span></blockquote>
+
+<figure>
+<img src="illustrated/03-training.png" alt="逐层预测、分布正则和逆动力学监督各自约束什么">
+<figcaption>图解 03　检查一批表示是否分散，仍然可能漏掉同一段录像里发生的变化。</figcaption>
+</figure>
+
+<p>作者加了一道反过来做的题。原先给动作，猜下一个状态。现在给动作前后的两个状态，猜刚才执行了什么动作。机器人录像已经记下了控制命令，正好拿来核对。这道题叫<strong>逆动力学</strong>。</p>
+<p>假如你收到的两条记录都是“白色台面”，就很难说清那只手往哪边移了几厘米。编码器要想答好新题，得想办法把手的变化也记下来。</p>
+
+<pre><code>target = action[:, : emb.size(1) - 1].flatten(0, 1)
+return F.mse_loss(pred, target.detach())</code></pre>
+<p class="code-cap">h_jepa/loss.py 第 78–79 行，省略行末注释。</p>
+<p>两帧之间对应一次动作，八帧就能出七道题。最后的 <code>detach()</code> 把这道题的答案固定住。到了高层，连动作表示也是模型学的，不能让它靠修改答案来把这项误差做小。</p>
+
+<h2>九、如果手最后到了，杯子还在原地呢</h2>
+
+<p>让机械臂把杯子从桌面搬到架子上。有条很短的路线，手从起点径直伸向架子。要是只看手停在哪里，这个计划能拿高分，可它连杯子都没碰过。</p>
+<p>所以作者比较了整条路线。把模型计划的手部移动和专家的操作记录分别画成一条线，允许快慢不同。然后，在保持先后顺序的对齐方式里，找出能让最远一对点尽量靠近的那一种。这个距离叫离散 Fréchet 距离。</p>
+
+<figure>
+<img src="illustrated/07-droid.png" alt="直达架子会跳过下探抓取，两条路径即使终点相同也能区分">
+<figcaption>图解 07　左边两条线终点相同。右边的分数衡量从起点到终点这一程，模型在多大程度上跟上了专家。</figcaption>
+</figure>
+
+<p>用机械臂一直停在起点时的距离作分母，就能把结果写成百分数。假设不动时与专家的路径相差 50 厘米，执行计划所对应的路径与专家相差 30 厘米。距离缩小了 20 厘米，占原来 50 厘米的 40%。这是一笔举例用的账。</p>
+<table>
+<thead><tr><th>论文图 9b 的模型</th><th>离线轨迹保真度</th></tr></thead>
+<tbody>
+<tr><td>单层，未加逆动力学</td><td>约 0%</td></tr>
+<tr><td>单层，加逆动力学</td><td>约 34%</td></tr>
+<tr><td>两层，共享表示</td><td>约 35%</td></tr>
+<tr class="hl"><td>两层，分别学习表示</td><td>约 40%</td></tr>
+</tbody>
+</table>
+
+<p>最大的变化发生在前两行。让模型保留手的运动，单层就从接近原地不动的水平升到了约 34%。在这个基础上加一层，保真度继续上升。</p>
+<p>这里一共用了 16 段留出的真实抓放视频。模型看起点和终点，一次性给出中间的计划。没有人把这批计划交给真机执行。分数也只看末端在三个方向上的平移，夹爪有没有合拢，根本不在计分项目里。</p>
+<p>这件事在论文附录里有一个很有说服力的检验。研究者换到能实际判定抓取成败的方块仿真环境，把得分和结果一一对上。在图 14 这组实验里，保真度低于 18.6% 的回合一次也没抓成。高于这条线呢？</p>
+<p><strong>1031 次里，只有 121 次抓住了。</strong>走到了物体附近，和把它拿起来，中间还差一次准确的接触。把前面那张表的 40% 读成抓住了四成杯子，恰好漏掉了这一步。</p>
+<p class="ps">核对数字时请留意版本。上表按论文 v2 图 9b 的整数标注整理。作者发布仓库另列两层 H-JEPA 的参考值 38.42%，评估配置和种子汇总方式与论文附录有差异。两处都衡量离线轨迹。</p>
+
+<h2>十、再看一眼终点的照片</h2>
+
+<p>开头那两张照片，一张左前腿着地，一张左前腿悬空。真拿它们换着做目标，机器人会不会选完全一样的路？论文没有做这个逐张替换的实验。它做的是另一组检查，问高层还能读出多少腿部信息，再问换个空间算距离，能不能帮它走出去。</p>
+<p>我喜欢这个问题，因为把它搬到厨房里，答案马上就变了。迷宫里抬起的那条腿，可以暂时忽略。机械臂快碰到杯子时，夹爪那一点点开合，却可能决定杯子能不能离开桌面。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>一、训练时，每层都预测下一步，只是各层的“一步”长短不同。</p>
+<p>二、规划时，把上层选中路线的一段交给下层，下层再自己找动作。</p>
+<p>三、检查世界模型，既要看它丢掉了哪些细节，也要看它还认不认得自己的动作。</p>
+</div>
+
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="https://arxiv.org/html/2610.06805v2">H-JEPA 论文全文</a>，图 3 看路标怎样传下去，表 1 看换打分方式能帮多少忙，附录图 14 看路径与抓取的差别。</li>
+<li><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a>，从视频里学到的表示，怎样接上机器人的动作。</li>
+<li><a href="https://arxiv.org/abs/2603.19312">LeWorldModel</a>，只用一层，怎样从图像和动作训练出一个能规划的世界模型。</li>
+</ul>
+
+<div class="golden">走到拐角前，记住路往哪儿拐。<br>脚要落地时，再看清脚下那一步。</div>
+</body>
+</html>
