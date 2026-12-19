@@ -23,7 +23,7 @@
 | S03 | Transformer 之外的架构 | 19 | 0 | 1 | 18 |
 | **二、大模型训练篇** | | | | | |
 | S04 | 规模规律与数据 | 8 | 0 | 3 | 5 |
-| S05 | 训练系统与优化器 | 17 | 1 | 2 | 14 |
+| S05 | 训练系统与优化器 | 17 | 2 | 2 | 13 |
 | S06 | MoE 混合专家 | 5 | 1 | 2 | 2 |
 | S07 | 大模型技术报告 | 71 | 5 | 8 | 58 |
 | **三、效率篇** | | | | | |
@@ -48,7 +48,7 @@
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 17 | 1 | 3 | 13 |
 | S24 | World Model 与具身智能 | 16 | 3 | 0 | 13 |
-| **合计** | | **325** | **35** | **73** | **217** |
+| **合计** | | **325** | **36** | **73** | **216** |
 
 ## 一、基础篇
 
@@ -179,7 +179,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 首次公开 | 编号 | 论文 | 一句话 | 状态 |
 |:---:|---:|---|---|:---:|
 | 2014-12-22 | 289 | [Adam](to-2026/289_Adam_2014/289_Adam_2014_原理.md) | 一阶、二阶矩加偏差校正，大模型训练默认优化器的基础 | ✅ 全套 |
-| 2016-09-27 | 290 | [HyperNetworks](https://arxiv.org/abs/1609.09106) | 用一个网络生成另一个网络的权重 | ⬜ 未开始 |
+| 2016-09-27 | 290 | [HyperNetworks](to-2026/290_HyperNetworks_2016/290_HyperNetworks_2016_原理.md) | 用一个网络生成另一个网络的权重 | ✅ 全套 |
 | 2017-10-10 | 124 | [Mixed Precision Training](https://arxiv.org/abs/1710.03740) | 半精度训练 | ⬜ 未开始 |
 | 2018-11-16 | 126 | [GPipe](https://arxiv.org/abs/1811.06965) | 流水线并行 | ⬜ 未开始 |
 | 2019-09-17 | 40 | ★ [Megatron-LM](to-2026/40_Megatron_LM_2019_原理.md) | 张量并行 | 📄 仅导读 |
@@ -201,6 +201,7 @@ Transformer 的零件：归一化、前馈、位置编码。替代与混合路�
 | 编号 | 论文 | 故事版 | 图解 |
 |---:|---|---|---|
 | 289 | [Adam](to-2026/289_Adam_2014/289_Adam_2014_原理.md) | [故事版](to-2026/289_Adam_2014/Adam_2014_storytelling.html) | [图解](to-2026/289_Adam_2014/illustrated/adam-illustrated.md) |
+| 290 | [HyperNetworks](to-2026/290_HyperNetworks_2016/290_HyperNetworks_2016_原理.md) | [故事版](to-2026/290_HyperNetworks_2016/HyperNetworks_2016_storytelling.html) | [图解](to-2026/290_HyperNetworks_2016/illustrated/hypernetworks-illustrated.md) |
 
 ### S06 MoE 混合专家
 
