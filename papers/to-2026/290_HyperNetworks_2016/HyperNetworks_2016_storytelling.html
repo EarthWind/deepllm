@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperNetworks｜只给你 4 个数，能还原 12,544 个权重吗？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<!-- KaTeX 0.16.9 pre-rendered to MathML -->
+<h1>HyperNetworks｜只给你 4 个数，能还原 12,544 个权重吗？</h1>
+<!-- 备选标题
+1. HyperNetworks｜写到下一个空格，神经网络悄悄换了权重
+2. HyperNetworks｜模型缩小到十五分之一，代价写在另一列
+-->
+<div class="meta">
+《HyperNetworks》解读 · 故事版<br>
+David Ha、Andrew Dai、Quoc V. Le · Google Brain · 2016 年 9 月首发，ICLR 2017<br>
+链接：<a href="https://arxiv.org/abs/1609.09106v4">论文 v4</a> · <a href="HyperNetworks_arXiv_v4.pdf">本地 PDF</a> · <a href="https://blog.otoro.net/2016/09/28/hyper-networks/">作者演示</a> · <a href="https://github.com/hardmaru/supercell">参考实现</a><br>
+链接：<a href="290_HyperNetworks_2016_原理.md">原理导读</a> · <a href="illustrated/hypernetworks-illustrated.md">方法图解（8 张）</a> · <a href="../289_Adam_2014/Adam_2014_storytelling.html">上一篇 · Adam</a>
+</div>
+
+<figure><img src="illustrated/00-cover.png" alt="同一个生成器能为不同的层或不同的时间步提供权重"><figcaption>图解 00　上半张图按位置取权重，下半张图按时间调权重。先从左下角两个数字看起。</figcaption></figure>
+
+<h2>一、一张少寄了东西的纸条</h2>
+<p>假设我训练了一个认手写数字的模型，想请你帮忙部署。第一层和最后的分类器都发过去了。还差中间那层卷积，你打开附件，里面只有四个数。</p>
+<p>你数了一遍接口。16 个输入通道，16 个输出通道，每一对之间有一张 7 行 7 列的小表。把这些表都摊开，应该有 <strong>12,544 个数</strong>。</p>
+<p>你大概会回我一句，发错文件了吧？</p>
+<p>我把论文翻到第 7 页。白纸黑字，作者确实说，这一整层的卷积核可以用四个数表示。紧跟着，句子后半截又给了另一个数字。</p>
+<blockquote>“a hypernetwork that has 4240 parameters”<br><span class="zh">还需要一个有 4,240 个参数的超网络。（§4.1）</span></blockquote>
+<p>少发的是这个附件。把它也发给你，事情就说得通了。</p>
+<p>四个数有点像一张老照片的底片。你得有配套的放大机和相纸，图像才出得来。区别在于，这台机器也参加了训练。机器怎么造，四个数怎么填，都是在辨认一张又一张手写数字的过程中一起学出来的。</p>
+<p>更有意思的问题随即出现。既然机器可以反复用，换一张纸条，能不能给下一层也做一套权重？再大胆一点，读一段话时，能不能让模型自己写下一张纸条？</p>
+
+<h2>二、让一个网络替另一个网络填表</h2>
+<p>先退回最普通的训练过程。给模型看一个手写的 8，它把答案猜成了 3。沿着计算过程往回查，哪些连接让“3”的分数抬高了，哪些连接应该多帮“8”一点，都能从梯度里得到线索。上一篇聊 Adam，讨论的就是拿到这些线索以后，参数该往哪边走，走多大一步。</p>
+<p>现在把卷积核的来源改一下。中间层要用权重时，调用一个小网络，把那四个数递进去，接住它吐出来的一大张表。接下来照常卷积，照常给十个数字打分。</p>
+<p>认错了怎么办？误差信号经过刚才那张表，还能继续往前走，去改小网络里的参数，也去改那四个数。你手里只要有一张标着“8”的图片，就能训练这两个网络。没有人提前替它们画好一张标准卷积核。</p>
+<figure><img src="illustrated/01-method-overview.png" alt="不同位置可以各自存权重，直接共用权重，或共用一个生成权重的小网络"><figcaption>图解 01　看右上角。几个位置可以给出不同的编码，共用中间那条蓝色长框。</figcaption></figure>
+<p>把这件事想成三位同事做预算。第一种做法，各人手里一份独立的表。第二种，三个人都照抄同一份预算。第三种，大家共用一套带公式的模板，各自填入自己的城市、人数和天数。</p>
+<p>改一格人数，只影响一份预算。改模板里的住宿标准，三份预算都会动。超网络里也有这两种影响范围。作者把这种关系概括为：</p>
+<blockquote>“a form of relaxed weight-sharing”<br><span class="zh">一种放宽了限制的权重共享。（§3）</span></blockquote>
+<p>这里有个很自然的追问。让一层只填四个数，究竟少给了它多少自由？</p>
+
+<h2>三、把四个数送进去，跟到最后一格</h2>
+<p>先挑一个输入通道看。它要给十六个输出通道分别准备一张 7×7 的表，合起来是 784 个数。只要能把这一片填好，再做十五次就齐了。</p>
+<p>第一步，给十六个输入通道各备一个小变换。它们读的是同一张四个数的纸条，读完以后，各自写下四个中间值。十六组，得到六十四个数。</p>
+<p>第二步有意思了。每组四个中间值都送到同一个出口，这个出口一次把四个数展开成 784 个数。出口要用 3,920 个参数，可它工作十六次，账单只算一份。</p>
+<figure><img src="illustrated/02-static.png" alt="第一次投影按输入通道分开，第二次投影共享，总可训练参数为 4244"><figcaption>图解 02　橙色的每一片都有 784 个数。把左下表的三项相加，就找到了那件少寄的附件。</figcaption></figure>
+<table><thead><tr><th>第二层要保存什么</th><th>数量</th></tr></thead><tbody>
+<tr><td>一段编码</td><td>4</td></tr>
+<tr><td>十六个入口</td><td>320</td></tr>
+<tr><td>大家共用的出口</td><td>3,920</td></tr>
+<tr class="hl"><td>合计</td><td>4,244</td></tr>
+</tbody></table>
+<p>这下可以回答最初的问题了。<strong>如果你已经有训练好的生成器，我只要补寄四个数。如果你什么都没有，这一层的核得寄 4,244 个数。</strong></p>
+<p>还有一个前提。我们一起训练出了这套规则，就能重建按这套规则产生的核。要是拿来一个别人训练好的模型，随手挑一层，让这台机器用四个数原封不动地还原，论文没有给出这种保证。</p>
+<p>在一万张测试图片上，普通模型的错误率是 0.72%，超网络模型是 0.76%。按这个比例算，两边错认的数量差四张。至于两边是不是错在同样的题上，单看这两个数字还不知道。</p>
+
+<h2>四、一套能省钱的模板，也可能越用越贵</h2>
+<p>手写数字的例子让人很想立刻试试更大的网络。结果，换个尺寸算一遍，第一笔账就亏了。</p>
+<p>在 CIFAR-10 实验里，作者用的卷积核更小，空间大小只有 3×3。每个基本块连接十六个输入和十六个输出，全部存下来只需 2,304 个数。与此同时，为了适应复杂图片，每张纸条从四个数增加到六十四个数，生成器本身也长到了 75,920 个参数。</p>
+<p>假设现在只有一层，32 个输入，64 个输出。输入分两组，输出分四组。画一张两行四列的表，每一格都向生成器要一个基本块。</p>
+<figure><img src="illustrated/03-resnet.png" alt="把三十二输入六十四输出分成八个块，按共享次数核算成本"><figcaption>图解 03　沿一行走，输出通道在变。向下走一格，输入通道才换组。</figcaption></figure>
+<p>八块全存下来只要 18,432 个数。新方案先付掉 75,920，再加八张纸条，共计 76,432。现在你会选哪一个？</p>
+<p>再加一块试试。旧方案多花 2,304，新方案只多花 64。每多用一次，就能把最初的差额追回 2,240 个数。</p>
+<p>我们照着论文公式多算了两行。到第 33 块，新方案还多花两千个参数。到了<strong>第 34 块</strong>，它第一次占到便宜，省出 240 个。这是只算这组卷积核得到的门槛，换核的大小、编码的长度，答案都会变。</p>
+<p>作者把同一套生成器用到 36 个卷积层，宽的层还要拆成许多块。在较宽的那组模型里，参数量从 223.6 万降到 14.8 万，约为原来的十五分之一。再把表格朝旁边看一列，测试错误率也从 5.66% 变成了 7.23%。</p>
+<p>如果你的设备卡在下载大小上，这笔交换也许值得。如果你等的是相机快门按下后早点出结果，还得把展开后的卷积跑一遍，拿秒表量。两张表格都没替你量过这段时间。</p>
+
+<h2>五、读到第二个空格时</h2>
+<p>到这里，那张纸条一直是固定的。模型上午看猫，下午看汽车，同一层拿到的卷积核都一样。现在来读一句很短的英文。</p>
+<p><strong>New York is quiet.</strong></p>
+<p>停在 New 后面的空格。你可能会猜，下一个字符是大写的 Y。再停在 York 后面的空格，接下来更可能是一段普通的句子。两次送进模型的当前字符，都是空格。</p>
+<p>普通循环网络当然也能分清这两个地方。它一路保留了前文的记忆。每读一个字符，就把旧记忆和新输入放到一起，用同一套计算规则更新一次。</p>
+<p>超网络又给了模型一种选择。既然已经知道前面写了什么，能否顺手调一下这一步的计算规则，决定哪一路信息该放大，哪一路该收轻？</p>
+<figure><img src="illustrated/04-dynamic.png" alt="小网络先读取当前字符及主网络旧状态，产生当步调节信号"><figcaption>图解 04　跟着蓝色路径走。小网络先读当前输入和主网络的旧状态，随后把调节量交给主网络。</figcaption></figure>
+<p>这回写纸条的是一个小号的循环网络。它有自己的记忆，还可以看看大网络上一步留下了什么。它读完当前字符，给出一组数。大网络再按这些数调节来自前文和当前字符的信号。</p>
+<p>注意顺序。大网络这一刻的答案还没出来，小网络只需要上一步的状态。两边就能在一个时间步里先后做完各自的事。</p>
+<p>我去读作者公开的代码时，发现了一处值得用铅笔圈起来的下标。论文式 11 取的是小网络上一步的输出。代码里先跑完小网络，接着就把刚返回的新输出传进了调节函数。两种写法差一个字符的时间。配套例子把两种都跑了一遍，第一步主网络的输出就分开了。</p>
+<p>前面那句英文是个帮助想象的例子。真要知道某个空格引起了多大变化，得把那一步的小网络输出记录下来。只看到模型猜出了不同的字母，还不能确定是哪一部分起了作用。</p>
+
+<h2>六、只动两只推子</h2>
+<p>这里还藏着一个工程问题。主网络若有一千个隐藏单元，光是一张连接前后状态的方阵就有一百万个数。每读一个字符，给每个样本都重新做这样一张表，代价太高。</p>
+<p>想象录音棚里有两条已经混好的音轨。一条是人声，一条是伴奏。你把人声推子推高一倍，把伴奏减半，就能改掉两者的平衡。至于伴奏里面的钢琴和鼓已经混在一起，靠这只推子就没办法单独把鼓调轻。</p>
+<p>作者选择了类似的限制。矩阵里每一行负责算一个输出。让小网络给这一行一个倍率，行里的数一起变。论文把它叫作：</p>
+<blockquote>“a weight scaling vector”<br><span class="zh">一组分别调节各行的权重缩放系数。（式 7）</span></blockquote>
+<figure><img src="illustrated/05-scaling.png" alt="手算逐行改变权重和逐项缩放矩阵乘法结果，两者都是八和五"><figcaption>图解 05　先别看右侧的式子。挑第二行的 3 和 4，在上下两条路上各算一次。</figcaption></figure>
+<p>假设这一行有两个权重，3 和 4。输入是 2 和 1。小网络要求这一行减半。</p>
+<p>先改权重，你算的是 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.5</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">1.5\times 2+2\times 1=5</annotation></semantics></math></span>。</p>
+<p>保留原权重，先算投影，你得到 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">3\times 2+4\times 1=10</annotation></semantics></math></span>。再把 10 减半，结果还是 5。</p>
+<p>调换一下顺序，机器就能让一整批句子共用同一次大矩阵乘法。每个句子各拿一排推子，在自己的结果上调。上一段那张百万个数的方阵，现在每步只用额外给出一千个倍率。</p>
+<p>有一步却不能随便换。假设历史信息贡献了 3，当前输入贡献了负 3。先相加就成了零，再怎么放大也没用。让历史乘 2，让输入乘 0.5，合起来还有 4.5。<strong>两条路径分别调好，再汇合</strong>，这个先后次序决定了它能做哪些事。</p>
+
+<h2>七、写了一半的字，下一笔往哪儿走</h2>
+<p>把刚才的办法装进 LSTM，要处理四件事。旧内容还留多少，新内容写进多少，准备写进去的东西是什么，最后给外面看多少。每件事都能单独调节来自历史和输入的信号，还各自有一项偏移。</p>
+<figure><img src="illustrated/06-hyperlstm.png" alt="每一路分别缩放输入与历史，加入动态偏移，再更新记忆"><figcaption>图解 06　左上图只画了一路。四路各有三个调节分支，都读取同一个小网络的输出。</figcaption></figure>
+<p>在英文字符预测上，有一组结果很容易忽略。普通 LSTM 加上层归一化，平均预测一个字符要花 1.267 比特。用上超网络，暂时不加层归一化，是 1.265 比特。只差 0.002。</p>
+<p>层归一化会看看这一刻一组数的均值和波动，把它们调到更容易处理的尺度。小网络手里多了一份前文的记录。两个办法单用成绩这么近，一起用会怎样？</p>
+<p>平均代价降到了 1.250 比特。换到更大的维基百科数据集，同样看到了改善。读到这里，我差点在笔记上写下“两个都加”。</p>
+<p>然后翻到了手写实验。</p>
+<figure><img src="illustrated/07-results.png" alt="四组序列实验中层归一化对字符预测与手写轨迹的作用方向不同"><figcaption>图解 07　从左上读到左下。两张表都希望数字更小，加入层归一化后，结果却朝着相反的方向走。</figcaption></figure>
+<p>想象你握着笔，刚画了一个小圈。接下来可能往上挑，也可能沿原路往回收。预测下一笔时，模型得猜笔尖会落在哪里，还要猜笔有没有抬起来。数据里一行字平均要写七百步。要是写到一半突然换了一种笔迹，单看其中某一笔也许还像样，连起来就很奇怪。</p>
+<table><thead><tr><th>比较同宽 HyperLSTM</th><th>不加层归一化</th><th>加上后</th></tr></thead><tbody>
+<tr><td>字符 PTB，测试 bpc</td><td>1.265</td><td>1.250</td></tr>
+<tr><td>维基文本，测试 bpc</td><td>1.391</td><td>1.353</td></tr>
+<tr class="hl"><td>手写，验证损失</td><td>−1,162</td><td>−1,067</td></tr>
+</tbody></table>
+<p>最后一行的负数容易看反。笔尖位置是连续的，概率密度可以超过 1，取负对数后出现负值很正常。按这个指标，负 1,162 更好。作者也专门提醒，这组手写数据只划出了训练集和验证集，结论还缺一次独立测试。</p>
+<p>论文里我最喜欢的是图 7。上面是一行模型写出来的字，下面紧贴着几条颜色深浅不同的记录。手写的过程中，调节信号有时很平静，有时突然变得很强。好几处明显的变化落在两个词之间。</p>
+<p>这很容易让人联想到自己写完一个词、抬笔、移到下一个位置的动作。它给了我们一个可以继续追问的问题。如果专在这些时刻把推子按住，笔尖会更容易接错下一笔吗？原文的图记录了它们一起发生，还没有做这次干预。</p>
+
+<h2>八、寄出之前，再核对一次附件</h2>
+<p>把实验换到英译法，同一个主意也可以代入大型翻译系统。论文报告的单模型 BLEU 从 38.95 提高到 40.03。表里还有一个更高的 40.35，那一行用了八个模型一起翻译。要看一个新单元能帮多少忙，先得看清对面站了几个人。</p>
+<p>回到开头那张纸条。现在如果请你部署认数字的模型，你知道还要向我要那份 4,240 个参数的附件。要是部署写字模型，你反而应该多问一句，下一张纸条由谁来写？</p>
+<p>前一种模型可以在开机时把卷积核准备好。后一种得带上那个小小的循环网络，连同它一路留下的记忆。没有新的标签，也没有人在后台替它重新训练。你写到下一个空格时，它已经算好了这一刻该用的倍率。</p>
+
+<div class="summary-box">
+<h3>三句话带走</h3>
+<p>一、给四个数之前，先确认对方手里有同一套生成器。</p>
+<p>二、同一套生成规则用得越多，固定成本越容易摊薄。</p>
+<p>三、调节每一行的强弱，可以留到矩阵乘完以后再做。输入和历史要分开调。</p>
+</div>
+<h2>延伸阅读</h2>
+<ul class="reading">
+<li><a href="https://arxiv.org/pdf/1609.09106v4">HyperNetworks 原文</a>，第 7 页和表 7 核对卷积核成本，第 12 页图 7 看手写轨迹，第 19 页看四路调节。</li>
+<li><a href="https://blog.otoro.net/2016/09/28/hyper-networks/">第一作者 David Ha 的演示</a>，配合手写样本观察调整发生的时刻。较早的博客与修订版论文有数字差异，本文采用论文 v4。</li>
+<li><a href="https://github.com/hardmaru/supercell/blob/063b01e75e6e8af5aeb0aac5cc583948f5887dd1/supercell.py#L302-L327">参考代码里的一个时间步</a>，先找小网络的返回值，再看它分别去了哪几条支路。</li>
+</ul>
+<div class="golden">纸条上只有四个数。<br>读懂它们的办法，也得有人学会。</div>
+</body>
+</html>
