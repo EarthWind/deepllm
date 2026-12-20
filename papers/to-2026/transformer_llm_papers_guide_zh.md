@@ -633,7 +633,7 @@
 | 2014-09-10 | [Seq2Seq](https://arxiv.org/abs/1409.3215) — `Sequence to Sequence Learning with Neural Networks` | 编码器—解码器范式 |
 | 2014-12-22 | [Adam](https://arxiv.org/abs/1412.6980) — `Adam: A Method for Stochastic Optimization` | 多数大模型训练所用优化器的基础 |
 | 2015-03-09 | [Knowledge Distillation](https://arxiv.org/abs/1503.02531) — `Distilling the Knowledge in a Neural Network` | **优先**；现代蒸馏思想的来源，R1、Qwen3、Gemma 3 的前置 |
-| 2015-08-31 | [BPE](https://arxiv.org/abs/1508.07909) — `Neural Machine Translation of Rare Words with Subword Units` | **优先**；GPT 系列分词的基础 |
+| 2015-08-31 | [BPE](https://arxiv.org/abs/1508.07909) — `Neural Machine Translation of Rare Words with Subword Units` | **优先**；GPT 系列分词的基础 · [系列 345 原理导读](345_BPE_2015/345_BPE_2015_原理.md) |
 | 2016-07-21 | [LayerNorm](https://arxiv.org/abs/1607.06450) — `Layer Normalization` | Transformer 的标准组件；接 98 号 |
 
 ### 3.9 系列补充：53 篇，按精读系列分组
