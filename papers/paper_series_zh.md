@@ -47,8 +47,8 @@
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 18 | 1 | 3 | 14 |
-| S24 | World Model 与具身智能 | 25 | 4 | 0 | 21 |
-| **合计** | | **346** | **38** | **73** | **235** |
+| S24 | World Model 与具身智能 | 25 | 5 | 0 | 20 |
+| **合计** | | **346** | **39** | **73** | **234** |
 
 ## 一、基础篇
 
@@ -812,7 +812,7 @@ KV cache、注意力核与更长的窗口。
 | 2026-09-30 | 205 | [IronMind](https://arxiv.org/abs/2609.39403) | 人形灵巧操作的第一人称预训练 | ⬜ 未开始 |
 | 2026-10-05 | 324 | [H-JEPA](2026/324_H_JEPA_2026/324_H_JEPA_2026_原理.md) | 端到端学习分层世界模型做视觉规划 | ✅ 全套 |
 | 2026-11-07 | 326 | [WARP-JEPA](2026/326_WARP_JEPA_2026/326_WARP_JEPA_2026_原理.md) | 冻结 H-JEPA，分层生成候选轨迹，用预测结果选出执行方案 | ✅ 全套 |
-| 2026-12-02 | 330 | [Mid-JEPA](https://arxiv.org/abs/2612.03235) | 递归预测起点与目标之间的时间中点，把长程控制分解成多尺度子目标 | ⬜ 未开始 |
+| 2026-12-02 | 330 | [Mid-JEPA](2026/330_Mid_JEPA_2026/330_Mid_JEPA_2026_原理.md) | 递归预测起点与目标之间的时间中点，把长程控制分解成多尺度子目标 | ✅ 全套 |
 | 2026-12-04 | 331 | [ExAbs-JEPA](https://arxiv.org/abs/2612.07358) | 估计底层控制器能否在限定步数内到达子目标，据此划分训练轨迹并筛选规划途经点 | ⬜ 未开始 |
 | 2026-12-14 | 333 | [Drift-JEPA](https://arxiv.org/abs/2612.22331) | 收集模型连续预测时积累的偏差，训练预测器从偏移的状态中恢复 | ⬜ 未开始 |
 | 2026-12-15 | 334 | [AP-JEPA](https://arxiv.org/abs/2612.24874) | 用各向异性预测器减少潜空间的旋转歧义，让不同时间尺度的因素落在不同坐标上 | ⬜ 未开始 |
@@ -829,6 +829,7 @@ KV cache、注意力核与更长的窗口。
 | 316 | [V-JEPA 2](to-2026/316_V_JEPA_2_2025/316_V_JEPA_2_2025_原理.md) | [故事版](to-2026/316_V_JEPA_2_2025/V_JEPA_2_2025_storytelling.html) | [图解](to-2026/316_V_JEPA_2_2025/illustrated/v-jepa-2-illustrated.md) |
 | 324 | [H-JEPA](2026/324_H_JEPA_2026/324_H_JEPA_2026_原理.md) | [故事版](2026/324_H_JEPA_2026/H_JEPA_2026_storytelling.html) | [图解](2026/324_H_JEPA_2026/illustrated/h-jepa-illustrated.md) |
 | 326 | [WARP-JEPA](2026/326_WARP_JEPA_2026/326_WARP_JEPA_2026_原理.md) | [故事版](2026/326_WARP_JEPA_2026/WARP_JEPA_2026_storytelling.html) | [图解](2026/326_WARP_JEPA_2026/illustrated/warp-jepa-illustrated.md) |
+| 330 | [Mid-JEPA](2026/330_Mid_JEPA_2026/330_Mid_JEPA_2026_原理.md) | [故事版](2026/330_Mid_JEPA_2026/Mid_JEPA_2026_storytelling.html) | [图解](2026/330_Mid_JEPA_2026/illustrated/mid-jepa-illustrated.md) |
 
 相关：[I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md)（S18）、[V-JEPA](to-2026/313_V_JEPA_2024/313_V_JEPA_2024_原理.md)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
 
