@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WARP-JEPA 推积木，25 秒如何缩到 1 秒多？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#1f4e9e;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{cursor:zoom-in;width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>WARP-JEPA 推积木，25 秒如何缩到 1 秒多？</h1>
+<!-- 备选标题
+1. 同一块积木，为什么越算越准，反而推不动？
+2. 机器人想了 32 种推法，偏偏不能取平均
+-->
+<div class="meta">
+《WARP-JEPA: World-Model-in-the-Loop Amortized Rollout Planning for Frozen Hierarchical Joint-Embedding Predictive Architectures》<br>
+Junjie Li、Zhaojiacheng Zhou、Kaixiang Wang、Zihan Wang、QingSong Zhao、Jiong Lou、Jie Li<br>
+上海交通大学 · 2026 年 11 月 7 日 · <a href="https://arxiv.org/abs/2611.10806v1">论文原文</a> · <a href="https://github.com/hideinsewer/WARP-JEPA">作者代码</a>
+</div>
+
+<p>假如你要把桌上一块歪着的 T 形积木推到指定位置，手指只有一次机会碰它。你会先碰横杠的左端，还是右端？</p>
+<p>现在你得到了两份录像。一份从左边推，积木顺时针转了一点，最后恰好对齐。另一份从右边绕过去，换了个方向，也做成了。把两份录像里手指的位置逐帧求平均，你猜这第三种推法会怎么样？</p>
+<p>手指可能恰好抵住了横杠中间。积木往前滑了一截，角度几乎没变。两位老师都会做的事，认真模仿了他们平均动作的学生，偏偏做不好。</p>
+<p>这是个想象练习。上海交通大学的研究者在仿真里做了一个更有意思的对照。他们让同一个网络给出 32 套推法，然后分两组。一组把动作取平均，另一组先预测每套动作会把积木推到哪儿，再挑一套去做。</p>
+<p>150 个任务中，取平均做成了 42 个，选一条做成了 72 个。<strong>同样的 32 份答案，光是改变用法，就多做成了 30 次。</strong></p>
+
+<h2>一、机器人动手以前，时间花在了哪里？</h2>
+<p>先把刚才的录像放到一边。想象你有一张能预览结果的桌子。只要用手比划一下，桌面就会显示积木接下来可能滑到哪儿。你可以试着推左边、右边、边角，挑一种最合适的动作，最后才真的去碰那块积木。</p>
+<p>在这篇论文里，负责预览的是一套叫 H-JEPA 的分层世界模型。它把当前画面压缩成一组数字，再根据你打算做的动作，预测下一组数字。你不必等它画出一张逼真的新照片，就能拿预测结果和目标图的表示做比较。</p>
+<p>这套系统已经可以工作。不过，能预览动作后果，并不等于知道从哪里开始试。要是把手往左挪一点，结果会更好吗？再挪一点呢？转弯要提前两步，还是晚两步？</p>
+<p>原来的办法是先摆出许多条可能的动作序列，分别预演，量出预测终点离目标有多远，再倒着算回去，看看哪个动作往哪个方向改一点，最容易缩短这段距离。这个倒着算的过程，叫求梯度。</p>
+<p>有了梯度，改一遍，重新预演，再改一遍。一次求解要做 30 到 90 轮。即使手里的显卡能同时算几百条路线，第 31 轮还是得等第 30 轮改完，才知道接下来算什么。</p>
+<blockquote>“up to 97.7% of episode runtime”<br><span class="zh">论文摘要。部分设置下，规划过程占去一整个回合最多 97.7% 的运行时间。</span></blockquote>
+<p>在双层 Push-T 推积木实验中，原方法平均一回合花 25.27 秒。研究者拆开秒表，发现上层求解用了 17.22 秒，下层又用了 7.31 秒。两笔加起来，给看图、仿真和其他工作留下的时间还不到一秒。</p>
+<p>这就引出了标题里的数字。沿用原来的世界模型，换一套决定动作的办法，同样的计时实验变成了 1.34 秒。论文报告整回合加速 18.8 倍。这里测的是电脑跑完一个仿真回合需要多久，真实机械臂上的电机并没有跟着快转十八倍。</p>
+<figure><a href="illustrated/00-cover.png" title="查看高清图"><img src="illustrated/00-cover.png" alt="双层 Push-T 整回合时间与成功率"></a><figcaption>图 1　路线仅作示意。下方数字来自表 1 与附录，计时与成功率分别统计。</figcaption></figure>
+
+<h2>二、一个熟练的搬家师傅，会先试哪几种搬法？</h2>
+<p>你和朋友搬一张大桌子过窄门。第一次搬，你可能左挪一点、右转一点，磕碰几次才想起来把桌面立起来。搬过一百张桌子的师傅进屋看一眼，往往已经知道有哪几种搬法值得试。</p>
+<p>师傅仍然要看门框有多宽，转角够不够。他省下来的是反复尝试那些多半行不通的姿势。过去一百次出工的经验，替今天这一次省掉了不少时间。</p>
+<p>WARP-JEPA 想学的正是这种经验。作者给原有世界模型的每一层配上一个新网络，专门负责<strong>提出几套值得试的方案</strong>。论文把它叫作 proposer。训练时，它看过许多起点、目标和示范动作。实际碰到新问题时，它直接交出多条完整的动作序列。</p>
+<blockquote>“strictly frozen”<br><span class="zh">论文第 4 节。原有世界模型的参数保持不变，另外训练负责提出方案的网络。</span></blockquote>
+<p>这里“冻结”两个字很有分量。原来的模型还得一遍遍回答“这样做会怎样”，训练时还得让新网络知道，动作稍微改一点，结果可能差多少。只是这段时间里，负责预演的那套规则始终没改。</p>
+<p>类似这样的做法叫摊销优化。今天先花时间学会处理一类问题，往后每次遇到同一类问题，都能少算一点。它也有一笔实实在在的前期成本，后面我们再算。</p>
+<figure><a href="illustrated/01-method-overview.png" title="查看高清图"><img src="illustrated/01-method-overview.png" alt="反复优化动作与先学习候选的区别"></a><figcaption>图 2　上排反复返回预测器。下排在训练阶段学习产生候选，执行时再挑选。</figcaption></figure>
+<table><thead><tr><th>要做的事</th><th>原规划器</th><th>WARP-JEPA</th></tr></thead><tbody>
+<tr><td>从哪里试起</td><td>采样初始动作</td><td>网络提出多套方案</td></tr>
+<tr><td>怎样用预测</td><td>反复求导改动作</td><td>引导生成并筛选</td></tr>
+<tr><td>何时再看环境</td><td>执行一小段后</td><td>执行一小段后</td></tr>
+</tbody></table>
+
+<h2>三、楼上看八步，楼下为什么只管两步？</h2>
+<p>我们把桌子搬到门口了。站在楼梯上指挥的人能看见整条走廊，他得想好从哪头进、在哪个拐角旋转、最后靠哪面墙放。抬桌子的人更想听到一句具体的话，下一步先把靠窗的这只桌角抬到门框边。</p>
+<p>在双层 Push-T 里，楼上一次最多往前看八步。这里的一步叫宏动作，可以管十个最细的环境动作。楼上在模型里预演了八十个动作那么远，选出满意的路线，接下来却只往楼下交两样东西。</p>
+<p>一样是<strong>这条路线的第一个宏动作</strong>，另一样是<strong>做完第一步应该看到的局面</strong>。好比师傅一边说把桌面立起来，一边指给你看，十秒以后，桌角应该在门框的哪一边。</p>
+<p>楼下把这段工作拆成两块，一块包含五个细动作。下层网络一口气提出 16 种接法，预测器挨个算完，选出合适的一种。实际做完这十个动作，系统重新看一眼桌面。假如积木比预计多滑了一点，下一次规划就从它真正停下的地方开始。</p>
+<figure><a href="illustrated/02-bridge.png" title="查看高清图"><img src="illustrated/02-bridge.png" alt="双层规划的两个时钟"></a><figcaption>图 3　远期终点用来选路线，橙色第一段的终点才是交给下层的子目标。</figcaption></figure>
+<p>讲到这里，也许你想问，楼上楼下都需要出主意，给它们装同一个网络不就好了吗？论文里有一个细节，能说明这两份工作差在哪里。</p>
+<p>楼下已经知道起点，知道两步之后的终点，还拿到一个动作提示。中间只隔一步，直接把两步一起写出来，通常就能交差。作者给它用的是一种常见的前馈网络，叫多层感知机，简称 MLP。</p>
+<p>楼上却要在第一步连积木都没碰到的时候，安排好第八步怎么收尾。只要第一步把推杆送到积木另一侧，后面的手法就得跟着变。写到第二步的时候，能不能先看一眼第一步的后果？</p>
+
+<h2>四、这一次，预测器坐到了写计划的人旁边</h2>
+<p>作者把一个很小的 Transformer 放在顶层。每写出一个宏动作，立刻让冻结的世界模型往前推一步，把预测结果送回来，再接着写。第一套方案从左边接近，它就看左边的局面。第二套从右边接近，它就看右边的局面。</p>
+<p>这好比你在地图上分段查路线。第一段选了过江隧道，第二段就从隧道出口开始查。你不会再把最初的出发地填进去，也不会拿另一条路线的大桥出口接在后面。</p>
+<p>这里其实发生了两种反馈。写计划时，每一步看见的是模型想象中的未来。动手之后再看，才是仿真环境里真正发生的变化。前一种反馈让整条路线更连贯，后一种给系统留下纠错机会。</p>
+<blockquote>“zero additional world-model rollouts”<br><span class="zh">论文第 4.3 节。选优时已有所有候选的预测结果，可以省下再推演一遍的工作。</span></blockquote>
+<p>为什么特地强调“额外”两个字？因为计划写到末尾，每条路线的终点已经在手里。把终点同目标比一比，选出最接近的那条，最后这道手续只花了 0.13 毫秒。</p>
+<p>把秒表往前拨，生成动作花了 10.39 毫秒，边生成边预测又花了 30.95 毫秒。整次顶层调用一共 41.47 毫秒。一个只管一次性写完路线的 MLP，连同事后打分只用 30.53 毫秒。多花大约十一毫秒，能买到什么？</p>
+<figure><a href="illustrated/03-feedback.png" title="查看高清图"><img src="illustrated/03-feedback.png" alt="读回预测状态的过程与时间分配"></a><figcaption>图 4　蓝色长条是写计划过程中已支付的预测时间。末端的橙色细条才是最后选优的开销。</figcaption></figure>
+<p>双层推积木时，其他条件相同，顶层换成能读回预测的网络，成功率从 55.9% 变成 64.7%。换到穿越四个房间的任务，要做的决定更多，顶层最多写十二步，成功率从 92% 变成 100%。</p>
+<p>有意思的是，换到方块抓放任务，顶层一共只想两步，简单的 MLP 平均成绩反而更高。两者在这里的差异还没有达到统计显著。假如你也在给机器人选网络，先数一数它做下一个决定前，需要预演多少次相互影响的动作。</p>
+
+<h2>五、为什么允许两份答案同时得第一？</h2>
+<p>我们回到开头两位老师的录像。假如训练数据只留下了从左边推的那一段，学生偶然想出从右边推也能对齐，老师该怎样给分？</p>
+<p>作者准备了两张评分表。第一张看效果。每套推法先在模型里预演，预测终点最靠近目标的那套，拿到主要的学习信号。其他方案也分到一点，免得一个方案先占了优势，其余的就再也没有机会进步。</p>
+<p>第二张看动作。把所有方案和录像里的示范比较，找到最像的一条，让这一条继续向示范靠拢。这叫行为克隆。示范里有一些看起来不起眼的习惯，比如从哪里开始接触、手指怎么绕开物体，这些细节可以帮助网络少提出一些模型打分很高、实际却难执行的动作。</p>
+<p><strong>两张评分表允许不同的赢家。</strong>从右边推的方案如果预演得好，可以靠效果拿分。从左边推的方案跟录像最接近，可以靠模仿拿分。这样一来，只有一份录像，也能给另一种有用的做法留下空间。</p>
+<p>到了执行时，机器人看不到标准答案。它得从自己提出的方案里挑一条。开头讲的“取平均”实验，正是在这里把选择这一步拿掉，看看会发生什么。</p>
+<figure><a href="illustrated/05-selection.png" title="查看高清图"><img src="illustrated/05-selection.png" alt="对比随机采样、动作取平均、从学习候选中选优"></a><figcaption>图 5　作者用另一份公开模型单独做了这组实验。150 个任务中，随机试 32 条一次也没做成。</figcaption></figure>
+<p>只有一份学习出来的方案时，成功率是 18.7%。让模型在四条里挑，变成 38.7%。八条里挑，42%。三十二条里挑，48%。把学习出来的候选全部换成随机抽样，同样试三十二次，这次一个任务也没有做成。</p>
+<p>所以有两个问题需要分开问。你给模型的选项里，有没有一条能走通？如果有，模型能否把它挑出来？只盯着模型选得准不准，很容易漏掉第一件事。</p>
+
+<h2>六、已经挑好了，再精修五轮呢？</h2>
+<p>这大概是最容易让工程师手痒的地方。既然网络已经找到一个不错的方案，再让原来的梯度优化器精修五轮，离目标更近一点，应该总归有点帮助吧？</p>
+<p>研究者试了。模型算出来的终点代价，越小代表模型觉得越接近目标。精修前中位数为 73.7，精修后只剩 23.2。第一次跑 150 个任务，成功率也从 48% 涨到 52%。如果实验就停在这里，这会是一个相当诱人的改动。</p>
+<p>他们又拿出另外 200 个任务。结果翻了个面。</p>
+<table><thead><tr><th>同一份模型</th><th>直接选</th><th>再修五轮</th></tr></thead><tbody>
+<tr><td>第一批 150 个任务</td><td>48.0%</td><td>52.0%</td></tr>
+<tr><td>第二批 200 个任务</td><td>53.5%</td><td>49.5%</td></tr>
+<tr class="hl"><td>合计 350 个任务</td><td>51.1%</td><td>50.6%</td></tr>
+<tr><td>每回合耗时</td><td>2.31 秒</td><td>5.96 秒</td></tr>
+</tbody></table>
+<p>两批任务各自的差异都没有达到统计显著。合并起来，成功率也几乎一样。多花的三秒多却很确定。这里的模型、显卡和任务集都与标题中的计时实验不同，应该只在这张表里左右比较。</p>
+<p>你可以把它想成一张有些小路画错了的地图。拿它比较几条熟悉的路线，通常很有用。但如果一心一意要把图上长度缩到最短，就可能发现一条格外诱人的近路。真走过去，才发现地图上那扇门根本打不开。</p>
+<p>作者怀疑优化过程有时利用了预测器的误差。实验清楚地展示了模型分数与执行结果的分歧，至于每一次失败究竟是哪扇门画错了，还需要逐条核对模型预测和环境反馈。</p>
+
+<h2>七、什么时候值得把这套办法搬过去？</h2>
+<p>先看完整主实验。团队做了十种任务与层数的组合，每种各训练三份世界模型。每份模型固定下来以后，再换不同的规划器比较。下面只摘出双层配置，把成功率和时间并排放。</p>
+<figure><a href="illustrated/06-results.png" title="查看高清图"><img src="illustrated/06-results.png" alt="四个双层任务的成功率和加速倍数"></a><figcaption>图 6　双层 AntMaze 多成功了 50 次，双层 Push-T 的回合加速倍数最高。</figcaption></figure>
+<p>如果你关心哪项任务多做成了最多次，记得先看分母。推积木累计测了 750 次，成功次数从 306 增到 485。走蚂蚁迷宫累计测了 150 次，从 68 增到 118。按比例算，迷宫多了 33.3 个百分点。这项实验的回合加速为 13.9 倍。</p>
+<p>要是你每天都在同一个仿真环境里试成千上万次，预先花点时间训练一批能提出好方案的网络，可能很划算。作者在一张 H200 上训练单个默认候选网络，耗时约 0.2 到 3.6 小时。每一层都得有自己的网络。如果世界模型还在频繁换版本，旧网络能不能接着用，就是另一笔需要实测的账。</p>
+<p>还有两处限制容易被标题里的加速倍数盖住。第一，快到回合末尾时，楼上的指挥有时会退出。楼下拿不到原先的指令，作者保留了十轮梯度求解。在双层方块抓放任务中，底层四十次调用里，就有三十次走了这条回退路径。</p>
+<p>第二，世界模型原来看不清的细节，规划器也未必能补上。换成四层推积木，最上面的一步跨过四十个细动作。作者怀疑，推杆什么时候碰上、什么时候滑开，这样的细节可能就丢在两次预测之间。表现最好的一组也只做成 750 次里的 9 次。</p>
+<figure><a href="illustrated/07-limits.png" title="查看高清图"><img src="illustrated/07-limits.png" alt="尾段回退与四层模型的失败案例"></a><figcaption>图 7　左边统计底层求解器的调用，右边统计四层模型做成了多少次任务。</figcaption></figure>
+<p>这些结果都来自仿真。真的要把机器人放到桌边，我还会再看一张表，记录最慢的几次决策分别等了多久，等的时候物体又移动了多少。因为整回合的平均耗时，即使好看，也无法回答下一次碰撞前机器人能不能来得及反应。</p>
+
+<h2>八、再看那两份录像</h2>
+<p>现在又轮到你推积木。左边能推，右边也能推。你知道两种方法都有人成功过，也知道把两只手的轨迹平均起来，恰好可能错过能让积木转动的那个角。</p>
+<p>你大概会先看一眼积木歪向哪边，保留几种有把握的推法，想一想各自的后果，选一种做。推完，低头看一眼，再决定接下来怎么动。</p>
+<p>我喜欢这项研究的地方，是它让我们能把一次失败拆成几个具体问题。有没有想出可行的办法？有没有选中它？真正推下去以后，积木有没有像预想中那样转起来？这三个问题，恰好需要三种不同的证据。</p>
+<div class="golden">让模型想出几种走法，让积木最后停下的位置给答案。</div>
+
+<h3>延伸阅读</h3>
+<p>原论文<a href="https://arxiv.org/pdf/2611.10806v1#page=12">图 S1</a>展示了四个任务的逐帧对照。表 1 与 S7 对应主结果，表 S12 对应精修实验。前作 <a href="https://arxiv.org/abs/2610.06805v2">H-JEPA</a>解释了各层怎样学会预测。作者已公开<a href="https://github.com/hideinsewer/WARP-JEPA/tree/8c1b6a8c3f396d5af9a6d626de714beea2f39c82/cost_probe">训练和评测代码</a>。</p>
+<details class="ps">
+<summary>读代码 · 预测结果怎样进入下一步？</summary>
+<p>在作者仓库 <a href="https://github.com/hideinsewer/WARP-JEPA/blob/8c1b6a8c3f396d5af9a6d626de714beea2f39c82/cost_probe/transformer_heads.py#L323-L324">cost_probe/transformer_heads.py 第 323–324 行</a>，当前动作走过一次预测器，得到的状态要送回各自的候选。额外参与评分的旧计划不需要重新生成。</p>
+<pre><code>emb, act_wm, next_s = advance_jepa(jepa, emb, act_wm, a_step, h_steps)
+s_cur = next_s[:, :k].reshape(b * k, -1)</code></pre>
+<p>在 <a href="https://github.com/hideinsewer/WARP-JEPA/blob/8c1b6a8c3f396d5af9a6d626de714beea2f39c82/cost_probe/profile_cost.py#L377-L390">cost_probe/profile_cost.py 第 377–390 行</a>，推演结果用于打分。下面这一行按每个任务挑出代价最低的候选编号。</p>
+<pre><code>chosen = costs.argmin(dim=1)</code></pre>
+<p>对照<a href="326_WARP_JEPA_2026_原理.md">原理导读</a>第 11 节，或打开<a href="illustrated/preview.png">八图总览</a>。</p>
+</details>
+</body>
+</html>
