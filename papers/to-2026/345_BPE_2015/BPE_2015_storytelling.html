@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>词表里没有这个姓，翻译模型怎么把它写出来？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+body{overflow-wrap:anywhere}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>词表里没有这个姓，翻译模型怎么把它写出来？</h1>
+<!-- 备选标题
+  1. 从压缩文件到翻译人名，BPE 只借走了一步
+  2. 175 万种德语词，怎么用 6.3 万种片段来写
+-->
+<div class="meta">
+Neural Machine Translation of Rare Words with Subword Units<br>
+Rico Sennrich、Barry Haddow、Alexandra Birch · 爱丁堡大学 · ACL 2016<br>
+链接：<a href="https://aclanthology.org/P16-1162/">论文</a> · <a href="345_BPE_2015_原理.md">原理导读</a> · <a href="illustrated/bpe-illustrated.md">八张图解</a> · <a href="https://github.com/rsennrich/subword-nmt">作者代码</a>
+</div>
+<p>一篇英文报道里出现了一个姓，Mirzayeva。你要把这篇报道交给一位德国编辑和一位俄罗斯编辑。德国编辑看了一眼，说拼法可以留着。俄罗斯编辑在这个姓下面画了一条线，让你把它写成 Мирзаева。</p>
+<p>对译者来说，这两份稿子只差几下键盘。对十多年前的机器翻译系统来说，第二份稿子可能根本交不了。</p>
+<p>先别管机器知不知道这个人是谁。假如屏幕上只有一排排写着完整单词的按键，每按一下才能输出一个词。你把所有键翻了一遍，里面没有 Мирзаева。下一步怎么办？</p>
+
+<h2>给词典加一行，明天还会缺一行</h2>
+<p>当时常见的神经翻译模型会给每个常用词分配一个编号。读入时，编号用来查一行向量。写出时，模型给候选词打分，再选一个往下写。词表里没有的那个姓，连参加这轮打分的机会都没有。</p>
+<p>一种补救办法是给模型配本双语词典。模型先在译文里留个空，系统回头找出原文里对应的词，查到就填上，查不到就把原词抄过去。遇到同样使用拉丁字母的人名，这一招相当管用。换成俄语，读者看到的还是英文拼法。</p>
+<p>再看一个英语短语，<em>health research institutes</em>。德语可以把它收进一个长词 Gesundheitsforschungsinstitute。假如译文只空了一个位置，该回英文里找哪一个词来填？论文表 4 的词典系统交出了 Forschungsinstitute，留下了研究机构，丢掉了健康。</p>
+<p>爱丁堡大学的三位研究者选了一个很朴素的办法来判断这个问题值不值得做。他们从德语训练数据里取了 100 个排在最高频五万词之外的词次，挨个看。其中 56 个是复合词，21 个是名字。很多难词之所以难，只因为整个拼法很少重现。拆开看，里头的材料可能天天出现。</p>
+<blockquote>“translation is an open-vocabulary problem”<br>翻译随时会遇到词表之外的新词。论文摘要</blockquote>
+<p>这就有了一个容易试的主意。把键盘上的整词键换成字母键，好歹什么名字都能打出来了，前提是字母齐全。代价也马上出现了。原来一步能写完的长词，现在得连续按对几十次。有没有办法把最常连着按的几个键做成一个快捷键？</p>
+
+<h2>答案藏在一篇讲文件压缩的老文章里</h2>
+<p>1994 年，Philip Gage 写了一篇<a href="https://github.com/tpn/pdfs/blob/master/A%20New%20Algorithm%20for%20Data%20Compression%20%281994%29.pdf">关于数据压缩的文章</a>。他拿出一串九个字符的数据 <code>ABABCABCD</code>。你可以在纸上把相邻的 AB 圈出来，一共三处。找一个原串没用过的字节 X，把圈里的内容都换成 X，纸上就只剩 <code>XXCXCD</code>。</p>
+<p>现在再圈一次。相邻的 XC 有两处，给它一个代号 Y，就得到 <code>XYYD</code>。最有用的是第二步。Y 里面藏着 X，X 里面又藏着 AB。只合过两次，一枚代号就可以代表三个原始字符。</p>
+<figure><img src="illustrated/01-compression.png" alt="九个字符经过两次替换，右侧对照子词规则"><figcaption>图解 01　四个字节只算压缩后的数据。要解开它，收件人还得拿到替换表。</figcaption></figure>
+<p>这套算法叫 Byte Pair Encoding，简称 BPE，中文常叫字节对编码。Gage 允许每个数据块带一份自己的表。翻译团队拿走了其中一个动作，反复合并频繁相邻的两个单位，却改变了表的用途。整批训练文本共用一份规则，新文章来了还用它。</p>
+<blockquote>“we merge characters or character sequences”<br>合并的单位是字符或字符序列。论文 §3.2</blockquote>
+<p>名字里的 Byte 很容易让人误会。这篇翻译论文先把词拆成字符，给每个词加一个结束标记，再在词内合并。到后来 GPT-2 用字节做起点，同一个缩写才又有了另一层容易混淆的含义。</p>
+
+<h2>四个词，怎么投出了九票？</h2>
+<p>拿出一张纸，写下论文算法 1 的训练词典。<code>low</code> 出现 5 次，<code>lower</code> 2 次，<code>newest</code> 6 次，<code>widest</code> 3 次。每个词后面的中点代表词尾。这样就能分清一个片段是在词中出现，还是在这里收尾。</p>
+<p>先看 l 和 o。它们在前两行各挨着一次，算上每行代表的词频，就有 5 加 2，共 7 票。再找 e 和 s。纸面上也只出现两处，可后两行代表着 6 加 3，共 9 票。把每行只算一次，两个候选就会被你误判成平手。</p>
+<figure><img src="illustrated/02-counts.png" alt="词频加权和三组九票的相邻对"><figcaption>图解 02　e+s、s+t、t+词尾都得了 9 票。这里按从上到下、从左到右第一次出现的顺序破同分。</figcaption></figure>
+<p>再试着把 widest 的次数从 3 改成 1。刚才的九票只剩七票，冠军会是谁？看一眼 lower 和 newest，中间都有 w 紧挨着 e。它们的两票和六票加起来有八票，原来的第二名就这样升到了第一。现在把词频改回去，继续用原来的九票往下算。</p>
+<p>选中 e 和 s 以后，把它们装订成一页，叫 es。下一轮翻这本小册子时，你已经没法单独翻到里面的 s 了。原来的 s 和 t 虽然也有九票，这时要重新算成 es 和 t。再往后，est 还能和词尾合在一起。</p>
+<p>这一点也解释了为什么不能一开始就列个排行榜，把榜首十对一次合完。两对候选可能争用同一个位置。比如三个连续的 a，中间那个既能跟左边配对，也能跟右边配对。统计时看得到两处，落笔替换时只能挑一处。</p>
+<p>这份小词典连词尾一共占 95 个位置。沿着刚才的次序做三轮，每轮都省九个位置，还剩 68 个。我们给词表添了三个新符号，往后每遍读这批训练词就少走 27 步。词表和阅读长度之间的交换，在纸上已经看得见了。</p>
+
+<h2>考场上，不能重新投票</h2>
+<p>现在翻到论文图 1。这里有个很容易跳过的细节。作者换了一份词典，里面是 low、lowest、newer、wider。刚才的 lower 从训练材料里消失了，轮到它当考题。</p>
+<p>你拿到四条按顺序排好的规则。先把 r 和词尾合上，再把 l 和 o 合成 lo，接着把 lo 和 w 合成 low，最后把 e 接到带词尾的 r 前面。翻译模型实际收到两块材料，一块是 low，一块是出现在词尾的 er。</p>
+<figure><img src="illustrated/03-encoding.png" alt="逐步把 lower 合成 low 和词尾 er"><figcaption>图解 03　每一步只在目前能用的规则里挑排得最早的。右侧的 abc 展示了调换顺序的后果。</figcaption></figure>
+<p>为什么要把顺序也存下来？假设有两条规则，一条合 ab，一条合 bc。遇到 abc，如果 bc 排得更早，结果就是 a 和 bc。你从左往右找最长前缀，会拿到 ab 和 c。明明认识的片段完全一样，两个人却写出了不同的答案。</p>
+<p>你可以在作者公开的 subword-nmt 里找到这两个时刻。训练时累加次数，分词时比较序号。下面各摘一行，第二行里的候选依次存着规则序号、位置和符号对。</p>
+<pre><code>stats[prev_char, char] += freq</code></pre>
+<p class="code-cap">subword_nmt/learn_bpe.py 第 230 行，当前词出现几次，相邻对就多记几次。</p>
+<pre><code>bigram = min(pairs)[2]</code></pre>
+<p class="code-cap">subword_nmt/apply_bpe.py 第 310 行，取序号最小的可用规则。两处均据提交 92d6139。</p>
+
+<h2>把两个字母表摆到同一张桌上</h2>
+<p>回到开头的 Mirzayeva。学过 BPE 以后，模型有办法写出这个姓了。可如果英语系统把它拆成 Mirz 和 ayeva，俄语系统把对应的名字拆成 Мир、за、ева，那个 z 的去向就有点尴尬。它在英语第一段的末尾，对应的 з 却在俄语第二段的开头。</p>
+<p>研究者让两种语言一起学合并规则。先按 ISO-9 把俄语词表转写到拉丁字母，跟英语材料放到一起统计，再把学出的规则转回西里尔字母。俄语文本里原有的拉丁拼写也得保留相应的处理办法。</p>
+<figure><img src="illustrated/04-joint.png" alt="联合训练如何改变人名与食物名的切分"><figcaption>图解 04　表 5 的俄语输出以拉丁字母转写显示。联合模型让 Mir、za 两段的边界对齐了。</figcaption></figure>
+<p>有趣的是，独立分词的模型也把这个姓译对了。只展示这个例子，你很难知道费这番功夫有没有用。往下看一行，挪威食物名 rakfisk 给了更具体的线索。</p>
+<p>独立模型把开头的 rak 写成了相当于 pra 的拼法。作者回查训练数据，发现另一组词的一边切成 p、rak、ri、ti，另一边却从 pra 开始。这样的材料会教给模型错误的对应关系。联合切分后，那组词两边都从 pra 起头，食物名的译文也和参考答案对上了。</p>
+
+<h2>省下来的词表，花到了哪里？</h2>
+<p>先看德语训练集。如果按整词记账，通读一遍要走一亿步，要认识约 175 万种词。逐字符读只要认识约三千种符号，却要走五亿五千万步。把相同的材料换成独立 BPE，读完只多付出约一千二百万步，相比整词，词表里不同的条目少了约 96%。</p>
+<table><thead><tr><th>切法</th><th>总位置数</th><th>不同符号</th><th>未知位置</th></tr></thead><tbody>
+<tr><td>整词</td><td>1 亿</td><td>175 万</td><td>1,079</td></tr>
+<tr><td>字符</td><td>5.5 亿</td><td>3 千</td><td>0</td></tr>
+<tr><td>独立 BPE</td><td>1.12 亿</td><td>6.3 万</td><td>0</td></tr>
+<tr><td>联合 BPE</td><td>1.11 亿</td><td>8.2 万</td><td>32</td></tr>
+</tbody></table>
+<p>表 1 最后一列换了考卷，数的是开发集里有多少位置找不到对应的训练符号。联合 BPE 还剩 32 个。两边共用一套规则，有些切出来的片段恰好只在英语那边出现过。德语模型从没单独学过它们。</p>
+<figure><img src="illustrated/05-costs.png" alt="词表缩小与文本变长的交换"><figcaption>图解 05　把训练文本读一遍，独立 BPE 用的位置约为逐字符读的五分之一。</figcaption></figure>
+<p>这件事放到今天也有用。检验一套分词器，除了拿一段熟悉的英文看看切成几块，还可以用自己的姓名、地名和产品编号试一遍。先查能不能还原，再查要用多少位置。两种测试回答的是两个问题。</p>
+
+<h2>换一种语言，照抄的分数就变了</h2>
+<p>论文用英语到德语、英语到俄语两项翻译任务做检验。先把低频词圈出来，也就是不在训练频率前五万的词。再把训练文本里一次也没出现过的词单独圈出来。两组有重叠，后一组让我们专门看系统如何应付新拼法。</p>
+<table><thead><tr><th>词级 F1（%）</th><th>词典回退</th><th>联合 BPE</th></tr></thead><tbody>
+<tr><td>英译德 · 低频</td><td>36.8</td><td>41.8</td></tr>
+<tr><td>英译德 · 未见</td><td>36.8</td><td>33.6</td></tr>
+<tr><td>英译俄 · 低频</td><td>26.5</td><td>29.7</td></tr>
+<tr><td>英译俄 · 未见</td><td>6.6</td><td>18.3</td></tr>
+</tbody></table>
+<p>先看两行低频词。联合 BPE 都占优。再看未见词，德语那一行反过来了。F1 同时关心你写出来的词有多少写对了，以及参考答案里的词你找回了多少。多写几个，可能找回更多，也可能多写错几个。</p>
+<p>英译德时，词典方案对未见词的召回率只有 26.5%，精确率却有 60.6%。联合 BPE 把召回率提到 29.8%，精确率降到了 38.6%。德语稿子里那些照抄就能对的人名，给谨慎的老办法挣回了分数。</p>
+<figure><img src="illustrated/06-results.png" alt="两种语言的低频词和未见词分数对比"><figcaption>图解 06　论文表 2、3 的八模型集成结果。英译德整体 BLEU 最高的是保留高频整词的字符二元组模型。</figcaption></figure>
+<p>俄语这边，照抄能挣到的分数少得多。联合 BPE 把未见词的精确率从 9.2% 提到 21.9%，召回率从 5.2% 提到 15.6%。两项一起涨，F1 才有了从 6.6 到 18.3 的变化。即便如此，18.3 离让译者放心交稿也还很远。</p>
+<p>如果你只看摘要里英译德最高提升 1.1 BLEU，很容易顺手把功劳记在 BPE 名下。对着表 2 做一次减法就知道了。25.3 减去 24.2 才是 1.1，拿到 25.3 的是字符二元组方案。联合 BPE 是 24.7，比词典方案高 0.5。</p>
+
+<h2>打印得出来的词，也可能翻错</h2>
+<p>再看论文里的一个失败例子。英语里的 asinine situation 说的是愚蠢的局面。联合模型把第一个词的声音一路带进德语，拼出 Asinin-Situation。它很像个可以念出来的外来词，可这句话需要的是意思。分得再顺，缺掉的词义也不会自己长出来。</p>
+<blockquote>“our choice of vocabulary size is somewhat arbitrary”<br>作者在第 6 节承认，词表大小的选择带有一定随意性。</blockquote>
+<p>换成中文，这个问题还多了一层。一个「你」字是一个 Unicode 码点，写成 UTF-8 却要三个字节。<a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf">GPT-2</a> 从 256 种字节出发，任何合法的 UTF-8 文本都有原料可用。最后「你」占几个位置，还得看那套规则把哪些字节合到了一起。</p>
+<figure><img src="illustrated/07-bytes.png" alt="你字的码点和三个 UTF-8 字节"><figcaption>图解 07　如果一个片段只拿到前两个字节，单独解码就会出问题。先把字节拼齐，再还原文字。</figcaption></figure>
+<p>下次有人问你，模型到底认识多少词，可以先请他看那两份稿子。德国编辑允许保留原拼法，俄罗斯编辑需要另一套字母。给机器一套能组合的按键，它终于有机会把第二份也打出来。至于该按哪几个键，还得靠它从译例中学。</p>
+<div class="golden">词表有最后一行，新名字没有。</div>
+</body>
+</html>
