@@ -1,0 +1,102 @@
+{
+  "lesson": "04-glove-fasttext-subword",
+  "title": "GloVe、FastText 与子词嵌入",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "相比 Word2Vec，GloVe 贡献了什么？",
+      "options": [
+        "以 256 个符号为基础词汇表的字节级分词",
+        "每个词带多个隐藏层的深得多的网络",
+        "用带权重的损失分解词共现矩阵",
+        "由字符窗口组成的子词 n-gram embedding"
+      ],
+      "correct": 2,
+      "explanation": "GloVe 用经过精心加权的对数损失来分解全局共现矩阵。"
+    },
+    {
+      "stage": "pre",
+      "question": "FastText 解决了 Word2Vec 和 GloVe 没有解决的什么问题？",
+      "options": [
+        "向量在不同语言之间的零样本迁移",
+        "由字符 n-gram 构建的未见词向量",
+        "借助句子级上下文做多义词消歧",
+        "通过采样更少的上下文对来降低训练成本"
+      ],
+      "correct": 1,
+      "explanation": "FastText 从一个词的子词 n-gram 组合出词向量，因此 OOV（未登录）词仍能得到一个合理的向量。"
+    },
+    {
+      "stage": "check",
+      "question": "在 GloVe 中，加权函数 f(x) = (x/x_max)^alpha 起什么作用？",
+      "options": [
+        "更新后把每个词向量归一化为单位长度",
+        "用随机高斯采样初始化词向量",
+        "从一元分布中挑选负样本",
+        "限制极高频词对对损失的影响"
+      ],
+      "correct": 3,
+      "explanation": "加权防止像 (the, and) 这样无处不在的共现主导训练。"
+    },
+    {
+      "stage": "check",
+      "question": "BPE 的合并步骤如何挑选接下来要合并的词对？",
+      "options": [
+        "从词汇表里随机挑一对",
+        "跨文档 IDF 最高的一对",
+        "语料中最常见的相邻对",
+        "按字母顺序排最前的一对"
+      ],
+      "correct": 2,
+      "explanation": "BPE 迭代地合并频率最高的相邻词对。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么 GPT-2 使用字节级 BPE？",
+      "options": [
+        "字节把大小写放在不同的词汇表分区里",
+        "字节序列比字符序列短，从而加快训练",
+        "字节 BPE 跳过合并训练，因为字节对是预先定义的",
+        "256 字节的基础词汇表覆盖任何输入，所以没有未知 token"
+      ],
+      "correct": 3,
+      "explanation": "从 256 个字节出发意味着任何 UTF-8 字符串都能被分词；不存在 OOV。"
+    },
+    {
+      "stage": "post",
+      "question": "在微调预训练 transformer 时，你应该用哪个 tokenizer？",
+      "options": [
+        "SentencePiece，因为它不需要预分词步骤",
+        "模型自带的那个；不匹配会破坏嵌入",
+        "总是用字节级 BPE，因为它覆盖所有可能的输入",
+        "谁的词汇表最大就用谁，以减少未知 token"
+      ],
+      "correct": 1,
+      "explanation": "tokenizer 与模型不匹配会悄悄损坏输入；始终把配套发布的 tokenizer 与其模型搭配使用。"
+    },
+    {
+      "stage": "post",
+      "question": "什么情况下你会在预训练词向量上选 FastText 而非 GloVe？",
+      "options": [
+        "当每次请求的查找延迟是最紧的服务约束时",
+        "当你需要适合移动设备的紧凑 50 维模型时",
+        "当训练语料很小、不同词很少时",
+        "当语言形态丰富或拼写错误很多时"
+      ],
+      "correct": 3,
+      "explanation": "FastText 的子词组合能处理 GloVe 无法处理的屈折变化、新造词和拼写错误。"
+    },
+    {
+      "stage": "post",
+      "question": "WordPiece、BPE 和 SentencePiece 的词汇表以什么单元为基础？",
+      "options": [
+        "子词片段（字符、n-gram 或学到的合并）",
+        "按共现频率贪心合并的段落",
+        "按句末标点切分的完整句子",
+        "取自语言固定词典的完整单词"
+      ],
+      "correct": 0,
+      "explanation": "这三者都是子词 tokenizer；它们的区别在于如何学习合并或片段，而非是否为子词。"
+    }
+  ]
+}

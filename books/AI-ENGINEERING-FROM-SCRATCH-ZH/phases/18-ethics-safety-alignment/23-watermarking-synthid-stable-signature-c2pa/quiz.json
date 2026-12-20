@@ -1,0 +1,78 @@
+{
+  "lesson": "23-watermarking-synthid-stable-signature-c2pa",
+  "title": "水印 —— SynthID、Stable Signature、C2PA",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Kirchenbauer 式（SynthID-text）的 token 水印如何嵌入信号？",
+      "options": [
+        "在每个响应中插入携带签名哈希的隐藏 HTML 注释",
+        "对前序 token 哈希划分绿/红词表，偏向绿词，用 z 分数检测",
+        "修改 prompt 模板，让模型附加一句固定的秘密短语",
+        "用模型所有者持有的公钥加密每个输出，以便检测"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "文本水印面对改写（paraphrase）的主要局限是什么？",
+      "options": [
+        "对文本重新措辞或改写会破坏绿 token 的统计信号",
+        "改写会增强水印，因为向文本添加了更多绿 token",
+        "改写只影响图像水印，因为文本没有可被破坏的信号",
+        "它们其实能在改写后存活，因为信号存在于文本的含义中"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Stable Signature（Fernandez 等人，ICCV 2023）做什么？",
+      "options": [
+        "用私钥对图像元数据签名，并把签名写入 EXIF",
+        "上传时用 C2PA 对图像签名，并给托管文件附上清单",
+        "在每张图像生成完成后，在角落添加可见水印",
+        "微调潜在扩散解码器，使每张图像都携带固定的隐藏消息"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "2024 年 5 月的「Stable Signature is Unstable」结果证明了什么？",
+      "options": [
+        "该水印只在 JPEG 压缩下失效，在测试的其他编辑下都能存活",
+        "该水印被证明不可伪造，因为伪造需要模型的密钥",
+        "该水印需要 C2PA 才能工作，因为消息存放在文件元数据中",
+        "发布后微调解码器可在保持图像质量的同时移除水印"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "C2PA 元数据与水印如何互补？",
+      "options": [
+        "元数据可被剥除但信息丰富；水印耐编辑但携带比特很少",
+        "C2PA 完全取代水印，因为签名清单能在任何重新编码后存活",
+        "水印由与 C2PA 相同的密钥签名",
+        "二者可互换，因为单独任何一个都能给出完整的溯源链"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "为什么「没有 SynthID 信号」不能证明真实性（人类起源）？",
+      "options": [
+        "因为 SynthID 是闭源的，外部审计者无法对文本运行任何检测器",
+        "因为 SynthID 只标记启用了它的模型的输出；其他模型不带水印",
+        "因为 SynthID 对简短或带引用的人类文本总会产生假阳性",
+        "因为 SynthID 只对英语的 Gemini 输出有效，其他语言都不行"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

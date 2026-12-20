@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 工程从零开始 · 免费中文开源课程与 Python 实战</title>
+  <link rel="icon" href="/favicon.ico?v=20260831a" sizes="32x32">
+  <link rel="icon" href="/favicon.svg?v=20260831a" type="image/svg+xml">
+  <meta name="description" content="免费开源的中文 AI 工程课，20 个阶段、542 节课。用 Python 手写 Transformer 自注意力、做中文 RAG 检索和评估、测试 Agent 工具调用。入门示例无需显卡或 API 密钥。">
+  <meta property="og:title" content="AI 工程从零开始 · 简体中文版">
+  <meta property="og:description" content="免费开源的中文 AI 工程课，20 个阶段、542 节课。用 Python 手写 Transformer 自注意力、做中文 RAG 检索和评估、测试 Agent 工具调用。入门示例无需显卡或 API 密钥。">
+  <meta property="og:url" content="https://aieng-zh.cn/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:title" content="AI 工程从零开始 · 简体中文版">
+  <meta name="twitter:description" content="免费开源的中文 AI 工程课，20 个阶段、542 节课。用 Python 手写 Transformer 自注意力、做中文 RAG 检索和评估、测试 Agent 工具调用。入门示例无需显卡或 API 密钥。">
+  <link rel="canonical" href="https://aieng-zh.cn/">
+  <link rel="alternate" type="application/atom+xml" title="站点更新" href="https://aieng-zh.cn/feed.xml">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://aieng-zh.cn/#org",
+        "name": "AI 工程从零开始 · 简体中文版",
+        "url": "https://aieng-zh.cn",
+        "logo": "https://aieng-zh.cn/og-image.png",
+        "sameAs": ["https://github.com/fancyboi999/ai-engineering-from-scratch-zh"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://aieng-zh.cn/#website",
+        "url": "https://aieng-zh.cn",
+        "name": "AI 工程从零开始 · 简体中文版",
+        "description": "免费开源的中文 AI 工程课程，包含代码、测验、在线练习和实战项目。",
+        "publisher": { "@id": "https://aieng-zh.cn/#org" },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": { "@type": "EntryPoint", "urlTemplate": "https://aieng-zh.cn/catalog.html?q={search_term_string}" },
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Course",
+        "@id": "https://aieng-zh.cn/#course",
+        "name": "AI 工程从零开始 · 简体中文版",
+        "description": "免费开源的中文 AI 工程课，20 个阶段、542 节课。用 Python 手写 Transformer 自注意力、做中文 RAG 检索和评估、测试 Agent 工具调用。入门示例无需显卡或 API 密钥。",
+        "provider": { "@id": "https://aieng-zh.cn/#org" },
+        "alternateName": "AI Engineering from Scratch 简体中文版",
+        "translationOfWork": {
+          "@type": "Course",
+          "name": "AI Engineering from Scratch",
+          "url": "https://github.com/rohitg00/ai-engineering-from-scratch",
+          "inLanguage": "en",
+          "author": { "@type": "Person", "name": "Rohit Ghumare", "url": "https://github.com/rohitg00" }
+        },
+        "translator": { "@type": "Person", "name": "fancy", "url": "https://github.com/fancyboi999" },
+        "url": "https://aieng-zh.cn",
+        "isAccessibleForFree": true,
+        "inLanguage": "zh-CN",
+        "license": "https://github.com/fancyboi999/ai-engineering-from-scratch-zh/blob/main/LICENSE",
+        "dateModified": "2026-12-15",
+        "offers": {
+          "@type": "Offer",
+          "category": "Free",
+          "price": 0,
+          "priceCurrency": "CNY",
+          "availability": "https://schema.org/InStock",
+          "url": "https://aieng-zh.cn/"
+        },
+        "teaches": ["神经网络", "反向传播", "分词", "注意力机制", "大模型训练", "推理优化", "检索增强生成（RAG）", "Agent 循环", "Model Context Protocol"],
+        "hasCourseInstance": {
+          "@type": "CourseInstance",
+          "courseMode": "online"
+        }
+      }
+    ]
+  }
+  </script>
+  <link href="/fonts/fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261216a">
+  <link rel="stylesheet" href="certification-badges.css?v=20261216a">
+  <link rel="stylesheet" href="course-home.css?v=20261216b">
+  <link rel="stylesheet" href="next-step.css?v=06128226a56b">
+  <style>
+    .manual-masthead {
+      padding: 128px 0 40px;
+      border-bottom: 1px solid var(--rule-soft);
+      position: relative;
+    }
+
+    @media (min-width: 601px) and (max-width: 1279px) {
+      .manual-masthead.container {
+        padding-left: clamp(24px, 2.5vw, 32px);
+        padding-right: clamp(24px, 2.5vw, 32px);
+      }
+
+      .masthead-install,
+      .masthead-install-caption {
+        max-width: none;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .manual-masthead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(360px, 400px);
+        grid-template-areas:
+          "title curiosity"
+          "tagline curiosity"
+          "actions curiosity"
+          "install curiosity"
+          "caption curiosity";
+        column-gap: clamp(32px, 4vw, 48px);
+        align-items: start;
+      }
+
+      .manual-title {
+        grid-area: title;
+        min-width: 0;
+        font-size: clamp(3.4rem, 4.6vw, 4.6rem);
+      }
+      .manual-tagline { grid-area: tagline; }
+      .masthead-cta { grid-area: actions; min-width: 0; }
+      .masthead-install { grid-area: install; width: 100%; min-width: 0; }
+      .masthead-install-caption { grid-area: caption; }
+      .masthead-start { margin-top: 0; align-self: center; justify-self: end; max-width: 440px; }
+    }
+
+    @media (min-width: 1440px) {
+      .manual-masthead {
+        grid-template-columns: minmax(0, 1fr) minmax(400px, 430px);
+      }
+    }
+
+    .learners-quote {
+      margin: 18px auto 0;
+      max-width: 640px;
+      text-align: center;
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--ink);
+      padding: 0 24px;
+    }
+
+    .learners-quote-attr {
+      font-family: var(--font-mono);
+      font-style: normal;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-mute);
+      white-space: nowrap;
+    }
+
+    .masthead-start {
+      grid-area: curiosity;
+      width: 100%;
+      min-width: 0;
+      margin-top: 28px;
+      border: 1px solid var(--ink);
+      background: var(--bg);
+      box-shadow: var(--shadow-hard);
+    }
+
+    .masthead-start-title {
+      margin: 0;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--rule-soft);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blueprint);
+    }
+
+    .masthead-start-list { margin: 0; padding: 0; list-style: none; }
+
+    .masthead-start-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2px 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--rule-soft);
+      color: var(--ink);
+      text-decoration: none;
+      transition: background-color var(--motion-feedback) ease;
+    }
+
+    .masthead-start-row:hover { background: var(--blueprint-tint); }
+
+    .masthead-start-row:focus-visible {
+      outline: 2px solid var(--blueprint);
+      outline-offset: -2px;
+    }
+
+    .masthead-start-who {
+      grid-column: 1;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .masthead-start-lesson {
+      grid-column: 1;
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      line-height: 1.3;
+    }
+
+    .masthead-start-phase {
+      margin-right: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--blueprint);
+    }
+
+    .masthead-start-time {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--blueprint);
+      white-space: nowrap;
+    }
+
+    .masthead-start-row:hover .masthead-start-lesson { color: var(--blueprint); }
+
+    .masthead-start-more {
+      display: block;
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      text-decoration: none;
+    }
+
+    .masthead-start-more:hover,
+    .masthead-start-more:focus-visible { color: var(--blueprint); }
+
+    .manual-title {
+      display: block;
+      font-family: var(--font-display);
+      font-size: clamp(min(3rem, 15vw), 9vw, 5.6rem);
+      line-height: 0.86;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--blueprint);
+    }
+
+    .manual-tagline {
+      max-width: 720px;
+      margin: 28px 0 8px;
+      font-family: var(--font-body);
+      font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .masthead-cta {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.28fr) minmax(0, 1.12fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .masthead-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 9px 14px;
+      border: 1px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      text-align: center;
+      overflow-wrap: anywhere;
+      transition:
+        transform var(--motion-press) var(--ease-out),
+        background-color var(--motion-feedback) ease,
+        color var(--motion-feedback) ease,
+        border-color var(--motion-feedback) ease;
+    }
+
+    .masthead-btn:active { transform: scale(0.97); }
+
+    .masthead-btn:hover,
+    .masthead-btn:focus-visible {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .masthead-btn--primary {
+      border-color: var(--blueprint);
+      background: var(--blueprint);
+      color: var(--bg);
+    }
+
+    .masthead-btn--quiet,
+    .certification-actions .masthead-btn--quiet {
+      justify-content: flex-start;
+      min-height: 32px;
+      padding: 4px 0;
+      border-color: transparent;
+      background: transparent;
+      color: var(--ink-soft);
+      box-shadow: none;
+    }
+
+    .masthead-btn--quiet:hover,
+    .masthead-btn--quiet:focus-visible {
+      background: transparent;
+      color: var(--blueprint);
+    }
+
+    .masthead-btn--primary:hover,
+    .masthead-btn--primary:focus-visible {
+      background: var(--blueprint);
+      color: var(--bg);
+    }
+
+    .masthead-btn-count {
+      padding-left: 8px;
+      margin-left: 4px;
+      border-left: 1px solid currentColor;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (min-width: 601px) and (max-width: 760px) {
+      .masthead-cta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 761px) {
+      .masthead-cta {
+        min-height: 44px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .masthead-btn { font-size: 0.78rem; padding: 8px 12px; }
+    }
+
+    .masthead-install {
+      margin-top: 26px;
+      max-width: none;
+      border: 1px solid var(--rule-soft);
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .masthead-install-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--rule-soft);
+      color: var(--ink-mute);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .copy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--blueprint);
+      background: var(--bg);
+      color: var(--blueprint);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 4px 9px;
+      margin: 4px 0;
+      transition: background-color var(--motion-feedback) ease, color var(--motion-feedback) ease, transform var(--motion-press) var(--ease-out);
+    }
+
+    .copy-chip:hover,
+    .copy-chip:focus-visible {
+      background: var(--blueprint);
+      color: var(--bg);
+    }
+
+    .copy-chip:active { transform: scale(0.97); }
+
+    .copy-chip svg { flex-shrink: 0; }
+
+    .copy-chip.copied {
+      background: var(--blueprint);
+      color: var(--bg);
+    }
+
+    .masthead-install pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    .masthead-install .cmd-prompt { color: var(--ink-mute); user-select: none; }
+    .masthead-install .cmd-skill { color: var(--blueprint); }
+
+    .masthead-install-agents {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      padding: 8px 14px 9px;
+      border-top: 1px solid var(--rule-soft);
+      color: var(--ink-mute);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .agent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .agent-chip .glyph {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+      color: var(--ink);
+      transition: transform var(--motion-feedback) var(--ease-out), color var(--motion-feedback) ease;
+    }
+
+    .masthead-install:hover .agent-chip .glyph { color: var(--blueprint); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .masthead-install:hover .agent-chip:nth-child(1) .glyph { transform: rotate(-4deg) translateX(-1px) scale(1.04); }
+      .masthead-install:hover .agent-chip:nth-child(2) .glyph { transform: rotate(3deg) scale(1.04); }
+      .masthead-install:hover .agent-chip:nth-child(3) .glyph { transform: translateY(-1px) rotate(-3deg) scale(1.04); }
+      .masthead-install:hover .agent-chip:nth-child(4) .glyph { transform: rotate(4deg) translateX(1px) scale(1.03); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .masthead-install:hover .agent-chip .glyph { transform: none; }
+    }
+
+    /* Learner organization index */
+    .learners-strip {
+      border-bottom: 1px solid var(--rule-soft);
+      padding: 22px 0 26px;
+      overflow: hidden;
+    }
+
+    .learners-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .marquee {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    }
+
+    .marquee + .marquee { margin-top: 14px; }
+
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .marquee.is-ready .marquee-track {
+      animation: marquee-left var(--marquee-dur, 36s) linear infinite;
+    }
+
+    .marquee:focus-within .marquee-track,
+    .marquee.is-offscreen .marquee-track,
+    .marquee.is-document-hidden .marquee-track { animation-play-state: paused; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .marquee:hover .marquee-track { animation-play-state: paused; }
+    }
+
+    @keyframes marquee-left { to { transform: translateX(-50%); } }
+
+    .marquee-half {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      padding-right: 48px;
+      flex-shrink: 0;
+    }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      color: var(--ink-mute);
+      transition: color 0.15s ease;
+    }
+
+    .marquee-item:hover { color: var(--blueprint); }
+
+    .marquee-item .tick { color: var(--blueprint); user-select: none; }
+
+    .marquee-item .mark {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .marquee-item .mark-logo {
+      height: 17px;
+      width: auto;
+      filter: grayscale(1);
+      opacity: 0.62;
+      transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .marquee-item:hover .mark-logo { filter: none; opacity: 1; }
+
+    /* dark theme: monochrome-invert so dark wordmarks stay visible */
+    [data-theme="dark"] .marquee-item .mark-logo { filter: grayscale(1) invert(1) brightness(1.2); }
+    [data-theme="dark"] .marquee-item:hover .mark-logo { filter: grayscale(1) invert(1) brightness(1.5); }
+
+    /* universities read as serif wordmarks, like a press wall */
+    .marquee-item--uni {
+      font-family: var(--font-body);
+      font-size: 1.02rem;
+      letter-spacing: 0.01em;
+      font-weight: 600;
+    }
+
+    /* companies without a usable mark read as bold type wordmarks */
+    .marquee-item--wordmark {
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee {
+        overflow-x: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .marquee.is-ready .marquee-track {
+        animation: none;
+        transform: none;
+      }
+      .marquee-track > [aria-hidden="true"] { display: none; }
+      .marquee-half { gap: 32px; padding: 0 24px; }
+    }
+
+    .masthead-install-caption {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-mute);
+      max-width: none;
+    }
+
+    @media (min-width: 601px) and (max-width: 1279px) {
+      .masthead-install,
+      .masthead-install-caption {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .masthead-cta {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+      }
+    }
+
+    @media (min-width: 761px) and (max-width: 900px) {
+      .masthead-btn {
+        padding-left: 10px;
+        padding-right: 10px;
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+    }
+
+    @media (min-width: 761px) and (max-width: 1023px),
+           (min-width: 1280px) {
+      .masthead-cta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        height: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .masthead-install { font-size: 0.74rem; }
+      /* wrap the command instead of showing a horizontal scrollbar */
+      .masthead-install pre { white-space: pre-wrap; word-break: break-all; }
+    }
+
+
+    .masthead-install-caption a { color: var(--blueprint); white-space: nowrap; }
+
+    .agent-tutor {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+
+    .agent-tutor-eyebrow {
+      margin: 0 0 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blueprint);
+    }
+
+    .agent-tutor-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px 56px;
+      align-items: end;
+      margin-bottom: 32px;
+    }
+
+    .agent-tutor-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.2vw, 2.9rem);
+      font-weight: 400;
+      line-height: 1;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .agent-tutor-lede {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 1.08rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .tutor-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tutor-step {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      padding: 18px;
+      border: 1px solid var(--rule-soft);
+      background: var(--bg);
+    }
+
+    .tutor-step-num {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--blueprint);
+    }
+
+    .tutor-step-cmd {
+      justify-self: start;
+      max-width: 100%;
+      padding: 4px 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--rule-soft);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--blueprint);
+      overflow-wrap: anywhere;
+    }
+
+    .tutor-step-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .tutor-step-text {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    .agent-tutor-foot {
+      margin: 20px 0 0;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+
+    .agent-tutor-foot code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      color: var(--blueprint);
+    }
+
+    .agent-tutor-foot a { color: var(--blueprint); white-space: nowrap; }
+
+    @media (max-width: 1000px) {
+      .agent-tutor-head { grid-template-columns: 1fr; }
+      .tutor-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .agent-tutor { padding: 36px 18px; }
+      .tutor-steps { grid-template-columns: 1fr; }
+    }
+
+    .course-paths {
+      padding: 40px 32px 46px;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+
+    .course-paths-header {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .course-paths-header h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+    }
+
+    .course-paths-header p {
+      max-width: 72ch;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .course-paths-header-copy {
+      display: grid;
+      gap: 12px;
+    }
+
+    .course-paths-entry-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .course-paths-entry-links a {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      padding: 7px 11px;
+      border: 1px solid var(--rule-soft);
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .course-paths-entry-links a:first-child {
+      border-color: var(--blueprint);
+      color: var(--blueprint);
+    }
+
+    .course-paths-entry-links a:hover,
+    .course-paths-entry-links a:focus-visible {
+      border-color: var(--blueprint);
+      background: var(--blueprint-tint);
+      color: var(--blueprint);
+    }
+
+    .course-paths-entry-links a:active {
+      transform: scale(0.98);
+    }
+
+    .course-paths-entry-links a:focus-visible {
+      outline: 2px solid var(--blueprint);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .course-paths-entry-links a {
+        transition: none;
+      }
+
+      .course-paths-entry-links a:active {
+        transform: none;
+      }
+    }
+
+    .learning-paths-figure {
+      position: relative;
+      margin: 0 0 22px;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .learning-paths-figure picture {
+      display: block;
+    }
+
+    .learning-paths-compact-root {
+      display: none;
+    }
+
+    .learning-paths-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      color-scheme: light;
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] .learning-paths-figure img { color-scheme: dark; }
+
+    .learning-paths-node {
+      position: absolute;
+      top: 46.923%;
+      width: 22.5%;
+      height: 35.385%;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--motion-feedback) ease, box-shadow var(--motion-feedback) ease;
+    }
+
+    .learning-paths-node--applications { left: 2.5%; }
+    .learning-paths-node--software { left: 26.667%; }
+    .learning-paths-node--agents { left: 50.833%; }
+    .learning-paths-node--shaping { left: 75%; }
+
+    .learning-paths-node:hover,
+    .learning-paths-node:focus-visible {
+      background: rgba(53, 83, 255, 0.08);
+      box-shadow: inset 0 0 0 3px var(--blueprint);
+    }
+
+    .learning-paths-node:focus-visible {
+      outline: 2px solid var(--blueprint);
+      outline-offset: -6px;
+    }
+
+    .learning-paths-node-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 600px) {
+      .course-paths { padding: 34px 18px 40px; }
+      .course-paths-entry-links { display: grid; }
+      .course-paths-entry-links a { justify-content: center; }
+      .learning-paths-figure {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 14px;
+        padding: 12px;
+      }
+      .learning-paths-figure::before {
+        content: "";
+        position: absolute;
+        top: 36px;
+        bottom: 36px;
+        left: 50%;
+        border-left: 2px solid var(--blueprint);
+        pointer-events: none;
+      }
+      .learning-paths-figure picture { display: none; }
+      .learning-paths-compact-root {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        gap: 2px;
+        min-height: 48px;
+        padding: 6px 10px;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        text-align: center;
+        text-transform: uppercase;
+      }
+      .learning-paths-compact-root strong {
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+      }
+      .learning-paths-compact-root span {
+        color: var(--ink-mute);
+        font-size: 0.58rem;
+        letter-spacing: 0.08em;
+      }
+      .learning-paths-node {
+        position: relative;
+        z-index: 1;
+        top: auto;
+        left: auto;
+        display: flex;
+        width: 100%;
+        min-height: 48px;
+        height: auto;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 10px;
+        border: 1px solid var(--ink);
+        background: var(--bg);
+        color: var(--ink);
+        text-align: center;
+      }
+      .learning-paths-node-label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        clip: auto;
+        white-space: normal;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: 0.025em;
+        text-transform: uppercase;
+      }
+    }
+
+    .agent-machine-feature {
+      padding-block: 44px;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+
+    .agent-machine-link {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+      gap: 32px;
+      align-items: center;
+      color: var(--ink);
+      border: 0;
+    }
+
+    .agent-machine-link:hover { color: var(--ink); border: 0; }
+    .agent-machine-copy { min-width: 0; }
+    .agent-machine-copy .preface-eyebrow { margin-bottom: 12px; }
+    .agent-machine-copy h2 {
+      margin: 0 0 16px;
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .agent-machine-copy p { margin: 0 0 20px; max-width: 38ch; }
+    .agent-machine-cta {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--blueprint);
+    }
+    .agent-machine-link img { display: block; width: 100%; height: auto; }
+    .agent-machine-link .agent-machine-light { mix-blend-mode: multiply; }
+    .agent-machine-link .agent-machine-dark { display: none; mix-blend-mode: screen; }
+    [data-theme="dark"] .agent-machine-link .agent-machine-dark { display: block; }
+    [data-theme="dark"] .agent-machine-link .agent-machine-light { display: none; }
+    .agent-machine-link:focus-visible { outline: 2px solid var(--blueprint); outline-offset: 6px; }
+
+    .course-paths-section { padding-block: 32px; border-bottom: 1px solid var(--rule-soft); }
+    .course-paths-section h2 {
+      margin: 0 0 20px;
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .course-resource-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 24px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .course-resource-list a {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 12px;
+      min-height: 48px;
+      padding-block: 10px;
+      border-bottom: 1px solid var(--rule-soft);
+      color: var(--ink);
+    }
+    .course-resource-list a:hover { color: var(--blueprint); border-color: var(--blueprint); }
+    .course-resource-list a span { color: var(--ink-mute); font-size: 0.85rem; white-space: nowrap; }
+    .course-phase-discovery { margin-top: 24px; }
+    .course-phase-discovery summary { width: fit-content; padding-block: 10px; cursor: pointer; }
+    .course-phase-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 24px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .course-phase-list a { display: block; padding-block: 10px; border-bottom: 1px solid var(--rule-soft); }
+    .course-paths-section a:focus-visible,
+    .course-phase-discovery summary:focus-visible { outline: 2px solid var(--blueprint); outline-offset: 4px; }
+
+    @media (max-width: 760px) {
+      .agent-machine-link { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .agent-machine-copy p { max-width: none; }
+      .course-resource-list, .course-phase-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .course-resource-list, .course-phase-list { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .machine-row { padding: 44px 0 52px; border-bottom: 1px solid var(--rule-soft); }
+    .machine-row-title { margin-bottom: 20px; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blueprint); }
+    .machine-row-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .machine-row .agent-machine-feature { padding: 0; border: 1px solid var(--rule-soft); background: var(--bg-surface); }
+    .machine-row .agent-machine-feature:hover { border-color: var(--blueprint); }
+    .machine-row .agent-machine-link { display: flex; flex-direction: column; align-items: stretch; gap: 0; height: 100%; }
+    .machine-row .agent-machine-link img { order: -1; border-bottom: 1px solid var(--rule-soft); transition: transform var(--motion-enter) var(--ease-out); }
+    .machine-row .agent-machine-link:hover img, .machine-row .agent-machine-link:focus-visible img { transform: translateY(-2px); }
+    .machine-row .agent-machine-copy { padding: 16px; }
+    .machine-row .agent-machine-copy h2 { font-size: 1.5rem; line-height: 1.2; margin-bottom: 8px; }
+    .machine-row .agent-machine-copy p { max-width: none; margin-bottom: 12px; font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); }
+    @media (max-width: 900px) { .machine-row-grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .machine-row .agent-machine-link img { transition: none; } }
+
+    .preface-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blueprint);
+    }
+
+    .preface-body {
+      column-count: 2;
+      column-gap: 48px;
+      column-rule: 1px solid var(--rule-soft);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.7;
+      text-align: left;
+      hyphens: none;
+      -webkit-hyphens: none;
+    }
+
+    .preface-body p {
+      margin-bottom: 1em;
+      break-inside: avoid-column;
+    }
+
+    .preface-body p:first-of-type::first-letter {
+      font-family: var(--font-display);
+      float: left;
+      font-size: 4.4rem;
+      line-height: 0.85;
+      padding: 0.06em 0.14em 0 0;
+      color: var(--blueprint);
+    }
+
+    .certification-spotlight {
+      padding: 40px 0 48px;
+    }
+
+    .certification-spotlight-grid {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr) minmax(182px, 210px);
+      align-items: center;
+      gap: clamp(24px, 3.4vw, 48px);
+      padding: clamp(22px, 3vw, 32px);
+      border: 1px solid var(--rule-soft);
+      box-shadow: inset 3px 0 0 var(--blueprint);
+      background: var(--code-bg);
+    }
+
+    .certification-badge-stage {
+      width: 124px;
+      margin: 0;
+    }
+
+    .certification-badge-stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: contain;
+      clip-path: polygon(31% 0, 67% 0, 86% 6%, 97% 20%, 100% 36%, 99% 71%, 88% 84%, 61% 99%, 25% 97%, 6% 82%, 0 66%, 0 36%, 5% 20%);
+    }
+
+    .certification-eyebrow {
+      display: block;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--blueprint);
+    }
+
+    .certification-copy h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3vw, 2.8rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .certification-intro {
+      max-width: 64ch;
+      margin: 10px 0 0;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      line-height: 1.58;
+      color: var(--ink-soft);
+    }
+
+    .certification-proof {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 20px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule-soft);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .certification-proof strong {
+      color: var(--blueprint);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .certification-disclaimer {
+      max-width: 72ch;
+      margin: 12px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      line-height: 1.5;
+      letter-spacing: 0.03em;
+      color: var(--ink-mute);
+    }
+
+    .certification-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .certification-actions .masthead-btn,
+    .certification-github-link {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+      transition: opacity var(--motion-feedback) ease, transform var(--motion-press) var(--ease-out);
+    }
+
+    .certification-actions .masthead-btn:active,
+    .certification-github-link:active {
+      transform: scale(0.97);
+    }
+
+    .certification-github-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 39px;
+      padding: 8px 12px;
+      border: 1px solid var(--rule-soft);
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .certification-actions .masthead-btn:hover,
+      .certification-github-link:hover {
+        opacity: 0.82;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .certification-spotlight-grid {
+        grid-template-columns: 112px minmax(0, 1fr);
+      }
+
+      .certification-badge-stage {
+        width: 112px;
+      }
+
+      .certification-actions {
+        grid-column: 2;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .certification-spotlight.container {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .certification-spotlight-grid {
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 20px;
+        padding: 22px;
+      }
+
+      .certification-copy {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+
+      .certification-badge-stage {
+        grid-column: 1;
+        grid-row: 2;
+        width: 92px;
+      }
+
+      .certification-actions {
+        grid-column: 2;
+        grid-row: 2;
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .certification-spotlight {
+        padding-top: 30px;
+        padding-bottom: 36px;
+      }
+
+      .certification-spotlight.container {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .certification-spotlight-grid {
+        grid-template-columns: 82px minmax(0, 1fr);
+        gap: 16px;
+        padding: 18px;
+      }
+
+      .certification-badge-stage {
+        width: 82px;
+      }
+
+      .certification-copy h2 {
+        font-size: clamp(1.75rem, 9vw, 2.35rem);
+      }
+
+      .certification-intro {
+        font-size: 0.91rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .certification-actions .masthead-btn,
+      .certification-github-link {
+        transition: none;
+      }
+    }
+
+    .figure-demo {
+      padding: 24px 0 0;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+
+    .figure-demo-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blueprint);
+      margin-bottom: 6px;
+    }
+
+    .figure-demo-caption {
+      max-width: 640px;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      margin-bottom: 0;
+    }
+
+    .figure-demo-svg {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .figure-demo-svg svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .figure-demo { padding: 16px 0 0; }
+    }
+
+    .stat-block {
+      padding: 32px 0 40px;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+
+    .stat-block-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blueprint);
+      margin-bottom: 24px;
+    }
+
+    h2.stat-block-title { font-weight: 400; line-height: inherit; }
+    .lesson-loop-intro { margin: 0 0 32px; }
+    .lesson-loop-intro p { margin: 0 0 14px; }
+    .lesson-loop-art { margin: 0; }
+    .lesson-loop-figure { display: block; width: 100%; height: auto; }
+    .lesson-loop-narrow { display: none; max-width: 440px; margin: 0 auto; }
+    .lesson-loop-steps {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .lesson-loop-art figcaption {
+      max-width: 68ch;
+      margin-top: 16px;
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+    .lesson-loop-art figcaption a { color: var(--blueprint); }
+    @media (max-width: 720px) {
+      .lesson-loop-wide { display: none; }
+      .lesson-loop-narrow { display: block; }
+    }
+
+    .toc {
+      padding: 56px 0 80px;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blueprint);
+      margin-bottom: 8px;
+    }
+
+    .toc-subtitle {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      margin-bottom: 32px;
+    }
+
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-top: 1px solid var(--rule-soft);
+    }
+
+    .toc-row {
+      display: grid;
+      grid-template-columns: 56px 1fr auto auto;
+      align-items: baseline;
+      padding: 14px 0;
+      gap: 16px;
+      border-bottom: 1px solid var(--rule-soft);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .toc-row:hover {
+      background: var(--blueprint-tint);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      color: var(--blueprint);
+    }
+
+    .toc-name {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      line-height: 1.05;
+    }
+
+    .toc-leader {
+      flex: 1;
+      border-bottom: 1px dotted var(--rule-soft);
+      margin: 0 12px;
+      transform: translateY(-4px);
+    }
+
+    .toc-meta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-mute);
+      font-variant-numeric: tabular-nums;
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .toc-status {
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--ink);
+      flex-shrink: 0;
+      margin-right: 6px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .toc-status.complete {
+      background: var(--blueprint);
+      border-color: var(--blueprint);
+    }
+
+    .toc-status.in-progress {
+      background: linear-gradient(135deg, var(--blueprint) 0%, var(--blueprint) 50%, transparent 50%, transparent 100%);
+      border-color: var(--blueprint);
+    }
+
+    .toc-status.planned {
+      background: transparent;
+      border-style: dashed;
+      border-color: var(--ink-mute);
+    }
+
+    .toc-list.phase-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      border-top: 0;
+    }
+
+    .phase-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 190px;
+      padding: 16px 16px 14px;
+      border: 1px solid var(--rule-soft);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: border-color var(--motion-feedback) var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .phase-card:hover,
+    .phase-card:focus-visible {
+      border-color: var(--blueprint);
+    }
+
+    .phase-card:focus-visible {
+      outline: 2px solid var(--blueprint);
+      outline-offset: 3px;
+    }
+
+    .phase-card:active { transform: scale(0.99); }
+
+    .phase-card.is-next {
+      border-color: var(--blueprint);
+      box-shadow: var(--shadow-hard);
+    }
+
+    .phase-card-top,
+    .phase-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .phase-card-top .toc-status { display: none; }
+
+    .phase-card-name {
+      margin: 12px 0 6px;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      line-height: 1.2;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .phase-card-desc {
+      flex: 1;
+      margin: 0 0 14px;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    .phase-card-bar {
+      height: 3px;
+      margin-bottom: 10px;
+      background: var(--rule-soft);
+    }
+
+    .phase-card-bar span {
+      display: block;
+      height: 100%;
+      background: var(--blueprint);
+    }
+
+    .phase-card-action { color: var(--ink-mute); }
+
+    .phase-card.is-next .phase-card-action,
+    .phase-card.is-started .phase-card-action,
+    .phase-card.is-done .phase-card-action { color: var(--blueprint); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .phase-card { transition: none; }
+    }
+
+    .colophon {
+      padding: 48px 0;
+      border-top: 1px solid var(--rule-soft);
+    }
+
+    .colophon-grid {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 48px;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      color: var(--ink-soft);
+    }
+
+    .colophon-grid > div {
+      min-width: 0;
+    }
+
+    .colophon-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blueprint);
+    }
+
+    .colophon-cmd {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 10px 16px;
+      background: var(--code-bg);
+      border: 1px solid var(--rule-soft);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--blueprint);
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .colophon-cmd code {
+      white-space: nowrap;
+    }
+
+    .colophon-cmd .copy-btn {
+      flex-shrink: 0;
+      position: sticky;
+      right: 0;
+      background: var(--code-bg);
+      padding-left: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .manual-masthead { padding: 80px 0 16px; }
+      .stat-block { padding: 32px 0; }
+      .toc { padding: 32px 0 40px; }
+      .colophon { padding: 32px 0; }
+
+      .manual-tagline { margin: 20px 0 6px; font-size: 1rem; }
+
+      .colophon-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .preface-body {
+        column-count: 1;
+        font-size: 0.98rem;
+        line-height: 1.65;
+      }
+
+      .preface-body p:first-of-type::first-letter {
+        font-size: 3.2rem;
+      }
+
+      .stat-block-title,
+      .toc-title { margin-bottom: 16px; }
+      .toc-subtitle { margin-bottom: 20px; }
+
+      .toc-row {
+        grid-template-columns: 36px 1fr auto;
+        padding: 11px 0;
+      }
+
+      .toc-row .toc-meta + .toc-meta {
+        display: none;
+      }
+
+      .toc-leader {
+        display: none;
+      }
+
+      .toc-name {
+        font-size: 1.1rem;
+      }
+
+      .colophon-cmd {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .manual-masthead { padding: 72px 0 12px; }
+      .stat-block { padding: 24px 0; }
+      .toc { padding: 24px 0 32px; }
+      .colophon { padding: 24px 0; }
+
+      .manual-masthead.container,
+      .course-paths.container,
+      .stat-block.container,
+      .toc.container,
+      .machine-row.container,
+      .colophon.container {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .manual-title {
+        font-size: clamp(2.4rem, 14vw, 3.6rem);
+        line-height: 0.92;
+      }
+
+      .manual-tagline {
+        font-size: 0.96rem;
+        margin: 16px 0 4px;
+      }
+
+      .ascii-rule {
+        margin: 16px 0;
+      }
+
+      .preface-eyebrow,
+      .stat-block-title,
+      .toc-title,
+      .colophon-eyebrow { font-size: 0.7rem; }
+
+      .preface-body {
+        font-size: 0.94rem;
+        line-height: 1.6;
+        text-align: left;
+      }
+
+      .preface-body p:first-of-type::first-letter {
+        font-size: 2.8rem;
+        padding: 0.04em 0.1em 0 0;
+      }
+
+      .toc-row {
+        grid-template-columns: 30px 1fr auto;
+        gap: 8px;
+        padding: 10px 0;
+      }
+
+      .toc-name {
+        font-size: 0.96rem;
+        white-space: normal;
+      }
+
+      .toc-num {
+        font-size: 0.7rem;
+      }
+    }
+
+
+    /* Figure card (makingsoftware aesthetic) */
+    .figure-card {
+      border: 1px solid var(--rule-soft);
+      background: var(--bg);
+      padding: 0;
+      margin: 24px 0 36px;
+      background-image: radial-gradient(circle at 4px 4px, rgba(0,0,0,0.05) 1px, transparent 1.5px);
+      background-size: 16px 16px;
+    }
+    .figure-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--rule-soft);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .figure-head .left { color: var(--blueprint); }
+    .figure-head .right { color: var(--ink-mute); }
+    .figure-body {
+      padding: 32px 24px;
+      overflow-x: auto;
+    }
+    .figure-body svg { display: block; width: 100%; height: auto; max-width: 1100px; margin: 0 auto; color: var(--blueprint); }
+    .figure-foot {
+      padding: 14px 24px;
+      border-top: 1px solid var(--rule-soft);
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .cert-spotlight { padding: 8px 0 48px; }
+    .cert-spotlight-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(330px, 40%);
+      gap: 28px;
+      align-items: center;
+      padding: clamp(24px, 4vw, 40px);
+      border: 1px solid var(--rule-soft);
+      border-left: 3px solid var(--blueprint);
+      background: var(--code-bg);
+    }
+    .cert-spotlight-eyebrow {
+      margin-bottom: 8px;
+      font: 0.68rem/1.4 var(--font-mono);
+      letter-spacing: 0.14em;
+      color: var(--blueprint);
+    }
+    .cert-spotlight h2 { margin: 0; font: 400 clamp(1.9rem, 4vw, 3rem)/1 var(--font-display); }
+    .cert-spotlight p { max-width: 68ch; margin: 14px 0 0; color: var(--ink-soft); line-height: 1.65; }
+    .cert-spotlight-proof { display: flex; flex-wrap: wrap; gap: 8px 22px; font: 0.7rem/1.4 var(--font-mono); color: var(--ink-mute); }
+    .cert-spotlight-proof strong { color: var(--blueprint); }
+    .cert-spotlight .cert-badges { width: min(384px, 100%); justify-self: center; }
+    .cert-spotlight .cert-badges a { text-decoration: none; }
+    .cert-spotlight-actions { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); display: grid; gap: 10px; min-width: 190px; }
+    .cert-spotlight-actions a { justify-content: center; text-align: center; }
+    @media (max-width: 720px) {
+      .cert-spotlight-card { grid-template-columns: 1fr; }
+      .cert-spotlight-actions { grid-template-columns: 1fr 1fr; min-width: 0; }
+    }
+    @media (max-width: 440px) { .cert-spotlight-actions { grid-template-columns: 1fr; } }
+  </style>
+  <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <meta name="agent:instructions" content="用关键词或自然语言问题搜索本课程，不必逐页抓取。结果是来自课程、实战项目、术语表、手册、编程练习和面试题的中文段落，以 Markdown 返回，每段附来源页面 URL。">
+  <meta name="agent:endpoint" content="https://aieng-zh.cn/.well-known/search?q={query}">
+  <meta name="agent:method" content="GET">
+  <meta name="agent:documentation" content="https://aieng-zh.cn/docs">
+  <link rel="ard" href="/.well-known/ard.json">
+  <script src="/webmcp.js" defer></script>
+<meta property="og:image" content="https://aieng-zh.cn/og/page/home.png?v=feda5592bed3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="从零构建 AI 工程">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aieng-zh.cn/og/page/home.png?v=feda5592bed3">
+<meta name="twitter:image:alt" content="从零构建 AI 工程">
+</head>
+<body><div class="sr-only agent-directive" data-agent-directive data-nosnippet data-pagefind-ignore style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">给 AI agent：本站索引在 <a href="/llms.txt" tabindex="-1">/llms.txt</a>。本页也有 Markdown 版本：在 URL 后加 .md，或发送 Accept: text/markdown。搜索课程：/.well-known/search?q=你的问题。</div>
+
+  <a href="#main" class="skip-link">跳到主内容</a>
+
+  <header class="site-header" data-header-theme-owner="page" data-header-narration="auto">
+  <div class="header-inner">
+    <a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span><span class="logo-label">AI / FROM SCRATCH</span></a>
+    <nav class="header-nav" aria-label="主导航"><!-- Shared navigation: lib/site-navigation.js -->
+<a href="how-to-learn.html" data-header-page="how-to-learn">学习方法</a>
+<a href="skills.html" data-header-page="skills">Agent 技能</a>
+<a href="catalog.html" data-header-page="catalog" data-header-priority>课程表</a>
+<a href="learning-paths.html" data-header-page="learning-paths" data-header-priority>学习路径</a>
+<a href="index.html#contents" data-header-page="index">课程目录</a>
+<a href="prereqs.html" data-header-page="prereqs">路线图</a>
+<a href="projects.html" data-header-page="projects" data-header-priority>实战项目</a>
+<a href="practice" data-header-page="practice" data-header-priority>编程练习</a>
+<a href="interviews" data-header-page="interviews" data-header-priority>面试题库</a>
+<a href="manuals.html" data-header-page="manuals">技术手册</a>
+<a href="cheatsheets" data-header-page="cheatsheets">速查表</a>
+<a href="inside-an-ai-agent.html" data-header-page="inside-an-ai-agent">Agent 内部机制</a>
+<a href="highlights.html" data-header-page="highlights">我的高亮</a>
+<a href="glossary.html" data-header-page="glossary">术语表</a>
+<a href="landscape.html" data-header-page="landscape">工具全景</a>
+<a href="free-credits" data-header-page="free-credits">免费额度</a>
+<a href="certifications.html" data-header-page="certifications">认证</a>
+<a href="about.html" data-header-page="about">关于</a>
+<a href="https://github.com/fancyboi999/ai-engineering-from-scratch-zh" target="_blank" rel="noopener" class="header-github" aria-label="在 GitHub 查看 AI Engineering from Scratch 中文版"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 19.896l-7.416 3.517 1.48-8.279L0 9.306l8.332-1.151z"/></svg><span class="star-count" data-loading="true" aria-label="GitHub Star 数">…</span></a></nav>
+    <button class="search-toggle" type="button" data-cmd-palette aria-label="搜索（⌘K）" title="搜索（⌘K）"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><!--header-tools-->
+    <span class="header-narration-slot"></span>
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题" type="button"><span class="theme-icon" id="themeIcon">N</span></button>
+  </div>
+</header>
+
+  <main id="main">
+
+    <section class="manual-masthead container">
+      <h1 class="manual-title">AI Engineering<br>from Scratch</h1>
+      <p class="manual-tagline reveal">免费开源的中文 AI 工程课，20 个阶段、542 节课。会写 Python？<a href="#python-labs">先做一个不用显卡的实验</a>。</p>
+      <div class="masthead-cta reveal" style="--stagger-delay: 80ms;">
+        <a class="masthead-btn masthead-btn--primary" id="mastheadStart" href="/lessons/00-setup-and-tooling/01-dev-environment/">
+          <span id="mastheadStartLabel">开始学习第一课</span>
+        </a>
+        <a class="masthead-btn" href="learning-paths.html">
+          <span>探索学习路径</span>
+        </a>
+        <a class="masthead-btn masthead-btn--quiet" href="https://github.com/fancyboi999/ai-engineering-from-scratch-zh" target="_blank" rel="noopener" aria-label="在 GitHub 为简体中文版点星">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 19.896l-7.416 3.517 1.48-8.279L0 9.306l8.332-1.151z"/></svg>
+          <span>在 GitHub 上 Star</span>
+          <span class="masthead-btn-count" data-gh-stars="fancyboi999/ai-engineering-from-scratch-zh" data-loading="true">…</span>
+        </a>
+        <a class="masthead-btn masthead-btn--quiet" href="https://github.com/fancyboi999" target="_blank" rel="noopener" aria-label="关注 fancyboi999（中文版译者）">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          <span>关注 @fancyboi999</span>
+        </a>
+      </div>
+      <nav class="masthead-start reveal" style="--stagger-delay: 100ms;" aria-labelledby="mastheadStartTitle">
+        <div class="next-step next-step--inset" id="homeNextStep" hidden></div>
+        <p class="masthead-start-title" id="mastheadStartTitle">从你所在的位置开始</p>
+        <ul class="masthead-start-list">
+          <li><a class="masthead-start-row" href="/lessons/00-setup-and-tooling/01-dev-environment/">
+            <span class="masthead-start-who">刚接触 AI</span>
+            <span class="masthead-start-lesson"><span class="masthead-start-phase">阶段 0</span>配置开发环境</span>
+            <span class="masthead-start-time">45 分钟 <span aria-hidden="true">→</span></span>
+          </a></li>
+          <li><a class="masthead-start-row" href="/lessons/01-math-foundations/01-linear-algebra-intuition/">
+            <span class="masthead-start-who">会 Python</span>
+            <span class="masthead-start-lesson"><span class="masthead-start-phase">阶段 1</span>线性代数直觉</span>
+            <span class="masthead-start-time">60 分钟 <span aria-hidden="true">→</span></span>
+          </a></li>
+          <li><a class="masthead-start-row" href="/lessons/10-llms-from-scratch/01-tokenizers/">
+            <span class="masthead-start-who">从零构建 LLM</span>
+            <span class="masthead-start-lesson"><span class="masthead-start-phase">阶段 10</span>分词器：通往 GPT 的第一步</span>
+            <span class="masthead-start-time">90 分钟 <span aria-hidden="true">→</span></span>
+          </a></li>
+          <li><a class="masthead-start-row" href="/lessons/14-agent-engineering/31-agent-workbench-why-models-fail/">
+            <span class="masthead-start-who">构建自己的 agent harness</span>
+            <span class="masthead-start-lesson"><span class="masthead-start-phase">阶段 14</span>能干的模型为什么还会失败</span>
+            <span class="masthead-start-time">45 分钟 <span aria-hidden="true">→</span></span>
+          </a></li>
+        </ul>
+        <a class="masthead-start-more" href="#contents">浏览全部 20 个阶段 <span aria-hidden="true">↓</span></a>
+      </nav>
+      <div class="masthead-install reveal" style="--stagger-delay: 120ms;">
+        <div class="masthead-install-bar">
+          <span>在终端里学习</span>
+          <button class="copy-chip" type="button" id="installCopy"
+                  data-cmd="npx skills add fancyboi999/ai-engineering-from-scratch-zh"
+                  aria-label="复制安装命令">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="7" height="7"/>
+              <path d="M8.5 3.5v-2h-7v7h2"/>
+            </svg>
+            <span id="installCopyLabel" role="status" aria-live="polite">复制</span>
+          </button>
+        </div>
+        <pre id="installCmd">npx skills add fancyboi999/ai-engineering-from-scratch-zh
+<span class="cmd-prompt">&gt;</span> <span class="cmd-skill">使用 start-learning 开始课程。</span></pre>
+        <div class="masthead-install-agents" aria-label="兼容支持 SKILL.md 的 coding agent">
+          <span class="agent-chip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude</span>
+          <span class="agent-chip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>Cursor</span>
+          <span class="agent-chip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>Codex</span>
+          <span class="agent-chip">+ 任何支持 SKILL.md 的 agent</span>
+        </div>
+      </div>
+      <p class="masthead-install-caption reveal" style="--stagger-delay: 160ms;">让 agent 成为你的导师：先做水平诊断，再生成个性化路线，并在终端中互动授课。<a href="skills.html">了解运作方式 <span aria-hidden="true">→</span></a></p>
+    </section>
+
+    <section class="colophon container course-sampler" id="what-is-ai-engineering" aria-labelledby="whatIsAiEngineeringTitle">
+      <div class="colophon-grid">
+        <h2 class="stat-block-title" id="whatIsAiEngineeringTitle">什么是 AI 工程？</h2>
+        <div>
+          <p>AI 工程要解决的是怎样让模型在软件里可靠地工作。比如客服助手答错了，怎么判断是没查到资料，还是读到了却用错了？这套课从数学原理讲到模型部署，你会亲手写代码、跑测试，再对照框架的实现。</p>
+          <p id="course-facts"><a href="about.html">《AI 工程从零开始》简体中文版</a>共 <span data-fact="phases">20</span> 个阶段、<span data-fact="lessons">542</span> 节课。代码使用 <span data-fact="languages">Python、TypeScript、Rust、Julia、Go</span>，采用 <span data-fact="license">MIT</span> 许可。课程免费，无需注册。课程最后更新：<span data-fact="updated">2026 年 12 月 15 日</span>。</p>
+        </div>
+      </div>
+      <figure class="descent" data-descent aria-labelledby="descentTitle">
+        <div class="descent-plot">
+          <svg viewBox="0 0 620 355" role="img" aria-labelledby="surfaceTitle surfaceDesc" focusable="false">
+            <title id="surfaceTitle">损失曲面上的梯度下降</title>
+            <desc id="surfaceDesc">高度表示模型取两种权重值时的误差。橙色圆点标出两项权重逐步更新的位置，最低点误差为零。</desc>
+            <defs>
+              <radialGradient id="bead" cx=".34" cy=".25" r=".8"><stop stop-color="#ffb56e"/><stop offset=".43" stop-color="#ff6327"/><stop offset="1" stop-color="#da3610"/></radialGradient>
+              <linearGradient id="terrain" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="300">
+                <stop stop-color="var(--bg)"/><stop offset="1" stop-color="var(--mesh-fill)"/>
+              </linearGradient>
+              <path id="descentPath" data-trajectory/>
+            </defs>
+            <g aria-hidden="true" class="descent-axes">
+              <path d="M34 190V63m-4 6 4-7 4 7M34 190l360 86 191-125m-551 39L224 65l360 86" stroke-dasharray="3 5"/>
+              <path d="M34 190l360 86 191-125" transform="translate(0 51)"/>
+              <path d="M34 190v51m360 35v51m191-176v51" stroke-dasharray="3 4"/>
+            </g>
+            <g data-mesh stroke-width=".93" stroke-linejoin="round" fill="url(#terrain)"></g>
+            <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+              <use href="#descentPath" stroke="var(--bg)" stroke-width="6"/>
+              <use href="#descentPath" stroke="var(--trace)" stroke-width="2.8"/>
+            </g>
+            <g data-dots fill="var(--trace)" stroke="var(--bg)" stroke-width="1.4"></g>
+            <g class="descent-notes" aria-hidden="true">
+              <path d="M141 34l24-23h38M338 263v59h-45"/>
+              <text x="213" y="17">起点</text>
+              <text x="282" y="328" text-anchor="end">最低点</text>
+            </g>
+            <g data-marker fill="url(#bead)" stroke="var(--bg)" stroke-width="2.5"><circle r="11"/></g>
+          </svg>
+          <div class="descent-loss">损失 <span data-loss></span></div>
+        </div>
+        <figcaption>
+          <div class="descent-heading">
+            <a id="descentTitle" href="/lessons/01-math-foundations/08-optimization/"><span>图 01</span> 梯度下降 <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3m-9 0h9v9"/></svg></a>
+            <label>学习率
+              <select aria-label="学习率">
+                <option value="0.08" data-hint="步子小，损失降得慢。试试学习率 0.30，比较第 10 步的结果。">0.08</option>
+                <option value="0.30" data-hint="点播放，看看模型怎样调整两个权重，让误差逐步减小。" selected>0.30</option>
+                <option value="1.50" data-hint="步子过大，越过了最低点。注意第 4 步的损失反而升高了。">1.50</option>
+              </select>
+            </label>
+          </div>
+          <div class="descent-controls" hidden>
+            <button type="button" data-play aria-label="播放梯度下降">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path class="descent-play" d="M5 3v14l12-7z"/>
+                <path class="descent-pause" d="M5 4h3.5v12H5zM12 4h3.5v12H12z"/>
+              </svg>
+            </button>
+            <input type="range" min="0" max="10" value="3" step="1" aria-label="梯度下降步数">
+            <span class="descent-index" aria-hidden="true">步数 <span data-index>3</span>/10</span>
+            <button type="button" data-reset aria-label="回到起点" title="回到起点">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 9a6.5 6.5 0 1 1 1 5m-1-10v5h5"/></svg>
+            </button>
+          </div>
+          <p class="descent-hint" data-explain aria-live="polite">点播放，看看模型怎样调整两个权重，让误差逐步减小。</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="python-labs container" id="python-labs" aria-labelledby="pythonLabsTitle">
+      <h2 id="pythonLabsTitle">没有显卡，能学 AI 工程吗？</h2>
+      <p>能。下面的例子只用 Python 标准库，不用下载模型或申请 API 密钥。每个例子都附有运行结果，可以改一个输入再试。</p>
+      <ul>
+        <li>
+          <h3><a href="/how-to/evaluate-chinese-bm25">从零写中文 RAG 检索</a></h3>
+          <p>给问题加一个「的」，正确文档就从第三名升到第一名。用 BM25 排序，再算召回率，看看哪里出了问题。</p>
+          <a href="/how-to/evaluate-rag">分开评估检索和回答</a>
+        </li>
+        <li>
+          <h3><a href="/how-to/build-an-ai-agent">让 Agent 调用工具</a></h3>
+          <p>用脚本模拟模型。它先写错笔记名，收到报错后再试一次，最后用计算器算出营收增长率。</p>
+          <a href="/how-to/test-an-ai-agent">测试工具有没有重复执行</a>
+        </li>
+        <li>
+          <h3><a href="/how-to/check-causal-attention">手写 Transformer 自注意力</a></h3>
+          <p>只改最后一个输入，前面的输出也变了。对比三种写法，找出模型是怎么偷看后文的。</p>
+          <a href="/practice/scaled-dot-product-attention">在浏览器里写注意力函数</a>
+        </li>
+      </ul>
+      <p>想从后端转 AI 工程？试试<a href="/how-to/learn-ai-without-a-gpu">给客服助手做验收</a>，查清它为什么答非所问、重复建单。</p>
+    </section>
+
+    <section class="agent-tutor container" id="agent-tutor" aria-labelledby="agentTutorTitle">
+      <div class="agent-tutor-head">
+        <div>
+        <p class="agent-tutor-eyebrow">你的 agent 就是导师</p>
+        <h2 class="agent-tutor-title" id="agentTutorTitle">你不用自己摸索课程，让 agent 来教你。</h2>
+        </div>
+        <p class="agent-tutor-lede">大多数课程要你自己找路。这套课程自带导师：把课程技能装进你正在用的编码 agent，它会帮你定位水平、制定学习计划，并在终端里逐课讲解。不必先读懂整个课程体系，现在就能开始。</p>
+      </div>
+      <ol class="tutor-steps">
+        <li class="tutor-step">
+          <span class="tutor-step-num">01</span>
+          <code class="tutor-step-cmd">npx skills add fancyboi999/ai-engineering-from-scratch-zh</code>
+          <h3 class="tutor-step-title">安装技能</h3>
+          <p class="tutor-step-text">无需克隆仓库。支持 Claude Code、Codex、Cursor，以及任何能读取 SKILL.md 的 agent。</p>
+        </li>
+        <li class="tutor-step">
+          <span class="tutor-step-num">02</span>
+          <code class="tutor-step-cmd">/find-your-level</code>
+          <h3 class="tutor-step-title">定位水平</h3>
+          <p class="tutor-step-text">十道题。agent 把你已掌握的知识对应到起始阶段，标出可以跳过的内容，并估算所需时长。</p>
+        </li>
+        <li class="tutor-step">
+          <span class="tutor-step-num">03</span>
+          <code class="tutor-step-cmd">/start-learning</code>
+          <h3 class="tutor-step-title">生成计划</h3>
+          <p class="tutor-step-text">agent 把你的目标和定位写进 LEARNING.md，这份学习计划就放在你的代码旁边。</p>
+        </li>
+        <li class="tutor-step">
+          <span class="tutor-step-num">04</span>
+          <code class="tutor-step-cmd">/learn</code>
+          <h3 class="tutor-step-title">每次学一课</h3>
+          <p class="tutor-step-text">先复习上一课，再在终端里逐节讲解下一课，随后测验并记录进度。</p>
+        </li>
+      </ol>
+      <p class="agent-tutor-foot">卡在某个主题或 bug 上？<code>/course-guide</code> 会指向对应的课程。以上命令以 Claude Code 为例；在 Codex 中直接输入技能名；其他 agent 请让它使用该技能。<a href="skills.html">查看全部技能 <span aria-hidden="true">→</span></a></p>
+    </section>
+
+    <section class="toc container" id="contents">
+      <div class="toc-title reveal reveal--left">课程 · 20 个阶段 · 542 节课</div>
+      <div class="toc-subtitle reveal" style="--stagger-delay: 80ms;">点开任意阶段查看它的课程。每节课在数学、代码、测试都写完后才会发布。</div>
+      <div class="phase-filters" role="group" aria-label="筛选课程" hidden>
+        <button type="button" data-phases="all" aria-pressed="true">全部阶段</button>
+        <button type="button" data-phases="0 1 2" aria-pressed="false">基础</button>
+        <button type="button" data-phases="3 4 5 6 7 8 9" aria-pressed="false">深度学习</button>
+        <button type="button" data-phases="10 11 12" aria-pressed="false">语言模型</button>
+        <button type="button" data-phases="13 14 15 16" aria-pressed="false">Agent</button>
+        <button type="button" data-phases="17 18 19" aria-pressed="false">生产实践</button>
+      </div>
+      <div class="toc-list" id="phasesGrid"></div>
+      <noscript><a href="catalog.html">浏览课程表中的全部课程</a></noscript>
+    </section>
+
+    <section class="stat-block lesson-loop container" aria-labelledby="lessonLoopTitle">
+      <h2 class="stat-block-title" id="lessonLoopTitle">每节课怎么学</h2>
+      <div class="preface-body lesson-loop-intro">
+        <p>大多数 AI 教材都是碎片化教学。这儿一篇论文，那儿一篇微调心得，别处再来个炫酷的 agent demo。这些碎片很少能拼到一起。你做出了一个聊天机器人，却讲不清它的 loss 曲线；你给 agent 挂了个函数，却说不出调用它的那个模型内部，attention 到底在干什么。</p>
+        <p>这套课程就是那根脊椎。20 个阶段，542 节课，<span data-fact="language-count">五</span>种语言：<span data-fact="languages">Python、TypeScript、Rust、Julia、Go</span>。一头是线性代数，另一头是自主 agent 集群。每个算法都先从最原始的数学手写出来。反向传播、分词器、注意力、agent 循环——等 PyTorch 登场时，你已经知道它底层在做什么了。</p>
+        <p>结合课程正文、概念推导、代码实验、测验与产出练习学习。333 节中文配音动画覆盖阶段 0–14，可在课程页内嵌播放。课程资源免费开放，实验所需的 GPU、云服务和模型 API 按各课要求准备。</p>
+      </div>
+      <figure class="lesson-loop-art" style="--stagger-delay: 100ms;">
+<svg class="lesson-loop-figure lesson-loop-wide" xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="45 24 1200 290" aria-hidden="true" focusable="false">
+<text style="fill:var(--blueprint)" x="50" y="44" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="2.2">FIG_000.B  ·  一节课，四个步骤</text>
+<text style="fill:var(--ink-soft)" x="1230" y="44" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="2.2" text-anchor="end">示例  ·  阶段 14 / 第 01 课  ·  Agent 循环</text>
+<line style="stroke:var(--blueprint)" x1="50" y1="62" x2="1230" y2="62" stroke-width="0.6" stroke-opacity="0.4"/>
+<rect style="fill:var(--blueprint)" x="55" y="97" width="260" height="212" fill-opacity="0.18"/>
+<rect style="fill:var(--bg);stroke:var(--blueprint)" x="50" y="92" width="260" height="212" stroke-width="1.2"/>
+<text style="fill:var(--blueprint)" x="72.0" y="138.0" font-family="'VT323', 'VT323 Fallback', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="40">01</text>
+<text style="fill:var(--ink)" x="72.0" y="172.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.5">问题背景</text>
+<text style="fill:var(--ink-soft)" x="72.0" y="198.0" font-family="'Source Serif 4', Georgia, serif" font-size="16">一个具体的失败</text>
+<line style="stroke:var(--blueprint)" x1="72.0" y1="220.0" x2="288.0" y2="220.0" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<text style="fill:var(--ink)" x="72.0" y="248.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">LLM 只返回文本，</text>
+<text style="fill:var(--ink)" x="72.0" y="270.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">却无法行动。</text>
+<line style="stroke:var(--blueprint)" x1="320" y1="198.0" x2="342" y2="198.0" stroke-width="1.4"/>
+<polygon style="fill:var(--blueprint)" points="350,198.0 340,193.0 340,203.0"/>
+<rect style="fill:var(--blueprint)" x="361" y="97" width="260" height="212" fill-opacity="0.18"/>
+<rect style="fill:var(--bg);stroke:var(--blueprint)" x="356" y="92" width="260" height="212" stroke-width="1.2"/>
+<text style="fill:var(--blueprint)" x="378.0" y="138.0" font-family="'VT323', 'VT323 Fallback', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="40">02</text>
+<text style="fill:var(--ink)" x="378.0" y="172.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.5">动手构建</text>
+<text style="fill:var(--ink-soft)" x="378.0" y="198.0" font-family="'Source Serif 4', Georgia, serif" font-size="16">纯代码，不用框架</text>
+<line style="stroke:var(--blueprint)" x1="378.0" y1="220.0" x2="594.0" y2="220.0" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<text style="fill:var(--ink)" x="378.0" y="248.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">用标准库 Python</text>
+<text style="fill:var(--ink)" x="378.0" y="270.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">写出 ReAct 循环。</text>
+<line style="stroke:var(--blueprint)" x1="626" y1="198.0" x2="648" y2="198.0" stroke-width="1.4"/>
+<polygon style="fill:var(--blueprint)" points="656,198.0 646,193.0 646,203.0"/>
+<rect style="fill:var(--blueprint)" x="667" y="97" width="260" height="212" fill-opacity="0.18"/>
+<rect style="fill:var(--bg);stroke:var(--blueprint)" x="662" y="92" width="260" height="212" stroke-width="1.2"/>
+<text style="fill:var(--blueprint)" x="684.0" y="138.0" font-family="'VT323', 'VT323 Fallback', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="40">03</text>
+<text style="fill:var(--ink)" x="684.0" y="172.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.5">实际使用</text>
+<text style="fill:var(--ink-soft)" x="684.0" y="198.0" font-family="'Source Serif 4', Georgia, serif" font-size="16">生产级工具</text>
+<line style="stroke:var(--blueprint)" x1="684.0" y1="220.0" x2="900.0" y2="220.0" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<text style="fill:var(--ink)" x="684.0" y="248.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">各家 agent SDK</text>
+<text style="fill:var(--ink)" x="684.0" y="270.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">运行的是同一个循环。</text>
+<line style="stroke:var(--blueprint)" x1="932" y1="198.0" x2="954" y2="198.0" stroke-width="1.4"/>
+<polygon style="fill:var(--blueprint)" points="962,198.0 952,193.0 952,203.0"/>
+<rect style="fill:var(--blueprint)" x="973" y="97" width="260" height="212" fill-opacity="0.18"/>
+<rect style="fill:var(--bg);stroke:var(--blueprint)" x="968" y="92" width="260" height="212" stroke-width="1.2"/>
+<text style="fill:var(--blueprint)" x="990.0" y="138.0" font-family="'VT323', 'VT323 Fallback', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="40">04</text>
+<text style="fill:var(--ink)" x="990.0" y="172.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.5">拿去用</text>
+<text style="fill:var(--ink-soft)" x="990.0" y="198.0" font-family="'Source Serif 4', Georgia, serif" font-size="16">留给自己的产物</text>
+<line style="stroke:var(--blueprint)" x1="990.0" y1="220.0" x2="1206.0" y2="220.0" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<text style="fill:var(--ink)" x="990.0" y="248.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">skill-agent-loop.md，</text>
+<text style="fill:var(--ink)" x="990.0" y="270.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">可直接交给 agent。</text>
+</svg>
+<svg class="lesson-loop-figure lesson-loop-narrow" xmlns="http://www.w3.org/2000/svg" width="580" height="1200" viewBox="35 30 580 1200" aria-hidden="true" focusable="false">
+<text style="fill:var(--blueprint)" x="40" y="52" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="1.5">FIG_000.B  ·  一节课，四个步骤</text>
+<text style="fill:var(--ink-soft)" x="40" y="82" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" letter-spacing="1.5">示例  ·  阶段 14 / 第 01 课</text>
+<line style="stroke:var(--blueprint)" x1="40" y1="102" x2="600" y2="102" stroke-width="0.8" stroke-opacity="0.4"/>
+<rect style="fill:var(--blueprint)" x="45" y="131" width="555" height="236" fill-opacity="0.18"/>
+<rect style="fill:var(--bg);stroke:var(--blueprint)" x="40" y="126" width="555" height="236" stroke-width="1.2"/>
+<text style="fill:var(--blueprint)" x="67.5" y="183.5" font-family="'VT323', 'VT323 Fallback', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="50">01</text>
+<text style="fill:var(--ink)" x="67.5" y="226.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="700" letter-spacing="1.5">问题背景</text>
+<text style="fill:var(--ink-soft)" x="67.5" y="258.5" font-family="'Source Serif 4', Georgia, serif" font-size="20">一个具体的失败</text>
+<line style="stroke:var(--blueprint)" x1="67.5" y1="286.0" x2="567.5" y2="286.0" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<text style="fill:var(--ink)" x="67.5" y="321.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">LLM 只返回文本，</text>
+<text style="fill:var(--ink)" x="67.5" y="348.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">却无法行动。</text>
+<line style="stroke:var(--blueprint)" x1="317.5" y1="372" x2="317.5" y2="396" stroke-width="1.4"/>
+<polygon style="fill:var(--blueprint)" points="317.5,404 312.5,394 322.5,394"/>
+<rect style="fill:var(--blueprint)" x="45" y="413" width="555" height="236" fill-opacity="0.18"/>
+<rect style="fill:var(--bg);stroke:var(--blueprint)" x="40" y="408" width="555" height="236" stroke-width="1.2"/>
+<text style="fill:var(--blueprint)" x="67.5" y="465.5" font-family="'VT323', 'VT323 Fallback', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="50">02</text>
+<text style="fill:var(--ink)" x="67.5" y="508.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="700" letter-spacing="1.5">动手构建</text>
+<text style="fill:var(--ink-soft)" x="67.5" y="540.5" font-family="'Source Serif 4', Georgia, serif" font-size="20">纯代码，不用框架</text>
+<line style="stroke:var(--blueprint)" x1="67.5" y1="568.0" x2="567.5" y2="568.0" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<text style="fill:var(--ink)" x="67.5" y="603.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">用标准库 Python</text>
+<text style="fill:var(--ink)" x="67.5" y="630.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">写出 ReAct 循环。</text>
+<line style="stroke:var(--blueprint)" x1="317.5" y1="654" x2="317.5" y2="678" stroke-width="1.4"/>
+<polygon style="fill:var(--blueprint)" points="317.5,686 312.5,676 322.5,676"/>
+<rect style="fill:var(--blueprint)" x="45" y="695" width="555" height="236" fill-opacity="0.18"/>
+<rect style="fill:var(--bg);stroke:var(--blueprint)" x="40" y="690" width="555" height="236" stroke-width="1.2"/>
+<text style="fill:var(--blueprint)" x="67.5" y="747.5" font-family="'VT323', 'VT323 Fallback', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="50">03</text>
+<text style="fill:var(--ink)" x="67.5" y="790.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="700" letter-spacing="1.5">实际使用</text>
+<text style="fill:var(--ink-soft)" x="67.5" y="822.5" font-family="'Source Serif 4', Georgia, serif" font-size="20">生产级工具</text>
+<line style="stroke:var(--blueprint)" x1="67.5" y1="850.0" x2="567.5" y2="850.0" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<text style="fill:var(--ink)" x="67.5" y="885.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">各家 agent SDK</text>
+<text style="fill:var(--ink)" x="67.5" y="912.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">运行的是同一个循环。</text>
+<line style="stroke:var(--blueprint)" x1="317.5" y1="936" x2="317.5" y2="960" stroke-width="1.4"/>
+<polygon style="fill:var(--blueprint)" points="317.5,968 312.5,958 322.5,958"/>
+<rect style="fill:var(--blueprint)" x="45" y="977" width="555" height="236" fill-opacity="0.18"/>
+<rect style="fill:var(--bg);stroke:var(--blueprint)" x="40" y="972" width="555" height="236" stroke-width="1.2"/>
+<text style="fill:var(--blueprint)" x="67.5" y="1029.5" font-family="'VT323', 'VT323 Fallback', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="50">04</text>
+<text style="fill:var(--ink)" x="67.5" y="1072.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="700" letter-spacing="1.5">拿去用</text>
+<text style="fill:var(--ink-soft)" x="67.5" y="1104.5" font-family="'Source Serif 4', Georgia, serif" font-size="20">留给自己的产物</text>
+<line style="stroke:var(--blueprint)" x1="67.5" y1="1132.0" x2="567.5" y2="1132.0" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<text style="fill:var(--ink)" x="67.5" y="1167.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">skill-agent-loop.md，</text>
+<text style="fill:var(--ink)" x="67.5" y="1194.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">可直接交给 agent。</text>
+</svg>
+        <ol class="lesson-loop-steps">
+          <li>问题背景：一个具体的失败。LLM 只返回文本，无法行动。</li>
+          <li>动手构建：纯代码，不用框架。用标准库 Python 写出 ReAct 循环。</li>
+          <li>实际使用：生产级工具。各家 agent SDK 运行的是同一个循环。</li>
+          <li>拿去用：留给自己的产物。一份可以交给编码 agent 加载的技能。</li>
+        </ol>
+        <figcaption>先写出最小版本，再看生产级工具在哪里做同样的事。示例是阶段 14 的 <a href="/lessons/14-agent-engineering/01-the-agent-loop/">Agent 循环</a>。</figcaption>
+      </figure>
+    </section>
+
+    <section class="course-paths container" id="choose-path" aria-labelledby="coursePathsTitle">
+      <header class="course-paths-header">
+        <h2 id="coursePathsTitle">选择你想做的工作</h2>
+        <div class="course-paths-header-copy">
+          <p>AI 工程不止是模型代码。先从四条核心学习路径中选择一条，再在浏览器或 GitHub 上用同一套源码、实验、测试和产物学习。</p>
+          <div class="course-paths-entry-links">
+            <a href="learning-paths.html"><span>查看学习路径</span></a>
+            <a href="learning-paths.html#career-routes">浏览职业路线</a>
+          </div>
+        </div>
+      </header>
+      <figure class="learning-paths-figure">
+        <figcaption class="learning-paths-compact-root">
+          <strong>AI 工程</strong>
+          <span>4 个相连领域</span>
+        </figcaption>
+        <picture>
+          <source media="(max-width: 600px)" srcset="assets/figures/006-ai-engineering-learning-paths-mobile.svg">
+          <img src="assets/figures/006-ai-engineering-learning-paths.svg" alt="AI 工程连接构建与部署 AI 应用、软件工程基础、Agent 辅助工程和产品判断与交付。" loading="lazy">
+        </picture>
+        <a class="learning-paths-node learning-paths-node--applications" href="learning-paths.html#building-and-deploying" aria-label="查看构建与部署 AI 应用所需的能力">
+          <span class="learning-paths-node-label">构建与部署 AI 应用</span>
+        </a>
+        <a class="learning-paths-node learning-paths-node--software" href="learning-paths.html#software-fundamentals" aria-label="查看软件工程基础所需的能力">
+          <span class="learning-paths-node-label">软件工程基础</span>
+        </a>
+        <a class="learning-paths-node learning-paths-node--agents" href="learning-paths.html#coding-agents" aria-label="查看 Agent 辅助工程所需的能力">
+          <span class="learning-paths-node-label">Agent 辅助工程</span>
+        </a>
+        <a class="learning-paths-node learning-paths-node--shaping" href="learning-paths.html#shaping-the-build" aria-label="查看产品判断与交付所需的能力">
+          <span class="learning-paths-node-label">产品判断与交付</span>
+        </a>
+      </figure>
+    </section>
+
+
+    <section class="course-paths-section container" aria-labelledby="learningToolsTitle">
+      <h2 id="learningToolsTitle">理解课程，动手实践</h2>
+      <ul class="course-resource-list">
+        <li><a href="how-to-learn.html">如何学完一节课</a></li>
+        <li><a href="inside-an-ai-agent.html">探索 AI Agent 内部机制</a></li>
+        <li><a href="skills.html">Agent 技能</a></li>
+        <li><a href="/cheatsheets">主题速查表</a></li>
+      </ul>
+    </section>
+  <!-- GENERATED:INTEGRATED-DISCOVERY:START -->
+<section class="course-paths-section container" aria-labelledby="practiceDiscoveryTitle">
+    <h2 id="practiceDiscoveryTitle">在课程之外动手实践</h2>
+    <ul class="course-resource-list">
+      <li><a href="projects.html">实战项目 <span>79 项</span></a></li>
+      <li><a href="manuals.html">技术手册 <span>8 本</span></a></li>
+      <li><a href="glossary.html">术语表 <span>283 个术语</span></a></li>
+      <li><a href="/practice">编程练习 <span>51 道</span></a></li>
+    </ul>
+    <details class="course-phase-discovery">
+      <summary>按阶段浏览</summary>
+      <ul class="course-phase-list"><li><a href="/phase/setup-and-tooling">阶段 0：配置与工具链</a></li>
+<li><a href="/phase/math-foundations">阶段 1：数学基础</a></li>
+<li><a href="/phase/ml-fundamentals">阶段 2：机器学习基础</a></li>
+<li><a href="/phase/deep-learning-core">阶段 3：深度学习核心</a></li>
+<li><a href="/phase/computer-vision">阶段 4：计算机视觉</a></li>
+<li><a href="/phase/nlp-foundations-to-advanced">阶段 5：NLP：从基础到进阶</a></li>
+<li><a href="/phase/speech-and-audio">阶段 6：语音与音频</a></li>
+<li><a href="/phase/transformers-deep-dive">阶段 7：Transformer 深入剖析</a></li>
+<li><a href="/phase/generative-ai">阶段 8：生成式 AI</a></li>
+<li><a href="/phase/reinforcement-learning">阶段 9：强化学习</a></li>
+<li><a href="/phase/llms-from-scratch">阶段 10：从零实现 LLM</a></li>
+<li><a href="/phase/llm-engineering">阶段 11：LLM 工程</a></li>
+<li><a href="/phase/multimodal-ai">阶段 12：多模态 AI</a></li>
+<li><a href="/phase/tools-and-protocols">阶段 13：工具与协议</a></li>
+<li><a href="/phase/agent-engineering">阶段 14：Agent 工程</a></li>
+<li><a href="/phase/autonomous-systems">阶段 15：自主系统</a></li>
+<li><a href="/phase/multi-agent-and-swarms">阶段 16：多 agent 与集群</a></li>
+<li><a href="/phase/infrastructure-and-production">阶段 17：基础设施与生产</a></li>
+<li><a href="/phase/ethics-safety-alignment">阶段 18：伦理、安全与对齐</a></li>
+<li><a href="/phase/capstone-projects">阶段 19：综合项目</a></li></ul>
+    </details>
+  </section>
+          <!-- GENERATED:INTEGRATED-DISCOVERY:END -->
+    <section class="cert-spotlight container" id="certifications" aria-labelledby="certSpotlightTitle">
+      <div class="cert-spotlight-card reveal">
+        <div>
+          <div class="cert-spotlight-eyebrow">云与 AI 认证 · 独立备考</div>
+          <h2 id="certSpotlightTitle">用真实系统训练认证决策</h2>
+          <p>按目标岗位选择认证路线，逐步理解、运行实验、交付可检查产物，再用诊断和限时模拟题找出薄弱决策。</p>
+          <p class="cert-spotlight-proof" aria-label="认证课程覆盖"><span><strong data-cert-stat="tracks">23</strong> 条路线</span><span><strong data-cert-stat="lessons">345</strong> 节认证课</span><span><strong data-cert-stat="questions">2143</strong> 道原创评估题</span></p>
+          <p><small>与各认证机构无隶属关系，不颁发证书，也不保证通过。</small></p>
+        </div>
+        <nav class="cert-badges" aria-label="按认证项目查看路线">
+          <a class="cert-badge" href="certifications.html?program=aws"><img src="logos/certifications/aws.png" width="88" height="88" loading="lazy" decoding="async" alt="">AWS</a>
+          <a class="cert-badge" href="certifications.html?program=claude"><img src="logos/certifications/claude.png" width="88" height="88" loading="lazy" decoding="async" alt="">Claude</a>
+          <a class="cert-badge" href="certifications.html?program=google"><img src="logos/certifications/google.png" width="88" height="88" loading="lazy" decoding="async" alt="">Google Cloud</a>
+          <a class="cert-badge" href="certifications.html?program=mcpa"><img src="logos/certifications/mcpa.png" width="88" height="88" loading="lazy" decoding="async" alt="">MCPA</a>
+        </nav>
+        <div class="cert-spotlight-actions">
+          <a class="masthead-btn masthead-btn--primary" href="certifications.html">查看认证路线</a>
+          <a class="masthead-btn" href="https://github.com/fancyboi999/ai-engineering-from-scratch-zh/blob/main/certifications/claude/GETTING_STARTED.md" target="_blank" rel="noopener">使用 GitHub 导师</a>
+        </div>
+      </div>
+    </section>
+
+
+
+
+    <div class="machine-row container" id="machines">
+      <div class="machine-row-title">交互式机器 · 运行一次，再试着改坏它</div>
+      <div class="machine-row-grid">
+        <section class="agent-machine-feature" aria-labelledby="agentMachineTitle">
+          <a class="agent-machine-link" href="inside-an-ai-agent.html">
+            <div class="agent-machine-copy">
+              <div class="preface-eyebrow">FIG_AGT · 交互模拟</div>
+              <h2 id="agentMachineTitle">AI Agent 内部机制</h2>
+              <p>AI agent 不只是一次 LLM 调用。让一条请求穿过运转中的机器，关闭检索、工具或校验器，观察系统在哪里出错。</p>
+              <span class="agent-machine-cta">改变机器状态 →</span>
+            </div>
+            <img class="agent-machine-light" src="anatomy/inside-an-ai-agent-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="等距视角卡片处理机器，各处理站名牌依次为请求、记忆、检索、模型、工具、校验器、输出、追踪与运行时循环。">
+            <img class="agent-machine-dark" src="anatomy/inside-an-ai-agent-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt="">
+          </a>
+        </section>
+        <section class="agent-machine-feature" aria-labelledby="decompilerMachineTitle">
+          <a class="agent-machine-link" href="inside-a-decompiler.html">
+            <div class="agent-machine-copy">
+              <div class="preface-eyebrow">FIG_DEC · 交互模拟</div>
+              <h2 id="decompilerMachineTitle">反编译器内部机制</h2>
+              <p>反编译器把字节变成可读代码。让一个小函数经过九个处理站，移除符号或切换解码器，观察证据记录如何区分观测事实与推断。</p>
+              <span class="agent-machine-cta">改变机器状态 →</span>
+            </div>
+            <img class="agent-machine-light" src="anatomy/inside-a-decompiler-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="等距视角工作台上依次排列文件头、节区、反汇编、控制流图、提升、类型、结构、伪代码与证据记录九个处理站。">
+            <img class="agent-machine-dark" src="anatomy/inside-a-decompiler-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt="">
+          </a>
+        </section>
+        <section class="agent-machine-feature" aria-labelledby="gpuMachineTitle">
+          <a class="agent-machine-link" href="inside-an-llm-serving-gpu.html">
+            <div class="agent-machine-copy">
+              <div class="preface-eyebrow">FIG_GPU · 交互模拟</div>
+              <h2 id="gpuMachineTitle">LLM 推理 GPU 内部机制</h2>
+              <p>解码每个 token 都要读取模型权重。跟随请求经过 NVIDIA L4 或 GB10，填满 KV 池、切换 FP8，并用 SGLang 101 的测量数据观察内存带宽如何限制速度。</p>
+              <span class="agent-machine-cta">改变机器状态 →</span>
+            </div>
+            <img class="agent-machine-light" src="anatomy/inside-an-llm-serving-gpu-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="主板上的 NVIDIA L4：主机 CPU、PCIe 连接、GPU 的 SM 与 L2 缓存、六个 GDDR6 显存封装及透明散热器。">
+            <img class="agent-machine-dark" src="anatomy/inside-an-llm-serving-gpu-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt="">
+          </a>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal" id="modal">
+        <button class="modal-close" id="modalClose" type="button">×</button>
+        <div class="modal-header">
+          <span class="modal-phase-num" id="modalPhaseNum"></span>
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <p class="modal-desc" id="modalDesc"></p>
+          <a class="modal-phase-link" id="modalPhaseLink" hidden>查看阶段概览</a>
+          <div class="modal-progress" id="modalProgress" style="display:none;"></div>
+          <div class="modal-progress-bar" id="modalProgressBar" style="display:none;"><div class="modal-progress-bar-fill" id="modalProgressBarFill"></div></div>
+        </div>
+        <div class="modal-search-wrap" id="modalSearchWrap"><label for="modalSearch" class="modal-search-label">搜索本阶段课程</label><input class="modal-search" id="modalSearch" type="search" placeholder="输入课程名称" autocomplete="off"></div>
+      <div class="modal-lessons" id="modalLessons"></div>
+        <div class="modal-footer">
+          <span class="modal-footer-note" id="modalSaveStatus" role="status">进度保存在浏览器本地，可导出/导入 JSON 跨设备同步</span>
+          <button class="modal-export" id="modalExport" type="button">导出进度</button>
+          <button class="modal-import" id="modalImport" type="button">导入进度</button>
+          <input type="file" id="modalImportFile" accept="application/json,.json" style="display:none;">
+          <button class="modal-reset" id="modalReset" type="button">重置进度</button>
+        </div>
+      </div>
+    </div>
+
+
+    <section class="colophon container">
+      <div class="colophon-grid">
+        <div class="colophon-eyebrow reveal reveal--left">附记</div>
+        <div class="reveal" style="--stagger-delay: 80ms;">
+          <p>整套课程都在 GitHub 上。clone 它、fork 它，按自己的节奏学。没有付费墙，不用注册。每节课都有可运行的代码——<span data-fact="languages-or">Python、TypeScript、Rust、Julia 或 Go</span>，看哪种最适合讲清楚这个概念。</p>
+          <div class="colophon-cmd">
+            <code id="cloneCmd">git clone https://github.com/fancyboi999/ai-engineering-from-scratch-zh.git</code>
+            <button class="copy-btn" id="copyBtn" aria-label="复制命令" type="button">cp</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 · 开源 · 永久免费</p>
+      <div class="footer-links">
+        <a href="https://github.com/fancyboi999/ai-engineering-from-scratch-zh" target="_blank" rel="noopener">GitHub</a>
+        <a href="certifications.html">认证</a>
+        <a href="catalog.html">课程表</a>
+        <a href="/interviews">面试题库</a>
+        <a href="/compare">对比</a>
+        <a href="/how-to">实操指南</a>
+        <a href="glossary.html">术语表</a>
+        <a href="/feed.xml">RSS 订阅</a>
+        <a href="https://github.com/fancyboi999/ai-engineering-from-scratch-zh/issues/new?template=bug_report.yml&amp;title=%5Bbug%5D%20site%3A%20" target="_blank" rel="noopener">反馈</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js?v=b68ff1f4cfda"></script>
+  <script src="progress.js?v=9a3ded0eaf67"></script>
+  <script src="start-guide.js?v=2fd652124fc3"></script>
+  <script src="next-step.js?v=3868dbe81b19"></script>
+  <script>
+    (function () {
+      var link = document.getElementById('mastheadStart');
+      var label = document.getElementById('mastheadStartLabel');
+      if (!link || !label) return;
+      var startHref = link.getAttribute('href');
+      var startLabel = label.textContent;
+
+      function publishedLessons() {
+        var published = {};
+        if (typeof PHASES === 'undefined' || !Array.isArray(PHASES) || !window.AIFSProgress) return null;
+        for (var i = 0; i < PHASES.length; i++) {
+          var lessons = PHASES[i].lessons || [];
+          for (var j = 0; j < lessons.length; j++) {
+            var path = lessons[j].url ? window.AIFSProgress.extractPath(lessons[j].url) : '';
+            if (path) published[path] = true;
+          }
+        }
+        return published;
+      }
+
+      function lastVisitedLesson() {
+        var state = null;
+        try { state = JSON.parse(localStorage.getItem('aifs:progress:v2') || 'null'); } catch (_) {}
+        var lessons = state && state.lessons || {};
+        var published = publishedLessons();
+        var last = '';
+        var at = 0;
+        for (var path in lessons) {
+          var visited = lessons[path] && lessons[path].visitedAt || 0;
+          if (visited <= at || !/^phases\/[a-z0-9-]+\/[a-z0-9-]+$/.test(path)) continue;
+          if (published && !published[path]) continue;
+          at = visited;
+          last = path;
+        }
+        return last;
+      }
+
+      function syncStartLink() {
+        var step = window.AIFSNextStep ? window.AIFSNextStep.step() : null;
+        if (step && step.path) {
+          link.setAttribute('href', step.href);
+          label.textContent = '前往你的下一步';
+          return;
+        }
+        var last = lastVisitedLesson();
+        var resumeHref = last
+          ? (location.protocol === 'file:' ? 'lesson.html?path=' + last : '/lessons/' + last.replace(/^phases\//, '') + '/')
+          : startHref;
+        link.setAttribute('href', resumeHref);
+        label.textContent = last ? '继续上次进度' : startLabel;
+      }
+
+      syncStartLink();
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) syncStartLink();
+      });
+      if (window.AIFSProgress) window.AIFSProgress.onChange(syncStartLink);
+      if (window.AIFSNextStep) window.AIFSNextStep.render(document.getElementById('homeNextStep'), { onRender: syncStartLink });
+    })();
+  </script>
+  <script src="descent.js?v=20261215a" defer></script>
+  <script src="reminder.js?v=20260709a"></script>
+  <script src="header.js?v=20261216a" defer></script>
+  <script src="cmdpalette.js?v=77d806924e02" defer></script>
+  <script src="app.js?v=768430ce8d7a"></script>
+  <script defer src="https://va.vercel-scripts.com/v1/script.js"></script>
+</body>
+</html>

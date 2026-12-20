@@ -1,0 +1,78 @@
+{
+  "lesson": "32-token-positional-embeddings",
+  "title": "顶点课 32 —— Token Embedding 与 Positional Embedding",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "embedding 阶段把 (B, T) 的 ids 变成什么 shape？",
+      "options": [
+        "(B, T, V)，其中 V 是词表大小",
+        "(B, V)",
+        "(B, T, D)，其中 D 是模型维度",
+        "(B, T)"
+      ],
+      "correct": 2,
+      "explanation": "每个 id 被映射到一个 D 维向量。batch 保留 B 和 T，多出一个特征维度 D。"
+    },
+    {
+      "stage": "check",
+      "question": "本课中 token embedding 和 positional embedding 是怎么组合的？",
+      "options": [
+        "对拼接后的向量再做一次额外的线性投影",
+        "逐元素相加，位置向量在 batch 维度上广播",
+        "对两个 embedding 向量取逐元素最大值",
+        "沿特征轴拼接，使 d_model 翻倍"
+      ],
+      "correct": 1,
+      "explanation": "shape 为 (B, T, D) 和 (T, D) 的两个 tensor 做加法。广播把 positional table 沿 batch 轴复制。"
+    },
+    {
+      "stage": "check",
+      "question": "SinusoidalPositionalEmbedding 贡献了多少可学习参数？",
+      "options": [
+        "零",
+        "max_context_length",
+        "max_context_length * d_model",
+        "d_model"
+      ],
+      "correct": 0,
+      "explanation": "正弦表是根据公式计算出来并存为 buffer 的，不贡献任何可学习参数。"
+    },
+    {
+      "stage": "check",
+      "question": "哪种 positional encoding 不能接受超过其构造上限的序列长度？",
+      "options": [
+        "Sinusoidal positional embedding",
+        "两者都是",
+        "两者都不是",
+        "Learned positional embedding"
+      ],
+      "correct": 1,
+      "explanation": "在本课的实现中，两个类都在 forward 时强制检查 max_context_length。Learned 本身受表大小限制；这里的 sinusoidal 也受限，因为它用的是预先构建好的表。"
+    },
+    {
+      "stage": "post",
+      "question": "正弦方案为什么在相邻特征对上同时使用 sin 和 cos？",
+      "options": [
+        "因为单独的 sin 在长上下文窗口上不是周期性的",
+        "因为单独的 cos 无法可靠地反向传播",
+        "这样位置 p+k 处的向量是位置 p 处向量的线性函数",
+        "因为这样会使 embedding 表的参数量翻倍"
+      ],
+      "correct": 2,
+      "explanation": "在同一波长上配对 sin 和 cos，意味着位置偏移 k 等价于一次旋转，而旋转是线性变换。attention 因此可以通过线性投影来学习相对偏移。"
+    },
+    {
+      "stage": "post",
+      "question": "为什么 embedding 的反向传播只更新 token table 中在本 batch 出现过的行？",
+      "options": [
+        "加载器用稀疏数据结构存储 token id",
+        "优化器会跳过它在之前步骤中没见过的行",
+        "PyTorch 只存储 tensor 非零 entry 的梯度",
+        "前向传播中未使用的行，按链式法则梯度为零"
+      ],
+      "correct": 3,
+      "explanation": "一行如果没有参与任何输出的计算，它对 loss 的导数就是零，所以这一步它的梯度为零。"
+    }
+  ]
+}

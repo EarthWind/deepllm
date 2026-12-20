@@ -1,0 +1,174 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+.ipynb_checkpoints/
+*.ipynb_metadata/
+
+node_modules/
+.next/
+out/
+.vercel
+
+target/
+Cargo.lock
+*.rlib
+
+*.deps
+*.ji
+
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.log
+# 手册录制原始日志是正文 listing 的证据来源，必须随手册跟踪。
+!manuals/*/capture/out/*.log
+!manuals/*/capture/gpu/out-*/*.log
+!manuals/*/capture/lab/**/*.log
+manuals/*/capture/demos/**/*.db
+
+data/
+models/
+checkpoints/
+wandb/
+mlruns/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.bin
+*.h5
+.gstack/
+.lesson-screen/
+
+.link-cache.json
+# 本地 Claude 设置仍忽略；只发布认证导师 wrapper，让新 clone 能自动发现。
+.claude/
+!.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/claude-certification/
+!.claude/skills/google-certification/
+!.claude/skills/aws-certification/
+!.claude/skills/find-your-level/
+!.claude/skills/find-your-level/**
+!.claude/skills/learn-agent-skills/
+!.claude/skills/learn-mcp/
+!.claude/skills/interview-prep/
+!.claude/skills/interview-prep/**
+# impeccable 工具的本地缓存/配置（config.json、hook.cache.json），任意层级，不入库
+.impeccable/
+
+# 由 site/build.js 在每次 Vercel 部署时生成（buildCommand）——不提交，
+# 以免漂移或丢 URL。每次从 PHASES 重新生成。
+site/sitemap.xml
+site/sitemap-*.xml
+site/llms.txt
+site/llms-full.txt
+# Atom 更新 feed 与 IndexNow key 验证文件同样构建时生成（site/build-feed.js）。
+site/feed.xml
+site/49a6364fc480b87b36dc4f2b76058626.txt
+# 由 build.js 每次部署写入，记录本次部署的 git 分支（供 lesson.html 按分支拉取 docs）
+site/build-meta.js
+# 认证课程数据也由 build.js 在部署时生成，不提交。
+site/certification-data.js
+site/certification-catalog.js
+site/certification-content/
+site/figure-manifest.js
+site/lesson-seo.json
+site/certification-seo.json
+site/langs.js
+# 部署构建生成的中文 API 内容快照与页面 Markdown。
+generated/
+site/agent-pages/
+# 预渲染静态课程页（writeLessonPages 生成，523 个 index.html）——同款策略不提交
+site/lessons/
+# 预渲染项目页（writeProjectPages 生成）——同款策略不提交
+site/project/
+
+# scripts/build_catalog.py 的可再生产物；中文仓的发布与课数真相仍由
+# site/build.js 管理，因此忽略 catalog.json，避免误提交生成文件。
+catalog.json
+book/_build/
+i18n/*/phases/
+i18n/*/.cache/
+i18n/*/.translate-cache.json
+i18n/*/ui.json
+
+# 项目、手册、Hub 与动态 OG 数据由主构建从中文源生成。
+site/projects-data.js
+site/project-content/
+site/manual-*.html
+site/manuals.html
+site/manuals-data.js
+site/hubs/
+site/lesson-terms.json
+site/og-cards.json
+
+site/hub-pages.json
+
+# 主题速查表与关联索引由中文源生成。
+site/cheatsheets/
+site/cheatsheet-map.json
+!.claude/skills/blueprint-figure/
+!.claude/skills/blueprint-figure/**
+!.claude/skills/course-style/
+!.claude/skills/course-style/**
+!.claude/skills/isometric-explainer/
+!.claude/skills/isometric-explainer/**
+!.claude/skills/motion-figure/
+!.claude/skills/motion-figure/**
+!.claude/skills/write-manual/
+!.claude/skills/write-manual/**
+!.claude/skills/learn-reverse-engineering/
+!.claude/skills/learn-reverse-engineering/**
+!.claude/skills/course-guide/
+!.claude/skills/course-guide/**
+!.claude/skills/learn/
+!.claude/skills/learn/**
+!.claude/skills/lesson-screen/
+!.claude/skills/lesson-screen/**
+!.claude/skills/start-learning/
+!.claude/skills/start-learning/**
+!.claude/skills/build-project/
+!.claude/skills/build-project/**
+
+# 编程练习与手册章节由中文源构建。
+site/practice/
+site/practice-map.json
+# build-compare.js 生成的对比与实操指南交叉链接映射
+site/compare-map.json
+site/manual/
+site/pagefind/
+site/ard.json
+site/lesson-code/
+site/interviews/
+site/interviews.json
+site/sitemap-interviews.xml
+site/landscape-data.js
+site/landscape-logos-*.bin
+
+# 代码演练场（Playground）的打包产物与清单由 site/build.js 在部署时生成。
+site/playground/dist/
+site/playground-map.json
+site/playground-licenses.txt

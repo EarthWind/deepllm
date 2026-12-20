@@ -1,0 +1,90 @@
+{
+  "lesson": "01-managed-llm-platforms",
+  "title": "托管 LLM 平台 —— Bedrock、Vertex AI、Azure OpenAI",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "在学习本课之前，如果一个客户需要把 Claude、Llama 和 Cohere 放在同一个 API 之后使用，你会首先考虑哪个平台？",
+      "options": [
+        "Vertex AI",
+        "AWS Bedrock",
+        "Azure OpenAI Service",
+        "直接使用 Anthropic API"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "哪家超大规模云厂商的押注被描述为独家合作关系，而非市场（marketplace）模式？",
+      "options": [
+        "OCI Generative AI",
+        "Vertex AI",
+        "AWS Bedrock",
+        "Azure OpenAI"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "在 Llama 3.1 405B 同等模型上，Azure OpenAI（使用 PTU）与 Bedrock 按需（on-demand）之间实测的 TTFT 中位数差距大约是多少？",
+      "options": [
+        "约 5 ms",
+        "约 25 ms",
+        "约 250 ms",
+        "约 100 ms"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Bedrock 在 2025 年的哪个特性能原生地在 CloudWatch 中提供最清晰的按产品成本归因？",
+      "options": [
+        "Bedrock Knowledge Bases",
+        "Bedrock Guardrails",
+        "Bedrock Agents",
+        "Application Inference Profiles"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Azure PTU 通常在多高的持续利用率区间上与按需模式打平（break even）？",
+      "options": [
+        "5-10%",
+        "20-30%",
+        "40-60%",
+        "80-95%"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "为什么本课推荐的 2026 年策略是：对产品关键路径的 LLM 调用至少采用两家供应商？",
+      "options": [
+        "SOC 2 Type II 要求如此",
+        "前沿模型的领先者每月轮换，单一供应商会把你挡在前沿之外",
+        "单一供应商合同每年把每 token 价格固定上调 40%",
+        "超大规模云厂商拒绝为依赖单一提供商的客户签署 BAA"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "哪一项表述最准确地描述了这三个平台的 FinOps（财务运营）状况？",
+      "options": [
+        "Bedrock 最清晰，Vertex 借 BigQuery 最灵活，Azure 最不透明",
+        "Azure 原生最清晰，Bedrock 无埋点时不透明，Vertex 很死板",
+        "Vertex 没有归因能力，团队必须通过网关代理每次调用",
+        "三者暴露的按请求归因完全相同，无需任何标签或埋点"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

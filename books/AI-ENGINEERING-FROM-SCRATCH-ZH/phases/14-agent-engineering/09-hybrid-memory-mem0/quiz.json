@@ -1,0 +1,90 @@
+{
+  "lesson": "09-hybrid-memory-mem0",
+  "title": "混合记忆：向量 + 图 + KV",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "KV 存储最擅长处理哪类查询？",
+      "options": [
+        "找出共享同一个计费实体的客户之间的可达路径",
+        "以（user, type, entity）为键的直接事实查找",
+        "对长对话按语义相似度做模糊匹配检索",
+        "回答「某个时间点上哪条事实有效」的时间性查询"
+      ],
+      "correct": 1,
+      "explanation": "KV 在精确键上是 O(1) 的；向量用于相似度，图用于关系。"
+    },
+    {
+      "stage": "pre",
+      "question": "Mem0 在每次 add() 时并行写入的三个存储是什么？",
+      "options": [
+        "Cache、queue、log",
+        "向量、KV、图",
+        "Embedding、attention、FFN",
+        "Postgres、Redis、ClickHouse"
+      ],
+      "correct": 1,
+      "explanation": "Mem0 把每次写入扇出到向量、KV 和图存储。"
+    },
+    {
+      "stage": "check",
+      "question": "哪三个维度喂给 Mem0 的融合分数（fusion score）？",
+      "options": [
+        "精确率、召回率、F1",
+        "置信度、困惑度、BLEU",
+        "相关性、重要性、新近性",
+        "延迟、吞吐量、成本"
+      ],
+      "correct": 2,
+      "explanation": "分数是相关性、重要性和新近性的加权和；权重按产品调优。"
+    },
+    {
+      "stage": "check",
+      "question": "当一个新进来的事实与现有的边矛盾时，Mem0g 会怎么做？",
+      "options": [
+        "把旧边标为无效但保留，使时间性查询仍能遍历",
+        "删除现有的边，并以一次更新写入新事实",
+        "抛出异常并拒绝新事实，直到人工解决冲突",
+        "重写 user_id"
+      ],
+      "correct": 0,
+      "explanation": "软失效（soft invalidation）保留了历史，以便进行时间性（某时刻有效）查询。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么本课建议按产品调优融合权重？",
+      "options": [
+        "向量库会拒绝相等的融合权重，因为综合得分在所有候选上都会持平，无法排序",
+        "Apache 2.0 要求这样",
+        "提供商要求这样，会拒绝权重未按产品调优的融合请求",
+        "聊天 agent 看新近性，合规 agent 看重要性，检索 agent 看相关性"
+      ],
+      "correct": 3,
+      "explanation": "不同产品对相关性/重要性/新近性想要不同的偏置；一套权重并不适合所有情况。"
+    },
+    {
+      "stage": "post",
+      "question": "Mem0 使用的作用域分类（scope taxonomy）是什么？",
+      "options": [
+        "User、session、agent",
+        "Read、write、admin",
+        "Local、regional、global",
+        "Public、private、secret"
+      ],
+      "correct": 0,
+      "explanation": "作用域为 user（跨会话）、session（单个线程）、agent（每实例状态）。"
+    },
+    {
+      "stage": "post",
+      "question": "在此模式中，embedding 漂移（embedding drift）是什么，本课建议如何缓解？",
+      "options": [
+        "embedding API 更换 URL 使旧调用失败；在配置里固定稳定域名",
+        "embedding 在索引中整数溢出；把存储 dtype 改为 float64",
+        "向量在存储中被加密而无法匹配查询；轮换加密密钥",
+        "随着语料增长检索质量下降；定期对最常用的记录重新做 embedding"
+      ],
+      "correct": 3,
+      "explanation": "定期对热记录重新做 embedding，能在语料增长时保持检索质量稳定。"
+    }
+  ]
+}

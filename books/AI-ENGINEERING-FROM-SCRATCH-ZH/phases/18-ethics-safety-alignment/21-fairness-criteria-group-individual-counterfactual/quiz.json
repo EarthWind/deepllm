@@ -1,0 +1,78 @@
+{
+  "lesson": "21-fairness-criteria-group-individual-counterfactual",
+  "title": "公平性标准 —— 群体、个体、反事实",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "对于群体 A=a 和 A=a'，哪一项最符合人口统计均等（demographic parity）的定义？",
+      "options": [
+        "各群体的预测值（predictive value）相等",
+        "接受率相等：P(Y=1 | A=a) = P(Y=1 | A=a')",
+        "各群体的真阳性率和假阳性率相等",
+        "各群体的 Lipschitz 常数相等"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Chouldechova / Kleinberg-Mullainathan-Raghavan 2017 的不可能性结果说了什么？",
+      "options": [
+        "只要因果图被完全指定，反事实公平就蕴含人口统计均等",
+        "通过重新加权训练数据直到各比率一致，群体公平总能实现",
+        "基率不等时，人口统计均等、等化几率和条件使用准确率均等无法同时成立",
+        "对任意因果 DAG 和任意相似度度量，个体公平都蕴含反事实公平"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Dwork 等人 2012 通过什么来定义个体公平（individual fairness）？",
+      "options": [
+        "任务专属度量下的 Lipschitz 条件，使相似的人得到相似对待",
+        "在个体层面计算的人口统计均等，每人一个决策率",
+        "受保护群体间准确率相等，在每个群体的留出审计样本上检验",
+        "带有对敏感属性的干预和反事实世界的因果 DAG"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "反事实公平（Kusner 等人 2017）要求：",
+      "options": [
+        "不需要因果假设，只看属性与结果之间观察到的相关性",
+        "所有群体的 Lipschitz 常数相等，并作用于决策函数的梯度",
+        "仅群体层面的统计量，如各群体的阳性率和错误率",
+        "一个因果 DAG；敏感属性被反事实地改变时决策不变"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "为什么回溯反事实（backtracking counterfactuals，arXiv:2401.13935）对法律合规很重要？",
+      "options": [
+        "它们不干预受保护属性，而是追问哪些真实特征产生了该结果",
+        "它们用监管者现在要求的因果检验取代基于嵌入的偏见度量",
+        "它们直接从原始结果估计效应，因而不再需要任何因果模型",
+        "它们通过证明所有公平标准可以共存，推翻了不可能性定理"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "ICLR Blogposts 2024 的哲学性调和论点是什么？",
+      "options": [
+        "只有个体公平站得住脚，因为群体度量无法由法院审计",
+        "群体公平与反事实公平无关，因为一个是统计的，一个是因果的",
+        "有了显式因果图，某些群体公平度量蕴含反事实公平",
+        "通过对每个群体重新加权训练数据，不可能性定理就得到化解"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

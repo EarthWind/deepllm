@@ -1,0 +1,78 @@
+{
+  "lesson": "03-gpu-autoscaling-kubernetes",
+  "title": "Kubernetes 上的 GPU 自动扩缩 —— Karpenter、KAI Scheduler、Gang Scheduling",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "HPA 默认通常基于哪个信号进行扩缩，而本课认为该信号对 vLLM 式的服务是失效的？",
+      "options": [
+        "每个副本的 KV 缓存利用率占比",
+        "DCGM_FI_DEV_GPU_UTIL 占空比",
+        "每个副本调度器里的排队请求深度",
+        "P99 首 token 延迟（TTFT）"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "KAI Scheduler 中的 gang scheduling 主要防止什么问题？",
+      "options": [
+        "部分分配：8 块 GPU 里 7 块空转，等第 8 块",
+        "同一节点上并置的 worker 进程之间的 tokenizer GIL 争用",
+        "把大模型权重拉到新节点上造成的冷启动延迟",
+        "每个请求变长的 KV cache 块造成的 GPU 显存碎片化"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "为什么 Karpenter 默认的 consolidationPolicy: WhenEmptyOrUnderutilized 对推理 GPU 池是危险的？",
+      "options": [
+        "它驱逐运行中的 pod 来合并节点，导致请求丢失、权重重载",
+        "它回收 spot 容量，让按需 GPU 池过大且昂贵",
+        "它会阻止 Karpenter 配置新节点，直到 NodePool 预算重置",
+        "它拒绝在突发流量下扩容，直到现有节点全部塞满"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "与 Cluster Autoscaler 相比，Karpenter 配置一个 GPU 节点大约快多少？",
+      "options": [
+        "一样快，两个自动扩缩器都约 90-120 秒",
+        "大约快 5%，几乎看不出差别",
+        "大约快 40%（45-60 秒 对比 90-120 秒）",
+        "大约慢 10 倍，因为要重新计算装箱"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "对于 prefill / decode 分离的 pod（Phase 17 · 17），本课推荐使用哪些扩缩信号？",
+      "options": [
+        "prefill pod 看队列深度，decode pod 看 KV 缓存压力，各用独立的 HPA",
+        "用单个基于 GPU 占空比的 HPA 覆盖两类 pod，共用一个副本数",
+        "由值班工程师手动扩缩，延迟告警一响就加副本",
+        "两类 pod 都用 Cluster Autoscaler，按节点平均 CPU 利用率驱动"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "为避免驱逐正在运行的作业，本课为推理 GPU 池推荐哪种 Karpenter 中断（disruption）设置？",
+      "options": [
+        "consolidationPolicy: WhenEmptyOrUnderutilized 配合 consolidateAfter: 0s",
+        "始终使用 spot 实例且不做合并",
+        "在推理 GPU 池上禁用 Karpenter",
+        "consolidationPolicy: WhenEmpty 配合 consolidateAfter: 1h"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

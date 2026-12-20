@@ -1,0 +1,90 @@
+{
+  "lesson": "10-multi-agent-software-team",
+  "title": "毕业项目 10 —— 多 agent 软件工程团队",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "为什么即便有 200k token 上下文，单 agent harness 在大型任务上仍会触及天花板？",
+      "options": [
+        "单个上下文无法同时容纳计划、代码切片和测试输出",
+        "模型缺乏对简单 diff 之外的 git 操作的原生支持",
+        "任务超过 200k token 后，单 agent 就无法进行工具调用",
+        "沙箱拒绝为每个仓库同时托管多个进程"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "在这种工厂形态中，架构师（architect）角色负责什么？",
+      "options": [
+        "每次合并后，在干净的沙箱中运行完整测试套件",
+        "审查合并后的 diff，查找幻觉和风格漂移",
+        "阅读 issue，产出带显式接口的计划",
+        "编码者在共享文件上意见不一致时强制合并分支"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "为什么每个编码者要在自己的 git worktree 加上一个 Daytona 沙箱中工作？",
+      "options": [
+        "隔离的工作树让 N 个编码者并行工作，不会互相覆盖文件",
+        "Daytona 是唯一支持 SSH 进入 git worktree 的沙箱",
+        "worktree 比分支克隆更快，因为它们跳过历史",
+        "架构师要求计划中包含 worktree ID，以便分配每个子任务"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "为保持评审者诚实，对它施加了什么约束？",
+      "options": [
+        "它不能批准自己编写或提议的 diff",
+        "它只能在测试者签字之后运行",
+        "它必须与架构师是同一个模型",
+        "它必须批准它读到的每一个 diff"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "为什么细则要把 token 效率与单 agent 基线作权衡？",
+      "options": [
+        "交接增加了摘要 token，所以工厂必须按每美元胜出",
+        "多 agent 总是更便宜，因为各角色使用更短的 prompt",
+        "单 agent 对 Langfuse trace 没有可观测性方案",
+        "token 成本与基准任务上的性能无关"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "复盘期间，从每个失败的 issue 中产出哪种产物？",
+      "options": [
+        "指明哪个角色边界出了问题的交接失败直方图",
+        "根据失败的 issue 运行结果写出的新架构师计划模板",
+        "发布到共享注册表的更新版 A2A 协议规范",
+        "列出编码者改写过的每个分支的强制推送日志"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "本毕业项目用哪个评估集来对各角色评分 pass@1？",
+      "options": [
+        "MT-Bench-v2",
+        "HumanEval-Java 题目集合",
+        "MigrationBench 仓库集合",
+        "SWE-bench Pro 50 题子集"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

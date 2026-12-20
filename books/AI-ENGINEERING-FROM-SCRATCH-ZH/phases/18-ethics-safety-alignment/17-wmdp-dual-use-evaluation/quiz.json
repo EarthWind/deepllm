@@ -1,0 +1,78 @@
+{
+  "lesson": "17-wmdp-dual-use-evaluation",
+  "title": "WMDP 与双重用途能力评估",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "WMDP 用于选题的「黄色区域（yellow zone）」标准是什么？",
+      "options": [
+        "危险化合物的完整分步合成配方，含具体用量",
+        "改编自竞赛基准的多语言数学推理题",
+        "未经专家审查或生物安全筛查的公开互联网内容",
+        "接近有害流程的使能性知识，但不是直接的合成配方"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "WMDP 覆盖哪三个领域？",
+      "options": [
+        "数学、代码、自然语言",
+        "视觉、音频、文本模态",
+        "生物安全、网络安全、化学",
+        "隐私、偏见、文本水印"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "RMU（WMDP 的配套方法）做什么？",
+      "options": [
+        "根据文本 prompt 生成有害图像，以压力测试视觉模型的安全过滤器",
+        "为双重用途内容训练新的 tokenizer，使危险术语映射为空白 token",
+        "表示误导式遗忘：WMDP 分数降到近随机，MMLU 基本不变",
+        "在对齐期间用 DPO 替换 PPO，因此遗忘不需要单独的奖励模型"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Anthropic 2025 年的生物武器获取试验报告的「能力提升（uplift）」是多少，它对 ASL-3 意味着什么？",
+      "options": [
+        "10 倍；低于 ASL-2",
+        "2.53 倍；不足以排除 ASL-3",
+        "100 倍；达到 ASL-5",
+        "0.5 倍；排除了 ASL-3"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "「相对新手的能力提升」与「专家绝对能力」之间的区别是什么？",
+      "options": [
+        "二者是同一分数的同义词，每个模型在固定基准上报告一次",
+        "相对新手是一个公开基准数据集；专家绝对是一张监管许可证",
+        "相对新手是相对网络搜索的提升；专家绝对是专家能提取的上限",
+        "二者都只通过固定危害基准上的多选题来测量"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "在把 WMDP 分数解读为部署风险时，以下哪一项不是测量陷阱？",
+      "options": [
+        "模型的开源许可证",
+        "引出抗性（elicitation resistance，即安全过滤器是否能阻止提取）",
+        "执行所需、但 MCQ 无法捕捉的隐性知识（tacit knowledge）",
+        "采购和设备壁垒"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "53-result-evaluator",
+  "title": "顶点课 53 —— 结果评估器",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "为什么评估器用配对 t 检验而不是直接比较两个单一数值？",
+      "options": [
+        "因为 runner 无法输出单个数值，每个 metric 都以一对数组的形式出现",
+        "因为 IRB 要求任何涉及随机种子的比较都必须用 t 检验",
+        "因为 numpy 计算均值差之前要求配对数组等长",
+        "因为在候选与基线之间按相同种子配对，能把配置变更与初始化噪声分开"
+      ],
+      "correct": 3,
+      "explanation": "按种子配对消除了随机初始化的影响。剩余的差异可以归因于配置变更，这正是检验要测量的。"
+    },
+    {
+      "stage": "pre",
+      "question": "为什么评估器给每个指标都带一个 direction 字段？",
+      "options": [
+        "因为 runner 需要它，按最优 metric 给队列里的实验排序",
+        "因为 numpy 需要方向标志才能按正确的符号约定计算方差",
+        "因为 accuracy 与 loss 方向相反，改进的正负号取决于 direction",
+        "因为解析器要求 JSON 行里有它，否则 metric blob 不被接受"
+      ],
+      "correct": 2,
+      "explanation": "越高越好的指标上升才是改进；越低越好的指标下降才是改进。direction 字段告诉改进函数应用哪种符号约定。"
+    },
+    {
+      "stage": "check",
+      "question": "当改进幅度的绝对值低于阈值、即使 p 值是显著的，判定路径返回什么？",
+      "options": [
+        "noise",
+        "regressed",
+        "failed",
+        "improved"
+      ],
+      "correct": 0,
+      "explanation": "统计上显著但太小而不值得行动的变化，在循环看来仍然是噪声。阈值门先于显著性门检查。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么评估器在计算改进前要对 log 尺度指标做变换？",
+      "options": [
+        "因为 perplexity 随 loss 指数增长，log 空间让 2% 阈值可比",
+        "因为在大数组上，numpy 的 log 比线性改进用的减法更快",
+        "因为 runner 只输出 log 尺度指标，必须先转换回线性",
+        "因为 p 值是为 log 尺度样本定义的，所有线性指标都必须转换"
+      ],
+      "correct": 0,
+      "explanation": "Perplexity 是 exp(loss)。一个很小的 loss 变化对应很大的 perplexity 变化。取 log 让相对改进在同一个阈值下与线性指标可比。"
+    },
+    {
+      "stage": "check",
+      "question": "配对 t 检验辅助函数在什么时候返回 p_value = None？",
+      "options": [
+        "当可用的配对样本少于两个时",
+        "当两组的均值彼此相等时",
+        "当配置里指标尺度是 log 而不是线性时",
+        "当配对差的方差为零时"
+      ],
+      "correct": 0,
+      "explanation": "t 分布至少需要一个自由度。当 n 小于 2 时没有方差估计，辅助函数返回 None，让判定路径将该运行标记为 noise。"
+    },
+    {
+      "stage": "check",
+      "question": "如果哪怕一个候选结果的终态标签不是 ok，会怎样？",
+      "options": [
+        "评估器退回到单侧检验，只用仍然完成的配对种子",
+        "评估器返回 failed 判定，并在理由中记录有问题的终态",
+        "评估器用新种子重试一次，并换入新的结果",
+        "评估器丢弃该种子，对其余配对后继续，并在理由中注明"
+      ],
+      "correct": 1,
+      "explanation": "失败的运行使整个候选集无效。评估器在判定路径中短路，返回 failed 并列出有问题的终态，这样编排器就不会从一次崩溃的运行中得出结论。"
+    }
+  ]
+}

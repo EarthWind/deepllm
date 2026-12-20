@@ -1,0 +1,90 @@
+{
+  "lesson": "37-runtime-feedback-loops",
+  "title": "运行时反馈循环",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "反馈运行器（feedback runner）迫使 agent 做什么？",
+      "options": [
+        "对事实做反应：每条命令的结构化 stdout、stderr、退出码、耗时",
+        "对模型自己预测的命令结果这类想象输出做反应",
+        "每条命令换一个模型，由上一条的退出码决定",
+        "跳过对自己改动的验证，直接相信模型自己写出的结果总结，不再运行命令"
+      ],
+      "correct": 0,
+      "explanation": "运行器弥合了「测试通过了」（想象）与「测试确实运行了并以零退出」（记录在案）之间的鸿沟。"
+    },
+    {
+      "stage": "pre",
+      "question": "反馈与遥测（telemetry）有何不同？",
+      "options": [
+        "它们是一回事，存在同一个文件里，agent 和运维人员都读它",
+        "反馈用于本次运行的下一轮；遥测用于运维人员跨时间审查多次运行",
+        "遥测收费，而反馈免费，默认随每个运行时构建发布",
+        "遥测用 OTel span；反馈用 WebSocket 上的 GraphQL 订阅"
+      ],
+      "correct": 1,
+      "explanation": "两者共享字段但存在不同文件、保留期不同；反馈是运行内的，遥测是跨运行的。"
+    },
+    {
+      "stage": "check",
+      "question": "哪个字段必须出现在每条反馈记录中？",
+      "options": [
+        "model_id",
+        "prompt_cache_token",
+        "exit_code（绝不为 null）",
+        "embedding_vector"
+      ],
+      "correct": 2,
+      "explanation": "exit_code 是无歧义的成功信号；null 退出意味着没有进展。"
+    },
+    {
+      "stage": "check",
+      "question": "运行器如何截断大输出？",
+      "options": [
+        "从输出中随机抽样行，每次运行用时钟重新播种",
+        "用 gzip 压缩完整输出，把压缩后的字节存进每条记录",
+        "确定性的头加尾，再加「截断了 N 行」标记，使同样输出总产生同样记录",
+        "只取前 10 行，其余丢弃，记录里不留任何标记"
+      ],
+      "correct": 2,
+      "explanation": "确定性截断让记录可重放，同时限定 token 成本；尾部携带失败摘要。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么在写入时脱敏（redact）而非读取时？",
+      "options": [
+        "它改善压缩，因为脱敏后的记录更小，能放进轮转限制内",
+        "攻击者能触及的是磁盘上的文件；读取时脱敏会把秘密留在 JSONL 里",
+        "读取时脱敏会破坏 JSON 解析",
+        "它更快，因为每条记录只清洗一次，而不是每次读取都清洗"
+      ],
+      "correct": 1,
+      "explanation": "在追加前脱敏匹配 Bearer、password=、api_key=、AKIA...、xox[baprs]- 的行；并每季度审计这些模式。"
+    },
+    {
+      "stage": "post",
+      "question": "parent_command_id 给工作台带来什么？",
+      "options": [
+        "更低的内存，因为每条重试记录只存一个短指针，不存完整父记录",
+        "更快的文件 I/O",
+        "重试链接到父尝试，审计能看到失败链而非各自独立的成功",
+        "更便宜的推理，因为模型只读一条父记录，不必读先前每次重试"
+      ],
+      "correct": 2,
+      "explanation": "父级链接让重试链对审查者（第 39 课）和验证门可见。"
+    },
+    {
+      "stage": "post",
+      "question": "为什么把 feedback_record.jsonl 限制在 1 MB 并带轮转？",
+      "options": [
+        "磁盘太慢，无法追加长时运行中增长超过 1 MB 的日志文件",
+        "agent 只读当前文件；轮转限定运行时成本，CI 产物保留其余部分",
+        "提供商按字节收费，所以超过 1 MB 的反馈文件会提高每次调用的成本",
+        "JSON 处理不了更大的文件，解析器在约 1 MB 输入时就耗尽内存"
+      ],
+      "correct": 1,
+      "explanation": "有界的当前文件 + 轮转的历史是 logrotate 用的同一模式；在热循环里成本可预测。"
+    }
+  ]
+}

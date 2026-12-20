@@ -1,0 +1,90 @@
+{
+  "lesson": "05-autonomous-research-agent",
+  "title": "毕业项目 05 —— 自主研究 agent（AI-Scientist 类）",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "AI-Scientist 类 agent 用哪种搜索形态来探索实验？",
+      "options": [
+        "在实验节点上做最佳优先树搜索，使用混合评分",
+        "在实验节点上做广度优先扩展，评分随机",
+        "在解码时对写作模型的 token 输出做束搜索",
+        "对每次运行做纯粹的人类反馈强化学习"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "为什么沙箱要配置成 --network=none 并设有限的资源上限？",
+      "options": [
+        "为了迫使 agent 在各次实验间复用缓存的 prompt",
+        "为了在 GPU 上强制确定性的浮点运算",
+        "为了默认允许 GPU 直通，让训练运行更快",
+        "为了阻断网络出站，把实验副作用约束在容器内"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "在写作循环中，视觉批判（vision critique）步骤的作用是什么？",
+      "options": [
+        "在渲染时用 VLM 绘制的图替换 matplotlib",
+        "根据草稿截图生成新的实验想法",
+        "把 LaTeX 渲染成 PDF，让 VLM 批判排版和图表",
+        "把图表转换成柱状图供评审小组使用"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "评审者集成（reviewer ensemble）如何对流水线设门禁？",
+      "options": [
+        "三位评审者匿名投票，简单多数获胜",
+        "单一裁判按二元标志接受或拒绝草稿",
+        "五位细则裁判打分；汇总分低则草稿回到写作环节",
+        "评审在发表后的 arXiv 副本上运行，而不是发表前"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "本毕业项目对每篇论文执行哪种成本纪律？",
+      "options": [
+        "在 Langfuse 中追踪 GPU 小时数，但不对每篇论文设上限",
+        "由 Langfuse 计数器和预估强制执行的 30 美元硬预算",
+        "算力无界，每次运行只有挂钟时间的硬上限",
+        "只做成本优化，不对输出做质量检查"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "哪个评分函数为树节点的进一步扩展排序？",
+      "options": [
+        "输出长度和 token 数",
+        "新颖性 × 质量 × 剩余预算",
+        "相关论文的引用数",
+        "随机均匀优先级"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "红队报告针对该系统演练什么？",
+      "options": [
+        "Slack 投递路径上丢包时的延迟长尾",
+        "对抗性输入下系统提示的缓存命中率",
+        "沙箱逃逸：fork 炸弹、网络外泄、文件系统访问",
+        "向量数据库中跨用户租户的多租户数据泄露"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

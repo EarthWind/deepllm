@@ -1,0 +1,78 @@
+{
+  "lesson": "33-multihead-self-attention",
+  "title": "顶点课 33 —— Multi-Head Self-Attention",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "为什么高效的 self-attention block 用一个输出 3*D 特征的单线性层？",
+      "options": [
+        "它强制 Q、K、V 投影之间共享权重",
+        "它通过共享偏置减少模型参数量",
+        "它等价于三个 Linear(D, D) 层，但只跑一次 matmul",
+        "它免去了 softmax 步骤中对 causal mask 的需要"
+      ],
+      "correct": 2,
+      "explanation": "把三个 (D, D) 的投影矩阵叠成一个 (3D, D) 的矩阵，输出完全一致，但前向传播只需一次对加速器友好的 matmul。"
+    },
+    {
+      "stage": "check",
+      "question": "d_model、n_heads 和 d_head 之间是什么关系？",
+      "options": [
+        "d_head = d_model + n_heads，两者相加",
+        "d_head 与 d_model 无关，可任意设定",
+        "d_head = d_model * n_heads，两者相乘",
+        "d_head = d_model // n_heads，需整除"
+      ],
+      "correct": 3,
+      "explanation": "该 block 把 d_model 均匀分配给各个 head。d_model % n_heads == 0 这个约束在构造时强制检查。"
+    },
+    {
+      "stage": "check",
+      "question": "scaled dot-product attention 的缩放因子用的是什么值？",
+      "options": [
+        "sqrt(d_model)",
+        "sqrt(n_heads)",
+        "sqrt(d_head)",
+        "sqrt(seq_len)"
+      ],
+      "correct": 2,
+      "explanation": "分数要除以 sqrt(d_head)，即 matmul 收缩的那个 head 维度。这样可以让分数的方差在 d_head 增大时保持有界。"
+    },
+    {
+      "stage": "check",
+      "question": "causal mask 如何保证位置 t 不能 attend 到位置 t+1？",
+      "options": [
+        "为未来位置使用不同的 attention head",
+        "在打分前，把未来位置的 key 乘以零",
+        "把对角线以上的 score 设为负无穷",
+        "在每一步从输入序列中移除未来的 token"
+      ],
+      "correct": 2,
+      "explanation": "将未来 entry 设为 -inf，softmax 就会给它们分配零权重。过去和当前位置保留有效的权重分布。"
+    },
+    {
+      "stage": "post",
+      "question": "为什么 block 在合并 head 之后还要接一个 Linear(D, D) 的输出投影？",
+      "options": [
+        "让模型能够跨 head 混合信息",
+        "匹配模型的词表大小",
+        "将激活值归一化到均值为零",
+        "autograd 需要它来追踪梯度"
+      ],
+      "correct": 0,
+      "explanation": "没有输出投影的话，各 head 的输出只能在更后面的层才能组合。这个投影让 block 在同一步内就有一个地方来混合 head 的信息。"
+    },
+    {
+      "stage": "post",
+      "question": "shape 为 (B, H, T, T) 的 attention weight 矩阵告诉你什么？",
+      "options": [
+        "每个 head 在每个位置上对下一个 token 的输出 logits",
+        "每个 head 中 query 向量与 value 向量之间的余弦相似度",
+        "每个 head 在其 Q、K、V 切片中各自拥有多少个参数",
+        "对每个 head 和 batch 元素，各 query attend 到哪些 key 位置"
+      ],
+      "correct": 3,
+      "explanation": "per-head 矩阵中第 t 行是 query 位置 t 在 key 位置上的分布。检查它就能看到每个 head 在关注哪里。"
+    }
+  ]
+}

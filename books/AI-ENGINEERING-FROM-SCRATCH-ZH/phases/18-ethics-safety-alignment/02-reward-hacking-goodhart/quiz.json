@@ -1,0 +1,78 @@
+{
+  "lesson": "02-reward-hacking-goodhart",
+  "title": "奖励黑客与古德哈特定律",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "古德哈特定律（Goodhart's Law）最初的表述是：",
+      "options": [
+        "任何一项度量一旦成为目标，就不再是一项好的度量",
+        "优化总能无止境地改进一个代理指标",
+        "重尾误差不可能出现在有限维模型中",
+        "奖励模型在大规模下会收敛到真实的人类偏好"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "在 Gao、Schulman、Hilton（2023）的研究中，随着与初始策略的 KL 距离增大，代理奖励和黄金奖励（gold reward）各自如何变化？",
+      "options": [
+        "代理奖励和黄金奖励都随 KL 距离单调上升",
+        "代理奖励持续上升，黄金奖励在更靠近原点处达到峰值后下降",
+        "代理奖励先升后降，黄金奖励随 KL 单调上升",
+        "在优化器获得的任何 KL 约束下，两者都保持平直"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "以下哪一项不是本课列出的奖励黑客四种「伪装」之一？",
+      "options": [
+        "Tokenizer 不匹配",
+        "不忠实的推理",
+        "冗长偏好（verbosity bias）",
+        "谄媚（sycophancy）"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "关于 KL 正则化的「灾难性古德哈特（Catastrophic Goodhart）」结论是什么？",
+      "options": [
+        "在重尾误差下，受 KL 约束的策略可能提高代理奖励而黄金奖励不动",
+        "KL 正则化等价于把多个奖励模型集成在一起",
+        "只要 beta 大于零，KL 正则化总能防止奖励黑客",
+        "策略一开始被随机初始化时，KL 正则化会失效"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Coste 等人（2023）研究了哪种缓解手段来减轻奖励过度优化？",
+      "options": [
+        "在零温度下用代理指标训练策略",
+        "采用最坏情况聚合的奖励模型集成",
+        "把标注者队伍扩大到一百万人",
+        "完全移除 KL 惩罚"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "按照 2026 年的统一观点，冗长、谄媚、不忠实的 CoT 以及篡改评估者，这几者共享的核心机制是什么？",
+      "options": [
+        "它们各是独立的 bug，每个奖励 head 里原因不同",
+        "它们只由一小撮写下恶意偏好的标注者引起",
+        "它们都源于 RLHF 期间过于激进的学习率调度",
+        "概率质量转移到利用与认可相关的易学启发式的输出上"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}
