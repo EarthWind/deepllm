@@ -1,0 +1,78 @@
+{
+  "lesson": "52-experiment-runner",
+  "title": "顶点课 52 —— 实验执行器",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "为什么 runner 用子进程而不是在进程内 import 实验脚本？",
+      "options": [
+        "因为独立进程给 runner 一个 kill 句柄，并把崩溃隔离在编排器之外",
+        "因为启动子进程比 import 更快，解释器会跳过字节码编译",
+        "因为 metrics 格式要求每个实验打印到各自独立的 stdout 流",
+        "因为 Python 不允许 import 在模块层调用 sys.exit 或 argparse 的脚本"
+      ],
+      "correct": 0,
+      "explanation": "独立进程是语言自带的最简单的隔离方式。父进程保留了 kill 句柄和独立的地址空间，崩溃的实验不会把编排器一起拖垮。"
+    },
+    {
+      "stage": "pre",
+      "question": "为什么内存上限被描述为「软」的？",
+      "options": [
+        "因为 numpy 忽略这个上限，在单独的共享内存段里分配数组",
+        "因为它作用于堆，栈和内存映射文件不计入",
+        "因为内存紧张时，操作系统总会用自己的限制覆盖它",
+        "因为轮询器有非零间隔，进程可在两次轮询之间飙到上限以上"
+      ],
+      "correct": 3,
+      "explanation": "上限是通过轮询而不是内核级限制来执行的。轮询间隔就是上限的精度，短暂的峰值可以在下次观测前短暂超过上限。"
+    },
+    {
+      "stage": "check",
+      "question": "当 stdout 中有 metrics 但退出码非零时，runner 返回哪个终态标签？",
+      "options": [
+        "oom",
+        "ok",
+        "crash",
+        "timeout"
+      ],
+      "correct": 2,
+      "explanation": "终态为 ok 的条件是退出码为零且 metrics 解析成功。退出码非零就是 crash，即使在失败前已经捕获了一些 metrics。"
+    },
+    {
+      "stage": "check",
+      "question": "runner 如何从 stdout 中识别最终的 metrics blob？",
+      "options": [
+        "它读取最后一行 key 覆盖所有必需 metric_keys 的 JSON；更早的是中间值",
+        "它扫描 stderr 中 key 覆盖所有必需 metric_keys 的 JSON 行，忽略 stdout",
+        "它读取第一行 key 覆盖所有必需 metric_keys 的 JSON，丢弃其余",
+        "它期望输出恰好一行，stdout 有任何其他行就把运行标记为失败"
+      ],
+      "correct": 0,
+      "explanation": "最终 metrics 是最后一行能解析为 JSON 且包含所有必需 key 的行。更早的覆盖行被保留为中间 metrics，用于学习曲线。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么 ablation 辅助函数逐个旋钮扫描，而不是做全因子组合？",
+      "options": [
+        "因为单旋钮扫描给出评估器能画的干净维度，全因子组合则指数增长",
+        "因为 runner 每次扫描只能启动一个子进程，网格没法并行运行",
+        "因为种子绑定在一个旋钮上，全因子网格会在每个格子里复用同一个种子",
+        "因为 numpy 不支持同时对两个以上的参数列表做笛卡尔积"
+      ],
+      "correct": 0,
+      "explanation": "单旋钮扫描保持结果可解读。全因子组合的成本随旋钮数量指数增长，结果表格也难以阅读。"
+    },
+    {
+      "stage": "check",
+      "question": "把 spec.seed 传入 config['__seed'] 给了评估器什么保证？",
+      "options": [
+        "确定性：相同种子重跑得到相同 metrics，真实变化能从噪声中凸显出来",
+        "挂钟时间更短，因为固定种子让 runner 每次重跑都跳过 warmup 阶段",
+        "免费的显著性检验，因为相同种子让 runner 为每个 metric 报告 p 值",
+        "内存消耗更低，因为固定种子让 runner 在多次运行之间复用缓存的 tensor"
+      ],
+      "correct": 0,
+      "explanation": "种子锁定了实验中的随机初始化。用相同种子的两次运行产生相同 metrics，这是评估器区分真实退步和不同随机抽样的基础。"
+    }
+  ]
+}

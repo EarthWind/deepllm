@@ -1,0 +1,78 @@
+{
+  "lesson": "15-indirect-prompt-injection",
+  "title": "间接 prompt 注入 —— 生产环境的攻击面",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "间接 prompt 注入（IPI）与直接 prompt 注入的区别是什么？",
+      "options": [
+        "IPI 需要在攻击者投毒的样本上微调目标模型",
+        "IPI 是越狱的同义词，即用户在聊天框里直接键入攻击",
+        "IPI 把指令藏进 agent 读取的外部内容，而非用户 prompt",
+        "IPI 只对多模态模型有效，指令藏在图像里"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "以下哪一项不是本课列出的三种 IPI 投递载体之一？",
+      "options": [
+        "工具输出",
+        "收件箱 / 文档工作流",
+        "用户直接编辑系统提示",
+        "检索增强生成（被投毒的检索）"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "为什么用户输入过滤器会漏掉 IPI？",
+      "options": [
+        "过滤器只在模型响应之后运行",
+        "用户输入过滤器区分大小写，因此大小写混合的载荷能溜过去",
+        "载荷不在用户输入里，而是出现在检索到的或工具提供的内容中",
+        "过滤器无法读取 JSON，因此工具结果中的指令不会被解析"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "面向 AI agent 的信息流控制（IFC）的核心原则是什么？",
+      "options": [
+        "默认禁用所有工具，并要求用户在每个会话中逐个重新启用",
+        "对传输中检索到的所有内容加密，使注入的指令无法到达模型",
+        "只使用单轮 prompt，使先前内容无法影响后续动作",
+        "把内容标注为可信或不可信；由不可信内容触发的动作需要可信批准"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Nasr 等人（2025 年 10 月，《The Attacker Moves Second》）在自适应攻击下对 12 种已发表的 IPI 防御有何发现？",
+      "options": [
+        "只有一种防御被攻破，其余十一种在自适应攻击下依然成立",
+        "自适应攻击成本太高，无法对两种以上的防御运行",
+        "尽管报告的 ASR 近乎为零，自适应攻击仍攻破了其中 >90%",
+        "它们所报告的近乎零的 ASR 在自适应攻击下对多数防御依然成立"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "prompt 注入在 2025 年 OWASP LLM Top 10 中排第几？",
+      "options": [
+        "LLM10（最低），属于边缘风险",
+        "LLM05，位居中游的风险",
+        "LLM01（榜首，应用层第 1 大威胁）",
+        "未列入该榜单，因为属于模型层问题"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "09-production-quantization",
+  "title": "生产环境量化 —— AWQ、GPTQ、GGUF K-quants、FP8、MXFP4/NVFP4",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "本课把哪种量化格式称为 CPU 和边缘服务的生产默认选择？",
+      "options": [
+        "FP8",
+        "AWQ INT4",
+        "GGUF Q4_K_M / Q5_K_M",
+        "NVFP4"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "当在 vLLM 中需要 multi-LoRA 时，本课为数据中心 GPU 服务挑选的格式是哪一种？",
+      "options": [
+        "NVFP4",
+        "GGUF Q4_K_M",
+        "配合融合 GEMM 内核的 AWQ",
+        "配合 Marlin 内核的 GPTQ"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "AWQ 中「我的模型现在只有 4 GB 了」这个陷阱是什么？",
+      "options": [
+        "AWQ 与 vLLM 不兼容，量化检查点启动时加载失败",
+        "AWQ 缩小权重，但 KV 缓存和激活是独立的，会额外增加几十 GB",
+        "AWQ 需要 INT8 的 KV 缓存",
+        "AWQ 不会缩小磁盘上的权重，加载时检查点仍接近 FP16 大小"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "为什么用通用网页文本校准 AWQ 会损害领域模型？",
+      "options": [
+        "它保护了错误的权重，让领域准确率掉了几个 HumanEval Pass@1 点",
+        "它会禁用 Marlin 内核，量化模型退回到缓慢的反量化",
+        "它为每层额外存储缩放张量，从而增大模型尺寸",
+        "它只能在 AMD GPU 上工作，在 NVIDIA 硬件上失败"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "对于一个质量不容妥协的推理密集型工作负载，本课默认推荐哪种精度？",
+      "options": [
+        "FP8 权重",
+        "NVFP4 权重",
+        "INT2 GGUF",
+        "GPTQ INT4"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "本课指出 2026 年初 NVFP4 的哪个量化局限？",
+      "options": [
+        "尚不支持 LoRA",
+        "无法与 FP8 KV 缓存组合使用",
+        "在 H100 上不受支持",
+        "只能在 CPU 上运行"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

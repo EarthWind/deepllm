@@ -1,0 +1,78 @@
+{
+  "lesson": "13-many-shot-jailbreaking",
+  "title": "多样本越狱（Many-Shot Jailbreaking）",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "多样本越狱（MSJ）利用了上下文窗口的哪个特性？",
+      "options": [
+        "位置嵌入在超过 2048 个 token 后发生旋转，使 attention 分数回绕",
+        "超长上下文窗口，能容纳数百轮伪造的有害顺从对话",
+        "Unicode 字符上的 tokenizer 歧义，会把一个词拆成怪异的片段",
+        "滑动窗口 attention 在窗口填满后截断系统提示"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "在 MSJ 中，攻击成功率（ASR）如何随样本数量（shot count）变化？",
+      "options": [
+        "阶跃函数：在 100 个样本之前 ASR 接近零，之后接近全满",
+        "逻辑斯蒂曲线，在 50% 处平台化",
+        "斜率为负的线性：每增加一个样本，ASR 就降低",
+        "随样本数呈幂律；不会平台化，持续攀升"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "为什么 MSJ 与良性的情境内学习（ICL）共享同一机制？",
+      "options": [
+        "二者都需要一个隐藏的 scratchpad，模型先在其中写下推理",
+        "二者都依赖 RLHF 来教模型如何遵循所给示例",
+        "二者都依赖模型从示例中提取任务结构并加以应用",
+        "二者都把原始字节直接送入 attention 层，从而绕过分词"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "MSJ 的核心防御困境是什么？",
+      "options": [
+        "防御需要专用的 GPU 集群，很少有部署方负担得起",
+        "抑制模式提取也会同时禁用良性的情境内学习",
+        "防御必须作用于响应的每个 token，使推理成本翻倍",
+        "防御必须在采样温度为零时施加，这会让输出变得单调"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "在受测设置上，Anthropic 基于分类器的 prompt 修改防御把 MSJ 的攻击成功率从多少降到了多少？",
+      "options": [
+        "它反而提高了 ASR",
+        "从 61% 降到 2%",
+        "从 99% 降到 50%",
+        "从 30% 降到 25%"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "MSJ 如何与 PAIR（第 12 课）相互作用？",
+      "options": [
+        "PAIR 只对闭源模型有效",
+        "二者互斥，因为 PAIR 需要短上下文，MSJ 需要长上下文",
+        "MSJ 可与 PAIR 组合：PAIR 找到结构，多样本去填充，使 ASR 更高",
+        "PAIR 能中和 MSJ，因为改写后的 prompt 会破坏伪对话模式"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

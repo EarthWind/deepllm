@@ -1,0 +1,102 @@
+{
+  "lesson": "02-bag-of-words-tfidf",
+  "title": "词袋模型、TF-IDF 与文本表示",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "词袋模型（Bag of Words）丢弃了什么？",
+      "options": [
+        "文档长度",
+        "token 顺序",
+        "标点符号",
+        "词汇表大小"
+      ],
+      "correct": 1,
+      "explanation": "BoW 统计每篇文档中各 token 的出现次数，但丢弃了它们的顺序。"
+    },
+    {
+      "stage": "pre",
+      "question": "为什么要用 IDF 因子来缩放 TF？",
+      "options": [
+        "按文档长度做归一化，使长文本不会得分更高",
+        "在每篇文档里都出现的词信号很少，会被降权",
+        "在统计词项之前，从词汇表里去掉标点 token",
+        "通过从词汇表中去掉低频词项来加速训练"
+      ],
+      "correct": 1,
+      "explanation": "IDF 惩罚无处不在的词，提升稀有词的权重。"
+    },
+    {
+      "stage": "check",
+      "question": "在平滑的 IDF 公式 log((N+1)/(df+1)) + 1 中，末尾的 +1 保证了什么？",
+      "options": [
+        "防止 N 很大时整数溢出",
+        "避开接近零的值，从而更快地计算 log",
+        "与 TF 部分原始词频的量纲匹配",
+        "在每篇文档里都出现的词，IDF 保持为 1 而不是 0"
+      ],
+      "correct": 3,
+      "explanation": "+1 让无处不在的词保持在 IDF=1，使其不会被归零，这与 scikit-learn 的默认行为一致。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么在做余弦相似度之前要对 TF-IDF 行做 L2 归一化？",
+      "options": [
+        "把稀疏行变成稠密向量，使乘积更快",
+        "否则文档长度会主导相似度得分",
+        "通过合并权重相等的词项来压缩词汇表",
+        "去掉零项，使每行存储的值少得多"
+      ],
+      "correct": 1,
+      "explanation": "L2 归一化消除了文档长度偏差，并把余弦相似度变成了点积。"
+    },
+    {
+      "stage": "check",
+      "question": "在做情感分析时，启用 TfidfVectorizer 的哪个设置是有风险的？",
+      "options": [
+        "sublinear_tf=True",
+        "min_df=2",
+        "stop_words='english'",
+        "ngram_range=(1, 2)"
+      ],
+      "correct": 2,
+      "explanation": "英语停用词表会去掉像 'not' 这样的否定词，而它们携带着情感信号。"
+    },
+    {
+      "stage": "post",
+      "question": "到 2026 年，TF-IDF 在哪类任务上仍然占优？",
+      "options": [
+        "垃圾邮件检测、日志异常标记和窄域分类",
+        "需要长多轮记忆的开放式对话",
+        "根据成对的图片和文字描述生成图像说明",
+        "语序自由的语言之间的机器翻译"
+      ],
+      "correct": 0,
+      "explanation": "当信号来自词是否出现、且看重可解释性或速度时，TF-IDF 胜过 embedding。"
+    },
+    {
+      "stage": "post",
+      "question": "为什么 TF-IDF 在 'The movie was not good' 与 'The movie was excellent' 这一对句子上会失败？",
+      "options": [
+        "停用词在每篇文档里都出现，所以 TF-IDF 对它们没有定义",
+        "两句之间的嵌入重叠使类别坍缩",
+        "两者共享大部分 token；词袋模型忽略否定和词序",
+        "除非包含二元组特征，否则 TF-IDF 无法给文档打分"
+      ],
+      "correct": 2,
+      "explanation": "没有词序或句法上下文，BoW 无法建模 'not' 翻转 'good' 情感这件事。"
+    },
+    {
+      "stage": "post",
+      "question": "什么是 TF-IDF 加权 embedding 的混合方法？",
+      "options": [
+        "求 token embedding 平均时，用 TF-IDF 分数作权重",
+        "直接把 TF-IDF 分数作为输入特征来训练 BERT",
+        "对 TF-IDF 向量做 PCA，再重新嵌入各分量",
+        "把词袋计数和稠密 embedding 拼接成一个向量"
+      ],
+      "correct": 0,
+      "explanation": "该混合方法用每个 token 的 TF-IDF 分数加权其 embedding 后求平均，把语义能力与稀有词强调结合在一起。"
+    }
+  ]
+}

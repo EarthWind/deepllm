@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/28-observability-otel-traces",
+  "title": "顶点课 28 —— 可观测性：OTel GenAI Span 与 Prometheus 指标",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "在阅读本课之前：按照 OTel GenAI 属性规范来写驱动层的 span，实际好处是什么？",
+      "options": [
+        "HIPAA 合规要求。",
+        "所有兼容 OTel 的后端都能直接读取，不需要自定义解析器。",
+        "OTel span 在磁盘上压缩率更高。",
+        "OTel 是 Python 专属标准，所以驱动层能获得类型提示。"
+      ],
+      "correct": 1,
+      "explanation": "这些约定是与更广泛生态的契约。Honeycomb、Grafana Tempo、Jaeger 和 Datadog 都能开箱即用地解析 gen_ai.* 属性。"
+    },
+    {
+      "stage": "check",
+      "question": "在 SpanBuilder.span() 上下文中抛出异常时，本课的 builder 会记录什么？",
+      "options": [
+        "status 保持 UNSET，异常被静默吞掉。",
+        "该 span 被重命名为 'error'，status 保持不变。",
+        "该 span 被丢弃，以免错误污染 trace。",
+        "status=ERROR 并带异常文本，外加一个 'exception' event"
+      ],
+      "correct": 3,
+      "explanation": "status ERROR 加 exception event 符合 OTel 规范。异常被重新抛出，调用方代码可以做相应处理。"
+    },
+    {
+      "stage": "check",
+      "question": "Prometheus 直方图的导出包含 _bucket、_sum 和 _count 行。为什么 bucket 计数是累积的（每个 le bucket 包含所有更小的 bucket）？",
+      "options": [
+        "累积计数让采集器通过相减得出每个 bucket 的计数",
+        "它们不是累积的；本课的导出是非标准变体。",
+        "累积计数是 Grafana 对直方图唯一支持的格式。",
+        "累积计数在对 bucket 求和时能减少浮点误差。"
+      ],
+      "correct": 0,
+      "explanation": "这是 Prometheus 的设计选择：后端读取累积计数并计算逐 bucket 差值。这让每个 bucket 的时间序列成为一个简单的单调递增计数器。"
+    },
+    {
+      "stage": "check",
+      "question": "驱动层把工具执行包在一个 span 里。根据 GenAI 约定，哪些属性 key 标识它是一次工具调用？",
+      "options": [
+        "gen_ai.system + gen_ai.request.model",
+        "gen_ai.tool.name + gen_ai.tool.call.id",
+        "agent.harness.tool + agent.harness.call",
+        "operation + tool.name"
+      ],
+      "correct": 1,
+      "explanation": "gen_ai.tool.name 和 gen_ai.tool.call.id 是 GenAI 约定中工具执行的规范 key。"
+    },
+    {
+      "stage": "post",
+      "question": "你想查询「read_file 调用的 p95 延迟」。应该查哪个产物？",
+      "options": [
+        "traces.jsonl 中每个 span 的 duration_ms，用脚本解析。",
+        "每个 span 的 status_message 字段，按工具名聚合。",
+        "Prometheus 直方图 tool_latency_ms{tool=\"read_file\"}",
+        "计数器 tools_called_total 除以时间窗口。"
+      ],
+      "correct": 2,
+      "explanation": "直方图才是算百分位的正确工具。计数器只计数；trace 包含原始 span 但没有预聚合。"
+    },
+    {
+      "stage": "post",
+      "question": "审阅者问为什么本课手写实现而不是直接导入 opentelemetry-sdk。正确答案是？",
+      "options": [
+        "手写在运行时比 SDK 的导出器更快。",
+        "手写能教会线路格式；SDK 以后可以直接换入",
+        "SDK 在 import 时需要网络连接来获取 schema",
+        "SDK 在 Python 中尚不支持 GenAI 约定"
+      ],
+      "correct": 1,
+      "explanation": "约定在不同实现间保持稳定。手写版本是为了清晰度；生产环境接入 SDK 并复用同样的 gen_ai.* key。"
+    }
+  ]
+}

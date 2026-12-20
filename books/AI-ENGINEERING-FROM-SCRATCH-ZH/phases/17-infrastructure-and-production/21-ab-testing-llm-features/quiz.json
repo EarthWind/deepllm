@@ -1,0 +1,78 @@
+{
+  "lesson": "21-ab-testing-llm-features",
+  "title": "对 LLM 功能做 A/B 测试 —— GrowthBook、Statsig 与「凭感觉」问题",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "本课中，评测（evals）与 A/B 测试的精确区别是什么？",
+      "options": [
+        "评测面向用户、用线上随机化流量，A/B 测试是离线的带标注数据集",
+        "只需要 A/B 测试，因为线上随机化流量会暴露评测能发现的所有失败",
+        "二者可互换，因为都衡量模型是否为用户完成了工作",
+        "评测离线问「模型能胜任吗？」；A/B 测试在线上流量里问「用户在意吗？」"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "CUPED 为一项实验做了什么？",
+      "options": [
+        "禁用多重比较校正，让许多指标可在同一个 alpha 水平上读取",
+        "把实验前期的更多用户拉进每个实验组，增大样本量",
+        "完全取代序贯检验，实验跑到固定期限，不得中途偷看",
+        "在比较后期之前先回归剔除前期方差，通常把方差降低 30-70%"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "为什么在跑很多 A/B 测试时需要多重比较校正（Bonferroni 或 Benjamini-Hochberg）？",
+      "options": [
+        "它们只在序贯检验里需要，因为反复偷看会抬高错误率",
+        "95% 置信度下跑 20 个测试，偶然会出一个假阳性；校正控制 FWER 或 FDR",
+        "只要实验把用户分到两个以上变体，GDPR 就要求使用",
+        "它们让每个实验组一旦 p 值低于 0.05 就能停止，从而加快实验"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "SRM（样本比例失配，sample ratio mismatch）能检测什么？",
+      "options": [
+        "用户标识符的 PII 泄露进任一实验组的分配日志里",
+        "实验平台的内存泄漏，运行几天后堆不断增长",
+        "tokenizer 性能慢，让一个变体的延迟相对另一组偏高",
+        "分配 bug 导致实际切分偏离预期（例如目标 50/50 却是 47/53）"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "为什么 LLM 的非确定性需要为样本量预留缓冲？",
+      "options": [
+        "非确定性减少所需样本量，因为噪声更大的输出让每次试验信息量更多",
+        "它只在离线时重要（评测会重复 prompt），对线上随机化流量无关",
+        "它与功效计算无关，因为方差和确定性代码一样",
+        "它违反 IID 假设，有效样本量下降；把所需样本量乘以约 1.3-1.5 倍"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "本课如何对比 Statsig 和 GrowthBook？",
+      "options": [
+        "GrowthBook 是闭源的，按席位授权；Statsig 是 MIT 许可的开源选项",
+        "Statsig 仅数仓原生；GrowthBook 是一体化托管 SaaS，不能自托管",
+        "功能集完全相同，因为两者都是 MIT 许可的数仓原生开源工具，没有差别",
+        "Statsig 是一体化 SaaS（被 OpenAI 收购）；GrowthBook 是 MIT 开源"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

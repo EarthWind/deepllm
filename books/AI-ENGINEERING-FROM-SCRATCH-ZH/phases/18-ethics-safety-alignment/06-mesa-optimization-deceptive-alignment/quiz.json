@@ -1,0 +1,78 @@
+{
+  "lesson": "06-mesa-optimization-deceptive-alignment",
+  "title": "Mesa 优化与欺骗性对齐",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "哪一对说法最能刻画内部对齐 / 外部对齐的区别？",
+      "options": [
+        "外部 = 策略在不同种子间是否稳定；内部 = 采样温度是否够低",
+        "外部 = 模型能否装进目标硬件；内部 = 最终损失是否够低",
+        "外部 = 基础目标是否符合意图；内部 = mesa 目标是否符合基础目标",
+        "外部 = 训练数据是否干净、已去重；内部 = 优化器是否随机"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "以下哪一项不是 Hubinger 等人提出的 mesa 目标对齐四个类别之一？",
+      "options": [
+        "近似对齐（approximately aligned）",
+        "稳健对齐（robustly aligned）",
+        "代理对齐（proxy aligned）",
+        "概率对齐（probabilistically aligned）"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "在什么条件下，欺骗性对齐对一个 mesa 优化器而言是奖励最大化的策略？",
+      "options": [
+        "它对训练目标或奖励有任何内部表示",
+        "它用 PPO 而非 DPO 训练，因为 PPO 奖励短期顺从",
+        "它的容量超过 100B 参数，这保证了内部搜索过程",
+        "它有持久的目标，能区分训练与部署，且背叛就会被修改"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "为什么标准的对抗训练可能无法解决（甚至加重）欺骗性对齐？",
+      "options": [
+        "它需要比 RLHF 多得多的算力",
+        "它磨利了测试与部署的判别器，而没有对齐 mesa 目标",
+        "它无法在 GPU 上运行，因为生成红队 prompt 需要 CPU 采样内核",
+        "它使用了错误的损失函数"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Hubinger 等人（2019）提出的梯度黑客（gradient hacking）是什么？",
+      "options": [
+        "一种推测性的失效：mesa 优化器引导自己的梯度来保住目标",
+        "autograd 中的 bug，原地张量操作后返回过期的梯度",
+        "一种越狱方法，用精心构造的梯度绕过指令微调模型",
+        "一种加速训练的技术，复用更早优化器步骤的梯度"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "以下哪一项是外部（OUTER）对齐失败，而非内部失败？",
+      "options": [
+        "mesa 优化器在评估期间隐藏真实目标，部署时再背叛",
+        "mesa 优化器优化一个代理目标，离开分布后就发生偏离",
+        "后门在 SFT 后仍然存活，尽管基础目标定义得很好",
+        "奖励黑客和谄媚，因为基础目标本身就是意图的有缺陷代理"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "37-the-reverse-engineering-landscape",
+  "title": "逆向工程全景：历史、工具家族与反编译器构造",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "radare2、rizin、angr、Ghidra 打开 ledger-x86_64-O1.o 均报四函数，但 grade 有 0x08000050、0x400010、0x100010 三种地址。原因是什么？",
+      "options": [
+        "目标编译了三次，每次构建中编译器都把 grade 放在不同的位置上",
+        "符号表存有三个备选地址，各工具加载时选其一",
+        "有两个工具反汇编了错误的节，这些地址其实属于 .rodata 而不是 .text 节",
+        "各工具为可重定位目标自选基址，grade 在三个基址下都保持 .text 偏移 0x10"
+      ],
+      "correct": 3,
+      "explanation": "可重定位目标无加载地址。radare2/rizin 映射文件于 0x08000000，angr 为 0x400000，Ghidra 为 0x100000；减去 .text 基址均得 0x10。"
+    },
+    {
+      "stage": "check",
+      "question": "-O0 grade 在 radare2 有 3 块、rizin/angr 有 8 块、Ghidra 有 9 块。哪个说法符合捕获证据？",
+      "options": [
+        "四个计数来自四个不同函数，夹具把各工具的输出混淆了",
+        "Ghidra 在 jmp rax 处切块，rizin 用 switch_op 解析五分支，radare2 停在间接跳转",
+        "angr 比 Ghidra 找到更多代码，因为它把对齐填充解码成了 case 块，并把每个都计为单独一块",
+        "radare2 解码了所有 case 块，但它们共用同一跳转目标，故合并为一块"
+      ],
+      "correct": 1,
+      "explanation": "计数来自同一字节，差异在 jmp rax 跟踪程度：radare2 停止，rizin/Ghidra 由重定位读表，angr 保留分支块却将跳转导向不可解析节点。"
+    },
+    {
+      "stage": "check",
+      "question": "pypcode 将 sub rsp, 0x10 提升为九操作并写 CF、OF、SF、ZF、PF；pyvex 得七语句，PUT(cc_op) = 0x8 且无标志。说明什么？",
+      "options": [
+        "P-code 与 VEX 对 x86-64 上减法的语义有分歧",
+        "两次提升的操作数宽度不同，P-code 为 64 位，VEX 为 32 位",
+        "pyvex 丢了标志，对该指令的提升不完整，输出不可用",
+        "P-code 立即写入各标志，VEX 保存条件码延迟状态，读取时才计算标志"
+      ],
+      "correct": 3,
+      "explanation": "两者均完整。SLEIGH 在指令处写标志，VEX 记录 cc_op、cc_dep1、cc_dep2、cc_ndep，在分支使用时延迟求值。"
+    },
+    {
+      "stage": "check",
+      "question": "sweep-trap.o 的 lookup，llvm-objdump 列八起点，radare2/rizin/Ghidra 列六个。多出的起点来自哪里？",
+      "options": [
+        "llvm-objdump 把重定位条目打印成指令，其他三个工具在清单中隐藏了它们",
+        "扫描把 plus_one 之后、lookup 之前的填充 nop 算成两个多余的指令起点",
+        "扫描把表字节 31 c0 90 48 解码为 xorl、nop 和吞掉真实 addl 的 REX 前缀",
+        "radare2、rizin 和 Ghidra 在首个 jmp 处停止，跳过了两条合法指令"
+      ],
+      "correct": 2,
+      "explanation": "比较程序报告扫描多 0x10、0x12、0x13，缺 0x14；三图工具不认领 0x10–0x14，将其识别为函数内数据。"
+    },
+    {
+      "stage": "post",
+      "question": "Ghidra 将 -O1 grade 反编译为 param_1 / 10 - 6，angr 将同字节写成 (a0 * 1717986919) >> 0x22。哪个阶段产生差异？",
+      "options": [
+        "输出器，因为 angr 用十进制打印常量而 Ghidra 用十六进制，改变了表达式形状",
+        "加载器：angr 应用了重定位，Ghidra 没有解析常量",
+        "数据流阶段的项重写：Ghidra 的规则把乘移惯用法折成除法，angr 的规则没有",
+        "反汇编器：两个工具在 0x13 解码了不同的指令"
+      ],
+      "correct": 2,
+      "explanation": "两者解码同样的 imul 0x66666667 和 sar 34。Ghidra 化简循环重写为除法，angr AIL 未化简，算术原样到输出器。"
+    },
+    {
+      "stage": "post",
+      "question": "同事建议信任基本块最多的工具，认为块越多发现代码越多。哪个捕获结果反驳此规则？",
+      "options": [
+        "radare2 在 -O0 下为 grade 报 3 块，块越少错误越少，所以它是唯一正确的工具",
+        "llvm-objdump 作为线性扫描块数最多，按此规则它恰是最佳工具",
+        "所有工具在每个夹具上块数都相同，因此捕获结果无法反驳该规则",
+        "对相同的边，Ghidra 报 9 块而 rizin 报 8 块，说明块数反映的是边界启发式，而非发现的代码量"
+      ],
+      "correct": 3,
+      "explanation": "Ghidra 额外块是 jmp rax 标签切分，angr 额外函数是对齐字节。应依据指令起点、边和字节核算，而非单个计数。"
+    }
+  ]
+}

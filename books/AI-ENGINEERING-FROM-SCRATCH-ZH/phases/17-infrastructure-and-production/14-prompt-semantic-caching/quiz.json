@@ -1,0 +1,78 @@
+{
+  "lesson": "14-prompt-semantic-caching",
+  "title": "prompt 缓存与语义缓存经济学",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "L1 语义缓存与 L2 prompt/前缀缓存有什么区别？",
+      "options": [
+        "L1 在嵌入相似度命中时跳过 LLM；L2 为重复前缀复用 attention KV",
+        "L1 在供应商侧，L2 在客户端侧",
+        "L1 和 L2 是同一机制的不同名字，都会跳过 LLM 调用",
+        "L2 存储过往 prompt 的嵌入，L1 存储重复前缀的 attention KV"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Anthropic 用哪种机制把内容块标记为可缓存以供 L2 prompt 缓存使用？",
+      "options": [
+        "一个单独的 /caches 端点",
+        "在请求的内容块上显式设置 cache_control 属性",
+        "工具定义中的文件名后缀，例如 _cached",
+        "由账号等级设定的隐式 prompt 长度阈值"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "并行化反模式是如何抬高账单的？",
+      "options": [
+        "并行请求绕过批处理，供应商按完整同步标价对每个计费",
+        "所有并行请求自动共享同一个缓存条目，但共享条目按调用方计存储费",
+        "相同前缀的请求在第一次缓存写入落地前就到了，每个都付了写入溢价",
+        "并发超过十个调用后，并行化会触发按请求计的护栏费用"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "可缓存前缀中的动态内容反模式是什么？",
+      "options": [
+        "在可缓存前缀里放时间戳或请求 ID 这类每个请求都变的内容，扼杀命中率",
+        "使用过短的系统提示",
+        "把稳定的工具 schema 放进前缀，供应商不愿长时间缓存它们",
+        "总是流式返回响应，让供应商在每个请求上跳过缓存写入"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "batch + 缓存输入如何在夜间叠加以削减成本？",
+      "options": [
+        "batch 与缓存不兼容，因为各 worker 在作业之间不共享前缀存储",
+        "batch 给 50% 折扣，缓存输入再叠加约 10 倍，夜间流水线成本约为同步无缓存的 10%",
+        "batch 只节省输出成本，输入 token 仍按完整标价计费",
+        "缓存会让请求失去 batch 资格，缓存过的 prompt 会被 batch 端点拒绝"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "对于语义缓存「95% 准确率」的宣称，本课怎么说？",
+      "options": [
+        "95% 是 OpenAI 对生产环境中超过 1024 token 的 prompt 报告的默认缓存命中率",
+        "95% 意味着索引在生产环境预热后，你应预期 95% 的缓存命中",
+        "95% 是厂商文档记录的命中率基线",
+        "95% 是匹配正确率而非命中率；生产命中率从约 10%（开放对话）到约 70%（FAQ）"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

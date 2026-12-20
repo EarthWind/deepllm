@@ -1,0 +1,90 @@
+{
+  "lesson": "01-the-agent-loop",
+  "title": "Agent 循环：观察、思考、行动",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "为什么单凭一个 LLM 的行为更像自动补全，而不像一个 agent？",
+      "options": [
+        "没有提供 system prompt 前，它拒绝回答任何问题",
+        "它的上下文窗口太小，装不下一个用户问题",
+        "它一次只产出一个 token，看不到自己先前的输出",
+        "它无法观察外部世界，也无法根据所见采取行动"
+      ],
+      "correct": 3,
+      "explanation": "一个没有循环、没有工具的 LLM 只能从它的权重里产出文本；它无法观察状态或对状态采取行动。"
+    },
+    {
+      "stage": "pre",
+      "question": "Yao 等人 2022 年那条经典的 ReAct trace 中出现了哪三个标签？",
+      "options": [
+        "System、User、Assistant",
+        "Plan、Execute、Reflect",
+        "Prompt、Response、Reward",
+        "Thought、Action、Observation"
+      ],
+      "correct": 3,
+      "explanation": "ReAct 在单一流中交替出现 Thought、Action 和 Observation 几行。"
+    },
+    {
+      "stage": "check",
+      "question": "下列哪一项不是本课列出的 agent 循环五要素之一？",
+      "options": [
+        "消息缓冲区（message buffer）",
+        "梯度优化器（gradient optimizer）",
+        "观察格式化器（observation formatter）",
+        "工具注册表（tool registry）"
+      ],
+      "correct": 1,
+      "explanation": "五要素是消息缓冲区、工具注册表、停止条件、轮次预算和观察格式化器。梯度优化器属于训练，而非推理循环。"
+    },
+    {
+      "stage": "check",
+      "question": "轮次预算（turn budget）在循环中起什么作用？",
+      "options": [
+        "它对循环迭代次数设硬上限，以防止失控的 agent",
+        "它对 LLM 提供商限流",
+        "它限制每次回复的 token 数",
+        "它控制注册表暴露多少个工具"
+      ],
+      "correct": 0,
+      "explanation": "轮次预算是对循环迭代次数的上限；2026 年的 agent 常运行 40-400 步，需要一个与任务相称的上限。"
+    },
+    {
+      "stage": "check",
+      "question": "相比基于 prompt 的 Thought token，2025-2026 的原生推理（native-reasoning）转变改变了什么？",
+      "options": [
+        "Thought token 现在走单独的推理通道，并贯穿各轮传递",
+        "循环控制流被替换为任何工具调用前就规划好的固定 DAG",
+        "模型不再使用工具调用，在一次长回复里只靠思维链文本",
+        "Observation 被从 prompt 中移除，换成滚动摘要"
+      ],
+      "correct": 0,
+      "explanation": "推理内容移到一个专用通道（在各提供商间通常是加密的），但「观察-思考-行动」的控制流不变。"
+    },
+    {
+      "stage": "post",
+      "question": "为什么本课说工具输出是不可信输入（untrusted input）？",
+      "options": [
+        "工具结果总是大于模型的上下文窗口，会被从 prompt 中丢掉",
+        "工具运行时又慢又不可靠，输出可能迟到、被截断或乱码",
+        "检索到的内容可能携带隐藏指令，所以只有直接的用户输入才算授权",
+        "提供商默认剥离工具输出的字节，模型看不到任何真实内容"
+      ],
+      "correct": 2,
+      "explanation": "OpenAI CUA 文档明确指出，只有直接的用户指令才算授权；工具输出可能携带对抗性指令，必须被当作不可信对待。"
+    },
+    {
+      "stage": "post",
+      "question": "为什么本课声称 2026 年的每个框架底层仍在运行 ReAct？",
+      "options": [
+        "因为模型提供商要求每个 system prompt 含 Thought、Action、Observation 关键词",
+        "因为 Yao 等人拥有这个循环的专利，要求每个框架厂商授权",
+        "因为 LangGraph 强迫所有其他框架继承其图运行时和节点类",
+        "因为观察-思考-行动的控制流从不改变；框架只增加检查点、actor 和 tracing"
+      ],
+      "correct": 3,
+      "explanation": "Claude Agent SDK、OpenAI Agents SDK、LangGraph、AutoGen、CrewAI、Agno 和 Mastra 之间的差异在于包裹循环的东西，而非循环本身。"
+    }
+  ]
+}

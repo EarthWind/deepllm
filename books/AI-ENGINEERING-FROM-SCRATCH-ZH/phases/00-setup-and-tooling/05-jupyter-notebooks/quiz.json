@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "什么是 Jupyter notebook？",
+      "options": [
+        "一种混合代码单元格、文本和输出的交互式文档",
+        "为数据科学项目打造的版本控制系统",
+        "替你安装 Python 库的包管理器",
+        "用于编写并 lint Python 脚本的文本编辑器"
+      ],
+      "correct": 0,
+      "explanation": "Jupyter notebook（.ipynb）是一个交互式环境，你可以在单元格中编写并执行代码、内联查看输出，并将代码与带格式的文字说明混合在一起。"
+    },
+    {
+      "stage": "pre",
+      "question": "Jupyter 内核（kernel）的作用是什么？",
+      "options": [
+        "管理 notebook 的文件存储并自动保存",
+        "把 notebook 连接到 GitHub，为每个单元格做版本管理",
+        "打开文件时把 markdown 单元格渲染成 HTML",
+        "运行单元格代码，并在单元格之间把变量保留在内存中"
+      ],
+      "correct": 3,
+      "explanation": "内核是一个独立的 Python 进程，负责执行单元格代码并在内存中维护状态（变量、导入）。一个 notebook 中的所有单元格共享同一个内核。"
+    },
+    {
+      "stage": "post",
+      "question": "%timeit 和 %%time 这两个魔法命令有什么区别？",
+      "options": [
+        "%timeit 作用于单行，%%time 作用于整个 notebook",
+        "%timeit 多次运行代码并取平均，%%time 只运行一次",
+        "%timeit 测量墙钟时间，%%time 测量 CPU 时间",
+        "没有区别，它们是别名"
+      ],
+      "correct": 1,
+      "explanation": "%timeit 会多次运行语句以得到统计平均值（适合微基准测试）。%%time 只运行单元格一次并报告墙钟时间（适合训练运行）。"
+    },
+    {
+      "stage": "post",
+      "question": "notebook 在你机器上能用、但别人从头到尾运行时却失败，最常见的原因是什么？",
+      "options": [
+        "单元格乱序执行，留下了隐藏状态",
+        "第一个单元格缺少 %matplotlib inline 魔法命令",
+        "太多 markdown 单元格拖慢内核启动",
+        "使用了不同的 Python 次版本"
+      ],
+      "correct": 0,
+      "explanation": "乱序运行单元格会造成隐藏的状态依赖。某个变量之所以存在，可能是因为你在运行第 2 个单元格之前先运行了第 5 个。用 Kernel > Restart & Run All 可以验证线性执行。"
+    },
+    {
+      "stage": "post",
+      "question": "什么时候应该把代码从 notebook 迁移到 .py 脚本中？",
+      "options": [
+        "当代码需要 GPU 时，因为 notebook 只能在 CPU 上运行",
+        "当它是可复用工具、训练流水线或生产代码时",
+        "一个 notebook 单元格超过 10 行代码就该迁移",
+        "永远不需要——对 AI 工作而言 notebook 总是更好，生产环境也一样"
+      ],
+      "correct": 1,
+      "explanation": "原则是“在 notebook 里探索，在脚本里交付”。可复用的工具、训练流水线以及任何在生产环境运行的东西都应该是 .py 文件。notebook 用于探索和原型设计。"
+    }
+  ]
+}

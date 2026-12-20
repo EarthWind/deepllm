@@ -1,0 +1,90 @@
+{
+  "lesson": "08-production-rag-chatbot",
+  "title": "毕业项目 08 —— 面向受监管垂直行业的生产 RAG 聊天机器人",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "为什么在受监管领域的 RAG 聊天机器人中，prompt 缓存如此重要？",
+      "options": [
+        "它把答案固定在缓存文本上，从而消除幻觉",
+        "它缓存 top-k 分数，从而提高重排阶段的召回率",
+        "命中率 60-80% 时，稳定前缀使每次查询成本降低 3-5 倍",
+        "一旦 prompt 被缓存，就不再需要向量数据库"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "每个请求的缓存头与未缓存后缀里各放什么？",
+      "options": [
+        "只放检索到的文档，并置于系统提示之前",
+        "用随机文本填充，凑足供应商要求的最小缓存大小",
+        "用户问题在前，系统提示在后，使每个前缀都唯一",
+        "静态策略在前并被缓存；用户问题是未缓存的后缀"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "检索层如何尊重 GDPR 或 HIPAA 这类司法辖区标签？",
+      "options": [
+        "仅在生成之后拦截响应，用最后一遍正则扫描",
+        "司法辖区过滤在合并之前运行，范围外的 chunk 不会进入重排",
+        "为每个国家、角色和数据类别各运行一个独立的向量索引",
+        "在用户问题到达索引之前，按地区重写它"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "综合阶段让输出经过哪种分层护栏组合？",
+      "options": [
+        "仅一个输出 PII 正则，加一份输出禁用词黑名单",
+        "单一的 LLM 裁判忠实性检查，带固定的分数截止线",
+        "仅在检索开始前对输入使用 Llama Guard 4，不做任何输出检查",
+        "Llama Guard 4、NeMo 策略护栏、Presidio PII 脱敏和引用检查"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "漂移仪表盘对什么发出告警？",
+      "options": [
+        "夜间爬虫向索引添加的任何新文档",
+        "延迟高于 200ms",
+        "底层 LLM 供应商或模型版本标签的变更",
+        "检索质量下降，例如 nDCG 每周下跌 5%"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "用于对交付物正确性细则设门禁的黄金集（golden set）有多大？",
+      "options": [
+        "2000 个合成问题",
+        "200 对带引用的、由专家标注的问答",
+        "20 个问题",
+        "5 个演示查询"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "哪些 RAGAS 分数被按轮次在线追踪？",
+      "options": [
+        "BLEU、ROUGE 和 METEOR",
+        "吞吐量、GPU 利用率和队列深度",
+        "token 数和美元成本",
+        "忠实性、答案相关性和上下文精确度"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

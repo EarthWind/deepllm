@@ -1,0 +1,567 @@
+{
+  "base": "01eb60d5c8146f802016a4190e9a1952139eb2d8",
+  "target": "ac53ac7987889b1889f08c5a34f339c024f314cd",
+  "pending": [
+    "ac53ac798-pr-ci",
+    "ac53ac798-merge-production-verification",
+    "ac53ac798-kimchi-landscape-min-stars"
+  ],
+  "decisions": [
+    {
+      "scope": "README 结构与文案（2026-10-27）",
+      "decision": "按 3f9715c62a3bedcffb68a260f1a65ee2dd9cc10a 的 README 结构与原意翻译同步；保留中文站和仓库链接、原作者与译者署名及本站 IPWO 赞助，不另设中文版功能介绍。上游电子书明确标为英文版并链接上游 release；不引入上游流量统计、收款入口或外部模型生成流程。同步基准不前移。",
+      "paths": [
+        "README.md",
+        "assets/readme/",
+        "site/build.js",
+        "site/test_build_artifacts.js"
+      ]
+    },
+    {
+      "scope": "上游模型生成与多语言流水线",
+      "decision": "不移植外部LLM生成、定时翻译和非中文i18n内容；中文内容由本轮agent翻译。",
+      "paths": [
+        ".github/workflows/cheatsheets-generate.yml",
+        ".github/workflows/practice-generate.yml",
+        ".github/workflows/translate.yml",
+        "scripts/cheatsheets/",
+        "scripts/practice/generate.js",
+        "scripts/practice/prompt.md",
+        "scripts/practice/report.js",
+        "scripts/practice/test_generate.js",
+        "scripts/translate_lessons.py",
+        "scripts/translate_matrix.py",
+        "scripts/translation_freshness.py",
+        "scripts/test_translate_workflow.py",
+        "i18n/",
+        "docs/i18n.md",
+        "site/ui-strings.json"
+      ]
+    },
+    {
+      "scope": "上游推广与仓库流程",
+      "decision": "保留中文站推广、构建产物跟踪、主分支与翻译契约；不移植上游收款联系方式、star history、translations分支和不提交data.js规则。",
+      "paths": [
+        "SPONSORS.md",
+        "site/sponsors.html",
+        "site/test_sponsors.js",
+        "README.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        "AGENTS.md",
+        "CONTRIBUTING.md"
+      ]
+    },
+    {
+      "scope": "中文渲染与URL",
+      "decision": "以md-render.js、中文路由和versionSharedAssets语义整合新增交互、章节URL和资源版本；不新增上游的平行Markdown渲染器或全站clean URL重写。",
+      "paths": [
+        "site/lesson-markdown.js",
+        "site/clean-urls.js",
+        "site/version-assets.js",
+        "site/test_clean_urls.js"
+      ]
+    },
+    {
+      "scope": "构建产物",
+      "decision": "从中文源重建site/data.js和所有忽略产物；不复制上游生成数据。",
+      "paths": [
+        "site/data.js"
+      ]
+    },
+    {
+      "scope": "手册写作技能",
+      "decision": "现有中文技能已允许授权批量同步按逻辑批次，语义覆盖上游本轮提交粒度调整；保留中文技能契约。",
+      "paths": [
+        "skills/write-manual/SKILL.md",
+        ".claude/skills/write-manual/SKILL.md"
+      ]
+    },
+    {
+      "scope": "新增手册速查表",
+      "decision": "上游topics清单新增Miles与vLLM但尚无速查表正文；本轮依据同一冻结手册整理两张中文速查表并逐项记录证据。",
+      "paths": [
+        "cheatsheets/miles-rl.md",
+        "cheatsheets/vllm-serving.md"
+      ]
+    },
+    {
+      "scope": "导师技能课数修正（371b25565）",
+      "decision": "中文 course-guide、find-your-level、start-learning 已使用课程目录作为数量来源，不写死旧总数。保留现有中文实现；当前数量由 build.js --check 核验。",
+      "paths": [
+        "skills/course-guide/SKILL.md",
+        "skills/find-your-level/SKILL.md",
+        "skills/start-learning/SKILL.md",
+        ".claude/skills/"
+      ]
+    },
+    {
+      "scope": "学习屏幕与主题菜单（2026-10-30）",
+      "decision": "语义移植 upstream/main 已合并的学习屏幕和三态主题菜单。学习屏幕读取 docs/zh.md、中文章节及中文仓源，加载中文图表覆盖层；主题菜单使用共享页头资源基址，通知课程图表重绘。已检视基准前移，两个批次在完成独立审查、CI、合并及生产验证前保留 pending。",
+      "paths": [
+        "skills/lesson-screen/",
+        "site/theme-menu.js",
+        "site/header.js",
+        "site/lesson.html"
+      ]
+    },
+    {
+      "scope": "本批上游构建产物和流水线",
+      "decision": "2a851e678 与 fe6c657df 的英文 data.js 由中文源重建，不复制。保留中文 build.yml；其现有 site/test*.js 回归已覆盖新增测试，无需移植 curriculum.yml。中文标签直接维护，不引入 ui-strings.json 的多语言流程。",
+      "paths": [
+        "site/data.js",
+        ".github/workflows/curriculum.yml",
+        "site/ui-strings.json"
+      ]
+    },
+    {
+      "scope": "手册首页网格、等距封面与 Star 提示补齐（2026-11-03）",
+      "decision": "基准已含但未落地的上游改动在此补齐：b03ba859/b9ab0e5b 的手册首页网格与精简 hero（web.css 先前已同步，build-manuals.js 标记未跟进）；A2A、Docker Sandboxes、逆向工程三本手册的等距封面插图（db5fb253、e1f857de、6fba3c6f、80b20936、5123b89b、634421be、a965fbc8）；ef427cdb 的 star-nudge，指向中文仓 fancyboi999/ai-engineering-from-scratch-zh，文案中文化，并修正 busy() 把课程页用 CSS 隐藏的 aria-modal 图示弹层当作已打开、导致课程页永不提示的问题。手册首页导语按上游原意翻译。同步基准不前移。",
+      "paths": [
+        "site/build-manuals.js",
+        "manuals/a2a-101/",
+        "manuals/docker-sandboxes-101/",
+        "manuals/reverse-engineering-101/",
+        "site/star-nudge.js",
+        "site/test_star_nudge.js",
+        "site/header.js",
+        "lib/site-navigation.js"
+      ]
+    },
+    {
+      "scope": "核心课程勘误与测验去偏（2026-11-04）",
+      "decision": "语义移植 5153c4531 涉及 10 门课的 13 处陈述纠错，涵盖 KV Cache 比较与投影重算、EAGLE 接收率基准与生产区间界定、BPE 前导空格切分、训练复现与确定性边界、AnyRes 2x2 token 计算、Canary 门禁与 Eval 权责、pass@k 插件估计与无偏估计对比、位置编码波长物理含义、困惑度 batch 加权偏差修正及 ECE 桶内相消。重新运行 debias_quizzes 确保答案分布均匀。",
+      "paths": [
+        "phases/07-transformers-deep-dive/",
+        "phases/10-llms-from-scratch/",
+        "phases/12-multimodal-ai/",
+        "phases/17-infrastructure-and-production/",
+        "phases/19-capstone-projects/"
+      ]
+    },
+    {
+      "scope": "构建期代码渲染与搜索架构（2026-11-04）",
+      "decision": "移植 Shiki 4.5.0 与 Pagefind 1.5.2 基础工具链。强化 site/md-render.js 与 site/lesson-markdown.js 的单一渲染器契约；语义适配 site/build-lessons.js 与 site/build-search.js 优先读取中文 docs/zh.md 并生成 2830 个代码块预渲染产物；site/cmdpalette.js 接入 Pagefind 异步检索，保留中文本土化 UI 标签；保持无 Shiki 时的正则渲染优雅降级。项目页与课程页共用 .cb 代码块，项目页模板加载 code.css 与 code-copy.js，删除旧 .code-copy 样式与点击分支。",
+      "paths": [
+        "package.json",
+        "site/code.css",
+        "site/code-copy.js",
+        "site/lib/code.js",
+        "site/md-render.js",
+        "site/lesson-markdown.js",
+        "site/lesson.html",
+        "site/build-lessons.js",
+        "site/build-search.js",
+        "site/cmdpalette.js",
+        "site/test_code_render.js",
+        "site/test_lesson_code.js",
+        "site/project.html",
+        "site/projects.css",
+        "site/projects.js"
+      ]
+    },
+    {
+      "scope": "面试题库系统脚手架与模拟面试技能（2026-11-04）",
+      "decision": "引入 23 张面试卡片、60 个故障场景、482 道面试题、静态校验器（validate.js）与 build-interviews。跳过上游外部 LLM API 自动生成脚本（generate.js）。题库正文按上游 8fec9cc19 逐篇翻译并对照英文原文审校，保留英文结构标记、代码、链接目标与条目数量；生成的 README 索引随条目提交，CI 用 --check-readmes 校验。场景证据与上游手册逐字节比对，只读取 CI 从上游冻结版本解出的快照（AIFS_EVIDENCE_ROOT），不回退到中文正文；站点构建不依赖该快照。导航使用静态链接，不在运行时注入。",
+      "paths": [
+        "interviews/",
+        "scripts/interviews/validate.js",
+        "scripts/interviews/test_validate.js",
+        "site/build-interviews.js",
+        "site/interviews.css",
+        "site/interviews.js",
+        "site/test_interviews.js",
+        "skills/interview-prep/",
+        ".claude/skills/interview-prep/",
+        "site/build-skills.js",
+        "site/skills.html",
+        "site/skills.md",
+        "site/roadmap.html"
+      ]
+    },
+    {
+      "scope": "上游 8fec9cc19..d7b5633f9 修复移植（2026-11-06）",
+      "decision": "四级标题：在 md-render.js 移植 h4 解析与重复标题 id 后缀；纯中文标题的 slug 为空，保持空 id，由课程页目录在运行时分配 section-N，不改变现有中文锚点。继续学习面板改链到 catalog.html?phase=<id>。phase-13/45：代码与 build-record.json 按上游移植，中文仓独有的重定位身份测试在临时目标文件上显式放行构建记录闸门；文档补充译入 zh.md。phase-10/06、07：按上游新干扰项翻译，再用 debias_quizzes.py 确定性重排；07 课测验的 reward hacking 统一为正文用的「奖励作弊」。",
+      "paths": [
+        "site/md-render.js",
+        "site/lesson.html",
+        "site/test_lesson_headings.js",
+        "phases/13-tools-and-protocols/45-ai-assisted-reverse-engineering/",
+        "phases/10-llms-from-scratch/06-instruction-tuning-sft/quiz.json",
+        "phases/10-llms-from-scratch/07-rlhf/quiz.json"
+      ]
+    },
+    {
+      "scope": "上游 d7b5633f9..1d08d70dd 同步（2026-11-09）",
+      "decision": "#763/#765：代码按上游逐字节移植，en.md 改动语义译入 zh.md；statistics.py 因 #60 中文侧数值改进与上游分叉，只移植零方差抛异常这一行。README 语言列与 upstream/main 全量对齐（542 行一致，且声明的语言都有对应代码文件）。lesson-ports 并入 build.yml 新 job，不引入 curriculum.yml。#759：以中文实现为底按语义移植 api/lib/site 状态机修复与回归测试，跳过 lib/lesson-translations.js、site/lang-picker.js、site/ui-i18n.js、site/test_ui_i18n.js（中文站无多语言管线）；lang=en 改为 308 到无语言参数地址并补测试。#762 修正生产 llms.txt 发现区段位于摘要之前的问题。#758 只改 README，不同步 i18n 镜像。五个 chore(site): rebuild data.js 由中文源重建，不复制。线上核验 batch-2 时发现 Shiki 构建期片段未被任何课程入口消费，本轮在 build.js 预渲染与 lesson.html 运行时接入并补回归测试。 MCP 维持中文仓既有安全边界，只协商已实现的 2025-11-25；上游 #759 新增的 2025-06-18 与既有 2025-03-26 不接受，只移植请求体单次解析。集成复核撤回子任务为迁就测试桩写入生产代码的分支（projects.js 的 querySelector 守卫、highlights.js 硬编码域名回退），改为补全测试桩。",
+      "paths": [
+        "phases/",
+        "README.md",
+        ".github/workflows/build.yml",
+        "api/",
+        "lib/",
+        "site/build.js",
+        "site/lesson.html",
+        "site/build-agents.js",
+        "site/"
+      ]
+    },
+    {
+      "scope": "上游 1d08d70..8c09d89 多语言移植（2026-11-11）",
+      "decision": "433 个新增移植文件按上游原样加入；116 个已有代码文件三方合并，114 个中文仓与基准一致直接取上游，2 个无冲突合并。351 篇 en.md 改动以结构化方式移入 docs/zh.md：语言行追加新语言（顿号分隔，综合项目的 scaffold 说明译为“脚手架”），运行命令行按上下文插入，正文改动（10/02 回退分词正则、15/14 断路器轮次、19/83/85/87 运行说明、10/13 Rust 运行说明）人工翻译；每篇新增围栏与命令行数与上游一致。build.yml 的 lesson-ports 任务按上游加入 Julia、Go 与 Node 22 TypeScript 检查。README 语言列与语言列表、llms 摘要、首页与课程页描述加入 Go。autonomous-agents 速查表 velocity 数值随 15/13 代码改为 0.03；不批量刷新 source_hash，与上游一致，过期提示保留。vllm-serving 保留中文版，不替换为上游模型生成版本。i18n/ 多语言 README 与 audit_readme_locales.py 不适用于中文仓，跳过。",
+      "paths": [
+        "phases/",
+        "README.md",
+        ".github/workflows/build.yml",
+        "site/build.js",
+        "site/index.html",
+        "site/lesson.html",
+        "AGENTS.md",
+        "cheatsheets/autonomous-agents.md",
+        "cheatsheets/vllm-serving.md",
+        "i18n/",
+        "scripts/audit_readme_locales.py",
+        ".github/workflows/curriculum.yml",
+        "site/data.js"
+      ]
+    },
+    {
+      "scope": "上游 8c09d89..a509402 图表几何与新项目（2026-11-12）",
+      "decision": "57 个图表文件中，35 个与上游基准相同直接取上游，15 个无冲突三方合并，figures-re-38/40/41/44 冲突按上游新布局重排并保留中文文案（re-41 的换行宽度按全角字符 2 列计算）。LF.textWidth/LF.wrapText 改为全角字符按 1 个字号计宽、中文可按字断行，并加中文回归测试。图表工具栏（全屏、步进、控件组）文案直接汉化。上游拆行后的标签片段补入 figure-locales 与 READER_TEXT，旧整句键保留；re-44 的 score 区间与 contrastive-matrix 样本词登记保留。audit_lesson_figures.js 读取 docs/zh.md 并按站点顺序加载中文覆盖层，测量读者实际看到的中文标签；中文 .lf-readable-viewport 是有提示、可键盘操作的 12px 可读滚动区，审计不将其计为意外滚动。中文标签导致的 8 处几何问题以缩短译文修正，cap-training-loop 右侧节点标签按上游左侧规则对称放到点右边。几何审计并入 build.yml 的真实 DOM 步骤；不移植按 en.md 触发的 lesson-figures.yml。lesson.html 与 skills.html 冲突仅为构建生成的版本号和 token 数，以中文构建结果为准。新项目 tool-contract-migration-checker 代码、样本、测试与录制原样移植，README、API、阶段文档、starter 说明、project.json 和机制图译为中文，加入项目汉化测试；README/ROADMAP/roadmap.json 按上游登记，并补入此前未登记的 binary-inspector 与 mini-decompiler。合并前 CI 发现 runner 缺中日韩字体，汉字回退成方框，几何审计量到的文字框与线上不一致：build.yml 的几何审计步骤先安装 fonts-noto-cjk 并校验 fc-list 有中文字体。safety-checkpoints 的请求包在静止帧压住模型框内标签，改为插到关卡框之下（沿箭头可见、进框被遮挡），属中文站对上游图层顺序的偏离。新项目归入 cheatsheets/topics.yaml 的 tool-calling 主题来源；冻结证据版本不含该项目，因此不新增速查区块。test_site_integration、test_project_prerequisites、test_agent_api 中的项目、阶段与前置计数同步为 79/326/74。",
+      "paths": [
+        "site/figures*.js",
+        "site/lesson-figures.js",
+        "site/figure-locales/",
+        "site/figures-i18n-zh.js",
+        "site/test_build_artifacts.js",
+        "scripts/audit_lesson_figures.js",
+        "scripts/test_audit_lesson_figures.js",
+        ".github/workflows/build.yml",
+        ".github/workflows/lesson-figures.yml",
+        "skills/motion-figure/",
+        ".claude/skills/motion-figure/",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "projects/tool-contract-migration-checker/",
+        "site/figures/projects/tool-contract-migration-checker.js",
+        "site/test_project_localization.js",
+        "projects/README.md",
+        "projects/ROADMAP.md",
+        "projects/roadmap.json",
+        "site/lesson.html",
+        "site/skills.html",
+        "site/data.js",
+        "site/figures-capstone-b.js",
+        "cheatsheets/topics.yaml",
+        "cheatsheets/tool-calling.md",
+        "scripts/test_site_integration.js",
+        "scripts/test_agent_api.js",
+        "site/test_project_prerequisites.js"
+      ]
+    },
+    {
+      "scope": "上游 a509402..8afa245 站点导航、/learn/ 308 兼容与 Agent Substrate 101 手册（2026-11-15）",
+      "decision": "#778/#796：语义移植课程行动清单默认折叠与持久化、五项主导航优先级与移动端 5 格底栏、首页续读入口与三联机器卡片、20 张阶段卡片进度状态及全站 44x44 放大镜 SVG 搜索按钮；保留中文站预渲染 /lessons/ 路由与嵌套目录相对解析。#780（决策 D1=A）：保留中文站 /lessons/<phase>/<lesson>/ 静态预渲染、canonical、sitemap.xml、llms.txt 与 OG 契约不变，仅在 vercel.json 与 api/lesson.js 新增无前缀及带前缀 /learn/<phase>/<lesson>[/] 单跳 308 兼容跳转并保留合法查询参数（PR #153）。#779（决策 D2=A）：跳过首页近期发布动态区块与 GitHub Releases 抓取流水线（site/releases.json、scripts/fetch-releases.js、scripts/prebuild.js、site/test_releases.js）。#781：tool-contract-migration-checker 速查表登记已在中文仓前序批次完成。#782/#795/#797：引入 Agent Substrate 101 手册全部 50 节正文、front.md、manual.json、README.md、capture/README.md 与 research/brief.md 并完成中文翻译与审校，保留显式英文 {#s-...} 标题锚点与 177 处 listing 原始输出逐字节一致；76 幅图表源码本地化并按中文全角宽度重生成 SVG；移植 forms.js、marks.js、figkit.ISO/mark、AUTHORING.md、write-manual v1.1.0、build-manuals.js 的 labMeasuredEvidence() 与中文句末 readerCaption() 修复、header.js 新手册横幅及 production-agent-runtimes 速查表登记；收敛 vercel.json 中 api/markdown 与 api/v1/markdown 的 includeFiles/excludeFiles（剔除第 7 本手册加入后突破 250 MB 限制的离线打印版 manual-*-print.html 及无关静态子目录）并在 scripts/test_function_bundles.js 补充 markdown 函数包体积预算门禁。五个 chore(site): rebuild data.js 由中文源重建，不复制。已检视基准前移至 8afa245eb，栈内批次在完成 CI、合并与线上生产验证前保留 pending。",
+      "paths": [
+        "lib/site-navigation.js",
+        "lib/hub-routes.js",
+        "api/lesson.js",
+        "api/markdown.js",
+        "vercel.json",
+        "scripts/test_function_bundles.js",
+        "site/header.js",
+        "site/app.js",
+        "site/index.html",
+        "site/lesson.html",
+        "site/style.css",
+        "site/build.js",
+        "site/build-manuals.js",
+        "site/test_manuals.js",
+        "site/data.js",
+        "site/skills.html",
+        "site/skills.md",
+        "site/releases.json",
+        "scripts/fetch-releases.js",
+        "scripts/prebuild.js",
+        "scripts/check_manual_outputs.js",
+        "manuals/_shared/figkit.js",
+        "manuals/_shared/forms.js",
+        "manuals/_shared/marks.js",
+        "manuals/AUTHORING.md",
+        "manuals/agent-substrate-101/",
+        "skills/write-manual/SKILL.md",
+        ".claude/skills/write-manual/SKILL.md",
+        "cheatsheets/topics.yaml",
+        "cheatsheets/production-agent-runtimes.md",
+        ".github/workflows/build.yml",
+        ".gitignore"
+      ]
+    },
+    {
+      "scope": "上游 8afa245..9712e32 LangChain 101 手册、首页导师入口与分享卡片（2026-11-21）",
+      "decision": "#802：引入 LangChain 101 手册全部 60 节正文、11 节参考、front.md、README.md、capture/README.md 与 manual.json 人读字段并完成中文翻译与全书术语统一；标题保留英文显式 {#s-...} 锚点，listing 与代码块与上游逐字节一致，图表链接文字写「图」由构建自动编号；103 幅图表源码本地化并按中文字宽重建 SVG；移植 manuals/_shared/graphviz-lite.js、marks.js、AUTHORING.md 库手册依赖例外条款、.gitignore 的 capture/demos/*.db、header.js 新手册横幅与 agent-harness 速查表来源登记（source_hash 按 2026-11-11 决策不刷新）；check_manual_outputs 登记 60/11/102，CI 加入 figkit check 与 capture/run.py --check（未装锁定包时按上游契约跳过录制、仍校验 47 份实验摘要）。#806：语义移植首页「从你所在的位置开始」四门入门课（与上游相同四课，链接用 /lessons/ 路由）、Agent 导师区块（命令对应中文仓技能与仓库）、首页删减、课程页桌面侧栏收起并记忆（预渲染与运行时路径）、菜单学习优先级排序、README 改版与 8 幅中文化 SVG；跳过 What's New 页（与 D2=A 一致）、Prefer us on Google 标签（上游站推广）、ui-strings 与 i18n README；导师技能课数随上游改为 542。#816：OG 卡片改为蓝底大标题、角标与品牌页脚，首页卡居中且无侧图，域名与文案中文化，首页描述按句分行。#811：MCPA 17 课缺参题正确答案对调至执行阶段 isError 选项。#815：中文站无 newsletter，跳过。#810：中文站未移植 NLLB 翻译脚本，跳过。已检视基准前移至 9712e32，两个批次在完成 CI、合并与线上生产验证前保留 pending。",
+      "paths": [
+        "manuals/langchain-101/",
+        "manuals/_shared/graphviz-lite.js",
+        "manuals/_shared/marks.js",
+        "manuals/AUTHORING.md",
+        ".gitignore",
+        "site/header.js",
+        "site/index.html",
+        "site/app.js",
+        "site/lesson.html",
+        "lib/site-navigation.js",
+        "lib/og-render.js",
+        "lib/og-cards.js",
+        "README.md",
+        "assets/readme/",
+        "certifications/mcpa/lessons/17-tool-invocation-lifecycle/quiz.json",
+        "cheatsheets/topics.yaml",
+        "cheatsheets/agent-harness.md",
+        "scripts/check_manual_outputs.js",
+        ".github/workflows/build.yml",
+        "skills/start-learning/SKILL.md",
+        "skills/find-your-level/SKILL.md",
+        "site/whats-new.html",
+        "site/newsletter.js",
+        "scripts/translate_lessons.py"
+      ]
+    },
+    {
+      "scope": "LangChain 101 与首页导师批次线上验收及相邻修正（2026-11-21）",
+      "decision": "#158 合并为 88eaa7b 并部署到生产：手册首页与节路由、canonical、手册与首页 OG 图、首页四门入门课与导师区块、课程页侧栏隐藏规则、header 新手册横幅均已在生产部署上核对，关闭 manual-langchain-101 与 site-home-tutor-806-816 两个批次。验收发现 OG 副标题单行截取会丢掉开头（oneLine 的句子正则在 0.7、.gitignore 等非句末点号前不匹配，897 张卡中 29 张受影响，上游同样存在），改为首尾相接的断句（英文 .!? 仅在空白前断句，中文 。！？ 连同后引号断句），check_og_cards 对全部卡片校验副标题保留开头。手册内容修正：r-8 引言与 README 的冲突数按登记表实际 33 行改为 33（上游写 32）；5-4 两处「命名空间隔离」链接改指对应小节锚点（上游指向整节）。site/app.js 的 populateCurriculumSummary 与 intelligence-check 资源在上游同样保留，中文仓单独删除只会增加后续同步冲突，不删，交由上游处理。",
+      "paths": [
+        "lib/og-render.js",
+        "scripts/check_og_cards.js",
+        "scripts/test_og.js",
+        "manuals/langchain-101/README.md",
+        "manuals/langchain-101/sections/r-8-sources-and-conflicts.md",
+        "manuals/langchain-101/sections/5-4-stores-and-long-term-memory.md"
+      ]
+    },
+    {
+      "scope": "上游 9712e32..5db6280 AI 工程工具全景（2026-11-26）",
+      "decision": "全量同步并汉化 AI Engineering Landscape（#821 #822 #823 及 5db628025 logo 提交）：landscape/categories.json 的 6 个分组与 56 个分类全部汉化并补充 ASCII group_id 保证中文分组锚点唯一；按中文站政策移除上游赞助商 serpapi 的 sponsors 标记以及全部 pinned/featured 偏置，所有工具按字母公平排序，并移除页面与文档中指向不存在的 sponsors.html 死链。全部 1,036 条 landscape/entries/*.json 简介均由本轮 agent 译为简体中文并保留专有名词与核心英文术语，landscape-rules.js 兼容中文句号（。）与英文句点（.）并补充中文宣传词与加密词过滤；1,036 个本地 logo（含 currents.svg）原样同步。工具提交表单、编辑链接、Issue 模板（landscape_tool.yml）、landscape.yml 与 README 均指向中文仓 fancyboi999/ai-engineering-from-scratch-zh 及 aieng-zh.cn。CSS 修正中文竖排分组栏（去掉 rotate(180deg) 防倒置、--ls-label 置 0）并以显式类 .ls-segment-license/.ls-segment-view 替代按英文 aria-label 匹配的移动端选择器。接入 lib/site-navigation.js（工具全景）、site/cmdpalette.js、lib/og-cards.js（已有 CJK 字集全覆盖）、site/build.js（构建产物、内容哈希缓存键、sitemap 与 llms.txt）以及 vercel.json（/landscape 重写、缓存头与 serverless excludeFiles 排除 logos/landscape 与 .bin 包）。同步基准推进至 5db628025，待合并部署后完成线上验收再关闭 pending。",
+      "paths": [
+        "landscape/",
+        "site/logos/landscape/",
+        "site/build-landscape.js",
+        "site/landscape-rules.js",
+        "site/landscape.css",
+        "site/landscape.html",
+        "site/landscape.js",
+        "site/test_landscape.js",
+        "site/build.js",
+        "site/header.js",
+        "site/cmdpalette.js",
+        "site/data.js",
+        "site/test_build_artifacts.js",
+        "lib/site-navigation.js",
+        "lib/test_site-navigation.js",
+        "lib/og-cards.js",
+        "scripts/test_ui_display.js",
+        "vercel.json",
+        ".gitignore",
+        ".github/ISSUE_TEMPLATE/landscape_tool.yml",
+        ".github/workflows/landscape.yml",
+        ".github/workflows/build.yml",
+        ".sync-upstream-base",
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "AI 工程工具全景（5db6280）线上验收并关闭批次（2026-11-26）",
+      "decision": "#165 合并为 466eb9c03 并由 Vercel 部署至生产（dpl_7A15LLqnUYCWJsWALDLTRDQYZ54u，绑定 aieng-zh.cn 与 ai-engineering-from-scratch-zh.vercel.app）；合并后 Landscape 工作流（含 save-logos）绿灯通过。通过生产公共别名实测 /landscape（HTTP 200、canonical 指向 aieng-zh.cn/landscape.html）、/og/page/landscape.png?v=60a00c5973a5（HTTP 200、PNG 10,654B）、/logos/landscape/vllm.svg（HTTP 200、Content-Security-Policy: sandbox）、/sitemap.xml、/llms.txt、首页导航「工具全景」以及真实 Chrome 1,057 块渲染、.bin Logo 加载与 vLLM 详情弹窗交互均通过，关闭 landscape-821-823 pending 批次。",
+      "paths": [
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "上游 5db6280..f5c9b4a 行动面板头部防挤压与 Julia 空计数修复（2026-11-28）",
+      "decision": "同步上游 #824 与 #825：为 site/lesson.html 的 .lesson-action-head 补充 flex-wrap: wrap 与 .lesson-action-head > div:first-child 的 min-width: min(100%, 260px)，防止 >768px 视口下固定控件将标题块压窄；将 phase 02（03/05/09）与 phase 07（01）4 节 Julia 实现中的 sum(1 for ... if ...) 替换为 count(...)，消除空匹配抛 ArgumentError 崩溃；跳过上游 f5c9b4ac0 英文 data.js 构建产物，由中文源执行 node site/build.js 重建。同步基准推进至 f5c9b4ac0，待合并部署后完成线上验收再关闭 pending。",
+      "paths": [
+        "site/lesson.html",
+        "phases/02-ml-fundamentals/03-logistic-regression/code/main.jl",
+        "phases/02-ml-fundamentals/05-support-vector-machines/code/main.jl",
+        "phases/02-ml-fundamentals/09-model-evaluation/code/main.jl",
+        "phases/07-transformers-deep-dive/01-why-transformers/code/main.jl",
+        ".sync-upstream-base",
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "行动面板头部换行与 Julia 空计数批次（f5c9b4a）线上验收并关闭（2026-11-29）",
+      "decision": "#168 合并为 1b23a37b3 并由 Vercel 部署至生产（dpl_Hae5DxxmHsSVfyvcX1QBa5ccWXTm，Ready，绑定 aieng-zh.cn 与 ai-engineering-from-scratch-zh.vercel.app）。通过生产公共别名实测 /lessons/02-ml-fundamentals/03-logistic-regression/（HTTP 200、canonical 指向 aieng-zh.cn、含 flex-wrap: wrap 与 min-width: min(100%, 260px)）、/lesson.html?path=phases/07-transformers-deep-dive/01-why-transformers 与 /lessons/07-transformers-deep-dive/01-why-transformers/（HTTP 200），真实 Chrome 验证 1280/769/390px 展开态标题均保持单行（25–32px）且无裁切或横向溢出，关闭 lesson-action-head-julia-824-825 pending 批次。",
+      "paths": [
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "上游 f5c9b4a..2ffed0d SEO、Agent 搜索、代码演练场与三种起点（2026-12-04）",
+      "decision": "#834：lib/lesson-document.js 新增 lessonFacts() 解析中文「**类型：**」「**预计时间：**」「## 学习目标」，预渲染页、api/lesson.js 与 lesson.html 客户端三处共用 lessonResourceFacts()，输出 learningResourceType、timeRequired（区间与含糊写法不输出）和 teaches；robots.txt 上游只改 Google-Extended 注释，不移植以保留中文搜索引擎说明。#835：清单课程事实一致性测试按中文字段适配。#836：日期取自中文仓自身 docs/zh.md 的提交时间，一次 git log 扫描；浅克隆时不写日期而非写错日期；vercel.json buildCommand 前置 deepen-history.js（失败不阻断构建）；sitemap 只给有真实来源的 URL 写 lastmod，不再写构建日；中文仓无 prebuild.js。#837：中文仓无 clean-urls.js，改在生成源（build-interviews、build-practice、llms.txt 练习条目、index/how-to-learn/skills 与三个 inside-* 页面及其生成器）把课程链接改为 /lessons/ canonical。#833/#840：新增 lib/agent-search.js 与 api/v1/search.js（/.well-known/search 重写），中文按二元组分词并在常见虚词处断开，索引来自中文源；方法、参数、限流与缓存头与 catalog 对齐，QUERY 请求体超 4096 字节先拒绝；build-discovery 把 build.js 生成的全量 llms.txt 拆成精简 llms.txt 与 llms-full.txt，保留中文摘要；developer 文档与 openapi 译为中文；上游 curriculum.yml 的检查并入 build.yml。#838：代码演练场按上游架构移植（esbuild 打包产物、playground-map.json、许可证文件均为构建生成不提交；Pyodide 314.0.7 从 jsDelivr 加载），课程识别改读 docs/zh.md、默认仓库改为中文仓；中文仓 01/15-statistics-for-ml 多了 test_statistics.py 导致无单一入口，compat.json 重跑后该课改为仅本机运行；界面文案全部中文化，功能名「代码演练场」；入口接在预渲染与运行时共用的 enhanceLesson/renderAIPanels；全屏页地址改为以站点根为基准，避免 /lessons/ 下相对路径解析错误；vercel.json 只新增 /playground 改写、dist 一年 immutable 缓存与清单 noindex，未改动现有安全头；新依赖与 package-lock.json 一并提交；playground.yml 不引入，改为 build.yml 新 job，全量兼容校验仅在课程代码或演练场源码变化时运行。#842：学习路径页以中文实现为底改为三扇门（刚接触 AI／我会写代码／我在做 AI），水平测试题取自中文 quiz.json，课程标题取中文标题并有测试约束；下一步卡片并入首页既有「从你所在的位置开始」区块，课程页从两条路径共用的 enhanceLesson 插入；环境提示按演练场条目判断，浏览器可运行的课程不提示；目录新增语言与运行位置筛选；修正上游水平测试结果主按钮文字不可见；跳过 ui-strings.json 与 curriculum.yml。七个 chore(site): rebuild data.js 由中文源重建，不复制。已检视基准前移至 2ffed0d6，四个批次在完成 CI、合并与线上生产验证前保留 pending。",
+      "paths": [
+        "lib/lesson-document.js",
+        "lib/agent-search.js",
+        "api/lesson.js",
+        "api/v1/search.js",
+        "site/build.js",
+        "site/build-dates.js",
+        "site/deepen-history.js",
+        "site/build-discovery.js",
+        "site/build-playground.js",
+        "site/playground/",
+        "site/playground.html",
+        "site/playground-loader.js",
+        "site/lesson.html",
+        "site/learning-paths.html",
+        "site/learning-paths.js",
+        "site/learning-paths.css",
+        "site/placement.js",
+        "site/start-guide.js",
+        "site/next-step.js",
+        "site/catalog.html",
+        "site/catalog.js",
+        "site/progress.js",
+        "site/index.html",
+        "site/developer.md",
+        "site/openapi.json",
+        "scripts/playground/",
+        "vercel.json",
+        "package.json",
+        "package-lock.json",
+        ".github/workflows/build.yml",
+        ".github/workflows/curriculum.yml",
+        ".github/workflows/playground.yml",
+        "site/ui-strings.json",
+        "site/robots.txt",
+        "site/clean-urls.js",
+        "site/data.js",
+        ".sync-upstream-base",
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "SEO、Agent 搜索、代码演练场与三种起点四个批次（2ffed0d）线上验收并关闭（2026-12-04）",
+      "decision": "连锁 PR #171–#174 依次 squash 合并为 11aacf0e9、2b2fc5a0c、8b489bb1b、d98571281，合并后 main 代码树与 CI 全绿的栈顶逐字节一致，Vercel 生产部署 Ready。通过生产别名实测：/、/lessons/01-math-foundations/08-optimization/、/learning-paths.html、/playground、/playground-map.json、/llms.txt、/llms-full.txt、/sitemap.xml、/developer 均 HTTP 200；课程页 JSON-LD 含 learningResourceType=Build、timeRequired=PT75M、4 条 teaches 与 dateModified=2026-10-26（证明部署时 deepen-history 生效），canonical 指向 aieng-zh.cn；sitemap 1876 条 URL 中 973 条带真实 lastmod；/.well-known/search 中文整句查询首条为注意力机制课，/api/v1/search 英文查询 200；/playground 带 noindex，清单 max-age=0 must-revalidate，538 节有代码、451 节可浏览器运行、Pyodide 314.0.7。真实 Chrome 在生产预渲染课程页打开演练场运行 optimizers.py 退出码 0（166 毫秒）；学习路径页 390 宽选择「我会写代码」后目标面板为中文且无横向溢出。关闭 seo-834-837、agent-search-833-840、playground-838、start-paths-842 四个 pending 批次。",
+      "paths": [
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "上游 2ffed0d..31b15de 测验长度去偏、SGLang 101 1.0 与站点 Agent 化（2026-12-07）",
+      "decision": "分三批。测验批（#855，中文仓 #179，已上线验收）：1916 题按上游新序重译并按中文重新平衡选项长度，再跑确定性去偏；check_quiz_bias.py 增加中文散文不算代码的规则，基线清空。内容批（#854 #860 及课程勘误，中文仓 #181，已上线验收）：19 节课 docs/zh.md、术语表新增与改写到 283 条、SGLang 101 升到 1.0、面试与速查表证据钉到 31b15de；不移植 build-manuals.js 按段落挂 0.5.22 证据的规则，因中文构建器按文档挂证据；capture/README.md 保持中文。站点批（本 PR）：#849 对比页 20 篇译为中文，上游 searches、difficulty 等流量字段保留在源文件但构建时隐藏；#850 Agent Markdown 以中文构建器为底移植，术语、阶段、练习、面试题四个页面族补回正文并纳入对照测试，课程 Markdown 加三行页头，补 .html.md 地址、/developers、/prereqs、/api 页面与 Content-Language；#853、#857 错误体与提示译为中文，openapi 机器文档沿用英文描述并补齐实际内容类型；#859 机器页导入界面中文化，结束状态显示中文标签；#848 学习目标标题与说明译为中文。跳过 languages.json、api/blogs、run_lesson_tests.py 与 lesson.html 的多语言部分。七个 chore(site): rebuild data.js 由中文源重建。已检视基准前移至 31b15de，站点批在 CI、合并与线上验收前保留 pending。",
+      "paths": [
+        "phases/*/quiz.json",
+        "scripts/check_quiz_bias.py",
+        "scripts/rebalance_quiz_lengths.py",
+        "glossary/terms.md",
+        "manuals/sglang-101/",
+        "interviews/",
+        "cheatsheets/",
+        "compare/",
+        "lib/html-markdown.js",
+        "lib/agent-directive.js",
+        "lib/agent-http.js",
+        "scripts/markdown-parity.js",
+        "scripts/machine-import/",
+        "api/page-not-found.js",
+        "api/v1/index.js",
+        "api/markdown.js",
+        "api/lesson.js",
+        "site/build-compare.js",
+        "site/build-hubs.js",
+        "site/build-practice.js",
+        "site/build-interviews.js",
+        "site/start-guide.js",
+        "site/learning-paths.js",
+        "site/openapi.json",
+        "site/skill.md",
+        "vercel.json"
+      ]
+    },
+    {
+      "scope": "测验、内容与站点三个批次（31b15de）线上验收并关闭（2026-12-07）",
+      "decision": "#179 测验、#181 内容、#182 站点均已合并并完成生产验证：新测验文本与 canonical 在线；SGLang 101 1.0、新增术语页、15-22 课程、GPU 机器页与 SGLang 速查表正常；28 个顶层 .html 页面的 .html.md、页面族 .md 地址与 Accept 协商返回 text/markdown 且带 Content-Language: zh-CN；未知路径按 Accept 返回 problem+json 或 Markdown 404；/api 返回 RateLimit 头；课程页同时显示英文原文署名、面试题与对比链接。pending 清空。",
+      "paths": [
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "上游 31b15de..01eb60d 站点、对比、模板与免费额度四批（2026-12-12）",
+      "decision": "分四批堆叠。站点批：#862 ARD manifest、MCP 图标、WebMCP 只读工具语义移植，域名与 URN 发布者为 aieng-zh.cn，工具描述与 ARD 示例查询中文化，curriculum.yml 的 WebMCP 检查并入 build.yml，ard.json 构建生成不跟踪；#877 学习路径首课演练场链接改走 Start.lessonUrl 参数拼接（中文站新增 params 支持，预渲染与运行时路由均正确）。对比批：#872 新增 12 篇 compare 逐篇译为简体中文，流量字段保留源文件、构建隐藏，站内链接改 /lessons/ 路由；#873 修正四处说法（含 LLM Zoomcamp 六周模块加结课项目）译入既有 6 篇。模板批：#866 的 12 份 issue forms 与 4 份 PR 专项模板中文化并指向中文仓，删除旧 Markdown 模板，landscape 表单补证据/核对字段，站点反馈链接直达对应表单，test_issue_templates.py 并入 build.yml；跳过上游 sponsorship 表单（中文站赞助政策独立）。免费额度批：#864/#865 的 credits/programs.json 共 285 条，offer/summary/eligibility/apply/notes 译简体中文，金额/条件/链接保留原文，282 个 logo 原样同步，build-credits.js 语义移植并接导航/OG/sitemap/llms/vercel 路由，界面中文化，free-credits 两份表单随批加入；上游菜单分组/图标 pill 不移植（中文站导航结构不同），仅保留 FREE_CREDITS_TOTAL 同步。跳过 #867 首页累计浏览量与赞助商行（上游流量统计与赞助政策，与既有决策一致）；七个 chore(site): rebuild data.js 由中文源重建，不复制。已检视基准前移至 01eb60d，四批在 CI、合并与线上生产验证前保留 pending。",
+      "paths": [
+        "lib/agent-ard.js",
+        "site/webmcp.js",
+        "site/build-discovery.js",
+        "site/server.json",
+        "vercel.json",
+        "compare/",
+        ".github/ISSUE_TEMPLATE/",
+        ".github/PULL_REQUEST_TEMPLATE/",
+        "scripts/test_issue_templates.py",
+        "credits/programs.json",
+        "site/build-credits.js",
+        "site/credits.css",
+        "site/credits.js",
+        "site/logos/credits/",
+        "lib/site-navigation.js",
+        "lib/og-cards.js",
+        "site/build.js",
+        ".sync-upstream-base",
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "站点、对比、模板与免费额度四批（01eb60d）线上验收并关闭（2026-12-12）",
+      "decision": "连锁 PR #189（站点，squash a8dcaca）、#190（对比，539d472）、#191（模板，584b2c6）、#192（免费额度，a54269c）依次合并，main 顶为 a54269c，Vercel 生产部署完成。CI 修复：对比页 Agent Markdown 的 /lessons/ 课程链接同步中文标题（entryMarkdown 与 HTML realTitles 对齐）；免费额度路由接入速查表链接检查、导航契约与 Markdown URL 契约；squash 合并后逐批合入 main 解决 data.js/build.yml 冲突并去除重复 ARD/WebMCP 注入。#189 site integration 两次超时（lesson-screen 浏览器启动、spawnSync python3 ETIMEDOUT）重跑后通过，属 infra 抖动。生产实测：/free-credits HTTP 200、中文标题与 canonical 指向 aieng-zh.cn/free-credits；/.well-known/ard.json HTTP 200 JSON、3 条 aieng-zh.cn URN 记录；/compare/ai-engineer-interview-prep-resources HTTP 200 且 canonical 正确；首页导航含「免费额度」、ARD link 与 WebMCP script 各 1 份；/lessons/03-deep-learning-core/03-backpropagation/ HTTP 200、标题与 canonical 正常；/llms.txt HTTP 200 且含 free-credits。关闭 site-ard-webmcp-862-877、compare-872-873、github-templates-866、free-credits-864-865 四个 pending 批次，pending 清空。",
+      "paths": [
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "认证扩展、学习入口与导航（01eb60d → ac53ac798，2026-12-15）",
+      "decision": "以上一批已验收基准为起点。上游 46 个提交中跳过 21 次 data.js 重建，按中文站构建链生成。同步首页演示与学习进度、全景、指南、对比页、分组导航及认证筛选。保留中文站域名、分析脚本、简体中文默认语言和本地渲染链，不接入上游机器翻译和语言选择器。",
+      "paths": [
+        "site/",
+        "lib/",
+        "api/",
+        "compare/",
+        "landscape/",
+        "scripts/",
+        "phases/"
+      ]
+    },
+    {
+      "scope": "AWS 与 Google Cloud 认证分批接入（ac53ac798）",
+      "decision": "完整接入 AWS 11 条与 Google Cloud 7 条认证路线、278 节课、39 份测评。中文课程保留考试版本、来源、题义和正确选项，按中文题库规范均衡答案位置。既有 Claude 审核尺度不变，新增云认证课程依据上游约 800 英文词的篇幅采用 1600 个中文非空白字符的下限，避免堆砌内容。完成双审后的修正涵盖来源白名单、作业模板、相对链接与界面术语。此处基准仅指已审阅；仍待 PR、远端 CI、合并与生产验收。",
+      "paths": [
+        "certifications/",
+        "skills/",
+        "site/figures-aws.js",
+        "site/figures-google-certifications.js",
+        "scripts/audit_certifications.py",
+        ".sync-upstream-pending.json"
+      ]
+    },
+    {
+      "scope": "中文站差异与验证边界（ac53ac798）",
+      "decision": "保留简体中文站单语言、既有赞助、首页起始按钮和学习路径；不引入上游博客、邮件订阅、语言切换和自动翻译。沿用本仓构建器从中文课程清单输出唯一标题、规范链接与项目导航，复用本地浏览器布局检查，补充本地化课程、测验锚点和跨认证引用的回归测试。",
+      "paths": [
+        "site/build-agents.js",
+        "site/build-projects.js",
+        "site/lesson.html",
+        "site/header.js",
+        "site/test_lesson_markdown_links.js",
+        "site/test_quiz_placement.js",
+        "scripts/test_seo_routes.js"
+      ]
+    },
+    {
+      "scope": "工具全景：Kimchi 暂缓纳入（2026-12-15）",
+      "decision": "PR #196 首轮 Landscape 检查（49449076995）核得 getkimchi/kimchi 为 2,293 星，未达到中文仓 2,500 星门槛。保留本地规则并暂缓新增工具及图标，待后续维护重新核实满足条件再纳入。",
+      "paths": [
+        "landscape/entries/kimchi.json",
+        "site/logos/landscape/kimchi.svg"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "为什么 AI 项目需要单独的虚拟环境？",
+      "options": [
+        "它们隔离依赖，使不同项目之间不会相互冲突",
+        "虚拟环境能让代码运行得更快",
+        "虚拟环境提供 GPU 访问能力",
+        "Python 必须有虚拟环境才能导入包"
+      ],
+      "correct": 0,
+      "explanation": "虚拟环境为每个项目隔离包版本。没有它们，为一个项目升级 PyTorch 可能会破坏另一个依赖旧版本的项目。"
+    },
+    {
+      "stage": "pre",
+      "question": "CUDA 为 AI 工作负载提供了什么？",
+      "options": [
+        "用于安装 ML 库的 Python 包管理器",
+        "用于通过 API 部署模型的 Web 框架",
+        "用于打包模型以供服务的容器运行时",
+        "用于在 NVIDIA GPU 上做并行矩阵运算的平台"
+      ],
+      "correct": 3,
+      "explanation": "CUDA 是 NVIDIA 的并行计算平台，让你能在数千个 GPU 核心上同时运行矩阵运算。PyTorch 和 TensorFlow 在底层都使用它。"
+    },
+    {
+      "stage": "post",
+      "question": "在四层环境技术栈中，哪一层必须最先安装？",
+      "options": [
+        "系统底座（操作系统、shell、GPU 驱动）",
+        "语言运行时（Python、Node.js）",
+        "包管理器（pip、npm、cargo）",
+        "AI/ML 库（PyTorch、JAX）"
+      ],
+      "correct": 0,
+      "explanation": "安装顺序是自底向上：先装系统底座（操作系统、驱动），再装包管理器，然后是语言运行时，最后是 AI 库。每一层都依赖于下面那一层。"
+    },
+    {
+      "stage": "post",
+      "question": "在 Python AI 项目中，uv 的用途是什么？",
+      "options": [
+        "一个快速的 Python 包安装器和依赖解析器",
+        "用于可视化神经网络计算图的库",
+        "用于构建自定义 GPU 内核的 CUDA 编译器",
+        "显示各进程显存占用的 GPU 监控工具"
+      ],
+      "correct": 0,
+      "explanation": "uv 是用 Rust 编写的快速 Python 包安装器。它替代 pip，依赖解析和安装速度快得多，通常快 10 到 100 倍。"
+    },
+    {
+      "stage": "post",
+      "question": "如何验证 PyTorch 能访问你的 GPU？",
+      "options": [
+        "python -c 'import gpu'",
+        "import torch; print(torch.__version__)",
+        "nvidia-smi --query-gpu=name --format=csv",
+        "import torch; print(torch.cuda.is_available())"
+      ],
+      "correct": 3,
+      "explanation": "如果 PyTorch 能访问 CUDA GPU，torch.cuda.is_available() 会返回 True。在 Apple Silicon 上，请使用 torch.backends.mps.is_available() 来检测 Metal Performance Shaders。"
+    }
+  ]
+}

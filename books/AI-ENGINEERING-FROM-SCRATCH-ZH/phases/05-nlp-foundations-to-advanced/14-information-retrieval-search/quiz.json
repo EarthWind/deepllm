@@ -1,0 +1,102 @@
+{
+  "lesson": "14-information-retrieval-search",
+  "title": "信息检索与搜索",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "BM25 给文档打分依据的是什么？",
+      "options": [
+        "在语料超链接图上计算的 PageRank",
+        "词频、IDF 和文档长度归一化",
+        "查询与每个文档标题之间的编辑距离",
+        "查询与文档向量之间的 embedding 余弦"
+      ],
+      "correct": 1,
+      "explanation": "BM25 综合 TF 饱和、IDF 和长度归一化来给词面匹配打分。"
+    },
+    {
+      "stage": "pre",
+      "question": "仅用稠密检索的主要弱点是什么，而 BM25 能弥补？",
+      "options": [
+        "长文档，BM25 会把每个短段落排得更低",
+        "多语言查询，BM25 能跨语言对齐词项",
+        "大型索引上的延迟，因为倒排表更便宜",
+        "embedding 可能漏掉的精确关键词和标识符匹配"
+      ],
+      "correct": 3,
+      "explanation": "稠密嵌入可能模糊化标识符和精确字符串；BM25 能精准命中它们。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么倒数排名融合（RRF）忽略各检索器的原始分数？",
+      "options": [
+        "BM25 和稠密分数量纲不同，所以排名更稳健",
+        "RRF 要求每个检索器先输出校准过的概率",
+        "在大多数搜索引擎 API 条款下，使用原始分数是非法的",
+        "它加速排序，因为整数排名比浮点数比较更快"
+      ],
+      "correct": 0,
+      "explanation": "RRF 使用 1/(k + rank)，所以两套评分系统的量纲不必匹配。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么只对融合后前 30 个结果运行 cross-encoder 重排器？",
+      "options": [
+        "FAISS 规定必须使用 top-30",
+        "重排器会降低 top-30 之后任何候选的召回率",
+        "cross-encoder 逐 pair 很慢，小候选池可限制延迟",
+        "检索阶段的每一步都必须用 cross-encoder 来完成"
+      ],
+      "correct": 2,
+      "explanation": "cross-encoder 对 query+doc 联合打分；只在小的融合候选池上运行可让延迟可控。"
+    },
+    {
+      "stage": "check",
+      "question": "对 RAG 检索器而言，最重要优化的指标是哪个？",
+      "options": [
+        "检索器在第 99 百分位请求上的延迟",
+        "检索到的段落与参考答案之间的 BLEU",
+        "Recall@k，因为缺失段落意味着阅读器无法作答",
+        "高峰生产负载下以每秒查询数计的吞吐量"
+      ],
+      "correct": 2,
+      "explanation": "如果正确段落不在检索到的 top-k 中，阅读器必定失败。"
+    },
+    {
+      "stage": "post",
+      "question": "根据 2026 年的行业经验，大多数生产级 RAG 故障源自哪里？",
+      "options": [
+        "LLM 的选择，较弱的模型会误读好段落",
+        "prompt 太冗长，过长的 system prompt 挤占了上下文",
+        "摄取和分块，糟糕的上下文会击败优秀的阅读器",
+        "重排器调参，阈值设错会丢掉好段落"
+      ],
+      "correct": 2,
+      "explanation": "约 80% 的 RAG 故障可追溯到分块和摄取质量，而非生成模型。"
+    },
+    {
+      "stage": "post",
+      "question": "什么是 'parent-doc'（父文档）检索模式？",
+      "options": [
+        "只嵌入父文档，搜索后再切分",
+        "在 top 检索结果中挑最长的文档",
+        "匹配小的子块，再返回更大的父块",
+        "使用父文档 embedding，跳过子块"
+      ],
+      "correct": 2,
+      "explanation": "子块级检索很精确；扩展到父块则保留了阅读器所需的周边上下文。"
+    },
+    {
+      "stage": "post",
+      "question": "什么时候应该上线三路检索（BM25 + 稠密 + SPLADE）？",
+      "options": [
+        "当支持稀疏索引，且查询混合了名称与语义时",
+        "对英语语料，因为 SPLADE 需要英语词汇表",
+        "在少于 1000 篇文档的语料上，因为索引很便宜",
+        "总是，因为三个检索器在每个语料上都胜过两个"
+      ],
+      "correct": 0,
+      "explanation": "在具备 SPLADE 基础设施的前提下，对于词面-语义混合查询，三路检索在 2026 年的基准上优于两路检索。"
+    }
+  ]
+}

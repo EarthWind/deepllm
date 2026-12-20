@@ -1,0 +1,102 @@
+{
+  "lesson": "27-llm-evaluation-frameworks",
+  "title": "LLM 评估 — RAGAS、DeepEval、G-Eval",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "为什么 Exact Match 和 token-F1 不足以评估现代 LLM 输出？",
+      "options": [
+        "它们需要 GPU 在长模型输出上做字符串匹配",
+        "它们太慢，没法跑过成千上万条的基准",
+        "它们会错过措辞不同的正确答案之间的语义等价",
+        "它们不可微，所以无法用来给模型输出排序"
+      ],
+      "correct": 2,
+      "explanation": "Exact-match/F1 无法识别人类会判为正确的同义改写或格式差异。"
+    },
+    {
+      "stage": "pre",
+      "question": "RAGAS 的忠实度（faithfulness）指标衡量什么？",
+      "options": [
+        "模型生成过程中每秒产出的 token 数",
+        "回答所需段落的检索召回率",
+        "RAG 流水线每个阶段的端到端延迟",
+        "答案中的论断是否被检索到的上下文蕴含"
+      ],
+      "correct": 3,
+      "explanation": "忠实度用 NLI 蕴含逐条核对答案论断与检索到的上下文。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么在信任评分之前，必须用人工标签校准评判模型（judge）？",
+      "options": [
+        "校准通过缓存评判重复的结论来加速评判",
+        "校准是评判与人工文本之间的分词问题",
+        "如果评判与人工的 Spearman 相关性太低，分数就是噪声",
+        "只要有模型评判个人数据，GDPR 就要求校准"
+      ],
+      "correct": 2,
+      "explanation": "没有校准，你无法分辨评判分数反映的是质量还是模型偏见。"
+    },
+    {
+      "stage": "check",
+      "question": "在 LLM-as-judge 设置中，自评偏差（self-evaluation bias）是什么？",
+      "options": [
+        "评判在缓存输出上打分更快，这会扭曲结果",
+        "评判会忽略写明评分标准的系统 prompt",
+        "用同一 LLM 家族来生成和评判，会让分数虚高",
+        "重复使用同一个模型担任两种角色带来更低的延迟"
+      ],
+      "correct": 2,
+      "explanation": "同家族的生成器+评判会把分数向上偏置；评判时应使用不同的模型家族。"
+    },
+    {
+      "stage": "check",
+      "question": "相比朴素的“打 0-1 分”prompt，G-Eval 具体增加了什么？",
+      "options": [
+        "覆盖多种目标语言的多语言打分",
+        "把输出批量塞进一次评判调用，以降低成本",
+        "一份带命名评估步骤的思维链评分表",
+        "更大的上下文窗口，供评判模型阅读"
+      ],
+      "correct": 2,
+      "explanation": "G-Eval 结构化的评估步骤比自由形式的“给它评分”prompt 产生更可靠的分数。"
+    },
+    {
+      "stage": "post",
+      "question": "为什么只报告聚合平均分是危险的？",
+      "options": [
+        "聚合需要的 GPU 显存会随基准规模增长",
+        "聚合会忽略评判模型，只比较原始输出",
+        "0.85 的均值可能掩盖最低分位的灾难性失败",
+        "聚合太大，无法与每个单独的测试用例一起存储"
+      ],
+      "correct": 2,
+      "explanation": "均值掩盖尾部失败；暴露最低 10% 以捕捉高严重度问题。"
+    },
+    {
+      "stage": "post",
+      "question": "为什么要在 CI 中固定评判模型 + 版本？",
+      "options": [
+        "升级评判会改变每一个指标，使纵向比较失效",
+        "更低的成本，因为固定版本按折扣的 API 费率计费",
+        "任何在 CI 中充当评判的模型，Anthropic 都要求固定版本",
+        "评判与被测模型之间的 tokenizer 漂移"
+      ],
+      "correct": 0,
+      "explanation": "评判升级会悄悄移动指标基线；固定它可保持跨运行的可比性。"
+    },
+    {
+      "stage": "post",
+      "question": "相对于 RAGAS，DeepEval 处于什么位置？",
+      "options": [
+        "DeepEval 仅托管，而 RAGAS 在 notebook 里本地运行",
+        "DeepEval 是“给 LLM 用的 pytest”；RAGAS 专注于 RAG 监控",
+        "DeepEval 是个 tokenizer，RAGAS 调用它来切分评判 prompt",
+        "替代 RAGAS，并且是它所有 RAG 指标的超集"
+      ],
+      "correct": 1,
+      "explanation": "DeepEval 锚定 CI/CD 回归测试；RAGAS 处理无参考的 RAG 监控。"
+    }
+  ]
+}

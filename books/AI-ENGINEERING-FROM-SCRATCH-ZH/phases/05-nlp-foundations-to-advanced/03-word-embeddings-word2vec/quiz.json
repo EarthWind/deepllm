@@ -1,0 +1,102 @@
+{
+  "lesson": "03-word-embeddings-word2vec",
+  "title": "词嵌入 — 从零实现 Word2Vec",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "什么是分布假设（distributional hypothesis）？",
+      "options": [
+        "高频词携带最多的含义",
+        "所有词都能嵌入到 300 维中",
+        "观其伴而知其义（通过一个词的伴随上下文来了解它）",
+        "词在各文档中均匀分布"
+      ],
+      "correct": 2,
+      "explanation": "Firth（1957）的分布假设：相似的上下文意味着相似的含义。"
+    },
+    {
+      "stage": "pre",
+      "question": "为什么在 Word2Vec 中对整个词汇表做普通 softmax 不切实际？",
+      "options": [
+        "每个训练步对 10 万以上的词做 softmax 太昂贵",
+        "一旦采样了中心词，softmax 梯度就没有定义",
+        "它会在共享的隐藏层权重中造成梯度消失",
+        "词汇表很大时，softmax 的输出不再和为一"
+      ],
+      "correct": 0,
+      "explanation": "全词汇表 softmax 代价太高；负采样把它重新表述为二分类问题。"
+    },
+    {
+      "stage": "check",
+      "question": "skip-gram 和 CBOW 有什么区别？",
+      "options": [
+        "skip-gram 由中心词预测上下文词；CBOW 则相反",
+        "skip-gram 在二元组单元上训练；CBOW 在一元组单元上训练",
+        "skip-gram 由上下文预测中心词；CBOW 则相反",
+        "skip-gram 训练深层网络，CBOW 训练浅层网络"
+      ],
+      "correct": 0,
+      "explanation": "skip-gram：中心词 -> 上下文。CBOW：上下文 -> 中心词。"
+    },
+    {
+      "stage": "check",
+      "question": "在负采样中，对正样本对（中心词，上下文）的目标是什么？",
+      "options": [
+        "把它们的点积一路推向负无穷，使中心词与上下文词的向量彼此尽量远离",
+        "把 sigmoid(W[center] dot W'[context]) 推向 1",
+        "迫使中心词向量和上下文向量彼此正交，使两者的点积严格等于零而不再变化",
+        "用一个白化步骤使两个向量去相关，使它们的协方差矩阵变成单位矩阵"
+      ],
+      "correct": 1,
+      "explanation": "正样本对训练 sigmoid 接近 1；采样的负样本训练 sigmoid 接近 0。"
+    },
+    {
+      "stage": "check",
+      "question": "训练完 Word2Vec 后，哪个权重矩阵成为词嵌入？",
+      "options": [
+        "输入到隐藏层的 W 矩阵（中心词表）",
+        "两个矩阵，训练后相乘",
+        "隐藏到输出的 W' 矩阵（上下文词表）",
+        "训练结束后另外学习的单独投影"
+      ],
+      "correct": 0,
+      "explanation": "中心词查找表 W 是标准的嵌入输出；W' 通常被丢弃或被平均进去。"
+    },
+    {
+      "stage": "post",
+      "question": "为什么 Word2Vec 在一词多义（例如 'bank'）上会失败？",
+      "options": [
+        "每个词只有一个静态向量，所以 'bank' 的两种含义共用",
+        "上下文窗口太小，覆盖不了一个完整句子里的所有相关词",
+        "负采样丢弃了多义词里较少见的那些含义，只保留最常见的一种",
+        "它过滤掉训练语料中出现次数少于五次的每一个词"
+      ],
+      "correct": 0,
+      "explanation": "静态嵌入无法消歧词义；上下文嵌入（ELMo/BERT）解决了这个问题。"
+    },
+    {
+      "stage": "post",
+      "question": "在 2026 年，什么情况下你仍会选用 Word2Vec 而非 transformer？",
+      "options": [
+        "当流畅的多轮对话生成是主要产品需求时",
+        "当输入很长，需要对整篇文档做注意力时",
+        "当你需要对句子里的 'bank' 之类的词做上下文消歧时",
+        "轻量的设备端检索，一次行查找就满足延迟预算"
+      ],
+      "correct": 3,
+      "explanation": "在极小的延迟预算、设备端推理或快速领域特定训练上，Word2Vec 占优。"
+    },
+    {
+      "stage": "post",
+      "question": "是什么让著名的类比 'king - man + woman ~ queen' 成为可能？",
+      "options": [
+        "余弦相似度忽略性别，因为它归一化掉了向量长度",
+        "向量偏移里捕捉到了 'royal' 和性别这类线性方向",
+        "skip-gram 在专门的皇室词汇表语料上训练",
+        "模型为每个词保留一个标志维度来标记皇室"
+      ],
+      "correct": 1,
+      "explanation": "嵌入空间中的方向编码了关系特征，因此加减会带来系统性的位移。"
+    }
+  ]
+}

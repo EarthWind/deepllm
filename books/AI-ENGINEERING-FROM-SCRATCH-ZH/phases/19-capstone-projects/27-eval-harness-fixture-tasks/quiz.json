@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/27-eval-harness-fixture-tasks",
+  "title": "顶点课 27 —— 评估驱动层与 Fixture 任务",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "在阅读本课之前：一个好的 agent 评估验证器最需要具备什么特性？",
+      "options": [
+        "对候选代码的每一行都有覆盖。",
+        "对判定结果的自然语言解释。",
+        "跨运行的确定性。",
+        "毫秒级的执行速度。"
+      ],
+      "correct": 2,
+      "explanation": "确定性是让回归可检测的前提。一个非确定性的验证器会让每个红灯变成掷硬币。"
+    },
+    {
+      "stage": "check",
+      "question": "一个候选在单个任务的 5 次采样中通过了 3 次。本课的 pass@5 公式返回多少（保留两位小数）？",
+      "options": [
+        "0.60",
+        "0.99",
+        "0.75",
+        "1.00"
+      ],
+      "correct": 1,
+      "explanation": "pass@k = 1 - (1 - p)^k = 1 - (1 - 0.6)^5 = 1 - 0.4^5 = 1 - 0.01024 = 0.98976，四舍五入为 0.99。原始单样本通过率 0.6 是选项 (a) 的值，但公式在 k 次采样上对其做了放大。对于相同的统计次数，第 72 课的无偏估计量会给出 1.00，因为在 n = k = 5 时只要有任意样本通过结果就为 1。"
+    },
+    {
+      "stage": "check",
+      "question": "为什么报告中同时包含 pass@1 和 pass@k？",
+      "options": [
+        "pass@1 是验证器注册中心支持的版本；pass@k 留给未来的验证器。",
+        "当 k > 1 时，pass@k 和 pass@1 在数学上完全相同。",
+        "pass@1 是用户在面板上看到的值；pass@k 供内部调试使用。",
+        "pass@k 可能掩盖只偶尔答对的模型，pass@1 则锚定首次尝试质量。"
+      ],
+      "correct": 3,
+      "explanation": "pass@k 会让那些多次中碰巧答对一次的模型看起来很强；pass@1 是首次尝试的下限。两者都报告可以防止过度宣称。"
+    },
+    {
+      "stage": "check",
+      "question": "驱动层在每个 sample 之前都调用 _prepare_scratch。为什么这对 pass@k > 1 很重要？",
+      "options": [
+        "它避免了各 worker 之间共享临时目录上的竞态条件。",
+        "它只与向磁盘写文件的 shell 验证器有关。",
+        "它使每个 sample 从有 bug 的初始状态开始，而非上一次的输出。",
+        "它纯粹是预热文件缓存的性能优化。"
+      ],
+      "correct": 2,
+      "explanation": "如果不重置 scratch，第 N+1 个 sample 会从第 N 个 sample 的输出开始。驱动层测的就变成了「第二次尝试收尾」而不是首次尝试成功率。"
+    },
+    {
+      "stage": "post",
+      "question": "你想新增一个 'pytest_passes' 验证器，在 scratch 目录里跑 pytest。应该基于哪个现有验证器来实现？",
+      "options": [
+        "file_equals，因为 pytest 会写结果文件。",
+        "shell_exit_zero，因为 pytest 用退出码 0 表示通过。",
+        "regex_match，因为 pytest 输出里有 'passed' 这个词。",
+        "没法把 pytest 表达为验证器。"
+      ],
+      "correct": 1,
+      "explanation": "pytest 通过时退出码为 0，失败时非零。shell_exit_zero 是正确的原语。生产环境中会通过第 26 课的沙箱来路由这个调用。"
+    },
+    {
+      "stage": "post",
+      "question": "审阅者问：「这个回归是模型的问题还是驱动层的问题？」哪个产物能回答这个问题？",
+      "options": [
+        "失败 sample 的 agent 思维链记录",
+        "定义每个 bug 及其单元测试的 fixture JSON 文件",
+        "验证器注册中心的源码及其近期 git 历史",
+        "逐任务、逐 sample 的 SampleResult 和验证器详情消息"
+      ],
+      "correct": 3,
+      "explanation": "每个 sample 的延迟、验证器详情和通过/失败结果让你能分诊：同样的 fixture、不同的判定说明模型变了；同样的判定但延迟不同，说明其他东西在动。"
+    }
+  ]
+}

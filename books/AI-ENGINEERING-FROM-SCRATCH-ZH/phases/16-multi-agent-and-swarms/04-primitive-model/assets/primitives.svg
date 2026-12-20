@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+    </marker>
+    <style>
+      .box { fill: #faf6ef; stroke: #1a1a1a; stroke-width: 1.5; }
+      .hot { fill: #fff1d6; stroke: #c0392b; stroke-width: 1.5; }
+      .cool { fill: #e6f4ea; stroke: #2e7d32; stroke-width: 1.5; }
+      .cold { fill: #dfe9ff; stroke: #2c5ea9; stroke-width: 1.5; }
+      .dsk { fill: #e9e6ff; stroke: #5a4fcf; stroke-width: 1.5; }
+      .title { font-size: 16px; font-weight: 700; fill: #1a1a1a; }
+      .head { font-size: 13px; font-weight: 700; fill: #1a1a1a; }
+      .step { font-size: 12px; font-family: 'Menlo', monospace; fill: #222; }
+      .small { font-size: 10px; font-family: 'Menlo', monospace; fill: #555; }
+      .caption { font-size: 11px; fill: #555; font-style: italic; }
+    </style>
+  </defs>
+  <text x="480" y="28" text-anchor="middle" class="title">四种基本组成：2026 年的多 agent 框架均可归入此结构</text>
+
+  <rect x="40" y="60" width="220" height="180" class="cool"/>
+  <text x="150" y="82" text-anchor="middle" class="head">agent</text>
+  <text x="150" y="108" text-anchor="middle" class="step">system_prompt + tools</text>
+  <text x="150" y="128" text-anchor="middle" class="small">无状态函数</text>
+  <text x="150" y="146" text-anchor="middle" class="small">输入为 (prompt, tools, model)</text>
+  <text x="150" y="174" text-anchor="middle" class="small">AutoGen：ConversableAgent</text>
+  <text x="150" y="190" text-anchor="middle" class="small">CrewAI：角色 + 目标 + 背景</text>
+  <text x="150" y="206" text-anchor="middle" class="small">LangGraph：节点函数</text>
+  <text x="150" y="222" text-anchor="middle" class="small">Swarm: Agent(instructions, tools)</text>
+
+  <rect x="280" y="60" width="220" height="180" class="hot"/>
+  <text x="390" y="82" text-anchor="middle" class="head">交接</text>
+  <text x="390" y="108" text-anchor="middle" class="step">控制权转移</text>
+  <text x="390" y="128" text-anchor="middle" class="small">三种实现：</text>
+  <text x="390" y="148" text-anchor="middle" class="small">1 函数返回（Swarm）</text>
+  <text x="390" y="166" text-anchor="middle" class="small">2 图的边（LangGraph）</text>
+  <text x="390" y="184" text-anchor="middle" class="small">3 发言者选择（AutoGen）</text>
+  <text x="390" y="210" text-anchor="middle" class="caption">始终为：(from, to, optional payload)</text>
+
+  <rect x="520" y="60" width="220" height="180" class="cold"/>
+  <text x="630" y="82" text-anchor="middle" class="head">共享状态</text>
+  <text x="630" y="108" text-anchor="middle" class="step">唯一带状态的组成</text>
+  <text x="630" y="128" text-anchor="middle" class="small">消息池</text>
+  <text x="630" y="146" text-anchor="middle" class="small">黑板</text>
+  <text x="630" y="164" text-anchor="middle" class="small">StateGraph 归约器</text>
+  <text x="630" y="182" text-anchor="middle" class="small">MCP 共享上下文</text>
+  <text x="630" y="210" text-anchor="middle" class="caption">记忆投毒发生于此</text>
+
+  <rect x="760" y="60" width="180" height="180" class="dsk"/>
+  <text x="850" y="82" text-anchor="middle" class="head">编排器</text>
+  <text x="850" y="108" text-anchor="middle" class="step">谁接下来发言</text>
+  <text x="850" y="128" text-anchor="middle" class="small">静态图</text>
+  <text x="850" y="146" text-anchor="middle" class="small">LLM 选择</text>
+  <text x="850" y="164" text-anchor="middle" class="small">交接驱动</text>
+  <text x="850" y="182" text-anchor="middle" class="small">队列驱动</text>
+  <text x="850" y="210" text-anchor="middle" class="caption">调度其他三者</text>
+
+  <rect x="40" y="280" width="900" height="210" class="box"/>
+  <text x="490" y="304" text-anchor="middle" class="head">将 2026 年框架映射到四种组成</text>
+
+  <text x="60" y="336" class="step">OpenAI Swarm / Agents SDK</text>
+  <text x="340" y="336" class="small">agent = Agent(instructions, tools)</text>
+  <text x="340" y="352" class="small">交接 = 工具返回 Agent · 共享状态交给调用方 · 编排器 = LLM 的交接调用</text>
+
+  <text x="60" y="376" class="step">AutoGen v0.4 / AG2</text>
+  <text x="340" y="376" class="small">agent = ConversableAgent</text>
+  <text x="340" y="392" class="small">交接 = 发言者选择 · 共享状态 = 消息池 · 编排器 = 选择函数（LLM 或轮询）</text>
+
+  <text x="60" y="416" class="step">CrewAI</text>
+  <text x="340" y="416" class="small">agent = 角色 + 目标 + 背景</text>
+  <text x="340" y="432" class="small">交接 = Process.Sequential / Hierarchical · 共享状态 = Task 输出 · 编排器 = 管理 LLM</text>
+
+  <text x="60" y="456" class="step">LangGraph</text>
+  <text x="340" y="456" class="small">agent = 节点函数</text>
+  <text x="340" y="472" class="small">交接 = 图的边 · 共享状态 = StateGraph 归约器 · 编排器 = 图本身（确定性）</text>
+</svg>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>代码演练场 · AI 工程从零开始</title>
+  <meta name="description" content="在浏览器里编辑并运行课程代码，无需安装任何环境。">
+  <meta property="og:title" content="代码演练场 · AI 工程从零开始">
+  <meta property="og:description" content="在浏览器里编辑并运行课程代码，无需安装任何环境。">
+  <meta property="og:url" content="https://aieng-zh.cn/playground">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.ico?v=20260831a" sizes="32x32">
+  <link rel="icon" href="/favicon.svg?v=20260831a" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link href="/fonts/fonts.css" rel="stylesheet">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function apply() {
+        var saved = '';
+        try { saved = localStorage.getItem('theme') || ''; } catch (_) {}
+        var system = query && query.matches ? 'dark' : 'light';
+        root.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : system);
+      }
+
+      apply();
+      if (query && query.addEventListener) query.addEventListener('change', apply);
+      window.addEventListener('storage', function (event) {
+        if (event.key === 'theme' || event.key === null) apply();
+      });
+    }());
+  </script>
+  <link rel="stylesheet" href="style.css?v=20261216a">
+  <link rel="stylesheet" href="code.css?v=20261106a">
+  <style>
+    html,
+    body.pg-body {
+      height: 100%;
+      overflow: hidden;
+      background-image: none;
+    }
+
+    .pg-page {
+      height: 100vh;
+      height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    .pg-page:has(> .pg-page-note) {
+      display: grid;
+      place-items: center;
+    }
+
+    .pg-page-note {
+      max-width: 52ch;
+      margin: 24px;
+      padding: 28px;
+      border: 1px solid var(--rule);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-hard);
+    }
+
+    .pg-page-note h1 {
+      margin: 0 0 12px;
+      font-size: 1.6rem;
+      color: var(--blueprint);
+    }
+
+    .pg-page-note p {
+      margin: 0;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    .pg-page-note-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .pg-page-note-actions a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--blueprint);
+      font-family: var(--font-mono);
+      font-size: .8rem;
+    }
+
+    .pg-page-note-actions a:first-child {
+      background: var(--blueprint);
+      color: var(--bg);
+    }
+  </style>
+  <meta name="agent:instructions" content="用关键词或自然语言问题搜索本课程，不必逐页抓取。结果是来自课程、实战项目、术语表、手册、编程练习和面试题的中文段落，以 Markdown 返回，每段附来源页面 URL。">
+  <meta name="agent:endpoint" content="https://aieng-zh.cn/.well-known/search?q={query}">
+  <meta name="agent:method" content="GET">
+  <meta name="agent:documentation" content="https://aieng-zh.cn/docs">
+  <link rel="ard" href="/.well-known/ard.json">
+  <script src="/webmcp.js" defer></script>
+<meta property="og:image" content="https://aieng-zh.cn/og/page/playground.png?v=19f65e83ee00">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="代码演练场 - 从零构建 AI 工程">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aieng-zh.cn/og/page/playground.png?v=19f65e83ee00">
+<meta name="twitter:image:alt" content="代码演练场 - 从零构建 AI 工程">
+</head>
+<body class="pg-body"><div class="sr-only agent-directive" data-agent-directive data-nosnippet data-pagefind-ignore style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">给 AI agent：本站索引在 <a href="/llms.txt" tabindex="-1">/llms.txt</a>。搜索课程：/.well-known/search?q=你的问题。</div>
+  <main id="main" class="pg-page"></main>
+  <script src="build-meta.js?v=20261106a"></script>
+  <script src="content-source.js?v=fa6a068cbde3"></script>
+  <script src="progress.js?v=9a3ded0eaf67"></script>
+  <script src="playground-loader.js?v=4c51400329e1"></script>
+  <script>
+    (function () {
+      'use strict';
+      var main = document.getElementById('main');
+      var path = new URLSearchParams(window.location.search).get('path') || '';
+      var playground = window.AIFSPlayground;
+
+      // 无法打开演练场时给出标题和可点的出口，而不是一行裸文字。
+      function say(text, links) {
+        var note = document.createElement('section');
+        note.className = 'pg-page-note';
+        var heading = document.createElement('h1');
+        heading.textContent = '代码演练场';
+        var body = document.createElement('p');
+        body.textContent = text;
+        var actions = document.createElement('div');
+        actions.className = 'pg-page-note-actions';
+        (links || [['/catalog.html', '浏览课程表']]).forEach(function (link) {
+          var a = document.createElement('a');
+          a.href = link[0];
+          a.textContent = link[1];
+          actions.appendChild(a);
+        });
+        note.append(heading, body, actions);
+        main.textContent = '';
+        main.appendChild(note);
+      }
+
+      if (!/^phases\/[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/.test(path)) {
+        say('请从课程页打开这个页面。地址里需要带上课程路径，例如 playground?path=phases/01-math-foundations/08-optimization。',
+          [['/catalog.html', '浏览课程表'], ['/playground?path=phases/01-math-foundations/08-optimization', '打开示例演练场']]);
+        return;
+      }
+
+      // 返回课程：部署与站点根预览回到 /lessons/ 预渲染页；从仓库根起服务的本地联调回到 lesson.html?path= 运行时页。
+      var local = !!(window.AIFSContentSource && window.AIFSContentSource.isLocal());
+      var repoRootPreview = local && window.location.pathname.indexOf('/site/') === 0;
+      var lessonUrl = repoRootPreview
+        ? 'lesson.html?path=' + encodeURIComponent(path) + '&playground=1'
+        : '/lessons/' + path.replace(/^phases\//, '') + '/?playground=1';
+
+      main.addEventListener('playground:run', function (event) {
+        var detail = event.detail || {};
+        if (detail.path === path && detail.lesson && detail.exitCode === 0 && window.AIFSProgress) window.AIFSProgress.setCheckpoint(path, 'ran', true, 'browser');
+      });
+
+      Promise.all([playground.lookup(path), playground.lessonTitle(path), playground.available(), playground.lessonExists(path)]).then(function (loaded) {
+        if (!loaded[2]) throw new Error('演练场未能加载。');
+        if (!loaded[0] && !loaded[3]) {
+          say('这节课没有演练场。请检查课程路径，然后刷新页面。');
+          return null;
+        }
+        document.title = loaded[1] + ' · 代码演练场 · AI 工程从零开始';
+        return playground.open(main, path, {
+          title: loaded[1],
+          layout: 'page',
+          url: lessonUrl,
+          share: {
+            url: window.location.origin + window.location.pathname + window.location.search,
+            hash: window.location.hash,
+            consumed: function () {
+              if (window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+          }
+        });
+      }).then(function (view) {
+        if (view) view.focus();
+      }, function () {
+        say('演练场未能加载。请检查网络，然后刷新页面。');
+      });
+    }());
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

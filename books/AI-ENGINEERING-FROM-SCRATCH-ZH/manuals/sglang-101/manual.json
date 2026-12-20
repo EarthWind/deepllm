@@ -1,0 +1,365 @@
+{
+  "id": "sglang-101",
+  "title": "SGLang 101",
+  "subtitle": "用 SGLang 部署语言模型，从单个请求到 GPU 集群，补上参数列表之外的判断",
+  "summary": "SGLang 如何把 GPU 内存与时间转化为 token，各项功能为何存在，以及哪些默认值可以信赖。命令和默认值以 SGLang 1.0.0 为准。L4 的 listing 和数字来自上游记录的 SGLang 1.0.0 运行，DGX Spark、Mac、vLLM 和事故记录来自 SGLang 0.5.22。",
+  "audience": "已经调用过模型 API，希望自行部署开源模型的工程师。你知道 token 和 GPU 是什么，尚未读过推理服务引擎的调度器或缓存实现，希望在付费前弄清哪些设置真正重要。",
+  "edition": "2026.12",
+  "status": "ready",
+  "pin": {
+    "subject": "SGLang",
+    "version": "1.0.0",
+    "source": "https://github.com/sgl-project/sglang",
+    "commit": "168f85b3a1d85935da845cef2dd7fdd777329db1",
+    "date": "2026-12-04",
+    "verified": "2026-12-06"
+  },
+  "outcomes": [
+    "安装 SGLang，启动模型，并让它通过两种 API 返回首个答案。",
+    "按 GPU 显存规划 KV 池，并排查启动时的显存不足。",
+    "按流量调整服务：共享 prompt、长文档、高并发或 FP8。",
+    "为自己的服务做基准测试，并用指标观察生产运行。",
+    "评估多 GPU 扩展方式，并在相信基准前核对其条件。"
+  ],
+  "palette": [
+    {
+      "hue": "blue",
+      "meaning": "SGLang 服务进程：tokenizer manager、scheduler、detokenizer"
+    },
+    {
+      "hue": "violet",
+      "meaning": "模型及其前向传播：内核、注意力后端、CUDA graphs"
+    },
+    {
+      "hue": "green",
+      "meaning": "KV 缓存：池槽位、基数树节点、缓存的 token"
+    },
+    {
+      "hue": "plum",
+      "meaning": "模型计算：prefill 与 decode 步骤"
+    },
+    {
+      "hue": "olive",
+      "meaning": "客户端与网络：HTTP、OpenAI API、基准客户端"
+    },
+    {
+      "hue": "indigo",
+      "meaning": "流与消息：ZMQ 消息和流式 token"
+    },
+    {
+      "hue": "amber",
+      "meaning": "生命周期：请求状态和调度器阶段"
+    },
+    {
+      "hue": "teal",
+      "meaning": "持久状态：主机内存与存储层、磁盘上的权重"
+    },
+    {
+      "hue": "rose",
+      "meaning": "失败：内存耗尽、回撤、中止、崩溃"
+    },
+    {
+      "hue": "grey",
+      "meaning": "SGLang 外部：操作系统、其他程序、GPU 驱动"
+    }
+  ],
+  "sources": [
+    {
+      "name": "发布标签对应的 SGLang 源码",
+      "path": "v1.0.0 (168f85b3)",
+      "usedFor": "所有默认值和机制；每节来源行列出所用文件"
+    },
+    {
+      "name": "SGLang v1.0.0 发布说明",
+      "path": "https://github.com/sgl-project/sglang/releases/tag/v1.0.0",
+      "usedFor": "0.5 到 1.0 的变化：移除的 flag、管理路由、sgl-router 和默认值，均与源码核对"
+    },
+    {
+      "name": "捕获的运行记录",
+      "path": "capture/out/ and capture/gpu/ (L4 on SGLang 1.0.0, two NVIDIA L4, Qwen3-8B; Mac, GB10 and vLLM on SGLang 0.5.22)",
+      "usedFor": "每段 listing 和每个标为实测的数字，各节注明对应版本"
+    },
+    {
+      "name": "实测所用标签的 SGLang 源码",
+      "path": "v0.5.22 (baa9befa)",
+      "usedFor": "产生 0.5.22 实测结果的代码，用于与 1.0 不同之处"
+    },
+    {
+      "name": "SGLang GitHub issue 与 PR",
+      "path": "github.com/sgl-project/sglang",
+      "usedFor": "事故与各项功能的设计历史"
+    },
+    {
+      "name": "论文",
+      "path": "SGLang (arXiv 2312.07104) 以及代码所实现方法的论文",
+      "usedFor": "RadixAttention 的原始设计和 SGLang 实现的方法"
+    },
+    {
+      "name": "发布标签对应的 SGLang 文档",
+      "path": "docs/ at 168f85b3",
+      "usedFor": "文档描述的行为，并与代码核对"
+    },
+    {
+      "name": "独立实践报告",
+      "path": "SGLang 团队之外的工程博客、基准测试和审计结果",
+      "usedFor": "本手册无法运行的 GPU 行为，标明作者和日期"
+    },
+    {
+      "name": "SGLang 团队与厂商报告",
+      "path": "LMSYS、RadixArk 和硬件厂商文章",
+      "usedFor": "始终标明由原作者提出的主张"
+    }
+  ],
+  "quoteSources": {
+    "code": null,
+    "docs": null,
+    "paper": null,
+    "issue": null,
+    "field": null,
+    "team": null
+  },
+  "capture": {
+    "run": [
+      "python3",
+      "capture/run.py"
+    ],
+    "check": [
+      "python3",
+      "capture/run.py",
+      "--check"
+    ],
+    "timeoutSeconds": 1800
+  },
+  "front": "front.md",
+  "plate": {
+    "figure": "plate-sglang-request",
+    "title": "一张 L4 上的一棵基数树",
+    "caption": "在我们的 L4 上，system prompt 是基数树中共享节点，重复请求从该节点继续分支。重复请求缓存了 2,998/2,999 个 token，在 SGLang 1.0.0 上，首 token 时间从 913.2 ms 降到 80.7 ms。来源：capture/gpu/out-l4/cache-experiment.txt 和 capture/gpu/out-l4/server-default.log。"
+  },
+  "parts": [
+    {
+      "number": 1,
+      "title": "一页读懂 SGLang",
+      "thesis": "先运行一个能回答请求的服务，再根据流量调整少数重要设置。",
+      "summary": "安装 SGLang、启动模型、检查健康状态并读懂请求经过服务时发生的事。",
+      "accent": "blue",
+      "sections": [
+        {
+          "id": "1.1",
+          "file": "sections/1-1-install-sglang-and-serve-your-first-model.md"
+        },
+        {
+          "id": "1.2",
+          "file": "sections/1-2-check-that-the-server-is-healthy.md"
+        },
+        {
+          "id": "1.3",
+          "file": "sections/1-3-what-the-server-does-with-your-request.md"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "请求路径",
+      "thesis": "请求经过三个进程，中间的调度器决定谁运行、谁等待、谁被移出。",
+      "summary": "sglang serve、调度循环与策略、准入与回撤、重叠调度器，以及响应路径。",
+      "accent": "amber",
+      "sections": [
+        {
+          "id": "2.1",
+          "file": "sections/2-1-sglang-serve-and-the-three-processes.md"
+        },
+        {
+          "id": "2.2",
+          "file": "sections/2-2-the-scheduler-loop-and-schedule-policy.md"
+        },
+        {
+          "id": "2.3",
+          "file": "sections/2-3-admission-and-retraction.md"
+        },
+        {
+          "id": "2.4",
+          "file": "sections/2-4-the-overlap-scheduler.md"
+        },
+        {
+          "id": "2.5",
+          "file": "sections/2-5-streaming-stop-strings-and-the-openai-api.md"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "KV 缓存",
+      "thesis": "决定一张 GPU 能服务多少用户的是内存，而基数树决定多少内存需要重复付费。",
+      "summary": "每个 token 的字节数、启动容量计算、RadixCache、利于前缀复用的 prompt、淘汰与 HiCache，以及混合模型。",
+      "accent": "green",
+      "sections": [
+        {
+          "id": "3.1",
+          "file": "sections/3-1-kv-bytes-per-token-and-the-kv-pool.md"
+        },
+        {
+          "id": "3.2",
+          "file": "sections/3-2-mem-fraction-static-and-startup-sizing.md"
+        },
+        {
+          "id": "3.3",
+          "file": "sections/3-3-radixcache.md"
+        },
+        {
+          "id": "3.4",
+          "file": "sections/3-4-prefix-friendly-prompts.md"
+        },
+        {
+          "id": "3.5",
+          "file": "sections/3-5-eviction-policies-and-hicache.md"
+        },
+        {
+          "id": "3.6",
+          "file": "sections/3-6-hybrid-models-and-the-cache.md"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "每次前向传播",
+      "thesis": "decode 的大部分时间花在启动开销和内存传输上，因此 SGLang 会预先为 GPU 选择计算图、内核和草稿 token。",
+      "summary": "ForwardMode 与 CUDA graphs、注意力后端、量化、推测解码、结构化输出，以及确定性推理。",
+      "accent": "violet",
+      "sections": [
+        {
+          "id": "4.1",
+          "file": "sections/4-1-forwardmode-and-cuda-graphs.md"
+        },
+        {
+          "id": "4.2",
+          "file": "sections/4-2-attention-backend.md"
+        },
+        {
+          "id": "4.3",
+          "file": "sections/4-3-quantization.md"
+        },
+        {
+          "id": "4.4",
+          "file": "sections/4-4-speculative-decoding.md"
+        },
+        {
+          "id": "4.5",
+          "file": "sections/4-5-structured-outputs-with-xgrammar.md"
+        },
+        {
+          "id": "4.6",
+          "file": "sections/4-6-deterministic-inference-and-logprobs.md"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "测量服务器",
+      "thesis": "没有延迟目标的吞吐量数字没有意义；调优前先测出拐点。",
+      "summary": "sglang.benchmark.serving、/metrics 端点，以及如何阅读他人发布的基准。",
+      "accent": "olive",
+      "sections": [
+        {
+          "id": "5.1",
+          "file": "sections/5-1-sglang-benchmark-serving.md"
+        },
+        {
+          "id": "5.2",
+          "file": "sections/5-2-the-metrics-endpoint.md"
+        },
+        {
+          "id": "5.3",
+          "file": "sections/5-3-reading-other-peoples-benchmarks.md"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "从单机到集群",
+      "thesis": "单张 GPU 饱和后再跨 GPU 拆分模型；测出 prefill 的干扰后再分离 prefill 与 decode。",
+      "summary": "张量、数据、注意力数据和专家并行，MoE 服务、prefill-decode 分离，以及模型网关。",
+      "accent": "indigo",
+      "sections": [
+        {
+          "id": "6.1",
+          "file": "sections/6-1-tp-size-dp-size-and-attn-dp-size.md"
+        },
+        {
+          "id": "6.2",
+          "file": "sections/6-2-moe-serving-deepep-and-eplb.md"
+        },
+        {
+          "id": "6.3",
+          "file": "sections/6-3-prefill-decode-disaggregation.md"
+        },
+        {
+          "id": "6.4",
+          "file": "sections/6-4-sgl-model-gateway.md"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "生产与训练",
+      "thesis": "运行 SGLang 时记下默认值；强化学习会把服务器视为训练循环的一部分。",
+      "summary": "按顺序部署和调优，以及作为 Miles rollout 引擎的 SGLang。",
+      "accent": "plum",
+      "sections": [
+        {
+          "id": "7.1",
+          "file": "sections/7-1-operating-sglang.md"
+        },
+        {
+          "id": "7.2",
+          "file": "sections/7-2-sglang-as-an-rl-rollout-engine.md"
+        }
+      ]
+    }
+  ],
+  "reference": {
+    "title": "参考",
+    "thesis": "本手册使用的参数、指标、捕获记录和来源集中列在此处。",
+    "accent": "grey",
+    "sections": [
+      {
+        "id": "R.1",
+        "file": "sections/r-1-flags-and-defaults.md"
+      },
+      {
+        "id": "R.2",
+        "file": "sections/r-2-metrics.md"
+      },
+      {
+        "id": "R.3",
+        "file": "sections/r-3-incident-index.md"
+      },
+      {
+        "id": "R.4",
+        "file": "sections/r-4-glossary.md"
+      },
+      {
+        "id": "R.5",
+        "file": "sections/r-5-sources.md"
+      },
+      {
+        "id": "R.6",
+        "file": "sections/r-6-figure-index.md"
+      },
+      {
+        "id": "R.7",
+        "file": "sections/r-7-how-this-manual-was-made.md"
+      }
+    ],
+    "summary": "运行环境、捕获方法、证据标签与研究来源。"
+  },
+  "related": [
+    "phases/17-infrastructure-and-production/04-vllm-serving-internals",
+    "phases/17-infrastructure-and-production/08-inference-metrics-goodput",
+    "phases/17-infrastructure-and-production/05-eagle3-speculative-decoding",
+    "phases/17-infrastructure-and-production/09-production-quantization",
+    "phases/17-infrastructure-and-production/28-self-hosted-serving-selection",
+    "phases/10-llms-from-scratch/12-inference-optimization",
+    "phases/11-llm-engineering/15-prompt-caching"
+  ]
+}

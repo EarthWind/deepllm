@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+    </marker>
+    <style>
+      .box { fill: #faf6ef; stroke: #1a1a1a; stroke-width: 1.5; }
+      .cool { fill: #e6f4ea; stroke: #2e7d32; stroke-width: 1.5; }
+      .cold { fill: #dfe9ff; stroke: #2c5ea9; stroke-width: 1.5; }
+      .hot { fill: #fff1d6; stroke: #c0392b; stroke-width: 1.5; }
+      .title { font-size: 16px; font-weight: 700; fill: #1a1a1a; }
+      .head { font-size: 13px; font-weight: 700; fill: #1a1a1a; }
+      .step { font-size: 12px; font-family: 'Menlo', monospace; fill: #222; }
+      .small { font-size: 11px; font-family: 'Menlo', monospace; fill: #333; }
+      .caption { font-size: 11px; fill: #555; font-style: italic; }
+      .edge { stroke: #1a1a1a; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+
+  <text x="480" y="26" text-anchor="middle" class="title">具有显式协议世代边界的多服务器客户端</text>
+
+  <rect x="40" y="55" width="880" height="120" class="cold"/>
+  <text x="480" y="80" text-anchor="middle" class="head">客户端注册表</text>
+  <text x="60" y="108" class="step">server/discover 探测 -&gt; 现代结果或已识别的现代错误 -&gt; 继续现代协议</text>
+  <text x="60" y="130" class="step">未识别错误或超时 -&gt; 隔离的旧版 initialize 回退</text>
+  <text x="60" y="154" class="small">按对端缓存世代；每个现代请求仍重复携带版本、能力与 clientInfo</text>
+
+  <path d="M200,175 L200,220" class="edge" marker-end="url(#arrow)"/>
+  <path d="M480,175 L480,220" class="edge" marker-end="url(#arrow)"/>
+  <path d="M760,175 L760,220" class="edge" marker-end="url(#arrow)"/>
+
+  <rect x="55" y="225" width="290" height="150" class="cool"/>
+  <text x="200" y="250" text-anchor="middle" class="head">现代对端：files</text>
+  <text x="75" y="278" class="small">server/discover -&gt; 2026-07-28</text>
+  <text x="75" y="298" class="small">tools: read, search</text>
+  <text x="75" y="318" class="small">列表：排序 + 缓存提示</text>
+  <text x="75" y="340" class="small">调用：新的 params._meta</text>
+
+  <rect x="360" y="225" width="240" height="150" class="hot"/>
+  <text x="480" y="250" text-anchor="middle" class="head">旧版对端：archive</text>
+  <text x="380" y="278" class="small">discover -&gt; 无法识别 -32601</text>
+  <text x="380" y="298" class="small">随后 initialize + initialized</text>
+  <text x="380" y="318" class="small">tools: restore, search</text>
+  <text x="380" y="340" class="small">旧版报文保持旧版语义</text>
+
+  <rect x="615" y="225" width="290" height="150" class="cool"/>
+  <text x="760" y="250" text-anchor="middle" class="head">现代对端：notes</text>
+  <text x="635" y="278" class="small">server/discover -&gt; 2026-07-28</text>
+  <text x="635" y="298" class="small">tools: create, search</text>
+  <text x="635" y="318" class="small">列表：排序 + 缓存提示</text>
+  <text x="635" y="340" class="small">调用：新的 params._meta</text>
+
+  <rect x="40" y="400" width="880" height="105" class="box"/>
+  <text x="480" y="425" text-anchor="middle" class="head">确定性的合并命名空间与路由表</text>
+  <text x="60" y="452" class="step">create | read | restore | search | files/search | notes/search</text>
+  <text x="60" y="477" class="small">规范名称 -&gt; 对端 + 本地名称；禁止静默覆盖</text>
+  <text x="480" y="528" text-anchor="middle" class="caption">对端记录是客户端记账信息，而非服务器端协议会话状态。</text>
+</svg>

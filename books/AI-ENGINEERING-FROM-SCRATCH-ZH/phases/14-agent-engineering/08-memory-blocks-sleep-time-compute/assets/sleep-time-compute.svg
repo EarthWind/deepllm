@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+    </marker>
+    <style>
+      .box { fill: #faf6ef; stroke: #1a1a1a; stroke-width: 1.5; }
+      .primary { fill: #fff1d6; stroke: #c0392b; stroke-width: 1.5; }
+      .sleep { fill: #e9e6ff; stroke: #5a4fcf; stroke-width: 1.5; }
+      .block { fill: #e6f4ea; stroke: #2e7d32; stroke-width: 1.5; }
+      .step { font-size: 12px; font-family: 'Menlo', monospace; fill: #222; }
+      .small { font-size: 10px; font-family: 'Menlo', monospace; fill: #555; }
+      .caption { font-size: 11px; fill: #555; font-style: italic; }
+      .title { font-size: 16px; font-weight: 700; fill: #1a1a1a; }
+      .head { font-size: 12px; font-weight: 700; fill: #1a1a1a; }
+    </style>
+  </defs>
+
+  <text x="480" y="26" text-anchor="middle" class="title">Letta V1：记忆块与休眠期计算</text>
+
+  <rect x="40" y="50" width="420" height="220" class="primary"/>
+  <text x="250" y="72" text-anchor="middle" class="head">主 agent（位于关键路径）</text>
+  <text x="60" y="96" class="small">响应用户，快速写入原始事实，不做整合</text>
+
+  <rect x="60" y="108" width="380" height="46" class="box"/>
+  <text x="78" y="130" class="step">第 1 轮 用户：“my name is ava, I live in Berlin”</text>
+  <text x="78" y="146" class="small">block_append human "name=ava city=Berlin"</text>
+
+  <rect x="60" y="162" width="380" height="46" class="box"/>
+  <text x="78" y="184" class="step">第 2 轮 用户：“plan a curriculum for senior eng”</text>
+  <text x="78" y="200" class="small">block_append task "audience=senior eng"</text>
+
+  <rect x="60" y="208" width="380" height="46" class="box"/>
+  <text x="78" y="230" class="step">第 3 轮 用户：“I moved to Lisbon”</text>
+  <text x="78" y="246" class="small">block_append human "city=Lisbon"：此时块中存在两座城市</text>
+
+  <rect x="500" y="50" width="420" height="220" class="sleep"/>
+  <text x="710" y="72" text-anchor="middle" class="head">休眠期 agent（位于关键路径之外）</text>
+  <text x="520" y="96" class="small">在轮次间运行；可使用更强模型，不增加响应延迟</text>
+
+  <rect x="520" y="108" width="380" height="46" class="box"/>
+  <text x="538" y="130" class="step">扫描记忆块，接近 near_limit 时总结</text>
+  <text x="538" y="146" class="small">压缩 human 块：去重并保留最新值</text>
+
+  <rect x="520" y="162" width="380" height="46" class="box"/>
+  <text x="538" y="184" class="step">核对归档记忆，使过期事实失效</text>
+  <text x="538" y="200" class="small">与核心记忆冲突时使旧事实失效，不删除</text>
+
+  <rect x="520" y="208" width="380" height="46" class="box"/>
+  <text x="538" y="230" class="step">将 learned_context 写入共享块</text>
+  <text x="538" y="246" class="small">为下一轮形成新的稳定事实</text>
+
+  <rect x="40" y="290" width="880" height="220" class="block"/>
+  <text x="480" y="312" text-anchor="middle" class="head">Letta 记忆的三个层级</text>
+
+  <rect x="60" y="322" width="280" height="170" class="box"/>
+  <text x="200" y="342" text-anchor="middle" class="head">核心记忆（始终可见）</text>
+  <text x="78" y="364" class="step">记忆块：human、persona、task</text>
+  <text x="78" y="382" class="small">通过 block_{append,replace,rewrite} 编辑</text>
+  <text x="78" y="400" class="small">每块设字符上限</text>
+  <text x="78" y="418" class="small">near_limit 触发休眠期总结</text>
+  <text x="78" y="438" class="small">Persona/Safety 块写入需复核</text>
+  <text x="78" y="458" class="small">带版本；trace 中显示差异</text>
+  <text x="78" y="478" class="small">每轮固定在 prompt 内</text>
+
+  <rect x="350" y="322" width="280" height="170" class="box"/>
+  <text x="490" y="342" text-anchor="middle" class="head">回忆记忆（会话）</text>
+  <text x="368" y="364" class="step">分页的轮次日志</text>
+  <text x="368" y="382" class="small">每轮自动写入</text>
+  <text x="368" y="400" class="small">通过 conversation_search 检索</text>
+  <text x="368" y="418" class="small">超过上限时淘汰尾部</text>
+  <text x="368" y="438" class="small">引用：session_id + turn_id</text>
+  <text x="368" y="458" class="small">主 agent 读取；休眠期 agent 总结</text>
+  <text x="368" y="478" class="small">有损，但始终可寻址</text>
+
+  <rect x="640" y="322" width="280" height="170" class="box"/>
+  <text x="780" y="342" text-anchor="middle" class="head">归档记忆（外部）</text>
+  <text x="658" y="364" class="step">向量 + KV + 图（第 09 课）</text>
+  <text x="658" y="382" class="small">archival_memory_{insert,search}</text>
+  <text x="658" y="400" class="small">冲突时使旧事实失效，而非删除</text>
+  <text x="658" y="418" class="small">范围标签：user/session/agent</text>
+  <text x="658" y="438" class="small">检索结果不可信（第 27 课）</text>
+  <text x="658" y="458" class="small">token 重叠 &gt;90% 时由休眠期 agent 去重</text>
+  <text x="658" y="478" class="small">规模可超过上下文窗口</text>
+
+  <text x="480" y="540" text-anchor="middle" class="caption">Letta V1 用原生推理取代 send_message+heartbeat；循环形态不变。</text>
+</svg>
