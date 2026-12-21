@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>起点和终点隔着墙，机器人走到一半会在哪？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+body{overflow-wrap:anywhere}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>起点和终点隔着墙，机器人走到一半会在哪？</h1>
+<!-- 备选标题
+  1. 机器人还没到第一个路标，为什么就换目标了？
+  2. 给机器人排好 64 个目标，它每个只走一步
+-->
+<div class="meta">
+Mid-JEPA · Learning Representations and Control through Multiscale Goal Decomposition<br>
+Jiazhe Hu 等 · 北京大学、Physis AI · 2026 年 12 月预印本<br>
+链接：<a href="https://arxiv.org/abs/2612.03235v1">论文</a> · <a href="Mid_JEPA_Multiscale_Goal_Decomposition_arXiv_v1.pdf">本地 PDF</a> · <a href="330_Mid_JEPA_2026_原理.md">原理导读</a> · <a href="illustrated/mid-jepa-illustrated.md">八张图解</a>
+</div>
+<p>假设你站在一堵墙的左边，朋友站在右边。沿着墙往上走，拐两个弯，就能碰面。现在我给你一支笔，请你在地图上点一下，你和朋友之间的中点在哪儿？</p>
+<p>你很可能在墙上点了一下。</p>
+<p>换个问法。朋友原地等你，我拿手机拍下你走过去的全过程。视频一共二十秒，我把进度条拖到第十秒，画面里你在哪儿？</p>
+<p>这回你大概会把笔往墙外挪。要是前面几步走得慢，你甚至还没走到第一个拐角。两道题的起点和终点一模一样，答案却可以差出一堵墙。</p>
+
+<h2>把进度条拖到一半</h2>
+<p>北京大学和 Physis AI 的研究者给机器人出了一道类似的题。他们手里有许多段已经走完的路，每一帧旁边还记着当时执行的动作。训练的时候，先把一段路的开头和结尾递给模型，让它猜时间过半时，摄像头能看到什么。</p>
+<p>这个练习有个好处。谁也不用提前商量门口、拐角、台阶到底哪个算关键地点。只要录像的帧和动作对得上，训练程序就能自己找到中间那一帧，拿来对答案。</p>
+<p>还有个麻烦。你要是让模型真的画出第十秒的画面，它还得花力气交代墙上的纹理、地板的反光。对正在拐弯的人来说，眼下更急着弄清楚的是，肩膀过墙角了没有，现在往右拐会不会撞上去。</p>
+<p>于是，研究者让一个视觉编码器把每帧画面压成一串 192 个数。程序把真实中间帧也交给它处理，让模型猜这串数。这个框架叫 Mid-JEPA，名字里的 Mid 就来自 midpoint。</p>
+<blockquote>“at temporal midpoints”<br>取的是时间上的中点。论文摘要</blockquote>
+<p>这时你可能会追问，把头尾两串数平均一下不就好了吗？作者的公式确实从平均值开始。接着，一个小网络同时读取两端，给平均值加一份修正。修正可以朝哪个方向走、要走多远，都从真实轨迹里学。要绕开墙，恰恰得靠这份修正。</p>
+<figure><img src="illustrated/01-midpoint.png" alt="八步轨迹先补第四步，再补第二步和第六步"><figcaption>图解 01　八步里缺了七个中间位置。第一轮只填一个，第二轮填两个，第三轮填四个。</figcaption></figure>
+
+<h2>猜完 4 号照片，再把自己的答案递下去</h2>
+<p>把录像缩短一点。第一次拍照时记为 0，走八步，每步拍完再记一张照片，最后一张编号为 8。现在桌上摆着九张照片，中间七张全部扣住。</p>
+<p>你先用 0 和 8 猜出 4。接下来该猜 2 和 6 了。这里有个选择，既然手上有真实的第 4 号照片，要不要把它翻开，帮模型把后两题做得容易一点？</p>
+<p>论文的做法很有意思。批卷时可以翻，做下一题时还得用模型自己写下的 4。于是左边拿 0 和预测的 4 去猜 2，右边拿预测的 4 和 8 去猜 6。再往下做一轮，就能填完所有空位。</p>
+<p>为什么要刻意保留一个可能有错的答案？等到真让机器人上路，你只有眼前的画面和终点图，根本拿不出中途的照片。训练时先让它尝尝用自己答案继续往下推的滋味，细节处犯的错还能沿着计算过程传回去，影响最初那个 4 应该怎样猜。</p>
+<p>按这个次序，七次预测分三轮就能做完。同一轮左右两边可以同时算。把录像拉到六十四步，要填的空仍有六十三个，最长的依赖链却只有六层。省的是一个预测等另一个预测的次数，总工作量还在那里。</p>
+
+<h2>墙角看起来像，腿迈得出去吗？</h2>
+<p>现在换一台四足机器人。给你两张从上方拍的照片，它在迷宫里的位置几乎重合。放大看，一张是左前腿刚刚抬起，另一张是左前腿已经着地。你要让它接着迈步，两次给电机的指令可能完全不同。</p>
+<p>如果模型只记得自己在地图的哪个格子里，预测位置可以做得很好，下一脚却很难落稳。研究者给每段录像加了两道有标准答案的题，逼着这串视觉特征保留动作需要的细节。</p>
+<p>第一道题问，从开头这张图走向结尾这张图，录像里第一步做了什么？把两张图挪到相邻时刻，你就像在看两帧慢动作回放，倒推刚才动了哪条腿。把两张图拉开，模型还得从更远的目标里找出眼下的行动线索。</p>
+<p>第二道题把整段里的动作按分量加起来。比如一段有四步，其中一个控制通道标准化后的记录是 1、1、0、−1。首动作是 1，总和也是 1。把最后一步改成 1，首动作丝毫没变，总和却变成 3。只考第一题，老师分不出这两份答卷。</p>
+<figure><img src="illustrated/02-training.png" alt="训练时真实帧提供标签，预测结果传给子区间，两个动作头分别学习第一步和全段总和"><figcaption>图解 02　动作和只在训练时提供额外监督。附录算法 S1 从根的下一层才开始计算这一项。</figcaption></figure>
+<p>有个容易忽略的细节。不同片段有长有短，程序会把预测总和与真实总和分别除以步数，再比较两者。这里相加的是标准化的控制指令。假如指令控制的是关节力矩，你把这些数字加起来，也读不出机器人的脚在地上挪了几厘米。</p>
+
+<h2>每个路标只管一步</h2>
+<p>训练完以后，机器人自己出了门。前面那个猜中间帧的网络，现在负责摆路标。把整段路对半分一次，就有一个中间目标。再分一次，就有三个。加上原本的终点，手里一共四个目标。</p>
+<p>最容易猜错的事情来了。第一个目标还没到，机器人会怎么做？</p>
+<blockquote>“without waiting for arrival”<br>不用等抵达当前子目标。论文 §3.3</blockquote>
+<p>用一条直线做个小实验。你站在 0，终点在 8，每次最多前进一个单位。假设模型把四个路标插在 2、4、6、8。你朝 2 走一步，只到 1。按平常跟着导航走的习惯，下一步你还会往 2 去。</p>
+<p>论文里的控制器这时已经把第一个路标翻过去了。它重新看一眼，知道自己在 1，第二步要回答的问题是，从 1 往 4 去，该怎么动？</p>
+<figure><img src="illustrated/03-control.png" alt="四步执行后实际到达四，下一份计划从四开始"><figcaption>图解 03　蓝点是脚下的位置，橙圈是这一步看的目标。直线演示只解释程序顺序，论文里的路标是视觉特征。</figcaption></figure>
+<p>四步走完，实际位置只有 4。这回控制器换掉整张清单，以 4 和 8 为新起点和终点，重新排出 5、6、7、8。于是上一步还在朝着 8 走，下一步看的目标反而拉近到了 5。</p>
+<p>这份清单更像乐谱。节拍往前走，下一拍就翻到下一个音。演奏者随时听得见自己刚才弹成了什么样，却要到这小节结束才有机会重排后面的谱。机器人的摄像头每一步都在工作，修改整份计划的机会却没有那么多。</p>
+
+<h2>既然如此，为什么不把路标摆得越密越好？</h2>
+<p>论文做了个很直接的测试。固定同一个模型和它学出来的动作头，分别把目标分零轮到六轮。零轮就是每次都看最终目标。分三轮会列出八个目标，分六轮列出六十四个。所有方法每个回合最多都有一千次动作机会。</p>
+<p>先看两项迷宫任务。一个只要把点送到指定位置，另一个还得协调四足身体。只看最终目标时，成功率分别为 66.00% 和 85.33%。把细分深度调到六，两个数字都往上走。再看机械臂搬方块，均值已经逼近满分。</p>
+<table><thead><tr><th>任务</th><th>只看终点</th><th>分三轮</th><th>分六轮</th></tr></thead><tbody>
+<tr><td>点迷宫</td><td>66.00</td><td>82.00</td><td>83.60</td></tr>
+<tr><td>四足迷宫</td><td>85.33</td><td>94.27</td><td>95.87</td></tr>
+<tr><td>搬方块</td><td>90.93</td><td>98.27</td><td>99.47</td></tr>
+<tr><td>LIBERO</td><td>18.67</td><td>27.27</td><td>21.80</td></tr>
+</tbody></table>
+<p>最后一行掉头了。LIBERO-Goal 包含开抽屉、摆物品、操作炉灶等十项任务。分到三轮时，成功率均值达到 27.27%。再把目标从八个加到六十四个，均值回落到 21.80%。</p>
+<figure><img src="illustrated/04-depth.png" alt="七种固定深度和一种变深度策略，LIBERO 曲线先上升后下降"><figcaption>图解 04　表 1 的黑框标出每列最高均值。最后一行依次用深度 6、5、4、3、2、1、0，再重复。</figcaption></figure>
+<p>这一行很值得停一停。分得更细，每一步能看到更近的路标。与此同时，一份计划要用更久才会重排。假如夹爪第一下就没碰到把手，下一步已经轮到往外拉，继续照着旧路标走可能会吃亏。这是一个可以继续验证的解释，现有实验没有把两件事分开。</p>
+<p>论文摘要里的平均提高 11.7 个百分点，也要沿着图里的黑框来读。两项迷宫取变深度策略，方块取六轮，LIBERO 取三轮。分别减去只看终点的成绩，再把四个差值平均。若你决定给所有环境都用六轮，按同一张表算，平均提高约 9.95 个百分点。</p>
+
+<h2>把路标全部撤掉，再考一次</h2>
+<p>这是我觉得整篇论文里最有意思的一次换题。假如机器人再也不能给自己摆路标，过去那些猜半程画面的练习，还会留下什么？</p>
+<p>研究者把原来的动作头拿掉，把负责看图的编码器固定下来。给每一种编码器分别配一个新的控制器，按相同办法训练。考试时都直接看终点，还会拿到一个表示剩余时距的提示。谁也不能临场调用中点预测器。</p>
+<figure><img src="illustrated/05-representations.png" alt="冻结视觉编码器，重新训练同一结构的目标条件控制器"><figcaption>图解 05　表 2 测的是留下来的视觉特征。Direct 在训练时只根据真实端点预测第一步。</figcaption></figure>
+<p>这一次，和只练首动作的 Direct 比，Mid-JEPA 在四项任务上的均值都更高。把差值平均，得到摘要里的另一个数字，13.1 个百分点。别把它和刚才的 11.7 相加。第一次考试留着原来的控制器换路标，第二次连控制器都换了。</p>
+<p>以四足迷宫为例，研究者还试着从这些视觉特征里读出位置、关节构型和第一步动作。把 Mid-JEPA 和另一套模型 LeWM 放在一起，哪一个眼力更好？得先说清你想让它看什么。</p>
+<table><thead><tr><th>读出的量</th><th>LeWM</th><th>Mid-JEPA</th></tr></thead><tbody>
+<tr><td>位置</td><td>0.409</td><td>0.647</td></tr>
+<tr><td>关节构型</td><td>0.709</td><td>0.261</td></tr>
+<tr><td>第一步动作</td><td>1.707</td><td>1.157</td></tr>
+</tbody></table>
+<p>这里是同类小网络读出的均方根误差，每行看谁更低。LeWM 报位置更准，Mid-JEPA 更容易交代腿是怎么摆的、下一步该怎么动。开头那两张几乎重合的四足照片，终于有了一个可以量化的区别。</p>
+<p>再把训练时那道动作求和题拿掉。LIBERO 上，冻结编码器后的成功率从 39.80% 降到 23.67%。同样的改动放到搬方块上，两个结果都在 99% 以上。这样看，想教机器人开抽屉，光让它猜几张中间画面，还漏掉了很重要的一课。</p>
+<figure><img src="illustrated/06-ablation.png" alt="动作和监督在 LIBERO-Goal 上带来十六点一三个百分点的提升"><figcaption>图解 06　四个环境分别重新训练。动作和这一题能帮到多少，取决于任务和模型。</figcaption></figure>
+
+<h2>如果墙的两头都能绕过去</h2>
+<p>最后，把开头那堵墙稍微挪一挪。现在上下各有一个出口，距离一样远。你收集了许多段成功录像，一半从上面绕，一半从下面绕。每段都走得很好，首尾两张照片几乎没有区别。</p>
+<p>请模型只交一个半程答案，猜得越偏，按误差的平方扣分。假如我们用平面坐标做一个极简演示，上方路线的半程高度是 1，下方是 −1。坚持猜 1，一半时候全对，一半时候差 2，平均得扣 2 分。每次都猜 0，两边各差 1，平均只扣 1 分。</p>
+<blockquote>“may not correspond to reachable intermediate states”<br>平均后的预测可能找不到对应的可达状态。论文 §5</blockquote>
+<figure><img src="illustrated/07-balance.png" alt="时间均衡的好处和两条路线取平均的风险"><figcaption>图解 07　左边讨论何时给目标，右边讨论给出的目标能否抵达。论文的理论分析对真实目标成立。</figcaption></figure>
+<p>这里藏着一道分界线。可以证明，在一定假设下，把已知的真实路标沿时间分匀，会减少那些离下个目标还很远的时刻。可到了实际控制，路标要靠机器人自己猜。时间选得再准，也可能刚好猜出一堵墙。</p>
+<p>所以再把那段二十秒的录像交给你，拖到第十秒之前，不妨先看一眼最开始的几步。那里也许只多了一点点向上的偏移，却足够告诉你，这个人准备从哪边绕。</p>
+<p class="code-cap">文中分数来自论文的四项仿真实验，每项报告三个随机种子的结果。直线与绕墙例子用于说明算法。截至 2026 年 12 月 20 日，未查到可核验的作者公开实现。</p>
+<div class="golden">时间可以对半分，路线得选一条。</div>
+</body>
+</html>
