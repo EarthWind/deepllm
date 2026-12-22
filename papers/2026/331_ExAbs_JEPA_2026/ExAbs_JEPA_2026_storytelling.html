@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>让机械臂开窗，它为什么先把手伸向别处？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>让机械臂开窗，它为什么先把手伸向别处？</h1>
+<!-- 备选标题
+  1. 只看得见接下来的 20 步，怎么做完两百步的事？
+  2. 60 次开窗试验，机械臂终于成功了 13 次
+-->
+<div class="meta">
+ExAbs-JEPA · Learning Execution-Aware Abstractions for Hierarchical World Models<br>
+Junhao Chen、Zhen Tian、Ling Chen、Liangjian Wen、Xia Hua、Richard Yu · 2026.12 预印本<br>
+链接：<a href="https://arxiv.org/abs/2612.07358v1">论文 v1</a> · <a href="https://arxiv.org/html/2612.07358v1">在线全文</a> · <a href="ExAbs_JEPA_arXiv_v1.pdf">本地 PDF</a> · <a href="331_ExAbs_JEPA_2026_原理.md">原理导读</a> · <a href="illustrated/exabs-jepa-illustrated.md">八张图解</a> · <a href="../code/exabs_jepa_minimal.py">数值练习</a> · <a href="../330_Mid_JEPA_2026/Mid_JEPA_2026_storytelling.html">上一篇 · Mid-JEPA</a>
+</div>
+
+<p>假如我给你看一段开窗录像，放到一半突然暂停。画面里，机械臂刚从窗边移开，正朝旁边一颗小按钮伸过去。你觉得它走对了吗？</p>
+<p>要是只给你看第一帧和最后一帧，你可能会替它着急。最后一帧，窗户明明已经推开了。现在这只手离窗户越来越远，连窗扇都没碰到。</p>
+<p>再往下放几秒，你才知道那颗按钮管着窗锁。跳过它，手伸得再准，也推不动窗。</p>
+
+<figure><img src="illustrated/00-cover.png" alt="先按下解锁按钮，再把窗推到指定位置"><figcaption>图解 00　按键开窗的任务示意。论文图 5 展示了同一起点、同一目标下的两次规划。</figcaption></figure>
+
+<h2>给它看一扇已经打开的窗</h2>
+<p>这道题来自一篇叫 ExAbs-JEPA 的论文。研究者在模拟器里给机械臂看目标图片，告诉它窗最后该停在哪儿。图片上没有老师画的圈，也没有一行小字提醒它先去按按钮。</p>
+<p>有意思的是评分办法。你要先解锁，把窗移到离目标不超过三厘米的地方，还得让两件事同时保持五个动作步。前四步都做对，第五步窗又滑开，这一回就得接着试。总共只有三百步。</p>
+<p>如果你替这只手出主意，大概会先把事情拆开。第一站，按钮。第二站，窗户。到了窗边还得找准接触位置，沿着滑轨推过去。如果夹爪没按实，最好先补一下，别急着回去。</p>
+<p>可机器人从哪里知道，该把一件事拆成这样几段？</p>
+
+<h2>一段好录像，能不能直接拿来当计划</h2>
+<p>读过 H-JEPA 的朋友应该记得那个走迷宫的例子。上层管拐弯和选路，下层管每条腿怎么动。分工以后，上层往前想几步，就能覆盖底层要忙活很久的一段路。研究者把这种能在内部推演“做了动作以后会怎样”的模型叫作世界模型。</p>
+<p>先假设你有许多成功录像，连每一帧之间发出的动作指令也存下来了。找出一小段，开头手还悬着，结尾按钮已经按下。用这段数据训练预测器，它可以学会看到开头和动作，就预报结尾。</p>
+<p>现在把动作指令收走。给一只机械臂看开头，指着结尾说，请你自己想办法，十步之内做到。刚才会预测的那套系统，还能做出来吗？</p>
+<p>这就像坐在副驾驶看熟了倒车入库。你能准确说出司机下一把会往哪边打方向，可换你坐上驾驶座，哪怕车还停在原来的位置，你也可能得多倒两次。</p>
+<p>原论文在引言里把这个困难说得很短。</p>
+<blockquote>“offline-predictable transitions need not be reproducible”<span class="zh">在离线数据上能预测的那段变化，执行时未必做得出来。取自论文第 1 节。</span></blockquote>
+<p>ExAbs 的作者想知道，能不能先让这位司机开几回，再按他的本事安排下一站。为此得先确定一件事。手里有几套动作可选时，这只机械臂究竟会挑哪一套？</p>
+
+<figure><img src="illustrated/01-loop.png" alt="上排为蒸馏、执行和分段训练，下排为规划、行动和观测"><figcaption>图解 01　上排先练动作选择，再收集执行记录。下排每走一小段都用新观测改计划。</figcaption></figure>
+
+<h2>手靠近了，按钮动了吗</h2>
+<p>把录像停在按按钮的前一刻。设想两种走法。甲把夹爪送到按钮正上方，悬着。乙的位置稍偏一点，已经往下按了。哪一张画面离目标更近，要看你拿什么来量。</p>
+<p>视觉模型把整张图编码成一串数字，机器人可以比较两串数字之间的距离。这些数字也保留了桌面、背景、手臂姿势等信息。按钮只占一小块地方。把整幅场景压成一个距离，很容易看不清那一点关键变化。</p>
+<p>论文给局部控制器加了个叫 PETAL 的部件。你可以把它想成看跳水慢动作的教练。教练会看最后落在水池的什么位置，也会回到起跳那一帧，看看这一跳究竟做了什么动作。</p>
+<blockquote>“relative to the same starting state”<span class="zh">两次变化都从同一个起点算起。取自论文第 1 节。</span></blockquote>
+<p>这句话里最要紧的是“同一个”。拿现在的手和下一站的画面配成一对，读出希望发生的变化。再把现在这只手和每套动作预测出的结果配对，读出可能发生的变化。前后两次都用同一套办法来读。</p>
+<p>如果模型还保留了画面上各处的空间位置，它会先根据起点和目标圈出值得比较的区域。所有候选共用这个圈。哪怕某个候选把手伸到了别处，也不能临时挪个圈，专挑自己做得好的地方来打分。</p>
+<p>只看变化也会出错。沿着正确方向往下按，偏出去一截，按在桌面上怎么办？于是原来的位置检查仍然保留。论文称它为锚点，它让动作最后落在该到的地方。</p>
+
+<figure><img src="illustrated/02-petal.png" alt="四个示例候选中甲的位置误差最小，乙的混合代价最低"><figcaption>图解 02　手算例子。甲在位置误差上只领先 0.01，加入效果比较以后，乙排到了前面。</figcaption></figure>
+
+<p>你可能会问，如果把目标和候选都减去起点，再比较它们，起点不就抵消了吗？确实如此。这里真正需要学的是，什么样的变化会影响动作选择。拿两个坐标做减法，学不到这个区别。</p>
+<p>老师是原来那套规划器。它在模型里把许多套动作从头推演到尾，给出各套方案的分量，还会据此调整接下来的整串动作。学生主要看起点和预测终点，练习给出相似的偏好和调整。它从老师怎样决策中学习，研究者不必逐帧给按钮画框、写位移标注。</p>
+
+<h2>给每个路标开一只秒表</h2>
+<p>会挑动作了，终于可以安排一次小考。把机械臂放回某个起点，给它一个固定路标。走几步，观察一下，允许改动作。目标一直不换。第一次达到要求时，记下用了几步。</p>
+<p>要是秒表走到第六步，考试就结束了，而手还没有按到按钮，该记几分？</p>
+<p>如果你问六步之内有没有按到，答案很清楚。要是你问八步够不够，监考老师也不知道。他已经把录像关了。统计学把这种只知道时间大于某个数的情况叫作右删失。</p>
+<blockquote>“attempts still incomplete at the observation limit are right-censored”<span class="zh">观察结束时仍没完成的尝试，按右删失记录。取自论文第 3.2 节。</span></blockquote>
+
+<figure><img src="illustrated/03-am.png" alt="首次成功后停止计数，观察上限后不再补标签"><figcaption>图解 03　左边最后一行只说明六步还没到。右边区分了第三步才到和三步以内到。</figcaption></figure>
+
+<p>来算一次。假设第一步有两成机会按到。没按到的那些尝试里，第二步有三成能按到。还没按到的，第三步又有四成能按到。把两成、三成、四成加起来，会误以为十次有九次能成。</p>
+<p>换个方向算就好懂了。第一步剩八成没成，第二步剩下八成的七成，第三步再留下其中六成。三次相乘，最后还有 33.6% 没成。这样才得到三步内完成的概率，66.4%。</p>
+<p>论文把学这件事的模型叫 AM。给它起点、路标和动作预算，它就估计这套控制器在规定时间内能做到的机会有多大。控制器换了，秒表上记下来的旧成绩也可能过时。文章后面有一组专门为此做的实验。</p>
+
+<h2>把剪刀交给执行过的人</h2>
+<p>现在回到开头那段录像。为了看清切法，我们先拿一小段只有六个动作的假想录像做练习。规定只切一刀，每段至少两步，最多四步。你可以在第二、第三、第四步之后下剪刀。</p>
+<p>假设切在第二步，前半段九成把握，后半段只有三成。往后挪一步，前半段降到七成，后半段却涨到八成。再挪一步，两边分别是六成和七成半。</p>
+
+<figure><img src="illustrated/04-segments.png" alt="第二、三、四步三个切点的分段乘积为 0.27、0.56 和 0.45"><figcaption>图解 04　同样六步、同样两段，先让第一段更容易，可能把难处都留给了第二段。</figcaption></figure>
+
+<p>把每种切法的两个数乘起来，依次是 0.27、0.56、0.45，剪刀落在第三步。这里用乘积帮切法排队。真的动手时，第一段结束的位置可能偏了一点，下一段的起点跟着变了，所以别拿 0.56 当成整件事的成功率。</p>
+<p>录像更长、切口更多怎么办？每走到一个可能的切口，记下用了几段、此前最好的切法得了多少分。下一刀只要接着这些记录算。等算到终点，沿着获胜记录倒着找回来，整条路线就切好了。这是动态规划。</p>
+<p>剪刀落在哪儿，会改变模型读到的两样东西。切口前的动作合起来，交给高层当作一次操作。切口所在的那一帧，告诉高层做完这次操作应该看到什么。于是底层那几次成功和超时，最后改变了高层要学的课本。</p>
+
+<h2>计划可以想得远，先试眼前这一段</h2>
+<p>学完以后，机器人拿到的是一张新的目标图。没有人能提前递给它一条正确录像。高层得自己试排几条路线，估计照这样走能离终点多近。每条路线的第一站，还要交给 AM 看一眼。</p>
+<p>想象迷宫里一堵墙，终点就在墙对面。第一条计划把路标画在墙那边，后面几步看起来很快就到。第二条计划先往上拐，到墙头再绕回来。只看离终点还有多远，绕路显得吃亏。</p>
+
+<figure><img src="illustrated/05-planning.png" alt="给首个路标加上完成难度后，绕墙路线的总代价更低"><figcaption>图解 05　教学算例中，直奔墙后的计划成本从 0.10 涨到约 0.465，绕行计划的总成本约为 0.273。</figcaption></figure>
+
+<p>现在让两条路线用同样的步数参加小考。第一站越难到，路线就越贵。低于预先定好的分数线，还要再加一笔。绕路于是有机会排到前面。这里仍然要考虑整条计划对最终目标有没有用，否则每次只要求原地挪一点，倒是很容易拿高分。</p>
+<p>走进迷宫以后，局部控制器一次往前看十步，先执行四步。下一轮从真实位置再规划。回头看前面的小考，你会发现一个细节。考试时得把路标钉住，才量得出多久能到。正式上场可以换路标，才有机会发现自己已经偏航。</p>
+
+<table><thead><tr><th>同一个问题</th><th>准备时</th><th>实际执行时</th></tr></thead><tbody>
+<tr><td>路标从哪来</td><td>给定一个供测试的目标</td><td>高层预测出候选</td></tr>
+<tr><td>走偏了怎么办</td><td>改动作，保留考题</td><td>两层一起改计划</td></tr>
+<tr><td>最后记什么</td><td>第一次命中或超时</td><td>任务是否按规定完成</td></tr>
+</tbody></table>
+
+<h2>六十次试验，有十三次打开了窗</h2>
+<p>回到窗边。论文图 5 里，高层先给出了指向按钮的路标，随后又给出了窗边的路标。我们在图里看到的是把模型内部状态还原成画面的结果。给读者看的这两张图，只挑出了有代表性的时刻，中间还有许多次重算。</p>
+<p>在成功的试验里，机械臂平均要做大约两百一十个动作。局部每次只能看到接下来二十步。研究者把相同的六十组起点和目标交给三种方法，各跑一遍，得到下面这张表里的第一行。</p>
+
+<table><thead><tr><th>成功次数</th><th>单层</th><th>分层 HWM</th><th>ExAbs</th></tr></thead><tbody>
+<tr class="hl"><td>按键开窗</td><td>0/60</td><td>0/60</td><td>13/60</td></tr>
+<tr><td>困难迷宫</td><td>23/40</td><td>31/40</td><td>36/40</td></tr>
+<tr><td>逆流导航</td><td>52/200</td><td>71/200</td><td>109/200</td></tr>
+<tr><td>实机入篮</td><td>2/50</td><td>10/50</td><td>14/50</td></tr>
+</tbody></table>
+<p>这里的分层参照叫 HWM。它和 H-JEPA 一样都会向下传路标，层与层之间怎样表示状态却不同。表中前三行在模拟器里完成，最后一行才换成真的机械臂。每行得在自己的任务里横着看。</p>
+
+<figure><img src="illustrated/06-results.png" alt="不同仿真任务及机械臂实测结果，分开显示计数和三种子均值"><figcaption>图解 06　左边看固定测试集，右上看三次随机种子的均值，右下看每项五十次的真机试验。数据来自表 1–4 和表 S2。</figcaption></figure>
+
+<p>逆流那一行还有个有意思的对照。目的地在上方，正面有水流往下冲，两边留着窄路。如果多给旧规划器几次机会，它也能想出绕路的办法吗？</p>
+<p>附录表 S13 里，把高低两层的候选数都翻倍，成功次数从 71 次变成 72 次。另一次只让底层往前多看五步，成功了 83 次。ExAbs 成功了 109 次。在这组试验里，改变路线和动作的评分方式，比给原规划器加这两种预算更有用。</p>
+
+<h2>借别人的成绩单，少做成了二十三次</h2>
+<p>我最想让你看的是附录表 S21。研究者把实际使用的局部控制器固定下来，高层模型、考题、动作预算和规划时的随机种子也都保持一致。只换掉那个给第一站估分的 AM。</p>
+<p>一个 AM 拿到的成绩单，来自只比较路标位置误差的控制器。另一个 AM 收到的成绩单，来自装有 PETAL、等会儿真的要上场的控制器。两边最后都用后者去做动作。</p>
+<p>四组任务合起来，借用成绩单那组成功了 181 次。换回自己的，成功了 204 次。多出来的 23 次里，逆流贡献了 14 次，绕墙 5 次，两房间 3 次，移动方块 1 次。</p>
+
+<figure><img src="illustrated/07-controls.png" alt="执行器匹配多成功二十三次，部分任务只加 PETAL 表现更好"><figcaption>图解 07　左下蓝行固定了上线的控制器。右边是另一组试验，绕墙和逆流只开 PETAL 时的成绩更高。</figcaption></figure>
+
+<p>这组对照会影响你下一次怎么调机器人。假如为了少等一会儿，你把每轮尝试的候选动作减半，或者把每走四步重算改成每走八步重算，旧的成绩单还能不能用？最省事的检查，是挑一批相同的起点和路标，让改过的控制器再试一次，对照原来的预测。</p>
+<p>也别把两个部件当成稳赚的加法题。论文表 5 里，固定重训后的高层，只给局部加 PETAL，逆流成功率是 56.5%。再把在线 AM 打开，变成 54.5%。一个分数能在许多路口帮你选对方向，也可能在个别路口让你过早放弃一条值得试的路。</p>
+
+<h2>再看一遍那只手</h2>
+<p>真机试验里，有的机械臂把顺序排对了，夹爪合拢时却差了一点。作者提到，相机固定在一个位置，画面上看着已经扣住抽屉把手，深度却很难判断。三项实机任务里，成绩最好的一项也只成功了十五回，另外三十五回没做成。</p>
+<p>开窗也是一样。六十次里有四十七次没有通过。只看那段漂亮的成功录像，你不知道下一回机械臂还能不能按准，也不知道它到了窗边能不能把位置稳住五步。这正是我觉得那些失败记录值得留下的原因。</p>
+<p>现在再把开头的录像按停。手刚离开窗，正朝按钮伸过去。你已经知道下一秒该留意哪里了。先看按钮有没有按下，再看手回来以后，窗扇是不是真的开始沿着滑轨移动。</p>
+<div class="golden">给机器人指下一站之前，先看看它上一次走到了哪儿。</div>
+
+<p class="ps">本文依据 ExAbs-JEPA 预印本 v1 撰写。窗与路线为示意，手算参数供理解方法。截至 2026 年 12 月 21 日，未找到可确认的作者代码仓库，配套练习只演示论文中的评分和分段。</p>
+<script>
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+</script>
+</body>
+</html>
