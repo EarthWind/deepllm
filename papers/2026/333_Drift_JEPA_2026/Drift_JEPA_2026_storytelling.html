@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机器人只走一步，为什么要练习预测第十二步？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>机器人只走一步，为什么要练习预测第十二步？</h1>
+<!-- 备选标题
+  1. 机械臂没按到按钮，错可能出在它想象的未来
+  2. 给机器人看两遍录像，找出它是从哪一步想偏的
+-->
+<div class="meta">
+Drift-JEPA · Drift-Aware Joint-Embedding Predictive World Models for Long-Horizon Visual Planning<br>
+Menghao Yin、Jiaju Yin 等 · 香港科技大学（广州）、清华大学 · 2026 年 12 月<br>
+链接：<a href="https://arxiv.org/abs/2612.22331v1">论文 v1</a> · <a href="https://arxiv.org/html/2612.22331v1">在线全文</a> · <a href="Drift_JEPA_arXiv_v1.pdf">本地 PDF</a> · <a href="333_Drift_JEPA_2026_原理.md">原理导读</a> · <a href="illustrated/drift-jepa-illustrated.md">八张图解</a> · <a href="../code/drift_jepa_minimal.py">数值练习</a> · <a href="../331_ExAbs_JEPA_2026/ExAbs_JEPA_2026_storytelling.html">上一篇 · ExAbs-JEPA</a>
+</div>
+
+<p>桌上有个红按钮。你把手指伸过去，眼看就要碰到按钮了，指尖却先顶上了一块透明塑料板。</p>
+<p>再来一次，你会先把手抬高一点，越过挡板，再往下按。假如我只拍下你刚动手的那一瞬间，把两段录像放在一起，你大概会看见一个挺有意思的现象。<strong>成功的那一次，你的手可能先离按钮更远了。</strong></p>
+<p>现在换成一只机械臂。它手里有一张按钮被按下的目标照片，面前也有挡板。我们允许它每动一下就重新看一眼。这样总该够了吧？</p>
+
+<figure><img src="illustrated/00-cover.png" alt="蓝线表示观测，橙线和绿线示意训练前后连续预测的偏移"><figcaption>图解 00　给预测器同一个起点、同一串动作。后面那些点离蓝线有多远？</figcaption></figure>
+
+<h2>只走一步，也得看完两段没拍过的录像</h2>
+<p>想象一下，你是替机械臂选动作的人。面前有两张纸条。第一张写着伸手、继续向前、往下按。第二张写着抬高手腕、向前越过挡板、再往下按。</p>
+<p>你只能执行一张纸条上的第一个动作。为了决定现在抬手还是伸手，你很自然地会把两张纸条上的动作都在脑子里过一遍。难处也在这里。你可以随时拍一张眼前的照片，却没法替两条还没走过的路各拍一张结局。</p>
+<p>机器人用来做这件事的程序叫世界模型。它把相机画面切成许多小块，用一组数字描述每一块，再根据动作推算下一刻这些数字会怎样变。论文把这样一小块的特征叫作一个 token。规划器只需要拿推算出的结局跟目标照片的特征比较，连中间的照片都不用真的画出来。</p>
+<p>在 Drift-JEPA 的实验里，每一轮会试很多串动作。规划器先留下那些看起来最接近目标的方案，再围绕它们试一轮。反复几轮，挑好一个方案，执行头一个动作。相机送来新画面，再从头选。这种搜索叫交叉熵方法，简称 CEM。</p>
+
+<figure><img src="illustrated/01-loop.png" alt="上排每次从相机画面开始，下排接着上一次预测往前算"><figcaption>图解 01　左图看输入从哪来。右图换成两室导航，能绕过墙的路线需要提前朝开口走。</figcaption></figure>
+
+<p>这里藏着两只走得不一样快的钟。真实世界那只钟走一格，机器人就有机会重新观察。它脑子里那只钟已经走过了许多格，连走好几格时都拿不到新的画面。</p>
+<p>如果模型把挡板边缘想矮了一点，第一张纸条就显得又快又准。等相机有机会提醒它，手已经朝错误的方向伸出去了。</p>
+
+<h2>把一段录像倒回去，考它两次</h2>
+<p>研究者要找的，是后面那只钟走久了，模型会多犯哪些错。一个很自然的办法是让模型一路猜到第十二步，拿真正的第十二帧来比，哪块差得最多，就多练哪块。</p>
+<p>可要是误差最大的地方恰好是桌面上一片晃眼的反光呢？从前一帧出发，它也猜不准这片反光。你把所有练习都花在这里，可能一直都碰不到挡板边的那个小错误。</p>
+<blockquote>“Raw autoregressive error is not a specific drift measure”<br>单看连续预测的总误差，还分不清有多少偏差是反复使用自己预测的结果带来的。<br>论文第 3 页，Counterfactual drift extraction</blockquote>
+<p>于是作者从录像里拿出同一段动作，让模型考两次。第一次，每次开猜之前，都给它看上一帧的真实画面。第二次，只给开头那段画面，接下来全靠自己。两次都要交出第十二步的预测。</p>
+<p>这就像让你照着图纸铺一排地砖。一种铺法每块都回到墙边的基准线量一遍，另一种只沿着刚铺好的那块往下排。第一块斜了一点，到了门口，两排砖之间就可能差出去一大截。</p>
+
+<figure><img src="illustrated/02-excess.png" alt="四个位置扣掉单步误差后，B 位置多出的误差最大"><figcaption>图解 02　手算示例。灰条每次都从真实画面起步，橙条要沿用自己的预测。先比较同一行的两根条。</figcaption></figure>
+
+<p>看图里的 A 和 B。A 从头猜到尾，误差是 3。给它正确的上一帧，误差仍有 2.9。换到 B，误差从 2 降到了 0.4。</p>
+<p>假如只能挑一个地方重练，你会选谁？A 的总分扣得最多。可一旦把上一步的麻烦拿走，B 能一下子少扣 1.6 分。<strong>想练习怎样接住上一步的错，就先去看 B。</strong></p>
+<p>论文把两次误差相减，只保留大于零的部分。偶尔也有上一处错误恰好抵消下一处错误的情况。像图里的 C，连续猜反倒更准，账上就记零。这并不保证它一直走在正确的位置上。</p>
+
+<h2>错题本里还得画一根箭头</h2>
+<p>想起小时候整理错题，你大概不会只写一句“这题扣了两分”。下次翻开本子，最有用的是看见自己把哪一个加号写成了减号。</p>
+<p>模型也要留下两种记录。一种记哪块区域受反馈影响更大。研究者在第 6、9、12 步分别做一次比较，每一次都给画面里的位置排个次序。前几步容易出错的可能是正在移动的手指，后几步可能轮到它即将碰到的物体。</p>
+<p>另一种记录细到每个数字。假设某个位置只用两个数表示，模型猜出的第一个数比实际多 2，第二个少 2。错题本里就得记下这根箭头，方向是（+2，−2）。刚才算出的 1.6 能帮你找到这道题，凭它可猜不出第二个数该往哪边偏。</p>
+
+<figure><img src="illustrated/03-pool.png" alt="三张热图对应不同时距，右侧根据场景和动作检索旧经验"><figcaption>图解 03　热区移动是示意。算例中甲的场景更像，乙的动作更像，改变比重就会翻到另一页。</figcaption></figure>
+
+<p>攒够这些记录，就有了一本针对这台模型的错题本，论文叫它漂移经验池。第一次训练结束时，研究者把池子建好。接下来模型继续学习，这本错题本的内容保持不变。</p>
+<p>怎样找到今天该翻的那一页？光看照片有点悬。指尖停在按钮前，下一步可能往前按，也可能往后收。两个动作在同一张照片上起步，要留心的地方很可能不一样。所以翻旧题时，还要看当时接着做了什么动作。</p>
+
+<h2>一道好题，要让模型有机会答错</h2>
+<p>翻到了相似的一页，能不能照着上面标红的地方一直练？你把手腕稍微转一点，指尖就挪到了相邻的格子。旧题上圈出的地方，现在可能只剩一小块桌面。</p>
+<p>作者在训练时加了个小网络，叫漂移风险估计器。它看三样东西，分别是模型现在推算出来的局部特征、起初看到的真实场景，以及这一刻的动作。它要给每个位置打三次分，分别对应错题本里的三个预测时距。</p>
+<blockquote>“relative excess-drift risk”<br>这里的风险关心某一块比同一画面里的其他块更容易偏多少。论文第 4 页，式 10 后。</blockquote>
+<p>比如某块得分靠前，说明它可能值得多练。至于这次按按钮能不能成功，估计器从来没拿这件事做考题。把它的输出直接当成任务失败概率，会用错这把尺子。</p>
+
+<figure><img src="illustrated/04-risk.png" alt="三个时距的风险分数合并后，从四个位置中选中 B"><figcaption>图解 04　为方便手算，这里先拿掉随机性。B 的三个分数加权后得到 2.3，在四个位置中排第一。</figcaption></figure>
+
+<p>接下来的设计很有意思。出题人得读错题本，圈出模型过去容易犯错的地方。同时，研究者还让它从这类题里挑一些模型现在仍然做不好的。</p>
+<p>为什么多此一举？假如老师和学生的奖金都只看这次考试分数，老师可能愿意一直出学生最拿手的题。训练时也有类似的问题。如果估计器和预测器一起追求恢复误差越小越好，估计器就有动力专挑容易修补的地方。</p>
+<p>作者把其中一条学习信号调转了方向。面对同一道难题，答题的预测器努力减小错误，出题的估计器从中学习怎样找到难处。至于估计器有没有读懂错题本，仍按原来的方向打分。</p>
+
+<h2>答案要看录像的下一帧</h2>
+<p>现在假设模型推算到第八帧，B 位置的两个数是（5，4）。从错题本取出刚才那根箭头（+2，−2），加上去，变成（7，2）。轮到你出题了，你会要求模型答出什么？</p>
+<p>我第一反应是把（5，4）找回来。可就算它一字不差地答对了，机械臂下一步究竟会碰到挡板，还是会越过挡板，依旧没有答案。何况（5，4）本来就是模型猜的。</p>
+<p>研究者手里有录像。他们直接往后放一帧，让模型根据带着偏差的输入和给定动作，预测<strong>第九帧真实画面的特征</strong>。这样，每做对一道题，模型练习的都是从有偏的位置出发，把下一步接好。</p>
+
+<figure><img src="illustrated/05-recovery.png" alt="第八帧的 B 被改动，监督来自下一时刻的真实画面"><figcaption>图解 05　左边演示怎样加上历史偏移。右边两条支路在下一帧相遇，比较预测与录像。</figcaption></figure>
+
+<p>除去回放旧错，作者还会给选中的位置加随机噪声、丢掉局部信息，或换成一个专门学出来的遮挡标记。打分时，既检查被改过的位置，也检查周围区域和机械臂自身的状态。毕竟，把按钮猜对却把整张桌子推歪了，也算不上答得好。</p>
+<blockquote>“Every added component is discarded at inference.”<br>实际做规划时，这些新增的训练部件全部撤掉。论文第 2 页，引言。</blockquote>
+<p>错题本留在教室里。上场的依旧是原来那套预测器，改变的是它经过这轮练习学到的参数。</p>
+
+<h2>关门进步最大，推积木只多了 3.6 个百分点</h2>
+<p>研究者在六项仿真任务上，把 Drift-JEPA 和两种已有世界模型放在一起测。大家用同一个视觉编码器，给候选动作打分的办法相同，留给搜索的预算也相同。每项用三个随机种子评测。</p>
+<table>
+<thead><tr><th>仿真任务</th><th>JEPA-WM</th><th>Drift-JEPA</th></tr></thead>
+<tbody>
+<tr><td>伸手到达</td><td>58.2%</td><td>90.7%</td></tr>
+<tr><td>绕墙到达</td><td>41.6%</td><td>69.7%</td></tr>
+<tr><td>隔墙按键</td><td>23.5%</td><td>44.7%</td></tr>
+<tr class="hl"><td>关门</td><td>14.3%</td><td>55.7%</td></tr>
+<tr><td>推 T 形块</td><td>70.1%</td><td>73.7%</td></tr>
+<tr><td>两室导航</td><td>78.8%</td><td>85.0%</td></tr>
+</tbody></table>
+<p>把六个任务各算一票，新模型平均成功率为 69.9%，比表里的 JEPA-WM 多 22.2 个百分点。可要是你正准备做一台推积木的机器人，最好先看倒数第二行。那一行只差 3.6 个百分点，和关门时的 41.4 个百分点相去甚远。</p>
+
+<figure><img src="illustrated/06-results.png" alt="六个任务三个模型的种子均值、标准差及对照增益"><figcaption>图解 06　论文表 1 的完整对照。按键一项上，另一个基线 DINO-WM 的成功率为 30.2%，高于 JEPA-WM。</figcaption></figure>
+
+<p>如果把刚才的训练环节逐个拿走，会发生什么？作者在伸手到达、绕墙到达和隔墙按键这三项上另做了一组实验。完整模型平均成功率为 70.7%。把练习位置固定下来，降到 52.7%。只练一个预测时距，降到 48.7%。把从偏移处预测干净未来的练习拿走，降到 41.3%。</p>
+<p>这三次分别从完整模型出发。掉得最多的一次，恰好是拿掉了“接着往后猜一帧”这道题。模型光有一本漂亮的错题本，还要真正坐下来做题。</p>
+<p class="ps">读数时有个细节。论文图 6 的完整模型是 70.7%，按表 1 前三项直接平均则是 68.37%。正文没有解释差异。上段的比较全部采用图 6 内部的数字。</p>
+
+<h2>那张最好看的图，选中了哪一次？</h2>
+<p>还有一个问题。任务做得更好了，能不能直接看到模型的想象更接近现实？这次把选动作的权力收回来。给第一阶段和后训练结束时的两个预测器看同一段开头，往后每一步该做什么，都按录像里记下的动作来。</p>
+<p>论文图 7 给了一个漂亮的例子。一路推到第十二步，旧模型预测的特征到真实观测的距离是 4.906，新模型是 3.743，缩短了 23.7%。</p>
+<p>读到这里，先别急着记住这个百分比。作者在同一页交代了这段录像的来历。把所有片段按照第十二步改善多少排队，<strong>这一段排第一。</strong></p>
+
+<figure><img src="illustrated/07-evidence.png" alt="三项消融与256个留出窗口的误差比较，216个窗口改善"><figcaption>图解 07　右图每格代表一个片段，绿色表示第十二步预测误差变小。格子按结果排列，不代表空间位置。</figcaption></figure>
+
+<p>把镜头拉远，在全部 256 个留出的按键片段里，有 216 个到了第十二步时误差更小。平均缩短的距离是 0.320。还有 40 个片段没能交出更好的成绩。</p>
+<p>这也是我更愿意记住 216 这个数的原因。你不必押注自己刚好碰上那段最漂亮的录像，就能在相当多的片段里看到改善。可要说机械臂十次里有八次能按下按钮，再翻回上面的表，成功率只有 44.7%。</p>
+
+<h2>下次再看那块挡板</h2>
+<p>要把这套办法搬到自己的机器人上，还有两笔账要算。第一笔是训练显存。作者在局限一节专门提到，风险估计器会多占显存，批量大时可能得拆到几张卡上。论文说在 Meta-World 上两阶段合计只训了两轮，两种对照各训五十轮。光凭轮数还算不出能省多少机时。</p>
+<p>第二笔是旧题是否还合用。把相机往左挪一点，昨天覆盖指尖的那一格，今天可能对着桌面。模型自己也在变化。固定的错题本能用多久，还得在新环境中重新测。这篇论文的六个任务都在仿真里完成。</p>
+<p>回到开头，你让机械臂在抬手和伸手之间选一次。我会先把那段按键录像倒回去，让模型从真实的上一帧猜一遍，再从更早的地方自己一路猜过来。如果两次都看不清挡板，也许该先检查相机和表示。如果只有第二次把挡板弄丢了，才知道下一堂课该练什么。</p>
+<div class="golden">机器人只走一步。选这一步时，它已经在想象里走了很远。</div>
+<p class="ps">本文依据 Drift-JEPA 的 arXiv v1 撰写。透明挡板和两张纸条是帮助理解的设想，四块特征为手算示例。截至 2026 年 12 月 28 日，未确认作者公开的实现。</p>
+<script>
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+</script>
+</body>
+</html>
