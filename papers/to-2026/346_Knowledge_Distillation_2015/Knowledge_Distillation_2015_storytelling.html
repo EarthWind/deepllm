@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>没看过一张手写的 3，它怎么认出了 877 张？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>没看过一张手写的 3，它怎么认出了 877 张？</h1>
+<!-- 备选标题
+  1. 两个答案都是 2，老师为什么非要讲第二名？
+  2. 十个模型一起听写，最后只派一个学生上场
+-->
+<div class="meta">
+Distilling the Knowledge in a Neural Network · 知识蒸馏<br>
+Geoffrey Hinton、Oriol Vinyals、Jeff Dean · Google · 2015 年 3 月发布于 arXiv<br>
+链接：<a href="https://arxiv.org/abs/1503.02531v1">论文 v1</a> · <a href="https://arxiv.org/html/1503.02531v1">在线全文</a> · <a href="Distilling_the_Knowledge_in_a_Neural_Network_arXiv_v1.pdf">本地 PDF</a> · <a href="346_Knowledge_Distillation_2015_原理.md">原理导读</a> · <a href="illustrated/knowledge-distillation-illustrated.md">八张图解</a> · <a href="../code/knowledge_distillation_minimal.py">数值实验</a>
+</div>
+
+<p>把一叠手写数字卡片交给你。请你找出所有写着 3 的卡片，收到抽屉里，锁好。用剩下的卡片，教一个从零开始学认字的学生。</p>
+<p>考试那天，你另外准备好 1010 张它从未见过的 3。你猜，它会认对几张？</p>
+<p>Hinton、Vinyals 和 Dean 在一篇九页的论文里做过这个实验。学生是一张小神经网络。它认对了 <strong>877 张</strong>。但这道题还有个条件，刚才我故意漏讲了。那位教它的老师，见过所有数字。</p>
+
+<h2>请老师把第二名也写下来</h2>
+<p>你可能想问，老师是不是偷偷画了几个 3？我们先看看老师平时怎么批改作业。请你拿张纸，写两个 2。第一个起笔尽量圆一点，第二个起笔拉得平一些，再斜着收下来。</p>
+<p>要是我只问你这两个字读什么，你答两次“二”，满分。换个问法，假如有人把它们看错了，你觉得他会把哪一个看成 3，又会把哪一个看成 7？</p>
+
+<figure><img src="illustrated/00-cover.png" alt="两个写法不同的 2，一个次选是 3，另一个次选是 7"><figcaption>图解 00　两种手写的 2。为了看清次选，图里只保留三个候选数字，笔迹和概率均为教学示意。</figcaption></figure>
+
+<p>这回你得仔细看那道弯了。圆头的那个，上半截已经有点像 3。起笔平的那个，假如最后一横写得太浅，乍看之下很容易认成 7。</p>
+<p>普通答案纸上，这两行都只写一个 2。老师的评分单却能写得细很多。第一张，2 排第一，3 排第二，7 几乎不考虑。下一张，第一名没变，后两个换了位置。</p>
+<blockquote>“which 2’s look like 3’s and which look like 7’s”<br>哪些 2 像 3，哪些 2 像 7？论文第 2 页用这个例子解释，模型给错误选项分配的概率也带着信息。</blockquote>
+<p>于是，抽屉虽然锁着，3 这个选项一直印在评分单上。学生每学一张 2、一张 5、一张 8，都可能收到一条和 3 有关的线索。有的笔画值得多看一眼，另一些几乎可以排除。</p>
+<p>这份写着所有候选答案及其概率的评分单，论文叫它<strong>软目标</strong>。让一个小模型通过模仿这些判断，接过大模型或一组模型学到的本领，就是这篇论文讨论的知识蒸馏。</p>
+
+<h2>老师太有把握，学生反倒看不清</h2>
+<p>有个麻烦。老师是认字高手。给它一张写得工整的 2，它对正确答案的把握可能高得离谱。</p>
+<p>论文举了一个极端的例子。老师觉得这张图是 3 的概率只有百万分之一，是 7 的概率只有十亿分之一。写成倍数，前者足足是后者的一千倍。可你在普通表格里只保留小数点后两位，两格显示的都是零。</p>
+<p>计算机能存下这些小数。真正让学生为难的是，训练时这两项在总分里占的分量也很轻。老师虽然把批注写在了卷面上，字却小得像印在合同页脚。</p>
+<p>作者的办法是调高一个叫<strong>温度</strong>的参数。老师手里原本有一排分数，先把每个分数都除以同一个数，再换算成加起来等于 100% 的概率。除数越大，最高分的优势就越小，其他选项便分到了一些空间。</p>
+
+<figure><img src="illustrated/01-temperature.png" alt="同样的三个分数，温度从1调到2再到8时，第一名不变，其余概率改变"><figcaption>图解 01　分数固定为 4、2、−4。看橙色的 7，它的概率从约 0.03% 升到 1.32%，再升到 17.14%。</figcaption></figure>
+
+<p>这办法也有代价。你把温度拧得太高，原本差得很远的 3 和 7 也会越来越接近。最后三个答案都快拿到三分之一的票，学生还得分辨很细微的差别。</p>
+<p>到底拧到几合适？论文里的大一点的学生，每层有至少 300 个隐藏单元，温度超过 8 以后，成绩差不多。换成每层只有 30 个单元的小学生，温度在 2.5 到 4 之间反而更好。老师对那些最不可能的答案也未必判断得准，小学生要不要在这些细枝末节上花功夫，得看验证成绩。</p>
+
+<h2>两次都答对了，还要改哪里？</h2>
+<p>再看刚才那个圆头的 2。老师和学生都给正确答案打了 72 分，满分一百。余下的 28 分，老师几乎都给了 3，学生几乎都给了 7。</p>
+<p>只问正确答案，两张卷子得分一样。把批注也拿来对照，你马上知道下次该改哪里。学生得更留意那个圆弧，把 3 往上提，把 7 往下放。</p>
+
+<figure><img src="illustrated/02-training.png" alt="相同的学生分数分成两路，一路对照教师概率，另一路对照真实标签"><figcaption>图解 02　真实答案检查正确类别拿到多少分，教师分布还检查剩下的概率怎样分。没有人工标签的图片也可以请教师打分。</figcaption></figure>
+
+<p>在有标准答案的题上，研究者会同时给学生打两份分。第一份让老师和学生戴上同样的放大镜，用相同的高温比较整张评分单。第二份摘掉放大镜，回到平常的温度 1，看学生给正确答案留了多少概率。</p>
+<p>为什么还要第二份？老师也会有看走眼的时候。学生的脑容量又有限，做不到每个细节都模仿得一模一样。真要有所取舍，保留标准答案这一票，能让学生往正确的方向多靠一点。</p>
+
+<h2>公式里为什么会多出一个平方</h2>
+<p>你要是顺着论文找一段蒸馏代码，经常会看到一个有点奇怪的动作。明明刚刚用温度把分数除了一遍，后面怎么算完损失，又要乘上温度的平方？</p>
+<p>想象你在隔壁房间听老师说话。关上一扇门，声音轻了一层。走廊上还有第二扇门，再轻一层。这里也有两处让学习信号变小的地方。</p>
+<p>第一处很直观。学生把原始分数改动一点，分数先要除以温度，传出去的改动就小了。第二处藏在比较里。温度升得足够高，老师和学生的概率都靠近平均分配，两张评分单之间的差距也跟着缩小。</p>
+
+<figure><img src="illustrated/03-gradient.png" alt="教师与学生把第二名排反时，随温度变化的原始梯度和乘温度平方后的梯度"><figcaption>图解 03　右表只看数字 3。梯度小于零，表示直接调整这项分数时应该把它往上提。温度很高时，补偿后的数值逐渐接近 −2。</figcaption></figure>
+
+<p>这两处影响在高温时各贡献一个温度因子。把软目标这一份乘回温度的平方，有助于让两位阅卷人说话的分量保持在差不多的比例。图中从温度 1 到 2，未经补偿的信号甚至略微变强。高温下的近似，不能硬套到每一档温度上。</p>
+<p>等学生学完，考试时就把温度调回 1。老师可以回去继续备课，线上每来一张图，只用学生回答。</p>
+
+<h2>再打开抽屉，先看那 133 张错题</h2>
+<p>我们现在可以回到开头了。先看一场正常考试，所有数字都参加训练。大教师在手写数字测试里错了 67 张，普通小模型错了 146 张。给小模型加上模仿老师评分单的任务，它只错了 74 张。</p>
+<p>然后才轮到锁抽屉的实验。老师照常学过所有数字。给学生的训练图片里，所有 3 都被拿掉了。</p>
+<blockquote>“3 is a mythical digit”<br>对学生来说，3 像一个只听过传说的数字。论文第 4 页，第 3 节。</blockquote>
+
+<figure><img src="illustrated/04-mnist.png" alt="未校准时877个3认对，校准之后996个认对，其他类错误增加22个"><figcaption>图解 04　左边是正常训练，右边是删除所有 3 后的另一次实验。右表把真值为 3 和其余类别分开计数。</figcaption></figure>
+
+<p>学生总共错了 206 张，其中有 133 张是真正的 3。用 1010 减去 133，就得到开头的 877。它在没看过一张 3 的情况下，已经认对了超过八成半。</p>
+<p>可你也许在哪篇文章里看到过更漂亮的答案，<strong>98.6%</strong>。这两个答案都能从论文里找到。它们中间隔着一次调分。</p>
+<p>学生见过的所有练习里，正确答案从来没有一次是 3。它对报出 3 这件事过于保守。作者给了它一点鼓励，把 3 这一项的固定加分调高了 3.5。无论来的是哪一张图，都照加。</p>
+<table>
+<thead><tr><th>数一数错题</th><th>原样</th><th>调高后</th></tr></thead>
+<tbody>
+<tr><td>真的是 3</td><td>133</td><td>14</td></tr>
+<tr><td>其他数字</td><td>73</td><td>95</td></tr>
+<tr class="hl"><td>总计</td><td>206</td><td>109</td></tr>
+</tbody></table>
+<p>这回它认对了 996 张 3，除以 1010，正好约 98.6%。看第二行，其他数字却多错了 22 张。固定加分可以让它更敢回答 3，也会让别的数字付出代价。</p>
+<p>最该追问的是，为什么恰好加 3.5？作者在括号里写明，他们用测试集的整体表现选了这个数。换句话说，判完这张卷子，研究者又回过头来调了评分规则。</p>
+<p>所以，想知道学生原样上场能认出多少张，我会先告诉你 877。想知道它心里对 3 的印象有多清楚，只是平时不敢说出口，再来看调整后的 996。要预估明天换一叠新卡片会怎样，还要把调分和最后考试分开。</p>
+
+<h2>十个老师一起听写，一个学生去上班</h2>
+<p>手写数字之外，论文还做了一件更接近产品的事。当时的 Android 语音搜索需要判断一小段声音处在哪个发音状态，再把前后的判断串起来，还原成词。候选状态约有一万四千个。</p>
+<p>让十个各自练过的模型一起听，取它们的综合意见，通常比单独听得准。可是每个模型约有八千五百万个参数。你说一句“明天会下雨吗”，后台就请十位老师来听写，这笔开销得有人付。</p>
+<p>于是他们让十个模型先给训练语音写好评分单，再让一个同等大小的学生去学。接下来只派学生上场。</p>
+
+<figure><img src="illustrated/05-speech.png" alt="十模型集成和蒸馏单模型的帧准确率与词错误率，另列少量语音训练实验"><figcaption>图解 05　表 1 看集成收益是否保留下来，表 5 看学生只拿到少量样本时能学多少。</figcaption></figure>
+
+<p>普通单模型的帧准确率为 58.9%，十位老师合起来是 61.1%，学生是 60.8%。老师们多争取到 2.2 个百分点，学生带走了其中的 1.9 个百分点。换成用户更关心的词错误率，十位老师和一名学生在表里都写着 10.7%。</p>
+<p>还有一组实验，学生只能用 3% 的语音训练样本。按标准答案学，训练分数很高，换到测试集只剩 44.5%。换成老师的评分单，测试分数到了 57.0%。别忘了，写这份评分单的老师早已读过全套教材。</p>
+
+<h2>论文最后，还有一件没做完的事</h2>
+<p>十位老师教出一名学生，听起来挺好。可如果连请十位老师的预算都没有呢？</p>
+<p>当时 Google 有一套叫 JFT 的图片数据，约一亿张图片、一万五千个标签。仅仅训练出一位通才，就已经花了约半年。研究者想到一个办法，先看看通才总爱把哪些东西放在一起猜。</p>
+<p>比如斜拉桥、悬索桥和高架桥。请一位专长在桥梁的老师来细分，其他东西留一个“其他”选项。再安排一位老师分辨汽车型号。大家从通才已有的本领出发，分头学自己最容易混淆的那一组。</p>
+
+<figure><img src="illustrated/06-specialists.png" alt="专才将不负责的类别汇成其他，通才与61位专才组成集成"><figcaption>图解 06　四类算例里，桥梁专才把汽车和树的概率加起来。真实实验里每位专才负责 300 个类别，另有一个“其他”。</figcaption></figure>
+
+<p>这套系统配了 61 位专才。通才先看一眼，按第一选择请有关的专才参与。整体第一名答对的比例由 25.0% 提高到 26.1%。不过，交卷的时候，专才们还在场。</p>
+<blockquote>“We have not yet shown”<br>作者在第 8 页讨论中明确写道，把这批专才的本领重新蒸回一张网络，还没有得到验证。</blockquote>
+<p>这句话很适合拿来读今天的蒸馏报告。有些学生拿到老师对每个候选词的分数，有些只读到了老师写成的整篇答案。两种方式都能学到东西。要判断它到底学到了什么，先看老师交出了什么，再看看上线那天还有谁必须在场。</p>
+
+<h2>只给两道题，你也能教出一个 3</h2>
+<p>最后，咱们做个只用纸笔就能跟上的小实验。在一条直线的两端分别写下 2 和 7，中间故意空着。规定学生给每个数字打分时，只许画一条直线。因此，任何数字在中点的分数，都得取自己两端的平均值。</p>
+<p>老师说，在左端，3 比 2 少两分。在右端，3 比 2 多六分。两头平均一下，来到空白的中间，3 就比 2 多了两分。再给 7 做一次左右对称的计算，结果也是 3 领先两分。</p>
+
+<figure><img src="illustrated/07-transfer.png" alt="只在两端训练，中点给数字3的概率从约百分之零点七四变成百分之七十八点七"><figcaption>图解 07　配套程序训练出的曲线。只在两个端点给学生看题，绿色的 3 在中间超过了另外两个选项。这是一组合成数据。</figcaption></figure>
+
+<p>在两道练习题里，3 一次冠军都没拿过，两次都排第二。到了没教过的中点，它却超过了两边的第一名。这个结果靠两件事凑在一起，老师把分差告诉了学生，学生又恰好只能画直线。</p>
+<p>现在换一位老师。他在两端给出的每一分都和前一位相同，但他给 3 画的线在中间凹了下去。学生拿到的作业一模一样，当然也会交出一模一样的答案。这一次，它就猜错了。</p>
+<p>再回到那个锁着的抽屉。最有意思的地方，在于你拿走了所有以 3 为正确答案的卡片，却没有办法从其余九种数字里，把所有像 3 的笔画也拿走。</p>
+<div class="golden">老师每说一次“这个 2 有点像 3”，就给学生上了一小节关于 3 的课。</div>
+<p class="ps">本文依据论文 arXiv v1。手写笔迹、三分类分数和直线实验为教学示例。877 与 996 由原文第 3 节的测试错误数换算得到。</p>
+<script>
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+
+const lab = document.createElement('section');
+lab.style.cssText = 'border:1px solid #cbd5e1;background:white;border-radius:10px;padding:1rem;margin:1.3rem 0;font-family:system-ui,sans-serif;font-size:15px';
+lab.innerHTML = `
+  <label for="temp"><b>自己试一试　温度 T = <output id="val">2</output></b></label>
+  <input style="width:100%;accent-color:#2563eb" id="temp" type="range" min="1" max="20" step="0.5" value="2">
+  <div style="display:flex;gap:.5rem;justify-content:space-between;margin:6px 0 12px">
+    <label><input type="checkbox" id="swap"> 换成平头的 2</label>
+    <button type="button" style="font:inherit;color:#2563eb;background:white;border:1px solid #cbd5e1;border-radius:6px;padding:0 10px;cursor:pointer">复位</button>
+  </div>
+  <div id="prob"></div>
+  <div aria-live="polite" style="margin-top:12px;color:#475569" id="ratio"></div>`;
+document.querySelectorAll('figure')[1].after(lab);
+const slider = lab.querySelector('#temp'), swap = lab.querySelector('#swap');
+const rows = [2,3,7].map(function(k, i) {
+  const row = document.createElement('div');
+  row.style.cssText = 'display:grid;grid-template-columns:20px 1fr 82px;gap:8px;align-items:center;text-align:right;font-variant-numeric:tabular-nums';
+  row.innerHTML = '<b>'+k+'</b><div style="background:#f1f5f9"><div style="height:14px;background:'+['#2563eb','#059669','#ea580c'][i]+'"></div></div><span></span>';
+  lab.querySelector('#prob').appendChild(row);
+  return row;
+});
+function update() {
+  const t = Number(slider.value);
+  lab.querySelector('#val').value = t;
+  const scores = swap.checked ? [4,-4,2] : [4,2,-4];
+  const weights = scores.map(x=>Math.exp(x/t));
+  const sum = weights.reduce((a,b)=>a+b,0);
+  rows.forEach(function(row,i) {
+    const width = (100*weights[i]/sum).toFixed(3)+'%';
+    row.querySelector('div div').style.width = width;
+    row.querySelector('span').textContent = width;
+  });
+  lab.querySelector('#ratio').textContent = '原始分数为 '+scores.join('、')+'。'+(swap.checked?'7 的概率是 3':'3 的概率是 7')+' 的 '+Math.exp(6/t).toFixed(2)+' 倍。';
+}
+slider.oninput = swap.onchange = update;
+lab.querySelector('button').onclick = () => { slider.value=2; swap.checked=false; update(); };
+update();
+</script>
+</body>
+</html>
