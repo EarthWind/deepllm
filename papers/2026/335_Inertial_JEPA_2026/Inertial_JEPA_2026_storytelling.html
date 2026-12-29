@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前五帧都走得好好的，第六帧发生了什么？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>前五帧都走得好好的，第六帧发生了什么？</h1>
+<!-- 备选标题
+  1. 台球刚刚碰了一下，世界模型是怎么发现的
+  2. 从 97 万个视频片段里挑出两万个，模型学到了什么
+-->
+<div class="meta">
+Inertial-JEPA · Efficient Object-Centric World Modeling Based on Inertial Residuals<br>
+Tianchi Xu、Yuanxin Zhong、Wenbo Zhao、Zhecheng Wang · 北京大学、RIMBOT · 2026 年 12 月<br>
+链接：<a href="https://arxiv.org/abs/2612.26477v1">论文 v1</a> · <a href="https://arxiv.org/pdf/2612.26477v1">在线全文</a> · <a href="https://github.com/TianchiXu1/injepa">作者代码</a> · <a href="https://github.com/TianchiXu1/injepa/tree/main/results">实验记录</a> · <a href="Inertial_JEPA_arXiv_v1.pdf">本地 PDF</a> · <a href="335_Inertial_JEPA_2026_原理.md">原理导读</a> · <a href="illustrated/inertial-jepa-illustrated.md">八张图解</a> · <a href="../code/inertial_jepa_minimal.py">数值练习</a> · <a href="../334_AP_JEPA_2026/AP_JEPA_2026_storytelling.html">上一篇 · AP-JEPA</a>
+</div>
+<p>把一段台球录像静音，每隔一小会儿截一张图。一共六张。你闭着眼睛也能听出来的那声“嗒”，恰好落在第五张和第六张之间。</p>
+<p>第五张上，白球还没碰到红球。第六张上，两颗球已经分开了。你把六张照片来回翻了三遍，没一张拍到它们接触。</p>
+<p>可你多半还是能指出来，刚才这两颗球撞过。你是从哪一张照片上看出来的？</p>
+
+<h2>还有一张照片，是你自己补的</h2>
+<p>在纸上点出白球前五次的位置。每次往右两格，走得很稳。到第五次，它落在第八格。你顺手把尺子往右挪，铅笔尖停在了第十格。</p>
+<p>揭开最后一张照片。白球只到了第七格。再看看旁边那颗一直没动的红球，它却往前走了。</p>
+<p>桌上分明只有六张照片，你却把第六张看了两遍。一遍是白球照原来的走法，本该去哪里。一遍是相机真正拍到了什么。<strong>两张画面之间差出的那一截，就是你回头去找碰撞的理由。</strong></p>
+<figure><img src="illustrated/00-cover.png" alt="A 比原趋势少了三，B 比原趋势多了三"><figcaption>图解 00　沿虚线走到空心点，再看实心点。橙色箭头标出了实际与预想的距离。</figcaption></figure>
+<p>北京大学和 RIMBOT 的几位研究者把这个动作写进了一个叫 Inertial-JEPA 的世界模型里。论文用了一句很短的话来形容铅笔尖落下的位置。</p>
+<blockquote>“counterfactual inertial continuation”<span class="zh">论文第 3 页。假如运动还照刚才的样子继续，最新这一刻应该是什么样？</span></blockquote>
+<p>他们给这两个版本的差值起了个名字，叫惯性残差。这里有个挺巧的地方。虽然模型的工作是猜未来，可供它练习的第一道题，答案就在已经看过的录像里。</p>
+
+<h2>第六张照片，什么时候该盖住</h2>
+<p>让你从一段录像里学打球，最没意思的部分可能恰好最长。白球在空桌面上滚过十几厘米，速度、方向都没怎么变。要是逐帧抄一遍，你的笔记里会有一长串差不多的句子。真正值得回放几次的那个瞬间，只占其中一行。</p>
+<p>训练模型也有相似的烦恼。把许多普通片段和少数突然拐弯的片段放在一起，每个位置的预测错误都算一份。只要把一路直行的部分猜好，平均成绩就能进步不少。至于白球为什么停下来，下一次又该往哪儿看，模型未必肯在这上面花同样的力气。</p>
+<p>研究者先给模型发了一张记录表。画面里的东西各有一格，每格填一组数，尽量跟住同一个物体。这样的格子叫作槽。在论文的 CLEVRER 实验里，每帧有七个槽，每个槽记 128 个数。看完六帧，模型手上就有了 42 组记录。</p>
+<p>这张表和我们刚刚画的方格纸有个区别。槽里存着视觉网络从图像里提取的特征。某个数从 8 变成 7，并不一定意味着白球往左跑了一厘米。它还可能和遮挡、外观变化，甚至网络跟错了球有关。</p>
+<figure><img src="illustrated/01-history.png" alt="前五次观测用于拟合，最后一次量偏差，十个未来时刻用来评分"><figcaption>图解 01　橙色格编号为 5，对应第六次观测。右边十个绿色格子才是模型还没看到的未来。</figcaption></figure>
+<p>现在分两次交卷。第一次，盖住第六次的读数。请拿一把尺子，沿前五次的记录画出一条最贴近这些点的直线，多画一步。第二次，揭开第六次的读数，记下它和直线差了多少。然后把六次记录原封不动地留下，去预测后面十次。</p>
+<p>如果把第六帧从头盖到尾，你会丢掉一条非常有用的信息。知道白球比预计少走三格，和知道白球现在停在第七格，是两件不同的事。要猜它接下来能不能碰到库边，两条都用得上。</p>
+
+<h2>一把尺子能帮多少忙</h2>
+<p>白球前五次的读数是 0、2、4、6、8，拿尺子一比就知道下一个该是 10。那如果这几次记录有点抖，不能刚好穿在一条线上呢？</p>
+<p>你可以试着转一转尺子，让每个点与直线之间的竖直距离平方加起来最小。统计课上的最小二乘拟合，在这里还能省一道工序。只要每次都隔同样长的时间拍照，用哪五个权重就提前定好了。</p>
+<figure><img src="illustrated/02-residual.png" alt="五个固定权重乘上读数，得到外推值十，实际为七，偏差负三"><figcaption>图解 02　右表最后一行加起来是 10。用实际的 7 减，得到 −3。</figcaption></figure>
+<p>看最早那一次读数，它的权重居然是负的。把纸上第一个点往上推五格，其余四个都不动，尺子就没那么陡了。原先伸到第十格的线，现在只伸到第八格。同样是最后看到了 7，这次只差一格。</p>
+<p>把最早的三个点都遮住，只用 6 和 8 这两个点画线，终点又回到 10。论文在同样六次观测里换过四种尺子，用两点、三点、四点或五点拟合。比较模型最终预测未来十步的误差，最大和最小只相差约 0.17%。至少在这组录像里，没必要为了多用一个点反复纠结。</p>
+<p>如果想知道代码有没有偷偷看答案，可以直接查作者的实现。第一行从历史里去掉最后一次观测，第二行才把它取回来。</p>
+<pre><code>predicted_last = (
+    history[:, :-1] * weights
+).sum(dim=1)
+return (
+    history[:, -1] - predicted_last,
+    predicted_last
+)</code></pre>
+<p class="code-cap">作者源码 src/clevrer_inertial_residual.py 第 165–166 行，按手机宽度换行。</p>
+
+<h2>白球说自己拐弯了，红球怎么说</h2>
+<p>只凭一颗球的偏差，能给碰撞下结论吗？试试在录像前面挥一下手。白球被挡住半秒，网络也可能交来一张离直线很远的记录。</p>
+<p>有点像在车厢里看人端着一杯水。一个人杯子里的水突然晃了，可能是他碰到了杯沿。要是前后几排乘客的水面同时斜向一边，你大概会抬头看看司机是不是踩了刹车。</p>
+<p>研究者也让物体之间互相对一下时间。先给每个特征找出平时的波动范围。有的数字日常就上上下下跳几十，有的数字变动零点几已经很罕见。用训练记录里的典型波动把它们调到相近的尺度，再把每组变化压成一个方向。</p>
+<p>接着轮到混合器。你可以把它想成每个物体各自主持一轮讨论。白球拿着自己的变化，决定红球、旁边的球和自己各有多少发言权。最后，每个槽都得到一条参考过全场动静的提示。</p>
+<figure><img src="illustrated/03-mixer.png" alt="左边示例计算三个槽的注意力，右边从零到四随机抽取提示"><figcaption>图解 03　左边用最简单的投影演算。C 没有变化也分到了权重，所以这列数字不能当作碰撞概率。</figcaption></figure>
+<p>接下来有个挺反常的安排。费了这么大劲写完提示，研究者却准备了五张小纸条，分别写着 0、1、2、3、4。每段训练样本抽一次，抽到几，就随机带走几条提示。抽到 0，整场讨论都不用交给预测器。</p>
+<blockquote>“only the observed history”<span class="zh">论文第 4 页。平均每五次就有一次，预测器手里只剩下原来的观测记录。</span></blockquote>
+<p>这和老师偶尔把例题旁边的批注盖起来很像。到真正放映下一段录像时，CLEVRER 上的模型已经习惯了只看原始记录。关键是抽签发生在讨论之后。即使没有抽到红球的那张纸，白球那张里也可能写着红球的动静。</p>
+<p>再看负责打分的代码。模型只交未来的预测，老师拿它和未来画面实际提取出的特征比较。谁撞了谁、哪一帧发生接触，都没有单独的评分栏。</p>
+<pre><code>loss = F.mse_loss(
+    future_prediction, target.detach()
+)</code></pre>
+<p class="code-cap">作者源码 src/train/train_clevrer.py 第 489 行，按手机宽度换行。</p>
+
+<h2>97 万个片段，先挑出哪一批</h2>
+<p>如果现在只有一下午时间学打台球，你会把整场比赛从头到尾匀速放一遍，还是先把球路发生变化的那几秒剪出来？</p>
+<p>研究者手上有一万条训练视频。每条能切出 97 个互相重叠的片段，总共 97 万个。他们顺着数据集的交互记录，把发生事件的时刻放在第六次观测上。换句话说，模型刚好有机会看到“嗒”那一声带来的变化，接下来要猜它的后果。</p>
+<p>有些片段还要删掉。比如在未来十次采样里，突然有一颗球从画外滚进来。模型此前根本没见过它。筛掉这类情况，再扣掉凑不够完整前后记录的例子，最终留下 19,058 个窗口，占全部候选的 1.96%。</p>
+<figure><img src="illustrated/04-sampling.png" alt="事件筛选与按潜在变化排序的流程，及训练时间范围"><figcaption>图解 04　上一页在一个片段里抽取提示。这一页决定哪些片段会进入训练。</figcaption></figure>
+<p>也有人会问，我没有人替我标出哪儿发生过碰撞，怎么办？作者另外试了一份清单。某个槽平时就很吵，今天照旧吵，得分不高。某个槽前三次一直很安静，这次突然偏出一大截，就给它更高的分。把变化最大的两个槽加起来，再尽量避开挤在一起的重复片段。</p>
+<p>这份清单也选了 19,058 个窗口。它跟原来那份清单重合了多少个？</p>
+<p><strong>只有 447 个。</strong>而且拿这套分数去猜标注里有没有交互，区分能力接近随机。这里还沿用了新物体入画的过滤规则。只靠变化大小，很难把原来的事件清单找回来。</p>
+<p>可偏偏这批很不一样的材料，配上不用学习投影的混合器，在一次问答实验中也拿到了 90.03%。我会记住这件事。对预测未来有用的变化，可能有相当一部分压根没有被人写进事件表。</p>
+
+<h2>六分半钟，秒表从哪里按下去</h2>
+<p>按交互挑出的那一批，世界模型跑了三十轮，花了 6.55 分钟。看见这个数字，先别急着照它给自己的显卡排时间。</p>
+<table>
+<tr><th>训练窗口</th><th>更新次数</th><th>世界模型用时</th></tr>
+<tr><td>全量</td><td>113,670</td><td>5.54 小时</td></tr>
+<tr class="hl"><td>事件子集</td><td>2,220</td><td>6.55 分钟</td></tr>
+</table>
+<p>在秒表按下之前，负责把视频写成那张表的网络已经训练好，槽也提取完了。作者发布的统计程序还会遍历训练窗口，看看平时每个特征波动多大。三十轮结束以后，接手回答问题的另一套模型还要训练四百轮，花去约 24.65 小时。</p>
+<p>因此这六分半最适合回答这样一个问题。假设我手里已经有了全部视频的特征，今天想改一版预测器，能多快把它练出来？</p>
+<figure><img src="illustrated/05-clevrer.png" alt="同样预算下 C-JEPA 与 In-JEPA 的比较以及混合器消融"><figcaption>图解 05　左边是三次训练的平均数，右边单独考察混合器，只用一次训练的结果。</figcaption></figure>
+<p>如果把训练预算固定在 2,220 次更新，只改挑选录像的办法，事情就更有意思了。下面是同一批验证视频上的总体问答准确率。</p>
+<table>
+<tr><th>怎样挑片段</th><th>C-JEPA</th><th>In-JEPA</th></tr>
+<tr><td>等量随机挑</td><td>87.03%</td><td>87.95%</td></tr>
+<tr class="hl"><td>按事件挑</td><td>85.83%</td><td>90.14%</td></tr>
+</table>
+<p>同样一盘剪辑录像，右边多答对了约两个百分点，左边反倒少了一点。C-JEPA 在这组实验里遮住了部分物体的历史。In-JEPA 能看全，还练习过如何利用偏差。碰撞集锦能教会你多少，和你看录像时在做哪道练习有关。</p>
+<p>最容易读错的是反事实题。比如拿掉红球，白球还会撞到另一颗球吗？在同一事件子集上，两种模型配套的问答系统分别得到 55.13% 和 71.11%。但回答这类题时，问答器只看见已经观察过的画面。四类题里，只有问“接下来会怎样”的预测题能直接看到模型接着往下推演的结果。</p>
+<p>作者给出的解释是，四类题共用一个问答器。预测题练得更好，其他题也可能从共同更新的参数里受益。所以光看反事实题涨了将近 16 个百分点，还无法断言模型真的在脑海里拿掉了红球，重放了一局比赛。</p>
+
+<h2>离开球桌，试着推一块积木</h2>
+<p>换一个场景。你用一个蓝色圆盘去推绿色的 T 形块，想让它最后盖住桌上灰色的轮廓。圆盘往前挪了一点。你最想马上知道什么？</p>
+<p>它刚才是从积木旁边擦过去了，还是已经把积木顶得转起来了？差这一下，下一步就可能要换个方向。</p>
+<figure><img src="illustrated/06-pusht.png" alt="蓝色推杆推动 T 形块，四条残差在推理阶段保留"><figcaption>图解 06　Push-T 看三次观测。用前两次外推第三次，每次重新规划都能再算一遍。</figcaption></figure>
+<p>这回研究者留下了全部四个视觉提示，训练也用上了全部专家演示。规划器每轮比较 300 套候选动作，留下其中 30 套，反复调整后选一段来执行。额外一组成对实验里，拿掉提示成功率是 86.67%，留下提示是 90.67%。</p>
+<p>论文主表另做了统一比较。150 次尝试里，In-JEPA 成功 134 次，最好的那套对照方法成功 135 次。要是你打开作者的代码仓库，会看见一个更漂亮的 92%。那是公开的 50 次尝试里成功了 46 次。两张成绩单覆盖的比赛场次不一样。</p>
+
+<h2>把尺子一直往前推，会怎样</h2>
+<p>最后再来考一次。录像一共有 24 帧，先给你看七帧。从第八帧起，请把你的答案接在录像后面，接着猜下一帧。中间再也不许回头看原片。</p>
+<blockquote>“Direct linear extrapolation”<span class="zh">论文第 6 页。作者真的安排了一位只拿尺子的选手，把前七帧拟合出的线一直画到了最后。</span></blockquote>
+<figure><img src="illustrated/07-movic.png" alt="由 125 条验证视频的逐步记录重算十七步预测误差"><figcaption>图解 07　蓝线来自作者公开的 2,125 条逐步记录。每向右移动一个点，就多用了一次自己猜出来的画面。</figcaption></figure>
+<p>这组视频里有镜头运动，有木纹和花纹，物体还会彼此遮挡。到最后一步，只拿尺子的办法误差达到 2.17。C-JEPA 为 0.14209，In-JEPA 为 0.11346。后两者相差约两成。若把十七步全部平均，降幅是 15.05%。</p>
+<p>这次训练用了全部 9,737 条视频，推演时一条残差提示都没留。那把在课堂上帮了大忙的尺子，离开课堂后，自己答题的成绩却最差。</p>
+<p>它也有很容易看走眼的时候。把台球换成钟表的秒针，秒针匀速绕圈，没撞到任何东西，用直线去追它却会一次次扑空。作者把弯曲轨迹和关节运动留给了后续研究。拿到新录像时，我还会先看一眼那些偏离最大的片段，检查相机有没有晃，模型有没有把两颗颜色相近的球认反。</p>
+<p>回到开头那六张静音的照片。哪一张拍下了那声“嗒”？一张也没有。可现在你可以把尺子放回桌上，先指一指第十格，再指一指第七格，然后去看旁边那颗刚刚动起来的红球。</p>
+<div class="golden">要看清刚才发生了什么，先画出那条本来会走的路。</div>
+<p class="ps">本文依据 Inertial-JEPA 的 arXiv v1 和作者公开记录撰写。台球与水杯用于说明思路，图中六次读数为教学算例。公开记录的统计已复算，未重新训练视觉模型。</p>
+<script>
+const lab = document.createElement('section');
+lab.className = 'summary-box';
+lab.setAttribute('aria-label', '惯性残差实验');
+lab.innerHTML = [
+  '<h3>试着移动第一帧和第六帧</h3>',
+  '<label>第一帧读数　<output id="v0"></output><input type="range" id="first" min="0" max="8" value="0"></label>',
+  '<label>第六帧读数　<output id="v5"></output><input type="range" id="last" min="0" max="14" value="7"></label>',
+  '<label>拟合范围　<select id="fit"><option value="5">前五点</option><option value="2">最近两点</option></select></label>',
+  '<svg id="plot" viewBox="0 0 390 208" role="img" style="display:block;width:100%;margin:10px 0"></svg>',
+  '<output id="result" style="display:block;font-weight:700;font-variant-numeric:tabular-nums"></output>',
+  '<small id="why"></small>',
+  '<button type="button" style="display:block;margin-top:12px;padding:6px 16px">恢复原例</button>'
+].join('');
+document.querySelectorAll('figure')[2].after(lab);
+const el = id => lab.querySelector('#'+id);
+lab.querySelectorAll('input').forEach(s => s.style.cssText = 'display:block;width:100%;accent-color:#2563eb;margin:5px 0 12px');
+function updatePlot() {
+  const data = [+el('first').value,2,4,6,8,+el('last').value];
+  const n = +el('fit').value, center = (n-1)/2;
+  const subset = data.slice(5-n,5);
+  const avg = subset.reduce((a,b)=>a+b)/n;
+  const slope = subset.reduce((a,b,i)=>a+b*(i-center),0) / (n*(n*n-1)/12);
+  const fitAt = i => avg+(i-(5-n)-center)*slope;
+  const expected = fitAt(5), r = data[5]-expected;
+  el('v0').textContent=data[0];
+  el('v5').textContent=data[5];
+  const x=i=>18+62*i, y=v=>168-10*v, blue='#2563eb', gray='#64748b', orange='#c2410c';
+  function line(a,b,c,d,color,dash='none',w=2) {
+    return '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+  }
+  function dot(a,b,color,fill,radius) {
+    return '<circle cx="'+a+'" cy="'+b+'" r="'+radius+'" fill="'+fill+'" stroke="'+color+'" stroke-width="2.5"/>';
+  }
+  let svg='';
+  data.forEach((v,i)=>{svg+=line(x(i),18,x(i),178,'#cbd5e1','3 4',1);
+    svg+='<text x="'+x(i)+'" y="198" text-anchor="middle" font-size="14" fill="'+(i===5?orange:blue)+'">'+v+'</text>';
+  });
+  svg+=line(x(5-n),y(fitAt(5-n)),x(5),y(expected),gray,'5 4');
+  data.forEach((v,i)=>{if(i)svg+=line(x(i-1),y(data[i-1]),x(i),y(v),i===5?orange:blue);});
+  svg+=dot(x(5),y(expected),gray,'white',8);
+  data.forEach((v,i)=>{svg+=dot(x(i),y(v),'white',i===5?orange:blue,6);});
+  svg+=line(350,y(expected),350,y(data[5]),orange,'none',3);
+  el('plot').innerHTML=svg;
+  el('plot').setAttribute('aria-label','观测值 '+data.join('，')+'，虚线外推到 '+expected.toFixed(1));
+  el('result').textContent='外推 '+expected.toFixed(1)+'　实测 '+data[5]+'　残差 '+(r>0?'+':'')+r.toFixed(1);
+  el('why').textContent= n===2 ? '虚线只经过 6 和 8，改动第一帧不会改变它。' :
+    '虚线由前五个点决定。调节第六帧只改变实测点与虚线的差值。';
+}
+lab.addEventListener('input', updatePlot);
+lab.addEventListener('change', updatePlot);
+lab.querySelector('button').onclick = () => {
+  el('first').value=0; el('last').value=7; el('fit').value=5; updatePlot();
+};
+updatePlot();
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+</script>
+</body>
+</html>
