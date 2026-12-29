@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同一句话，换个同桌，为什么读数就变了？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>同一句话，换个同桌，为什么读数就变了？</h1>
+<!-- 备选标题
+  1. LayerNorm 的第一课，给一个 5 找参照
+  2. 写到第七百笔，神经网络到哪里找平均数
+-->
+<div class="meta">
+Layer Normalization · 层归一化<br>
+Jimmy Lei Ba、Jamie Ryan Kiros、Geoffrey E. Hinton · 多伦多大学、Google · 2016 年 7 月<br>
+链接：<a href="https://arxiv.org/abs/1607.06450v1">论文 v1</a> · <a href="https://arxiv.org/pdf/1607.06450v1">在线全文</a> · <a href="https://github.com/ryankiros/layer-norm">作者源码</a> · <a href="Layer_Normalization_arXiv_v1.pdf">本地 PDF</a> · <a href="347_LayerNorm_2016_原理.md">原理导读</a> · <a href="illustrated/layernorm-illustrated.md">八张图解</a> · <a href="../code/layernorm_minimal.py">数值练习</a> · <a href="../98_Pre_LN_2020/Pre_LN_2020_storytelling.html">延伸阅读 · Pre-LN</a>
+</div>
+<p>“小猫睡在窗台上。”</p>
+<p>把这句话送进一个正在训练的神经网络，暂停在中间某一层。假设那里只有四盏小灯，亮度依次是 1、3、5、7。我们盯住第三盏，记下一个 5。</p>
+<p>机器一次读两句话。今天和小猫坐同桌的是“窗外下起了雨”，它的第三盏灯亮到 7。经过一道叫作批归一化的运算，小猫的 5 变成了负数。</p>
+<p>再来一次。权重没动，小猫没动，第三盏灯仍然亮到 5。只把同桌换成“杯子空了”，对方的第三盏灯亮到 3。</p>
+<p>这回，小猫的读数变成了正数。</p>
+<p>这几句话和读数都是为手算编的。奇怪的地方却是实打实的。<strong>连模型参数都没更新，另一个样本凭什么改变这句话的表示？</strong></p>
+<figure><img src="illustrated/00-cover.png" alt="同一个数值 5 所在的行与列分别被圈出"><figcaption>图解 00　给 5 找一个参照。朝下看和朝旁边看，结论恰好相反。</figcaption></figure>
+
+<h2>一张成绩单，两种读法</h2>
+<p>想象一张成绩单。每个人占一行，每门课占一列。你想知道小林的数学考得怎么样，可以往下读，看看全班数学平均分。也可以横着读，看看数学在他自己的几门功课中排在哪儿。</p>
+<p>要是今天来上课的都是数学竞赛选手，小林在全班的位置可能往后挪。他自己的几门分数依旧摊在那儿，哪一门更突出，和今天谁请假没有关系。</p>
+<p>回到刚才那四盏灯。在这张二维表里，训练时的 BatchNorm，简称 BN，按列算。第一回，同列只有 5 和 7，平均是 6。5 比平均少 1。第二回，同列是 5 和 3，平均是 4。5 比平均多 1。两次的标准差都恰好是 1，先忽略防止除零的小量，得到的就是 −1 和 +1。</p>
+<p>2016 年，Ba、Kiros 和 Hinton 提出 Layer Normalization，通常写成 LayerNorm 或 LN。他们在摘要里用几个词点明了取数的范围。</p>
+<blockquote>“on a single training case”<span class="zh">论文第 1 页。只取一个训练样本，在它内部计算。</span></blockquote>
+<p>伸手把成绩单下面几行挡住。手指上面还露着 1、3、5、7。够了。要算小猫的读数，这一行已经给了 LN 需要的全部信息。</p>
+<figure><img src="illustrated/01-axes.png" alt="改变第二个样本后训练态 BN 从负一变正一，LN 仍为正零点四四七"><figcaption>图解 01　先遮住第二行再揭开，观察第一行的第三格。</figcaption></figure>
+<p>这里特意说“训练时”。常规 BN 在推理时，可以拿出训练期间积累的统计量。这时把同一张照片单独送进去，或者跟别的照片一起送进去，通常都能得到一致的结果。开头的小实验要在用当前批次算均值的条件下才成立。</p>
+
+<h2>那个多出来的 0.447 是怎么算的</h2>
+<p>四盏灯，总亮度 16，平均 4。每盏灯都减去 4，剩下 −3、−1、1、3。</p>
+<p>怎样给“偏离平均值多远”找一个大家都能用的单位？把这四个差值分别平方，加起来是 20。除以灯的数量 4，得到 5。开平方，约等于 2.236。</p>
+<p>现在我们有了一把刻度尺。第三盏灯高出平均值 1，拿 1 除以 2.236，就得到 <strong>+0.447</strong>。同桌换谁都行。倒是把小猫自己最后一盏灯从 7 拧到 11，整行平均值正好升到 5。第三盏灯突然就站在零点上了。</p>
+<figure><img src="illustrated/02-forward.png" alt="四个读数从原始值到标准化再到仿射输出的逐步计算"><figcaption>图解 02　第二格先变成 −0.447，经过最后两个参数又回到正数。</figcaption></figure>
+<p>最后还有一道工序。每盏灯有两个可以学的旋钮，一个管放大多少，一个管往上或往下挪多少。比如第二盏现在是 −0.447，把它放大两倍再加 1，就成了 +0.106。</p>
+<p>有人调试时看见四个输出加起来不等于零，怀疑自己的代码写错了。可以先把断点往前挪一行。看看作者当年用 Theano 写的函数，哪一行之后，你还能指望平均数是零？</p>
+<pre><code>output = (x - x.mean(1)[:,None]) / (
+    tensor.sqrt((x.var(1)[:,None] + _eps)))
+output = s[None, :] * output + b[None,:]</code></pre>
+<p class="code-cap">作者源码 layers.py 第 12–13 行，调整了换行和括号。这里的 1 指二维表的特征轴。</p>
+<p>第一行把这张表的每一行各算各的。第二行里，s 和 b 就是那两只旋钮。只要各盏灯调得不一样，整排的均值就可以离开零。根号里还藏着一个很小的数。万一四盏灯一样亮，方差是零，它能让除法继续算下去。</p>
+
+<h2>最后一个还在写字的人</h2>
+<p>如果你今天刚接触 LN，多半是在一张 Transformer 结构图里见到它的。把时间拨回 2016 年，论文里有个更适合解释这件事的场景。请八个人同时在白板上写字，记录每一小段笔尖运动。</p>
+<p>有人干脆利落，有人在最后一个字母上绕了个很大的圈。写到后面，七个人已经停笔，剩下那个人还在慢慢画弧线。此时，拿谁来和他凑一批？</p>
+<blockquote>“batch size 1”<span class="zh">论文第 2 页讨论了在线学习中的极端情况。一次只能拿到一个样本。</span></blockquote>
+<p>这段白板情景是假想的。论文里用的手写数据确实来自 221 位书写者，平均每行轨迹约 700 步，训练批量也确实只有 8。要是打算给第 1 步、第 2 步一直到第 700 步各存一份平均数，碰到比训练时更长的笔迹，还得决定该翻哪一页记录。</p>
+<p>LN 的办法是看这位书写者眼下的隐藏状态。他是一个人，网络里记录他的笔势、位置和上下文的数字却有许多个。到了第 701 步，依然可以用眼前这一排数字，现场量一把尺子。</p>
+<blockquote>“shared over all time-steps”<span class="zh">论文第 3 页。每个时刻共用同一组学出来的增益和偏置。</span></blockquote>
+<p>一边说每一步重新算，一边又说每一步共用，容易把人绕进去。可以把它想成一台相机。取景器对着哪里，测到的亮度就随之变化。摄影师提前拨好的曝光补偿，却可以一直留在原来的位置。</p>
+<figure><img src="illustrated/03-rnn.png" alt="循环网络中每步重新统计，LSTM 记忆和读出分两路"><figcaption>图解 03　看记忆更新后分出去的两条线。往下一步走的那条保留了原值。</figcaption></figure>
+<p>手写实验用的是一种带记忆的循环网络，叫 LSTM。它要同时做两件事，往下传记忆，以及从记忆里读出此刻要用的信息。论文附录把这两条路画在相邻的公式里。代码里更容易看清楚，差别只藏在一个下划线里。</p>
+<pre><code>c_ = ln(c, param('b3'), param('s3'))
+h = o * tensor.tanh(c_)</code></pre>
+<p class="code-cap">作者源码 layers.py 第 471–472 行。第 475 行返回 h 和 c。</p>
+<p>临时读出的那份叫 c_，经过归一化，用来产生当下的输出。下一笔接着用的那份还叫 c。假如图省事，把 c_ 直接写回 c，下次打开这份记忆的时候，你会发现它原来的整体高低和尺度都变了。</p>
+
+<h2>一盏灯被打分，另外三盏也收到了反馈</h2>
+<p>回到小猫。我们先前做过一次小改动，把最后一盏灯从 7 调到 11，让第三盏的标准化读数降到了零。现在把它调回 7，只往上挪一点点，比如 0.01。</p>
+<p>第三盏的读数会下降大约 0.00179。幅度很小，方向却很确定。因为最后那盏灯更亮了，平均亮度往上走，衡量偏差的单位也跟着变大了。</p>
+<p>训练时，模型靠梯度知道每个输入稍微动一点，最后的评分会怎么变。就算老师只盯第三盏灯打分，另外三盏灯都会收到反馈。它们共同决定了这把尺子的零点和刻度。</p>
+<figure><img src="illustrated/04-geometry.png" alt="第三个标准化值对四个输入的偏导和两个不变方向"><figcaption>图解 04　四根柱子对应四个输入。把带正负号的高度加起来，结果为零。</figcaption></figure>
+<p>再试一个相反的动作。把四盏灯的亮度都调高 10。平均值跟着高了 10，每一盏灯离平均值的距离原封不动。把它们一起调亮两倍，距离和尺子的刻度都变成两倍，忽略那个防止除零的小量，结果也保持原样。</p>
+<p>这就带来一个代价。要是你关心的恰好是屋里到底有多亮，只拿这四个标准化读数去猜，恐怕要失望。作者做手写数字分类时，把 LN 放进了隐藏层，最后负责给十个数字打分的那一层留了下来。因为第一名领先一点点，和远远甩开第二名，传给概率计算的信心不同。</p>
+
+<h2>论文里省下的四成时间，省在了哪儿</h2>
+<p>想象你拿着一张小猫的照片，到一堆句子里替它挑说明文字。机器把最合适的一条排到第一名，算命中。反过来，给它“小猫睡在窗台上”这句话，请它去照片堆里找图，又是另一道题。</p>
+<p>作者在 MSCOCO 上做了这两次检索。每份测试集有一千张图和五千条描述，分别跑五份，再取平均。把论文表 2 里作者自己做的两组实验摆在一起，只看第一名。</p>
+<table>
+<thead><tr><th>拿什么找什么</th><th>原模型</th><th>加 LN</th></tr></thead>
+<tbody><tr class="hl"><td>拿图找句子</td><td>46.6%</td><td>48.5%</td></tr>
+<tr><td>拿句子找图</td><td>37.8%</td><td>38.9%</td></tr></tbody>
+</table>
+<p>第一个方向提高了 1.9 个百分点。还有一只表在计时。作者每训练 300 步去验证集看一眼。两个模型各自走到最佳验证表现，加 LN 的那个，用时约为原来的 60%。</p>
+<p>打个比方，同样的比例，原来要从早上八点练到下午六点，现在下午两点就到了。省下的四小时发生在训练过程中。用户打开搜索框敲下一句话，要等多少毫秒才出图，得另拿秒表测。</p>
+<figure><img src="illustrated/05-results.png" alt="图文检索两个方向的第一名召回率和相同训练预算的句向量表现"><figcaption>图解 05　看右侧的句向量实验时，先把两边的训练次数对齐。</figcaption></figure>
+<p>另一张表里有个很容易漏掉的小符号，像一把短剑。那张表问的是，给两句话打一个意思有多相近的分数，跟人打的分差多少？用均方误差衡量，数字越小越好。</p>
+<p>同样训练一百万次，原模型是 0.298，加 LN 后是 0.277。再往下看，还有一个更漂亮的 0.270。短剑就插在这一行旁边。翻到表注，才发现这台机器多练了大约七十万次。</p>
+<p>读到这里，可以把笔停在 0.277 那一行。我们刚才想知道的是，在同样的训练次数里，换一种归一化能帮多少忙。</p>
+<figure><img src="illustrated/06-limits.png" alt="阅读理解、DRAW、手写与分类的比较，及卷积模型的例外"><figcaption>图解 06　不同任务的终点有远有近，注意分辨验证曲线和测试数字。</figcaption></figure>
+<p>那八位写字的人后来怎么样了？在论文的手写实验里，加 LN 的模型更早到达了相近的似然水平。另一个逐笔画数字的模型叫 DRAW，作者观察到它早期收敛快了接近一倍。等双方都练完两百轮，最后的误差指标从 82.36 降到 82.09，差距只有 0.27 nats。</p>
+<p>还有一个例外值得留下。作者在卷积网络上做初步实验，发现 BN 表现更好。他们猜测，图片边缘和正中央看到的东西往往不一样。强行让它们共用一把尺子，可能会吃亏。这个猜测还需要单独的实验来验证。</p>
+
+<h2>再看一眼今天的 Transformer</h2>
+<p>一年后，Transformer 出现了。今天打开一个常见的语言模型，会看见一张更厚的表。每句话有好几个位置，每个位置又有一长排特征。假如每个位置有 768 个特征，常见的 LayerNorm(768) 就沿着这 768 个数算。</p>
+<p>假设模型正在读“小猫睡在”，准备预测下一个词。如果把后面还没轮到的“窗台上”也拉进来一起算平均值，未来的信息就有机会提前传回来。哪怕注意力那边已经认真挡住了后文，归一化这里仍可能露出一道缝。</p>
+<figure><img src="illustrated/07-transformer.png" alt="按位置归一化的示例和两种残差加法的先后次序"><figcaption>图解 07　左边看一行有多长，右边看加号在哪儿。这是 2016 年以后的发展。</figcaption></figure>
+<p>接着看图里的两条橙线。它们把输入原样送到一个加号。试着让中间负责处理信息的子层暂时交一张白卷，输出全零。上面那条路，加完零还要过一次 LN。下面那条路，加完零就把原输入送出了这个模块。</p>
+<p>这便是后来常说的 Post-LN 和 Pre-LN。2017 年原始 Transformer 用了前一种，2020 年又有论文专门分析两种接法的梯度。分清这两张图，先找加号就够了。</p>
+<p>最后把纸翻回第一页。小猫仍然睡在窗台上，第三盏灯依然是 5。现在你能让它变正、变负，还能让它恰好归零。做的事情很简单，换一个同桌，或者调一调旁边那盏灯。哪一种动作有效，取决于你手里的尺子是从哪里量出来的。</p>
+<div class="golden">看见一个 5，先问一句。<br>它在和谁比？</div>
+<p class="ps">文中的四盏灯是手算示例，梯度用中心差分核对。实验数字取自 2016 年原论文，未重新训练。文末的残差结构可接着读 <a href="https://arxiv.org/abs/1706.03762">Transformer 原文</a>和 <a href="https://arxiv.org/abs/2002.04745">Pre-LN 分析</a>。两段代码摘自<a href="https://github.com/ryankiros/layer-norm/blob/master/layers.py">作者公开的 Theano 实现</a>。</p>
+<script>
+const lab = document.createElement('section');
+lab.className = 'summary-box';
+lab.setAttribute('aria-label','比较训练态 BN 与 LN');
+lab.innerHTML = [
+  '<h3>动手试试 · 让 5 留在原地</h3>',
+  '<label for="peer">同桌的第三盏灯</label>',
+  '<input id="peer" type="range" min="1" max="9" value="7" style="width:100%">',
+  '<label for="last">小猫的第四盏灯</label>',
+  '<input id="last" type="range" min="1" max="13" value="7" style="width:100%">',
+  '<table style="text-align:center"><thead><tr><th>样本</th><th>①</th><th>②</th><th>③</th><th>④</th></tr></thead>',
+  '<tbody><tr><th>小猫</th><td>1</td><td>3</td><td style="background:#ffedd5">5</td><td id="a4"></td></tr>',
+  '<tr><th>同桌</th><td>3</td><td>5</td><td id="b3"></td><td>9</td></tr></tbody></table>',
+  '<p id="result" aria-live="polite" style="font-weight:700;color:#1549a2"></p>',
+  '<p style="font-size:.88em">先把同桌调到 3，再把小猫的第四盏灯调到 11。看第三格的哪一个结果会变。这里保留 0.00001 的稳定项，结果显示三位小数。</p>',
+  '<button type="button" style="border:0;border-radius:6px;padding:.6em 1em;background:#1e54b6;color:white;font-size:1em;cursor:pointer">恢复原值</button>'
+].join('');
+document.querySelectorAll('figure')[1].after(lab);
+const el = id => lab.querySelector('#' + id);
+function score(group) {
+  const avg = values => values.reduce((a,b) => a+b, 0) / values.length;
+  const mean = avg(group);
+  const variance = avg(group.map(x => (x-mean)**2));
+  const value = (5-mean)/Math.sqrt(variance+1e-5);
+  return (value > 0 ? '+' : '') + value.toFixed(3);
+}
+function updateScores() {
+  const peer = Number(el('peer').value);
+  const last = Number(el('last').value);
+  el('a4').textContent = last;
+  el('b3').textContent = peer;
+  el('result').textContent = '训练态 BN ' + score([5,peer]) + '　LN ' + score([1,3,5,last]);
+}
+lab.addEventListener('input',updateScores);
+lab.querySelector('button').onclick = () => {
+  el('peer').value = el('last').value = 7;
+  updateScores();
+};
+updateScores();
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+</script>
+</body>
+</html>
