@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>只标两帧画面，怎么读出机械臂的肩角？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>只标两帧画面，怎么读出机械臂的肩角？</h1>
+<!-- 备选标题
+  1. 同样只标两帧，读肩角的误差从 85.9° 降到 8.9°
+  2. 机械臂的肩角，藏在模型输出的哪两个数里
+-->
+<div class="meta">
+AP-JEPA · Resolving Rotational Ambiguity in JEPA World Models with Anisotropic Predictors<br>
+Carmen Wang、Xin Gao · 独立研究者、耶鲁大学 · 2026 年 12 月<br>
+链接：<a href="https://arxiv.org/abs/2612.24874v1">论文 v1</a> · <a href="https://arxiv.org/pdf/2612.24874v1">在线全文</a> · <a href="https://github.com/Carmenwang0724/ap-jepa">作者源码</a> · <a href="AP_JEPA_arXiv_v1.pdf">本地 PDF</a> · <a href="334_AP_JEPA_2026_原理.md">原理导读</a> · <a href="illustrated/ap-jepa-illustrated.md">八张图解</a> · <a href="../code/ap_jepa_minimal.py">数值练习</a> · <a href="../333_Drift_JEPA_2026/Drift_JEPA_2026_storytelling.html">上一篇 · Drift-JEPA</a>
+</div>
+<p>假如有人给你一段机械臂的录像，让你在画面右上角添个小表盘。机械臂抬起来，指针跟着转。它停下，表盘恰好指着肩关节此刻的角度。</p>
+<p>拍录像的人只告诉你两帧画面里的真实角度。剩下几千帧，你得自己填。</p>
+<p>有个已经看过大量录像的模型可以帮忙。每放一帧，它就吐出 32 个数。你试了两种训练出来的模型，用同一套办法选出两个数，校准表盘。<strong>一块表的典型误差是 85.9°，接近直角。另一块表只差 8.9°。</strong></p>
+<p>最令人困惑的是，给第一块表换个接线方式，多给它一些标注，它也能把误差压到八度以内。既然它早就知道肩在哪儿，最初那将近九十度的误差，到底从哪儿来的？</p>
+<figure><img src="illustrated/00-cover.png" alt="斜着的两根坐标轴和对齐后的两根轴"><figcaption>图解 00　同一段运动可以有很多种记录方式。先看右边的两组轴。</figcaption></figure>
+
+<h2>把两只传感器的线接在一起</h2>
+<p>先暂时把角度放到一边。想象桌上有两只直线滑块，各有一个传感器。一个读数是 7，另一个是 3。你把它们记在纸上，一列一个。</p>
+<p>同事的表格有点奇怪。第一列记两者的差，第二列记两者的和。刚才那一刻，他写的是 4 和 10。你问他第一个滑块在哪儿，他很快就算出来了。两列相加再除以二，正好是 7。</p>
+<p>可要是把其中一列遮住呢？光看一个 10，谁知道刚才是 7 和 3，还是 8 和 2？</p>
+<blockquote>“the right subspace”<span class="zh">论文第 1 页。把所有列交出来，想找的那些量都还在吗？</span></blockquote>
+<p>两份表格都经得起这个检查。一个熟练的会计拿走整张表，怎么记都不耽误他算账。给只接一根线的表头找个插口，事情就不同了。</p>
+<blockquote>“the right basis”<span class="zh">同一页紧接着提到基底。即使信息齐全，还得看每一根轴指向哪里。</span></blockquote>
+<p>在下面这个手算里，两个滑块的读数相互独立，都调成相同的波动幅度。和与差再各除以根号二，相当于把坐标转了 45°。任意挑一列来猜第一个滑块的位置，最多只能解释它一半的变化。两列一起上，全部都能算回来。</p>
+<figure><img src="illustrated/01-rotation.png" alt="对齐、旋转四十五度、交换坐标的读出结果"><figcaption>图解 01　看最后两列。完整读出始终是 1，单独读一列时最低落到 0.5。</figcaption></figure>
+
+<h2>给每一列出一道不能互相帮忙的题</h2>
+<p>现在把录像往后放。左边滑块很重，松手后还会在原地附近待一阵。右边的由弹簧牵着，一转眼就能跑到别处。</p>
+<p>你想用这一刻的读数，猜下一刻。只看总和 10，哪一种情况更可能在下一刻仍有很大的读数？大部分读数来自那个迟缓的滑块，还是来自那个很快就会跑开的滑块？</p>
+<p>不妨规定两条简单的预测规则。下一刻，慢滑块的位置平均还留着现在的九成，快滑块只留五成。7 和 3 的组合，下一刻的总和平均是 7.8。换成 3 和 7，总和还是 10，下一刻的平均值却变成 6.2。</p>
+<p>只看到 10 的人必然说漏点什么。让他瞄一眼隔壁记录的差值，他立刻就知道是哪种情况。</p>
+<p>很多联合嵌入预测模型，也就是 JEPA，做的练习和这个很像。先把一帧画面变成一排数，再预测稍后那一帧会变成怎样一排数。常用的一种预测器可以随时查看整排读数，在内部把和与差换算回去。训练时无论怎么接线，它都能把题答好。</p>
+<p>Carmen Wang 和 Xin Gao 改了一条规则。<strong>每一列都要独自预测自己下一次的读数。</strong>它可以从一批录像里算出一个适合自己的倍数。慢的那列可以乘 0.9，快的那列可以乘 0.5。要是坚持把快慢混在一起，隔壁那条线又被拔掉了，就得承担额外的预测误差。</p>
+<figure><img src="illustrated/02-predictor.png" alt="逐维预测无法使用的两项贡献和旋转角度曲线"><figcaption>图解 02　橙色两格是向隔壁借来的信息。手算例子里，去掉它们，误差合计多了 0.08。</figcaption></figure>
+<p>作者代码里，做这个除法的地方只有一行。分子看这一列前后两次的乘积平均，分母看这一列当前值的平方平均。最后加一个极小的数，防止除以零。</p>
+<pre><code>return cross_moment / (
+    second_moment + epsilon
+)</code></pre>
+<p class="code-cap">作者源码（按手机宽度换行） ap_jepa/predictors.py 第 31 行，前两项在第 25、28 行计算。</p>
+<p>那能不能请一位更厉害的工程师，专门替这一列找个更好的倍数？上面的两个 10 已经回答了这个问题。同样的输入，应该给出的两个答案不一样。训练时真正有机会改变局面的，是负责写下这两列数的编码器。它可以重新安排，干脆一列记一个滑块。</p>
+<table>
+<tr><th>允许看哪些列</th><th>怎样预测</th><th>转轴有影响吗</th></tr>
+<tr><td>整张表</td><td>每列自由组合</td><td>可以换算回来</td></tr>
+<tr><td>自己这一列</td><td>全表共用一个倍数</td><td>各方向一视同仁</td></tr>
+<tr class="hl"><td>自己这一列</td><td>各自拟合倍数</td><td>快慢不同才有影响</td></tr>
+</table>
+<p>反过来，假如两个滑块都保留九成，和也保留九成，差也保留九成。把表格怎么转都一样。我们刚刚找到的这条线索，到了两个东西变化一样快的时候，就消失了。</p>
+
+<h2>它交来了一张分数更高的废表</h2>
+<p>讲到这里很容易猜想，准许每列各用一个倍数，问题就解决了。我读这篇论文时停下来算得最久的地方，恰好在下一步。</p>
+<p>还记得每列都得预测自己的将来吗？负责记账的人很快发现，那个受弹簧牵引的滑块实在太难猜了。他索性把快滑块那一列擦掉，改记慢滑块离中心的距离再平方。左边三格和右边三格，这回都记成 9。</p>
+<p>第一列记有方向的位置，第二列记偏离的程度。第一列为正时，第二列可以很大。第一列为负时，第二列也可以很大。只要左右对称，正负贡献抵消，这两列的线性相关就能恰好为零。再把均值和波动大小调好，它们还能通过模型用来防止所有列都变成同一个数的白化检查。</p>
+<p>在论文假设的高斯运动里，慢滑块保留九成，处理过的平方就能保留八成一。这个成绩比快滑块的五成好太多。用前面的数字一算，两列的总预测误差从 0.94 降到了 0.5339。</p>
+<figure><img src="illustrated/03-subspace.png" alt="慢变量及其平方取代两个独立因素以后预测误差反而变小"><figcaption>图解 03　这次把两列都给你也没用。快滑块没有留下任何记录。</figcaption></figure>
+<p>如果你拿着训练曲线去开会，这也许是最漂亮的一次进步。如果你负责维修那根弹簧，这是一张废表。</p>
+
+<h2>一张照片看不出的事，连着看两张</h2>
+<p>对付平方这个小把戏，可以检查一列读数的分布。高斯分布像一口倒扣的钟，两端都能一直延伸。平方有个硬底，减去平均数也只是把底往下挪。查得够细，就能认出来。</p>
+<p>可一个会画画的人还能想出新花样。想象在圆形唱片上撒了一层点，越靠近圆心越密，每一圈都撒得均匀。让内圈转一点、外圈转很多，最后拍张照，点的分布依然如故。只检查一帧，很难知道哪些点被人动过。</p>
+<p>作者把前后两帧连起来查。先把两排数接成长长的一排，再从许多随机方向去看它的投影。每次都拿投影的分布与一口同样宽的钟比较。这一项叫 PairSIGReg。</p>
+<blockquote>“The cross-time covariance is fitted”<span class="zh">论文第 5 页。那口钟该有多宽，要看这两帧本来怎样一起变化。</span></blockquote>
+<p>试着把今天和明天的气温相加，再相减。相邻两天气温接近，和的波动往往比差的波动大。要是规定这两种波动必须一样大，等于逼模型丢掉“今天暖和，明天大概也暖和”这条线索。</p>
+<figure><img src="illustrated/04-pairs.png" alt="联合检验沿不同方向匹配相应的高斯方差"><figcaption>图解 04　联合检验保留前后相关，让逐维预测还有线索可以利用。</figcaption></figure>
+<p>这一步的数学保证有前提。真实因素要按特定的高斯规律演化，编码得保留原有信息，分布检验还要在总体上精确成立。真实相机被挡住，或者机械臂中途接到新指令，都可能打破其中的条件。下面回到录像，看实际测到了什么。</p>
+
+<h2>在 496 对读数里找一个圆</h2>
+<p>机械臂的肩角有个麻烦。359° 和 1° 明明挨着，表格里差了 358。把它画成钟面上的一个点，取横纵坐标，这个麻烦就消失了。转过十二点时，点仍然沿着圆往前走。</p>
+<p>这也是开头为什么可以接两根线。32 个数，任取两个，一共有 496 对。作者逐一试，把每对的尺度调好，看看哪一对在整段录像里到圆心的距离最稳定。像时钟指针的尖端，转来转去，半径几乎不变。选的过程用不到一张写着肩角的标签。</p>
+<p>选好以后还剩两件事。十二点在哪儿？顺时针走，角度是增加还是减少？这才轮到那两帧带标注的画面上场。此前模型已经用过 90,100 对训练画面。</p>
+<table>
+<tr><th>读肩角的方法</th><th>稠密预测<br>单帧正则</th><th>逐维预测<br>联合正则</th></tr>
+<tr class="hl"><td>找圆，标两帧</td><td>85.9°</td><td>8.9°</td></tr>
+<tr><td>用全部列，标两帧</td><td>84.7°</td><td>85.7°</td></tr>
+<tr><td>用全部列，标 1024 帧</td><td>7.4°</td><td>7.7°</td></tr>
+</table>
+<p>第二行最值得多看一眼。即使是训练得更适合读角度的模型，拿两帧标签直接去拟合全部 32 个输入，误差也会回到 85.7°。两帧之所以够用，是因为你已经找到了表盘，只需校准指针。</p>
+<p>这组结果来自附录表 19。研究者在另外留出的 48 段轨迹上统计绝对角误差的中位数，反复换标注帧，最后汇总五次训练。它只回答这项肩角测试，不能据此承诺任意机器人只要两帧标注就够。</p>
+<figure><img src="illustrated/05-results.png" alt="六项因素恢复结果和机械臂上的预测器对照"><figcaption>图解 05　右图把正则固定。完整读出几乎一样，单独找坐标的成绩明显拉开。</figcaption></figure>
+<p>把范围扩大到六个任务，研究者还给每个目标找一列最合适的读数，各列不能重复认领，然后平均相关程度。这个分数叫 MCC，越接近 1，分工越清楚。六项等权平均，基线里最高的 BYOL 得到 0.636，AP-JEPA 配合联合正则得到 0.778。三项用原有的时间顺序，另外三项靠研究者在图像数据里安排变化。</p>
+
+<h2>旧模型也能重新接线吗</h2>
+<p>假如你已经花了几个月训练模型，我建议先看表 14。作者没动 I-JEPA 的网络权重，先把一批成对的读数调到相同尺度并去掉即时线性相关，再沿时间相关性找出新的方向。在 MPI3D 的机械臂图片上，坐标匹配分数从 0.283 到 0.383，最后到了 0.909。</p>
+<p>翻到作者写的变换程序，可以看到它把前后两帧合在一起估计了多少共同变化，再把两个时间方向取平均。下一步找出这张表的特征向量，也就是重新接线的方向。</p>
+<pre><code>lagged_covariance = (
+    lagged_covariance
+    + lagged_covariance.T
+) / 2</code></pre>
+<p class="code-cap">作者源码（按手机宽度换行） ap_jepa/posthoc.py 第 48 行，第 51 行求特征向量。</p>
+<p>这里藏着一个值得复做的细节。为了让两根轴容易分辨，研究者特意让水平和竖直方向按不同规则走。换成两边走法相同、背景固定的那批图，重新找方向，0.909 就掉到了 0.633。</p>
+<figure><img src="illustrated/06-frozen.png" alt="冻结编码器后的时间变换依赖训练对的选择"><figcaption>图解 06　计算方法相同，喂给它的两帧画面不同，找出来的方向也会变。</figcaption></figure>
+<p>在真正连续拍摄的机械臂录像上，间隔也有讲究。隔 8 步，两帧里的肩和腕都没怎么变。隔 160 步，肩已经走得太远，靠前一帧几乎猜不出后一帧。附录里另外做的三次训练，在这两种间隔下，两帧标定的肩角误差分别为 59.1° 和 88.5°。隔 56 步时是 9.4°。</p>
+<p>所以拿到一组新视频，我会先剪出几批不同间隔的片段。还会把前后画面打乱再做一次。如果打乱了也一样好，就要查一查，帮你找到方向的究竟是运动，还是一直没换过的背景。</p>
+
+<h2>读准了肩角，手就能放对方块吗</h2>
+<p>把表盘装好和把方块放好，隔着一道动作选择题。论文最后让世界模型 LeWM 继续用原来的动作预测器，训练时额外练习逐维预测和两帧联合检验。做任务时，模型在内部试许多套动作，看哪一套最可能到达目标画面。</p>
+<figure><img src="illustrated/07-planning.png" alt="增加训练项后在三个目标图像规划任务上的成功率"><figcaption>图解 07　蓝线保留了动作预测，绿色部分是训练时加的两道练习。</figcaption></figure>
+<p>在穿过两间房的任务上，每个模型试 50 次。原来两次独立训练出的模型分别成功了 43 次和 42 次。加上练习后，两次训练出的模型都做到了 50 次全成功。方块任务的平均成功率也从 72.7% 升到 78.0%。另一个伸手任务从 82% 到 86%，扩大评测以后，作者认为这点差别还在噪声范围内。</p>
+<p>这里也有一个简单的自检办法。把地图转个角度，你和目的地之间的直线距离会变吗？如果规划器只照这段距离打分，给已经训练好的模型旋转坐标，候选路线的顺序压根不会变。想解释多出来的几次成功，还得研究训练时学到的内容和预测动作后果的能力发生了什么变化。</p>
+<p>作者在最后一页正文也留下了一个开放问题。当动作参与进来，或者把录像倒放就看得出哪里不自然，前面那套推导还剩多少适用？我会把它当作下一次实验的起点。</p>
+<p>再回到那块小表盘。要是同事说他已经用上千帧数据把角度算得很准，我会请他把那张有 32 列的表放到桌上。咱们找一找，能不能只留两列，把其他三十列盖起来。</p>
+<div class="golden">两帧标注能校准一根指针，前提是模型已经画好了表盘。</div>
+<p class="ps">本文依据 AP-JEPA 的 arXiv v1 和作者公开代码撰写。表盘与滑块是教学例子，数值推演与论文实测分开标注。作者已公开核心算法，部分基准实验与规划集成仍未完整发布。</p>
+<script>
+const lab = document.createElement('section');
+lab.className = 'summary-box';
+lab.setAttribute('aria-label','二维旋转实验');
+lab.innerHTML = '<h3>转动两根轴</h3><label>旋转角度 <output id="degrees"></output><input id="angle" type="range" min="0" max="90" value="45" style="width:100%;accent-color:#2563eb"></label><label><input type="checkbox" id="equal"> 两个滑块都保留九成</label><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><svg width="132" height="132" viewBox="-66 -66 132 132" aria-hidden="true"><path d="M-60 0H60 M0 -60V60" stroke="#94a3b8" stroke-dasharray="4 4"/><g id="axes"><path d="M-50 0H50" stroke="#2563eb" stroke-width="3"/><circle cx="50" r="6" fill="#2563eb"/><path d="M0 50V-50" stroke="#059669" stroke-width="3"/><circle cy="-50" r="6" fill="#059669"/></g></svg><output id="values" style="font-variant-numeric:tabular-nums"></output></div><small id="interpret"></small><button type="button" style="display:block;margin-top:12px;padding:.35rem 1rem">恢复 45° 示例</button>';
+document.querySelectorAll('figure')[1].after(lab);
+const angle = lab.querySelector('#angle'), equal = lab.querySelector('#equal');
+function refresh() {
+  const a = Number(angle.value), t = a * Math.PI / 180;
+  const extra = equal.checked ? 0 : 0.08 * Math.sin(2*t)**2;
+  const single = Math.max(Math.cos(t)**2, Math.sin(t)**2);
+  lab.querySelector('#degrees').textContent = a + '°';
+  lab.querySelector('#axes').setAttribute('transform','rotate(' + a + ')');
+  lab.querySelector('#values').innerHTML = '单轴 R²　' + single.toFixed(3) + '<br>完整 R²　1.000<br>额外误差　' + extra.toFixed(4);
+  lab.querySelector('#interpret').textContent = equal.checked ? '单轴读数随角度改变，逐维预测却没有理由偏爱任何方向。' : '两种读数分别保留九成、五成。转到 90°，轴交换了位置，额外误差又回到零。';
+}
+lab.addEventListener('input', refresh);
+lab.querySelector('button').onclick = function () { angle.value = 45; equal.checked = false; refresh(); };
+refresh();
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+</script>
+</body>
+</html>
