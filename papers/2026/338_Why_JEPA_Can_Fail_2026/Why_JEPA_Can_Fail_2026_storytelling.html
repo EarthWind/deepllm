@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEPA 做到全局最优，为什么只答对了 1%？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>JEPA 做到全局最优，为什么只答对了 1%？</h1>
+<!-- 备选标题
+  1. 屏幕上的 37，为什么被最会预测的模型忘了
+  2. 同一份训练成绩，竟能对应 990,001 种准确率
+-->
+<div class="meta">
+Why JEPA and LeJEPA Can Fail at Every Global Optimum<br>
+A Mathematical Impossibility Result for Predictive Representation Learning<br>
+Tianhao Chen · PearsEVO · 2026 年 12 月<br>
+链接：<a href="https://arxiv.org/abs/2612.26987v1">论文 v1</a> · <a href="https://arxiv.org/pdf/2612.26987v1">在线全文</a> · <a href="https://github.com/jsmy-CTH/why-jepa-can-fail">作者证明与代码</a> · <a href="Why_JEPA_and_LeJEPA_Can_Fail_at_Every_Global_Optimum_arXiv_v1.pdf">本地 PDF</a> · <a href="338_Why_JEPA_Can_Fail_2026_原理.md">原理导读</a> · <a href="illustrated/why-jepa-can-fail-illustrated.md">八张图解</a> · <a href="../code/why_jepa_can_fail_minimal.py">数值练习</a> · <a href="../324_H_JEPA_2026/H_JEPA_2026_storytelling.html">延伸阅读 · H-JEPA</a>
+</div>
+<p>屏幕上亮着一个白色的 37。背后是一张雪山的照片。</p>
+<p>你盯了它半分钟。还是 37。再看一眼，雪山换成了海滩，号码没动。</p>
+<p>这时，有人把屏幕扣住，递给你一张答题卡。下一帧会出现几号？</p>
+<p>你大概会填 37。按我们马上要讲的游戏规则，长期这么答，你能答对 99%。</p>
+<p>再请一台机器来。它看得见整块屏幕，能记笔记，还能一遍遍回看成对的画面。等它把自己的训练题做到全局最优，你拿走它的笔记，试着从中找出下一帧的号码。</p>
+<p>结果只有 <strong>1%</strong>。跟闭着眼睛从 00 到 99 里随便挑一个一样。</p>
+<p>你怀疑自己不会读机器的笔记。那就换人，找来最擅长解读这种数字的读者，给他无限的计算时间，允许他看清小数点后任意多位。</p>
+<p>还是 1%。</p>
+<figure><img src="illustrated/00-cover.png" alt="同一任务中原始输入和号码标量可以达到99%，两个目标的最优编码都只有1%"><figcaption>图解 00　同一场考试。两条短横线代表论文构造中两种训练目标的所有全局最优编码。</figcaption></figure>
+<p>这块屏幕是我给论文里的数学模型添的道具。作者 Tianhao Chen 写下的，是一个可以逐项算清楚的反例。它没有拿现成的视频模型去考一百道题。这里的百分数，来自游戏规则本身。</p>
+
+<h2>你以为你们在准备同一场考试</h2>
+<p>先看机器拿到的任务单。</p>
+<p>每次看到一张画面，写下一个数。接着用这个数，猜自己看见下一帧时会写下什么。猜得越接近，得分越好。</p>
+<p>你注意到没有？任务单从头到尾都没出现“号码”这两个字。</p>
+<p>这是理解联合嵌入预测架构，也就是 JEPA，最值得停下来想一想的地方。模型把看到的东西变成一份表示，再去预测下一份表示。这样做有很大的自由。假如一只手正要拿起杯子，你可能只想知道杯子会往哪儿移动，没必要把杯壁上每一粒反光都重新画出来。</p>
+<p>不过，究竟什么值得留下？写笔记的人，同时也在出下一道训练题。</p>
+<blockquote>“what to predict and how to predict it”<span class="zh">论文第 1 页。模型可以同时学习预测的内容和预测的方法。</span></blockquote>
+<p>想象你请朋友看球赛，每分钟发一条消息。你很想知道比分。朋友却在练习预测自己下一条消息的内容。他认真观察了半天，决定每次发球场的名字。几乎整晚，他都能准确预报下一条消息。</p>
+<p>你大概会说，那就给他加一条规矩，不许整晚重复同一句话。</p>
+<p>这篇论文恰好堵住了这条退路。机器交上来的笔记确实在变。有时是一大串完全不同的数。可你最想知道的比分，它一次也没写。</p>
+
+<h2>让底图比号码多留一小会儿</h2>
+<p>我们把屏幕接上两个抽签箱。一个装一万张不同的风景照片，另一个装一百个号码。每走一步，两边独立决定要不要重抽。</p>
+<table>
+<thead><tr><th>屏幕上有什么</th><th>直接保留</th><th>重新抽取</th></tr></thead>
+<tbody><tr><td>背景照片</td><td>199/200</td><td>1/200</td></tr>
+<tr class="hl"><td>两位号码</td><td>98/99</td><td>1/99</td></tr></tbody>
+</table>
+<p>底图保留的概率是 99.5%，号码约为 98.99%。两者只差大约半个百分点。你在旁边看一会儿，可能根本看不出区别。</p>
+<p>开头说继续猜 37 能答对 99%，怎么算出来的？号码有九十九分之九十八的机会直接留下。剩下那九十九分之一的时间，负责抽签的人把手伸进箱子，里面还有一张 37。把这两条路加在一起，正好是 99%。</p>
+<figure><img src="illustrated/01-refresh.png" alt="底图和号码互不干涉，重抽号码也可能再次得到37"><figcaption>图解 01　把重新抽取也算进去，下一帧仍是 37 的概率才算完整。</figcaption></figure>
+<pre><code>task = mean(max(row) for row in P)
+full = mean(max(row) for _ in background for row in P)
+blind = mean(max(row) for row in law)</code></pre>
+<p class="code-cap">作者 checks/verify_blind30.py 第 50–52 行。每行先挑命中率最高的答案，再求平均。三行依次只看号码、看完整画面、只看背景。</p>
+<p>现在就可以排除一种解释。有人会觉得，一张图压成一个数，纸条太小，机器写不下号码。可你只要在上面写个 37，就已经拿到了整张图能给你的最好成绩。</p>
+<p>机器偏偏更愿意记另一件事。哪怕背景只多留那么一小会儿，也足以改变它的最优选择。</p>
+
+<h2>一百万格的表，怎样证明每个最优解都会忘记号码</h2>
+<p>找一张足够大的纸。竖着列出一万张照片的名字，横着写下 00 到 99。雪山配 37 占一格，海滩配 37 占另一格。把机器看见每种画面时会写的那个数，填进相应位置。</p>
+<p>这张表一共一百万格。哪怕机器内部用了再复杂的计算，只要看见同一张图就给出同一个数字，我们都能把它的答案填进来。</p>
+<p>现在按住雪山这一行。用手指从 00 滑到 99。读数动了吗？</p>
+<p>如果动了，说明机器在同一张背景下，会对某些号码作出不同反应。我们可以测量这一行变化有多大，再换海滩、森林、夜景，直到测完所有行。把每一行的方差平均起来，作者给它取了一个很短的名字，叫 h。</p>
+<p><strong>只要 h 等于零，整张表的每一行就都被抄平了。</strong>你可以从读数中认出雪山，却找不到哪怕一丝区分 37 和 38 的线索。</p>
+<figure><img src="illustrated/02-white.png" alt="白化编码里三种变化的保留系数和最优损失的差额"><figcaption>图解 02　白化要求整张表有起伏。让行与行不同，就能满足这一要求。</figcaption></figure>
+<p>论文先研究一种简化的 JEPA 训练题。规定整张表的平均值是零，方差是 1。这叫白化。再请最好的预测器看着当前读数，猜下一帧的读数。</p>
+<p>作者把表里的变化分成三份。第一份跟着底图走，第二份跟着号码走，第三份要看两者怎样搭配。比如雪山上出现 37 才会点亮一盏灯，换成海滩上的 37 就不亮，这里就有组合带来的变化。</p>
+<p>底图最能保持原样。号码稍逊一点。至于搭配，任何一边重抽都可能把它打乱。作者把最佳预测器的损失逐项展开，发现只要 h 还大于零，就一定得付出一笔额外的预测代价。其他项没有一项能把它抵掉。</p>
+<p>拿五千张底图填正一，另外五千张填负一，无论号码是多少，始终按底图填。这样就能做到最低损失。反过来，任何一张还没有抄平的表，都要多付一点。</p>
+<p>这就是标题里“每个”的来历。要找出一个偷懒的学生挺容易。要证明所有满分答卷都没写号码，就得把每一张写了号码的答卷逐一排除。作者用同一条不等式做到了这一点。</p>
+
+<h2>再查一遍数字的分布，能发现问题吗</h2>
+<p>你决定把考核做得更细。拿来 LeJEPA 用的分布检查方法 SIGReg，看看这一堆数字的分布，和想要的高斯分布差多少。</p>
+<p>这有点像在仓库门口放一台秤。你知道一批合格包裹大致应该有多重。把一车空盒子运来，很容易被发现。但箱子里究竟是你订的书，还是一摞同样重的旧杂志，光看重量很难分辨。</p>
+<p>有限的抽签箱还带来一层麻烦。原来某个数可能只在一百万格里出现一次。你要把它抄满一整行，转眼就出现了一百次。秤上的读数的确会变。不能假装检查没发现。</p>
+<figure><img src="illustrated/03-sigreg.png" alt="每行随机抽一个代表值，按相同单位比较节省和增加的代价"><figcaption>图解 03　蓝色是至少省下的对齐成本，橙色是最多增加的正则代价。两项都按每单位 h 计算。</figcaption></figure>
+<p>作者做了一次很巧的抽签。雪山这一行随手抽一格，假设抽到的是 37 所在的那一格，就把格里的读数抄满整行。海滩那行自己另抽。所有行抽完，这张新表就固定下来。</p>
+<p>下一步算平均账。对所有可能的抽法求平均，抄平各行以后，两帧的编码更容易对齐，省下一笔损失。分布发生变化，可能再添一笔损失。在原文指定的批量、权重和频率下，省下的钱足够付掉新增的账，还有结余。</p>
+<p>平均下来能省钱，意味着一定找得出至少一种抽法，确实比原表划算。只要一行里还有变化，原表就有改进的余地。作者还单独证明了，填满同一个常数也拿不到最优成绩。</p>
+<p>所以，表里的数字可以丰富多彩，关于号码的消息却恰好为零。</p>
+
+<h2>把最后一个小数位还给它</h2>
+<p>到这里，你可能已经准备关掉训练程序了。再等一下。上面每一步都用到了一个要求，训练损失恰好到了最低点。要是离最低点还有一点点呢？</p>
+<p>设想我用一个整数记下底图的编号，偷偷在小数点后第十位和第十一位写进号码。你有一台可以无限放大的显微镜，一眼就能读出来。预测这个数的难度却只增加了一丁点。</p>
+<p>这是一个帮助理解的比方。真正的证明还要调整方差，处理不同格子撞到同一个读数的情况，甚至要求每张表都重新请来最好的预测器。</p>
+<figure><img src="illustrated/04-grid.png" alt="把读数相同的状态放到一起，按最常出现的号码计算正确数"><figcaption>图解 04　左边的小表用来练习数格子。右边才是原文百分类反例。</figcaption></figure>
+<p>取出一张表，把所有读数相同的格子圈在一起。如果一个圈里有三个 37、两个 38，你读到这个数时就猜 37。这样五个格子能猜对三个。把每个圈最多能猜对的格数加起来，就知道你能从笔记里认出多少当前号码。</p>
+<pre><code>return int(counts.max(axis=1).sum())-m</code></pre>
+<p class="code-cap">作者 checks/verify_jump32.py 第 34 行。每个圈取最大计数，求和后减去背景数，得到比随机基准多猜对的格数。</p>
+<p>在百万格的表里，最少能猜对一万格，最多一百万格。两头都算上，恰好有 <strong>990,001</strong> 种可能。再把号码重抽的概率算进去，每一个整数都会对应一个不同的下一帧准确率。</p>
+<p>让人意外的是，当训练损失比最低点高出同一个足够小的正数时，这九十九万零一种成绩居然全能做到。最低 1%，最高 99%。不同编码交出的训练成绩单，可以精确地一样。</p>
+<blockquote>“The grid enumerates what is possible.”<span class="zh">论文第 6 页。这张网格列出的是可以实现的结果。</span></blockquote>
+<p>这句话值得单独留下。我们还不知道实际训练会走到哪一格。把训练提前停下来，也没有理由期待它恰好停在写下号码的那一格。</p>
+
+<h2>显微镜轻轻一抖</h2>
+<p>现在换一块简单的屏幕，底图只分明暗，号码也只剩正负两个符号。换规则以后，看清当前符号，下一次可以猜对 80%。看不清，就只能猜对一半。</p>
+<p>我用一根指针告诉你符号。先根据底图把指针拨到左边或者右边，再根据符号往旁边挪一点点。如果你知道底图，就知道指针原本该停在哪里。</p>
+<p>这一点偏移只要还在，精确的读者就能分辨它向哪边挪了。把偏移从 0.1 缩到 0.001，额外的训练损失变成原来的万分之一，读者的答题成绩依然是 80%。直到偏移彻底消失，成绩才一下掉到 50%。</p>
+<figure><img src="illustrated/05-readout.png" alt="额外损失按平方增长，准确率在精确读数和高斯噪声下呈现不同曲线"><figcaption>图解 05　绿色空心点不取值。橙线额外告诉读者背景，噪声只加在读数上。</figcaption></figure>
+<p>可显微镜会抖。假如指针偏了 0.04，读数噪声的标准差也是 0.04，就算有人告诉你底图，能答对的比例也只剩约 70.48%。保持这点抖动，再把偏移往回收，成绩会慢慢靠近 50%。</p>
+<p>原论文把这个问题带回一百个号码，得到了一个可以记住的比例。训练允许多花的损失缩到原来的百分之一，用来分开号码的距离大约就要缩到十分之一。要保住相近的分辨能力，读数也得跟着精细起来。</p>
+<p>这解释了两种很容易相互打架的观察。有人拿到原始浮点数，证明里面还能找回号码。有人把它送进有噪声的设备，发现怎么猜都猜不准。两个人可能用的正是同一份笔记。</p>
+
+<h2>怎样让写笔记的人真的关心号码</h2>
+<p>最直接的办法，是在训练前多给一道题，题目由你出。</p>
+<p>假设三种情况下一步的最佳预报分别是 0、2、5。机器想省事，让前两种情况共用一张纸条。读者拿到纸条，只能给出同一个答案。取中间值 1 已经最划算了，还是会错两次，每次差 1。</p>
+<p>把平方误差摊到三个同样常见的情况上，最低也要多付三分之二。你只要坚持让额外误差严格低于这条线，它就不能再把这三种情况里的任意两个混为一谈。</p>
+<figure><img src="illustrated/06-repair.png" alt="固定预测题分开三个状态的示例以及扣除背景信息后偏好改变的条件"><figcaption>图解 06　左边换考题，右边先扣掉已知背景能够解释的成绩。两种办法都有前提。</figcaption></figure>
+<p>当然，题得出对。假如两种情况给出的未来预报本来就一样，再狠的扣分也没法靠这道题把它们分开。真实世界里状态太多，最相近的两个答案可能只差一点，误差门槛也会跟着变得很严。</p>
+<p>另一种做法是先把底图的消息免费给读者一部分，看看机器的笔记在此之外还能多帮多少忙。已知的背景线索越准，重复写底图越不划算。在论文的四状态例子里，线索足够可靠以后，记号码终于成为更好的选择。</p>
+
+<h2>最后，把答题卡换成一排按钮</h2>
+<p>这回，屏幕上仍然亮着 37。你的任务变成让它显示 00。你面前有一百个按钮，按下哪一号，哪一号就会和 00 交换位置。系统还会偶尔随机重抽。</p>
+<p>看得见屏幕，你会按 37。要是我只告诉你背后是一座雪山呢？</p>
+<figure><img src="illustrated/07-scope.png" alt="动作交换游戏和骨干特征投影示例"><figcaption>图解 07　左边是另一个一步控制反例。右边提醒我们，得说清楚究竟在读哪一层。</figcaption></figure>
+<p>论文专门研究了这样一个带动作的例子。训练时，预测器可以知道刚才按了什么。可是预测器只记住回合里不会动的背景，也能把下一帧的背景猜得很好。到了真正要选按钮的时候，控制器拿着这份最优编码，成功率还是 1%。</p>
+<p>那我们能不能去机器更早的地方翻一翻？当然能。假设机器心里的草稿写了两行，第一行是雪山，第二行是 37。最后交上去的纸条却只抄了第一行。你检查纸条没找到号码，不能就此断定草稿里也没有。</p>
+<blockquote>“Where the representation is measured.”<span class="zh">论文第 16 页。测量的是哪一层表示，会改变结论。</span></blockquote>
+<p>这也是我读完论文以后，最想在真实模型上做的一次检查。固定底图，反复变换号码，让读者先看投影之前的草稿，再看训练真正打分的纸条。接着给两份读数都加上同样量级的扰动，看看成绩到底从哪一步开始往下掉。</p>
+<p>把屏幕重新翻过来。雪山已经换成了海滩。你看了一眼，还是 37。</p>
+<p>如果有人递给你一份低得漂亮的预测误差，先请他保持海滩不变，把 37 改成 38。看看机器写在纸上的那个数，究竟动没动。</p>
+<p>动了，还得再考一次。想象机器在海滩上用红灯代表 37，到了雪山却用红灯代表 38。两张底图出现的机会一样，读者又只看得见灯。你把号码来回换，灯每次都会变，可读者看见红灯，到底该猜哪一个？</p>
+<div class="golden">先看换了号码，笔记会不会变。<br>再看换了背景，你还读不读得懂。</div>
+<p class="ps">本文依据 28 页扩展版。屏幕与球赛是讲解用的比方，文中的百分数来自数学构造。作者在<a href="https://github.com/jsmy-CTH/why-jepa-can-fail">项目仓库</a>公开了 Lean 证明说明和数值检查程序。本文独立复算了示例，未重新编译整套形式化证明。</p>
+<script>
+const lab = document.createElement('section');
+lab.className = 'summary-box';
+lab.setAttribute('aria-label','二分类读出实验');
+lab.innerHTML = [
+  '<h3>自己试试 · 指针还分得开吗？</h3>',
+  '<label for="signal">符号偏移 t　<output id="tValue" for="signal"></output></label>',
+  '<input id="signal" type="range" min="0" max="100" value="40" style="width:100%;margin:.4em 0 1em">',
+  '<label for="noise">噪声标准差 σ　<output id="sValue" for="noise"></output></label>',
+  '<input id="noise" type="range" min="0" max="100" value="40" style="width:100%;margin:.4em 0">',
+  '<svg id="density" viewBox="0 0 420 136" style="width:100%;display:block" role="img" aria-label="扣除背景后正负符号的相对读数分布">',
+  '<path d="M10 108 H410 M210 8 V108" stroke="#94a3b8" fill="none"/>',
+  '<path id="negative" stroke="#2563eb" fill="#2563eb" fill-opacity=".18" stroke-width="2"/>',
+  '<path id="positive" stroke="#ea580c" fill="#ea580c" fill-opacity=".18" stroke-width="2"/>',
+  '<g font-size="12" text-anchor="middle"><text x="62" y="127" fill="#2563eb">负号</text>',
+  '<text x="210" y="127" fill="#475569">判别线 0</text><text x="358" y="127" fill="#ea580c">正号</text></g></svg>',
+  '<p id="result" style="color:#184899;font-weight:700" aria-live="polite"></p>',
+  '<p style="font-size:.9em">读者知道底图。两条曲线峰值对齐，显示扣除背景后的相对密度，零噪声时用竖线表示。先关掉噪声，再把偏移推到零。</p>',
+  '<button type="button" style="border:none;border-radius:6px;padding:.6em 1em;background:#1e54b6;color:white;font-size:1em;cursor:pointer">恢复原值</button>'
+].join('');
+document.querySelectorAll('figure')[5].after(lab);
+const el = id => lab.querySelector('#'+id);
+// Standard normal mass in [-x,x], via composite Simpson quadrature.
+function centralMass(x) {
+  if (x >= 9) return 1;
+  const n=256, h=x/n;
+  let sum = 1 + Math.exp(-x*x/2);
+  for (let i=1; i<n; i++) sum += (i%2 ? 4 : 2)*Math.exp(-.5*(h*i)**2);
+  return Math.sqrt(2/Math.PI)*h*sum/3;
+}
+function curve(center,sigma) {
+  const peak=210+800*center;
+  if (!sigma) return 'M'+peak+' 108 V12';
+  let d='M10 108';
+  for (let x=10; x<=410; x+=.5) {
+    const y=108-96*Math.exp(-.5*((x-peak)/(800*sigma))**2);
+    d+=' L'+x+' '+y.toFixed(3);
+  }
+  return d+' L410 108';
+}
+function updateLab() {
+  const t=el('signal').value/1000, sigma=el('noise').value/1000;
+  el('tValue').textContent=t.toFixed(3);
+  el('sValue').textContent=sigma.toFixed(3);
+  const exact=t ? 80 : 50;
+  const acc=sigma ? 50+30*centralMass(t/sigma) : exact;
+  el('negative').setAttribute('d',curve(-t,sigma));
+  el('positive').setAttribute('d',curve(t,sigma));
+  el('result').textContent='训练超额 '+(.45*t*t).toFixed(8)+'　精确读出 '+exact+'%　当前噪声下 '+acc.toFixed(2)+'%';
+}
+lab.addEventListener('input',updateLab);
+lab.querySelector('button').onclick=()=>{
+  el('signal').value=el('noise').value=40;
+  updateLab();
+};
+updateLab();
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+</script>
+</body>
+</html>
