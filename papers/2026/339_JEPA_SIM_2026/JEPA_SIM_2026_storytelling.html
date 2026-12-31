@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从 280 到 28 毫秒，驾驶模拟器省掉了哪一步？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>从 280 到 28 毫秒，驾驶模拟器省掉了哪一步？</h1>
+<!-- 备选标题
+  1. 你踩了刹车，行车录像却还在往前走
+  2. 不画下一帧，驾驶模型还能接着开吗？
+-->
+<div class="meta">
+JEPA-SIM: Render-Free Closed-Loop Driving Simulation<br>
+Linqi Yang · Shengyi Chen · Mantang Guo · Xiaozhi Chen<br>
+Zhuoyu Technology · 2026 年 12 月<br>
+链接：<a href="https://arxiv.org/abs/2612.27831v1">论文 v1</a> · <a href="https://arxiv.org/pdf/2612.27831v1">在线全文</a> · <a href="https://zyt-aim.github.io/jepa-sim/">项目主页与回放</a> · <a href="https://github.com/ZYT-AIM/jepa-sim">作者代码</a> · <a href="JEPA_SIM_Render_Free_Closed_Loop_Driving_Simulation_arXiv_v1.pdf">本地 PDF</a> · <a href="339_JEPA_SIM_2026_原理.md">原理导读</a> · <a href="illustrated/jepa-sim-illustrated.md">八张图解</a> · <a href="../code/jepa_sim_minimal.py">数值练习</a> · <a href="../324_H_JEPA_2026/H_JEPA_2026_storytelling.html">延伸阅读 · H-JEPA</a>
+</div>
+
+<p>你正在看一段行车录像。前面是高架桥，右边有辆小车探出半个车头。你下意识踩了一脚刹车。</p>
+<p>录像里的桥墩照样从身边掠过去。</p>
+<p>如果你坐在沙发上，这当然没什么。可要是坐在驾驶模拟器里，脚下的踏板明明已经把车刹停，屏幕上的桥墩还在往后跑，你大概会伸手把电源关掉。</p>
+<p>现在把座位让给一套自动驾驶模型。它比采集录像的司机早刹了半秒，停在了离桥墩更远的地方。你手里有六路高清录像，每路都清清楚楚。偏偏没有一张照片，拍到了它此刻应该看到的景象。</p>
+<p><strong>下一帧给它看什么？</strong></p>
+
+<figure><img src="illustrated/00-cover.png" alt="渲染再编码和直接预测相机特征的时间对比"><figcaption>图解 00　两条路都要把观测交给同一套驾驶模型。下方三个实验读数各有自己的参照。</figcaption></figure>
+
+<h2>画图花了 139 毫秒，读图又花了 141 毫秒</h2>
+<p>有个很自然的办法。先用采集到的图像重建这段路，等车停下来，把虚拟相机放在新的位置，重新画出眼前的桥墩、小车和路面。</p>
+<p>画完以后呢？</p>
+<p>把照片交给驾驶模型。模型先让图像编码器读一遍，把颜色和纹理变成一层层数字，接下来的模块再拿这些数字识别车辆、判断距离、规划路线。</p>
+<p>卓驭科技的四位研究者在 JEPA-SIM 论文里，给这段过程分开计了时。在 nuScenes 上，用 SplatAD 生成一次观测，画图用了 139 毫秒。把刚刚画好的图再读一遍，用了 141 毫秒。</p>
+<p>这有点像两位同事交接一张电子表格。前一位把表格打印出来，后一位拿到纸，第一件事就是扫回电脑。假如你知道下一位同事用哪几列、每列什么格式，能不能把文件直接给他？</p>
+<p>这个比喻有个漏洞。表格里的数字早就有了，车刹停之后那个新视角的特征，却从来没人算过。团队得训练一个模型，把那份缺失的文件预测出来。</p>
+<p>他们拿真实照片做练习。先让原来的编码器读完照片，留下一份标准答案。再把目标时刻的照片收起来，让预测器根据前面几帧的特征、这段时间车怎么动、周围东西在哪里，猜出编码器本来会给出的数字。</p>
+<p>在上面这套配置里，预测用了 28 毫秒。原来的两道工序加起来是 280 毫秒。<strong>这十倍只算生成一次观测的速度。</strong>规划器还要决定往哪走，控制器还得把车开过去。两边计时都停在它们之前。</p>
+
+<h2>方向盘打了多少，车就走了多少吗</h2>
+<blockquote>“executed ego motion”<span class="zh">论文摘要，第 1 页。预测器关心的是自车已经执行的运动。</span></blockquote>
+<p>假设规划器想再往前开五米。控制器开始刹车，车轮只向前走了三米。下一帧的相机该架在哪儿？</p>
+<p>你会选三米。这个选择决定了整套模拟能不能接着跑。若把五米的计划当成执行结果，哪怕接下来每张图都画得像照片，桥墩也已经离你近了两米。</p>
+<figure><img src="illustrated/01-loop.png" alt="控制器执行计划，更新位姿和布局，特征预测器把观测交回驾驶模型"><figcaption>图解 01　沿橙色箭头看车真正走到了哪里，再沿绿线回到下一次观测。</figcaption></figure>
+<p>车停稳之后，系统会按新的位置和朝向，重新计算车道线、路缘和其他车辆在相机里落在哪里。车辆用填了颜色的框表示，路缘可以只画一条折线。这样的草图叫作布局。</p>
+<p>它保留了几何关系。至于桥墩上那块补过的水泥是什么颜色，小车的车门上有没有广告，草图都没写。预测器得参考过去几帧留下的视觉信息。</p>
+<p>于是车上像是放了两本笔记。一本归预测器，它记最近几次观察到了什么。另一本归驾驶模型，它记把多路信息合在一起以后，自己对场景形成了怎样的判断。</p>
+<p>路口那辆小车刚被桥墩挡住，你还能记得刚才有个车头探出来。带时序记忆的驾驶模型也能保留过去的信息。论文说模型被冻结，指的是参数不再训练。每翻过一页，这本笔记仍会添上新内容。</p>
+
+<h2>同一份文件，交给谁</h2>
+<p>读到这里，你也许会问，既然已经敢预测中间的数字，为什么不索性预测一条路线？</p>
+<p>想想你要测的是谁。假如用另一个网络直接给出路线，原来那套驾驶模型连看路的机会都没有。哪次刹车犹豫了，哪次看漏了一辆车，也很难再从它自己的反应里找原因。</p>
+<p>所以作者先选了一个交接位置。位置靠前，原模型还要自己整合各个相机的信息。往后挪，预测器就得把部分整合工作一起接走。</p>
+<figure><img src="illustrated/02-interface.png" alt="内部模型和 UniAD 保留相机融合，OpenScene 预测融合后的鸟瞰图特征"><figcaption>图解 02　看每行绿色方框的右邻。那是拿到预测结果后继续工作的模块。</figcaption></figure>
+<p>在 nuScenes 上，被测的 UniAD 有六路相机。每路交四张精细程度不同的特征图，像地图软件里同一个街区的四档缩放。把它们切成小块，一帧有九千块。原来的模块拿到它们，再拼出对周围空间的判断。</p>
+<p>内部驾驶系统有七路相机，也保留了后面的融合过程。到了 OpenScene，作者选择的另一套驾驶模型每次只看当前一帧。他们把交接位置移到融合之后，预测一张八行八列的鸟瞰图特征，每格有 512 个数。</p>
+<p>三套系统各自训练。就像两家店都接受电子表格，一家要按商品列明细，另一家只收按天汇总的账。把前者的文件改个名字，后者未必读得懂。</p>
+
+<h2>向右挪了半米，前车居然没往左移</h2>
+<p>我们自己算一回。把车停在一块平地上，找准前车轮胎碰到地面的那个点。它在你右侧两米、前方二十米。现在前车不动，你向前开五米，同时向右挪半米，车头朝向保持不变。</p>
+<p>轮胎在画面里会往哪边走？</p>
+<p>开始时，横向距离除以前方距离，是二除以二十。现在变成一点五除以十五。两次都等于十分之一。你虽然向右挪了，离它也更近了，两种变化刚好抵消。</p>
+<figure><img src="illustrated/03-projection.png" alt="前车接地点从像素坐标360、210移到360、220，右侧演示特征插值"><figcaption>图解 03　左边算画面位置，右边算特征取值。两个算例分别说明几何投影和学习到的采样。</figcaption></figure>
+<p>用一台简化的水平相机，画面宽 640 像素、高 360 像素，焦距 400 像素，离地 1.5 米。轮胎接地点始终留在第 360 列，却从第 210 行下移到第 220 行。要是只往前开五米，它就会跑到约第 373 列。</p>
+<p>位置有了，那里的数字该是多少？在 UniAD 较精细的两层里，预测器会回头到上一帧找材料。假设相邻两格分别写着 6 和 10，它选的位置从 6 朝 10 走了四分之一格，按距离混合就得到 7。</p>
+<p>如果那一小片地方原来被挡住了，光搬旧数字就不够。模型还能给出一个修正量。比如修正量是负一，交出去的结果就回到了 6。前后读数一样，中间其实做过一次移动和一次修正。</p>
+
+<h2>第五次翻开笔记，里面全是自己写的</h2>
+<p>第一次预测时，笔记里有四帧真实观察。预测完，把最老的一页撕掉，补上刚才的预测。下一次还剩三页真记录，再下一次剩两页。到第五次翻开，四页全是预测器自己的笔迹。</p>
+<p>假如上一回把车头画偏了一小格，这一回模型就要从偏了一格的地方继续猜。训练时如果每次都有人在旁边把笔记换成正确答案，考试时突然撤掉这个人，麻烦就来了。</p>
+<figure><img src="illustrated/04-rollout.png" alt="四个历史位置逐步被预测替换，真实特征用于评分"><figcaption>图解 04　从上往下看左边四格的颜色。最右侧一列始终保留真实答案。</figcaption></figure>
+<blockquote>“All targets remain real-image features”<span class="zh">论文第 3.3 节，第 5 页。输入可以有预测，训练时拿来评分的答案一直取自真实图像。</span></blockquote>
+<p>团队先用真实历史训练，再从同一个起点分成两组。两组都多练六千次。一组继续拿真实记录，另一组先连续预测两步，随后加到四步，最后加到八步。每隔半秒预测一次，八步就是四秒。</p>
+<p>翻一下作者公开的 UniAD 源码，能看见这本笔记怎么翻页。</p>
+<pre><code>ctx = [s[:, j - 1:].detach() for s in seq]</code></pre>
+<p class="code-cap">作者代码 uniad/feat/pyramid_predictor.py，第 314 行。</p>
+<p>随着调用次数增加，读笔记的起点也往后走。末尾的 detach 让这一轮保留上一轮写下的数值，但这一轮扣的分不会沿着这些数值一路倒推到前几次调用。模型照样得学会处理写偏了的输入。</p>
+<pre><code>loss = (l_tf + sum(l_k)) / Fn</code></pre>
+<p class="code-cap">作者代码 uniad/feat/train_pred.py，第 135 行。</p>
+<p>再看评分。第一轮一次做了四道题，先取平均分。第一次往笔记里写的那个预测，已经在这四题里考过了。接着每轮各算一道，最后把各轮平均。这样第一轮就不会因为题目多，独自占掉大半分数。</p>
+
+<h2>只考半秒，你可能选错模型</h2>
+<p>让两组选手都接着自己的预测往下走。每到一个指定时刻，都请同一套 UniAD 各交一份行车计划。再拿出它一路看着真实照片时给的计划，把对应路点之间的距离取平均。论文把这个数叫作计划 ADE。</p>
+<table>
+<thead><tr><th>连续生成</th><th>只练真实历史</th><th>练过预测回填</th></tr></thead>
+<tbody>
+<tr><td>半秒</td><td>0.164 米</td><td>0.165 米</td></tr>
+<tr><td>一秒半</td><td>0.287 米</td><td>0.279 米</td></tr>
+<tr><td>两秒半</td><td>0.397 米</td><td>0.362 米</td></tr>
+<tr class="hl"><td>四秒</td><td>0.530 米</td><td>0.454 米</td></tr>
+</tbody>
+</table>
+<p>看第一行，按论文表 5 的精度，只练真实历史还领先一毫米。要是你只拿第一步来挑模型，大概会觉得多做那些练习不太值。</p>
+<p>到第四秒，两组的差距变成了 7.6 厘米，方向也反过来了。练过预测回填的那一组，平均误差低了约 14.3%。</p>
+<figure><img src="illustrated/05-planning.png" alt="不同观测生成方法的开环计划误差和时间偏移"><figcaption>图解 05　左图每个偏移都有 3,878 个匹配目标。右图换了数据集和驾驶模型。</figcaption></figure>
+<p>还有个容易看错的地方。表里的四秒，指从最后一张真实照片算起，模拟器已经连续提供了四秒钟的观测。到了这个时刻，规划器才交出我们拿来比较的那份计划。</p>
+<p>车有没有照着计划开？在这组公开测试里，没有。它仍按日志里的位置走。这样做的好处是，你手里刚好有那个位置的真实照片，可以让两条分支在同一个地方交卷。</p>
+<p><strong>预测器能连续写八页笔记，和驾驶模型能决定车下一秒开到哪里，是两件可以分开测试的事。</strong></p>
+
+<h2>终于把方向盘交回去</h2>
+<p>一旦允许模型真的提前刹车，下一秒它就可能站在一个从未拍过照的位置。怎么知道模拟里这趟车开得像不像？</p>
+<p>拿人类司机的路线当答案有点麻烦。司机也许习惯到桥边才刹车，模型却喜欢早一点收油。两条线分开了，你分不清是模拟器出了错，还是他们原本就开得不一样。</p>
+<p>作者找来六十个内部场景。这套驾驶模型已经在真实道路上开过一遍，留下了实际行驶轨迹。现在让同一个模型在模拟器里再开一遍。这回，它打方向、踩刹车的结果都会影响接下来的观察。</p>
+<figure><img src="illustrated/06-execution.png" alt="模拟轨迹与同一模型实车记录的七项误差，横向误差由扩散修复版领先"><figcaption>图解 06　实车跑过的路线成了参照。七行里有一行，绿色数字落在中间。</figcaption></figure>
+<p>原文表 3 里，基础三维高斯渲染方案的平均轨迹误差是 0.964 米。换成预测特征，降到 0.848 米。再看跑完时的终点，两条记录之间的距离从 2.945 米缩到 2.545 米，少了四十厘米。</p>
+<p>七项误差中，JEPA-SIM 有六项最低。横向误差由另一种方法领先。它先渲染图像，再用扩散模型修复画面，横向误差是 0.230 米，比 JEPA-SIM 的 0.244 米少了 1.4 厘米。代价是修复本身每步要花四秒多。</p>
+<p>那么，直接递交的那份特征文件，到底和真实相机读出来的有多像？</p>
+<figure><img src="illustrated/07-ablation.png" alt="不同输入与训练策略下的规划误差，以及特征随时间偏离的程度"><figcaption>图解 07　左表看计划，右表直接查特征。两边的评估样本不同。</figcaption></figure>
+<p>作者回到有真实照片可查的地方，单独挑出三十个场景。把同一相机、同一位置的两串数字并排放好，先算每个数差多少，再看整串数字指向的方向像不像。</p>
+<p>从半秒到四秒，预测特征的平均绝对差从 2.038 涨到 2.461，衡量方向接近程度的余弦相似度从 0.789 滑到 0.687。它在这四个时刻都比先渲染再编码的 SplatAD 更接近真实特征，也在一步步偏离最初的精度。</p>
+<p>这就是那本笔记的代价。你可以教模型在写错一格后继续写，却没有理由假定它能一直写下去。</p>
+
+<h2>桥墩停住了，身后的车呢</h2>
+<p>回到高架桥前。现在你一踩刹车，模拟器就能按照停车的位置，重新给驾驶模型一份观测。桥墩终于留在了前面。</p>
+<p>可要是后视镜里还有一辆跟得很近的车呢？</p>
+<blockquote>“reactive traffic requires an external behavior model”<span class="zh">论文第 6 节，第 10 页。要让其他交通参与者对自车作出反应，还需要外部行为模型。</span></blockquote>
+<p>论文里的周车仍沿着原先记录的路线前进。你早刹了半秒，后车司机不会因此提前抬脚。预测器还需要有人提供下一时刻的车辆布局。假如布局本身错了，画面里也没有一张由它生成的原始照片，能让工程师一眼看出哪里出了问题。</p>
+<p>所以读到那少掉的四十厘米，我会把问题限定得很具体。让同一套模型重开一条它确实走过的路，这个模拟器能把它带到离原终点更近的地方。至于换一次刹车时机，后车司机会作出什么决定，仍然是下一场实验要回答的事。</p>
+<div class="golden">模拟器跟上了你踩刹车的那只脚。下一步，还得跟上后车司机的反应。</div>
+<p class="ps">资料说明　文中数字据 JEPA-SIM 论文 v1 表 1–5 和附录整理。桥墩情境、投影与插值是教学示例。作者已公开两套公共数据集的训练和评估代码，源码未附预测器权重。本文核对了论文和实现，未重新训练或实车测试。</p>
+
+<script>
+const lab = document.createElement('section');
+lab.className = 'summary-box';
+lab.setAttribute('aria-label','相机投影实验');
+lab.innerHTML = [
+  '<h3>动手试试　相机动了，前车没动</h3>',
+  '<div style="font-size:.9rem">虚线圈标出起点，橙点是新的接地点。两条灰线是画面中轴。试着只改变向右移动的距离。</div>',
+  '<svg viewBox="0 0 640 360" role="img" aria-label="简化针孔相机中的静止地面点" style="display:block;width:100%;border:1px solid #cfdbed;border-radius:10px;margin:12px 0">',
+  '<path d="M0 0H640V360H0Z" fill="#fff"/>',
+  '<path d="M0 180H640V360H0Z" fill="#e2efec"/>',
+  '<path id="road" fill="#cbd6e5"/><path id="sides" stroke="#028562" stroke-width="3" fill="none"/>',
+  '<path d="M320 0V360M0 180H640" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 5"/>',
+  '<path id="guides" stroke="#e56322" stroke-width="2" fill="none" stroke-dasharray="5 4"/>',
+  '<circle id="point" r="6" fill="#e45105" stroke="white" stroke-width="2"/>',
+  '<circle cx="360" cy="210" r="9" stroke="#1e54b6" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>',
+  '</svg>',
+  '<label>向右移动　<output id="rLabel" for="right"></output><input id="right" style="width:100%;accent-color:#2360df" type="range" min="-2" max="3" step="0.1" value="0.5"></label>',
+  '<label>向前移动　<output id="sLabel" for="forward"></output><input id="forward" style="width:100%;accent-color:#2360df" type="range" min="0" max="12" step="0.5" value="5"></label>',
+  '<div style="margin:12px 0;color:#204185;font-weight:bold;font-variant-numeric:tabular-nums" id="result" aria-live="polite"></div>',
+  '<button type="button" style="font:inherit;font-size:.9rem;color:#fff;border:none;border-radius:6px;background:#1e54b6;padding:6px 16px;cursor:pointer">恢复示例</button>',
+  '<div style="font-size:.8rem;color:#556479;margin-top:10px">固定朝向。向右的负值表示左移。道路边界取左右各 4 米，画面按 640 × 360 像素计算。这里只演示投影。</div>'
+].join('');
+document.querySelector('img[src*="03-projection"]').closest('figure').after(lab);
+const el = id => lab.querySelector('#'+id);
+function updateLab(){
+  const r = Number(el('right').value), s = Number(el('forward').value);
+  const u = 320 + 400*(2-r)/(20-s), v = 180 + 600/(20-s);
+  const left = 320+120*(-4-r), right = 320+120*(4-r);
+  const edges = 'M'+left+' 360L320 180L'+right+' 360';
+  el('road').setAttribute('d',edges+'Z');
+  el('sides').setAttribute('d',edges);
+  el('guides').setAttribute('d','M'+u+' 180V'+v+'H320');
+  el('point').setAttribute('cx',u);
+  el('point').setAttribute('cy',v);
+  el('rLabel').textContent=r.toFixed(1)+' 米';
+  el('sLabel').textContent=s.toFixed(1)+' 米';
+  el('result').textContent='接地点像素坐标 ('+u.toFixed(2)+', '+v.toFixed(2)+')';
+}
+lab.addEventListener('input',updateLab);
+lab.querySelector('button').onclick=()=>{
+  el('right').value=.5;
+  el('forward').value=5;
+  updateLab();
+};
+updateLab();
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+</script>
+</body>
+</html>
