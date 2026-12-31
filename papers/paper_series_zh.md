@@ -47,8 +47,8 @@
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 18 | 1 | 3 | 14 |
-| S24 | World Model 与具身智能 | 25 | 9 | 0 | 16 |
-| **合计** | | **348** | **45** | **73** | **230** |
+| S24 | World Model 与具身智能 | 25 | 11 | 0 | 14 |
+| **合计** | | **348** | **47** | **73** | **228** |
 
 ## 一、基础篇
 
@@ -814,8 +814,8 @@ KV cache、注意力核与更长的窗口。
 | 2026-12-14 | 333 | [Drift-JEPA](2026/333_Drift_JEPA_2026/333_Drift_JEPA_2026_原理.md) | 收集模型连续预测时积累的偏差，训练预测器从偏移的状态中恢复 | ✅ 全套 |
 | 2026-12-15 | 334 | [AP-JEPA](2026/334_AP_JEPA_2026/334_AP_JEPA_2026_原理.md) | 用各向异性预测器减少潜空间的旋转歧义，让不同时间尺度的因素落在不同坐标上 | ✅ 全套 |
 | 2026-12-16 | 335 | [Inertial-JEPA](2026/335_Inertial_JEPA_2026/335_Inertial_JEPA_2026_原理.md) | 先按惯性外推物体运动，再用实际运动与外推之间的偏差学习物体交互 | ✅ 全套 |
-| 2026-12-16 | 338 | [Why JEPA and LeJEPA Can Fail at Every Global Optimum](https://arxiv.org/abs/2612.26987) | 构造反例，说明即使预测损失达到全局最优，表征也可能丢失下游任务所需的信息 | ⬜ 未开始 |
-| 2026-12-17 | 339 | [JEPA-SIM](https://arxiv.org/abs/2612.27831) | 根据自车动作直接预测多摄像头特征，跳过图像渲染做闭环驾驶仿真 | ⬜ 未开始 |
+| 2026-12-16 | 338 | [Why JEPA and LeJEPA Can Fail at Every Global Optimum](2026/338_Why_JEPA_Can_Fail_2026/338_Why_JEPA_Can_Fail_2026_原理.md) | 构造百分类任务，两种目标的所有全局最优编码都只记背景，准确率从 99% 降至 1% | ✅ 全套 |
+| 2026-12-17 | 339 | [JEPA-SIM](2026/339_JEPA_SIM_2026/339_JEPA_SIM_2026_原理.md) | 从历史特征、已执行的自车运动与场景布局预测下一步观测，跳过逐帧渲染和图像编码 | ✅ 全套 |
 | 2026-12-17 | 342 | [A²-JEPA](https://arxiv.org/abs/2612.28528) | 采集示范时扰动专家动作，训练时反推动作，让模型学会不同动作的后果 | ⬜ 未开始 |
 
 **成品入口**
@@ -831,6 +831,8 @@ KV cache、注意力核与更长的窗口。
 | 333 | [Drift-JEPA](2026/333_Drift_JEPA_2026/333_Drift_JEPA_2026_原理.md) | [故事版](2026/333_Drift_JEPA_2026/Drift_JEPA_2026_storytelling.html) | [图解](2026/333_Drift_JEPA_2026/illustrated/drift-jepa-illustrated.md) |
 | 334 | [AP-JEPA](2026/334_AP_JEPA_2026/334_AP_JEPA_2026_原理.md) | [故事版](2026/334_AP_JEPA_2026/AP_JEPA_2026_storytelling.html) | [图解](2026/334_AP_JEPA_2026/illustrated/ap-jepa-illustrated.md) |
 | 335 | [Inertial-JEPA](2026/335_Inertial_JEPA_2026/335_Inertial_JEPA_2026_原理.md) | [故事版](2026/335_Inertial_JEPA_2026/Inertial_JEPA_2026_storytelling.html) | [图解](2026/335_Inertial_JEPA_2026/illustrated/inertial-jepa-illustrated.md) |
+| 338 | [Why JEPA and LeJEPA Can Fail at Every Global Optimum](2026/338_Why_JEPA_Can_Fail_2026/338_Why_JEPA_Can_Fail_2026_原理.md) | [故事版](2026/338_Why_JEPA_Can_Fail_2026/Why_JEPA_Can_Fail_2026_storytelling.html) | [图解](2026/338_Why_JEPA_Can_Fail_2026/illustrated/why-jepa-can-fail-illustrated.md) |
+| 339 | [JEPA-SIM](2026/339_JEPA_SIM_2026/339_JEPA_SIM_2026_原理.md) | [故事版](2026/339_JEPA_SIM_2026/JEPA_SIM_2026_storytelling.html) | [图解](2026/339_JEPA_SIM_2026/illustrated/jepa-sim-illustrated.md) |
 
 相关：[I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md)（S18）、[V-JEPA](to-2026/313_V_JEPA_2024/313_V_JEPA_2024_原理.md)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
 
