@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>看了三千次开抽屉，机器人为什么还不会关？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>看了三千次开抽屉，机器人为什么还不会关？</h1>
+<!-- 备选标题
+  1. 只换一列训练数据，关抽屉的本事怎么就丢了？
+  2. 从 23.9% 到 71.9%，机器人多做了哪道题？
+-->
+<div class="meta">
+A²-JEPA: From Continuation to Consequences, Learning Action Dynamics in JEPA World Models<br>
+Jin Li · Yijun Shen · Mingxi Huang · Boyao Yang · Jingheng Ma · Zhiwei Yu · Sen Cui · Changshui Zhang<br>
+清华大学 · 北京智源人工智能研究院 · Tensorwell · 2026 年 12 月<br>
+链接：<a href="https://arxiv.org/abs/2612.28528v1">论文 v1</a> · <a href="https://arxiv.org/pdf/2612.28528v1">在线全文</a> · <a href="https://jinnnn.dev/a2-jepa/">项目与回放</a> · <a href="https://github.com/lijin686686/a2-jepa">作者代码</a> · <a href="https://huggingface.co/lj24/a2-jepa">模型权重</a> · <a href="A2_JEPA_From_Continuation_to_Consequences_arXiv_v1.pdf">本地 PDF</a> · <a href="342_A2_JEPA_2026_原理.md">原理导读</a> · <a href="illustrated/a2-jepa-illustrated.md">八张图解</a> · <a href="../code/a2_jepa_minimal.py">数值练习</a> · <a href="../324_H_JEPA_2026/H_JEPA_2026_storytelling.html">延伸阅读 · H-JEPA</a>
+</div>
+
+<p>抽屉开着一条缝，机械手停在把手旁边。</p>
+<p>你给它看了一张照片。照片里，抽屉严丝合缝地关着。机械手动了，抓住把手，朝外又拉了一截。</p>
+<p>如果只看动作，你可能觉得它把任务听反了。可在 A²-JEPA 论文第一页的这个例子里，机器人手里一直有那张正确的目标图。它还认真考虑过往里推。</p>
+<p>问题出在它对往里推这件事的想象上。<strong>在它预想的两个结局里，往里推竟然离合上抽屉更远。</strong></p>
+
+<figure><img src="illustrated/00-cover.png" alt="从半开抽屉出发，比较继续拉开和往里推的两种结果"><figcaption>图解 00　从蓝色抽屉出发。左边是专家常做的事，右边是这次要到达的目标。</figcaption></figure>
+
+<p>清华大学、北京智源人工智能研究院和 Tensorwell 的研究者，在七项机器人仿真任务上各准备了三千个训练回合。他们想弄清楚，为什么一个反复看过专家操作的世界模型，一换目标就容易出错。</p>
+<p>其中有场实验很适合先讲。研究者保留了机器人看过的每一帧画面，连顺序都没变，只把训练记录里的一列数字换了。抽屉任务的换目标成功率从 89.2% 掉到了 21.8%。</p>
+<p>那一列里到底写的是什么？先跟着机械手做一次决定。</p>
+
+<h2>如果你每天都坐同一班公交车</h2>
+<p>假设每天早晨，你坐的公交车开到邮局门口都会右转。几个月后，闭着眼睛听见报站声，你都知道下一眼会看到街角的面包店。</p>
+<p>现在让你坐到司机的位置。路口临时施工，乘客要去河对岸。你能说出右转之后的每一块招牌。可要问从这个路口左转，到底能不能上桥呢？</p>
+<p>原来那个问题，只要记住平时怎么走就能答对。现在这个问题，得知道<strong>在同一个路口做出不同选择，各自会到哪儿。</strong></p>
+<blockquote>“continuation rather than consequences”<span class="zh">论文第 1 节，第 3 页。作者用这一句区分沿着示范往下猜和判断动作带来的后果。</span></blockquote>
+<p>在这篇论文里，负责预想未来的模型叫 LeWM。它把相机画面压成一串数字。你可以把这串数字想成一张只供机器阅读的场景速写。每次给它一段准备执行的动作，它就接着画，猜最后一张速写会是什么样。</p>
+<p>另一个程序负责挑动作。它一次拿出三百套方案，请世界模型逐个预测终点，然后把这些终点和目标照片的速写比一比。留下看起来最近的三十套，再照着它们的样子改出下一批，前后选三十轮。</p>
+<p>要是世界模型一直把左转说成会离桥更远，规划器把地图翻三十遍，也可能次次推荐你去面包店。</p>
+
+<h2>把专家的手轻轻拨偏一点</h2>
+<p>有个听起来挺合理的建议，多录一些专家示范。多找几个抽屉，多换几个起点，让机械手从不同角度靠近把手。</p>
+<p>这么做会收集到很多不同的动作。手在把手左边，专家往右挪。手在右边，专家往左挪。统计所有动作，左右都有，分布很宽。</p>
+<p>可你试着用纸挡住记录里的动作列，只看机械手的位置。是左是右，你多半已经猜到了。世界模型也能这么猜。<strong>我们真正想知道的是，看完当前情形以后，动作里还剩下多少猜不到的部分。</strong></p>
+<p>研究者的第一项改动发生在采集现场。每一步先问专家接下来打算怎么做，等专家报出了数，在指令上加一点随机扰动，再让仿真里的机械手真的照着执行。这一步叫动作激励。</p>
+
+<figure><img src="illustrated/01-excitation.png" alt="原指令零点八经过扰动和裁剪得到两个执行值，五步原始动作组成一个动作块"><figcaption>图解 01　两次都听到专家说 0.8，环境实际收到的指令却可能是 1.0 或 0.5。</figcaption></figure>
+
+<p>拿一个方向举例。专家报出 0.8，这个方向平常的动作标准差是 0.2。研究者把噪声的标准差设为它的一倍半，也就是 0.3。</p>
+<p>假设这次恰好加了 0.3，指令变成 1.1，超过允许的上限，最后只能发出 1.0。换一次，恰好减了 0.3，机械手执行的是 0.5。</p>
+<p>这时有三种数字可以记。专家说过的 0.8，电脑算出的 1.1，还有机械手收到的 1.0。如果要解释下一张画面，应该选哪一个？</p>
+<blockquote>“the action that caused it”<span class="zh">论文第 3.3 节，第 6 页。每一段变化都要配上真正引起它的动作。</span></blockquote>
+<pre><code>X.append(np.asarray(a, np.float32).copy())
+if sigma is not None:
+    eta = rng.standard_normal(a.shape)
+    a = np.clip(a + 1.0 * np.asarray(sigma) * eta, -1, 1)
+A.append(a.astype(np.float32))
+env.step(a)</code></pre>
+<p class="code-cap">作者仓库 src/action_dynamics/push_drawer.py，第 184–189 行。</p>
+<p>第一行先把原指令存到 X。中间加噪声、裁剪。最后两行，把执行值存到 A，再把它交给环境。上面那段代码里的噪声尺度已经事先算好。</p>
+<p>机械手被拨偏后，专家下一步还能看见新位置，伸手把方向纠回来。这样一路录下去，机器人既见过多走一点、少走一点会发生什么，又有机会继续摸到把手。要是让它从头到尾乱挥，可能一整段录像连抽屉都没碰着。</p>
+
+<h2>为什么有了不同的动作，窗户反而推不动了</h2>
+<p>换过采集方式，抽屉上的变化很快就能看出来。主实验中，换目标成功率从 28.3% 涨到 85.2%。光看这项，故事似乎可以结束了。</p>
+<p>再看隔壁的推窗任务。原来是 22.4%，现在只剩 18.3%。门锁也从 20.9% 掉到 14.4%。</p>
+<p>问题藏在那张场景速写里。画速写的编码器和猜下一帧的预测器是一起训练的。画的人可以自己决定，哪些线索留在纸上，哪些省掉。</p>
+<p>想象你和同桌玩一个游戏。你画两张前后相隔一秒的图，同桌看第一张猜第二张。老师只检查他猜得准不准。窗框很好画，外面的树几乎没动。最麻烦的是那只忽左忽右的手。</p>
+<p>如果你每次都把手省掉，同桌的日子一下子轻松了。纸上还有树、窗框、桌子，画面各不相同，检查每页有没有内容的老师也挑不出毛病。可真要用它推窗时，几种不同的动作看起来都差不多。</p>
+
+<figure><img src="illustrated/02-training.png" alt="两帧真实编码同时用于前向预测监督和动作反推"><figcaption>图解 02　上面猜接下来的画面，下面检查两张画里还能读出多少动作信息。测试时只保留规划所需的部分。</figcaption></figure>
+
+<p>研究者给画画的人加了第二道题。把动作记录盖起来，只交给另一个小网络两张速写，让它猜刚才那只手究竟做了什么。这个小网络叫逆动力学头，简称 IDM。</p>
+<blockquote>“Both embeddings come from the encoder.”<span class="zh">论文第 3.4 节，第 6 页。反推动作时，两份输入都由编码器读取真实画面得到。</span></blockquote>
+<pre><code>adjacent = torch.cat([embeddings[:, :-1], embeddings[:, 1:]], dim=-1)
+return (head(adjacent) - actions[:, :-1]).pow(2).mean()</code></pre>
+<p class="code-cap">作者仓库 src/action_dynamics/idm.py，第 19–20 行。</p>
+<p>这两行先把前一张和后一张的编码拼起来，再拿推断结果和执行记录核对。这里的相邻两张之间隔着五个环境步，抽屉一次控制三个方向，五步合计要猜十五个数。</p>
+<p>为什么非要看真实画面？如果把同桌猜的第二张图交给它，同桌本来就看过动作，完全可以把答案偷偷抄在纸角。这样反推题能拿高分，原来的速写仍然可以不画手。</p>
+<p>这里也有猜不出的东西。手先往左再回到原处，和手一直停着，两张照片可能完全相同。即使是你，也很难说出中间每一小步。只要画上手能让其中一些动作更容易分辨，第二道题就能给画画的人一个保留它的理由。</p>
+
+<h2>两张满分答卷，给出相反的建议</h2>
+<p>我们拿纸笔算个极简版本。用加一代表拉开，负一代表推回。目标在负一。假设真实结果很简单，执行什么数，终点就是那个数。</p>
+<p>第一位同学学到的规则是，输入多少就输出多少。第二位同学学到的规则是，用二减去输入的数。</p>
+<p>专家每次都做加一。两位同学交上来的答案恰好都是一。整本练习册批下来，两个满分。</p>
+<figure><img src="illustrated/03-ranking.png" alt="两条斜率相反的直线在专家动作处相交，对推回动作的预测却相差四"><figcaption>图解 03　只看蓝色交点，两个模型都答对了。沿左侧虚线读数，分歧才出现。</figcaption></figure>
+<p>现在考一道新题，往里推会怎样？第一位同学答负一，正好到达目标。第二位算了算，二减负一等于三，离目标还差四个单位。继续拉开呢？到一，离目标只差两个单位。</p>
+<p>规划器用距离的平方打分，越小越好。于是第二位同学给推回打了十六分，给拉开打了四分。你终于知道为什么开头那只手会继续往外拉了。</p>
+<p>怎样让第二位同学在练习时就发现错误？只需把原来清一色的加一换成一半 0.5、一半 1.5。在这道抽象数学题里，我们暂时放下模拟器的限幅。两个新题他都错了一个单位，平均平方误差从零变成一。</p>
+<p>换题并没有自动改掉他的答案。它只让两位同学第一次拿到了不同的分数。训练程序这才有依据调整那条画反的直线。</p>
+
+<h2>第二道题什么时候才有用</h2>
+<p>再回头想想，假如机械手每次都做加一，老师让你从两张画反推动作，你会怎么办？</p>
+<p>我会把画放到一边，直接填加一。</p>
+<p>这就是为什么专家做得越稳定，反推动作这道题有时越难起作用。靠猜习惯就能拿分，画画的人何必费心把指尖那一点位移画清楚？</p>
+<figure><img src="illustrated/04-inference.png" alt="数学例子中，动作方差越大，删除动作响应使反推误差增加得越明显"><figcaption>图解 04　这是论文第 6 节的数学算例。纵轴是反推动作多付的误差，不能当作机器人成功率。</figcaption></figure>
+<p>论文构造了两个特别难分高下的编码器。一个保留当前动作留下的变化，另一个用过去的场景信息替换它。两者预测下一帧的最优误差一样，连每帧那串数字的分布都一样。</p>
+<p>在图右侧这组参数下，加一道反推动作的题，第一份答卷只错 0.5，第二份错了 1。沿着左边的绿线往回看，动作越来越容易猜，额外的扣分也越来越少。到了最左端，两份答卷又一样了。</p>
+<p>现在把七项仿真实验的平均分摆出来。四组都用同样多的回合，测试时也都拿掉了反推动作的小网络。</p>
+<table>
+<thead><tr><th>采集方式</th><th>不加反推题</th><th>加反推题</th></tr></thead>
+<tbody>
+<tr><td>原始专家示范</td><td>23.9%</td><td>23.6%</td></tr>
+<tr class="hl"><td>扰动后执行</td><td>45.4%</td><td>71.9%</td></tr>
+</tbody>
+</table>
+<p>先横着读第一行，几乎没差。再看第二行，同一道反推题带来了 26.5 个百分点的提升。从左上角走到右下角，合计提高了 48 个百分点。</p>
+<figure><img src="illustrated/05-results.png" alt="七项任务换目标成功率，比较是否扰动和是否训练逆动力学"><figcaption>图解 05　推窗从单用激励的 18.3% 升至合用的 78.9%，门锁从 14.4% 升至 57.6%。</figcaption></figure>
+<p>这里的换目标有两种考法。一种让物体往平时相反的方向走，另一种让机械手换位置，物体留在原地。论文把两种成绩平均。71.9% 是七项任务合起来的数字，单看它还不知道机器人关抽屉能成功几次。</p>
+<p>拿抽屉来说，五十步之内，要有某一步机械手离目标不超过五厘米，同时抽屉离目标不超过两厘米。第十步手到了，第二十步抽屉到了，可这时手又走远了，仍然不算过关。</p>
+
+<h2>画里到底有没有那只手</h2>
+<p>最让我信服的一组实验，研究者干脆把原来的预测器拿走了。</p>
+<p>他们先固定画速写的编码器，试着用一个简单的线性模型，从速写里读出手的位置。在推窗任务上，只扰动动作时，衡量读出效果的分数接近零。加了反推题，这个分数升到了 0.98。越接近一，手的位置越容易从表示中读出来。</p>
+<figure><img src="illustrated/06-diagnostics.png" alt="箭头长短和方向的诊断，冻结编码器后重新训练预测器的结果"><figcaption>图解 06　右表前两行是线性读出分数，最后一行才是换目标成功率。</figcaption></figure>
+<p>再给两套编码器各配一个新预测器，重新训练。这一回训练新预测器时，谁都不用做反推题。推窗的换目标成功率依然相差很大，一边是 18.2%，另一边是 75.9%。</p>
+<p>换了读画的人，差距还在。原先留在速写里的细节，确实可以交给下一个人用。</p>
+<p>研究者也真的把模拟器恢复到同一个起点，让三十二条候选动作各走一遍。模型先挑自己认为最接近目标的一条，再看看它在模拟器里能不能排第一。这项检查还能抓到一种偏差，模型知道两个终点相隔多远，甚至方向也猜对了，却把两者一起放到了目标的另一边。</p>
+
+<h2>现在可以揭开那一列数字了</h2>
+<p>还记得开头那场只改一列数据的实验吗？研究者把受过扰动的录像原封不动地留下来，把机械手真正执行的动作，换成专家原本打算发出的指令。</p>
+<p>也就是明明执行了 0.5，记录里却填了 0.8。</p>
+<figure><img src="illustrated/07-controls.png" alt="保留执行动作或改用专家指令的差异，以及更换世界模型的对照"><figcaption>图解 07　左表是单独的标签对照。请在这张表里比较 89.2% 和 21.8%，主实验的抽屉成绩另见图解 05。</figcaption></figure>
+<p>在这组对照中，两边都练了反推动作，连偏离正常路线后看到的景象也一模一样。抽屉的换目标成功率却差了 67.4 个百分点。多看一点新鲜画面，解释不了这么大的差距。</p>
+<p>原指令当然也有用。假如你想教一个学徒，手已经偏到这里，老师建议接下来怎样纠正，原指令就是好答案。可要教他解释刚才那段运动的来由，就得翻到另一列，查清楚当时到底做了什么。</p>
+<p>对正在整理机器人数据的人，我会建议先找一段指令触及上限的记录。看看数据库里存的是裁剪前的数字，还是送到环境里的数字。再往后对一帧，看看记录的时间有没有错位。两列都留下，以后换研究问题时还能重新选。</p>
+<p>当然，这篇论文里的机械手都在模拟器中，偏离后还能随时请专家回来纠正。如果手上只有一批录好的视频，今天给数字加点随机数，昨天的抽屉不会跟着多动一厘米。至于真实机器人可以承受多大的扰动，这七项实验没有给出答案。</p>
+<p>最后再看那张抽屉合上的照片。目标从头到尾都很清楚。机器人欠缺的，是那些手已经放在把手上，却没有照着老习惯走下去的时刻。</p>
+<div class="golden">一段示范能告诉机器人，专家当时怎么做。要让它学会选择，还得让它看见，换个动作会怎样。</div>
+<p class="ps">资料说明　文中成绩取自 A²-JEPA 论文 v1 的表 1–3 和图 5–7。公交车、两条直线和单坐标指令是教学例子。作者已公开训练与评估代码、测试面板和主表的 140 个模型。本文核对了论文和源码，未重新训练或运行机器人评测。</p>
+
+<script>
+const lab = document.createElement('section');
+lab.className='summary-box';
+lab.setAttribute('aria-label','抽屉动作排序实验');
+lab.innerHTML=[
+  '<h3>试一试　把两条预测规则放到同一张考卷上</h3>',
+  '<div style="font-size:.9rem">先把方差调到 0.25，观察橙线多扣了多少分。再把偏差从 −2 推到 0，看看什么时候会改选推回。</div>',
+  '<svg viewBox="0 0 580 268" role="img" aria-label="左边是推回的预测终点，右边是拉开的预测终点。绿线正确，橙线可以调节。" style="width:100%;display:block;margin:16px auto;background:white;border:1px solid #d6e0f1;border-radius:10px">',
+  '<g fill="#617087" font-size="17" text-anchor="middle"><text x="66" y="27">预测终点</text><text x="114" y="252">推回 −1</text><text x="464" y="252">拉开 +1</text></g>',
+  '<path d="M114 25V224 M464 25V224" stroke="#b9c7db" stroke-dasharray="5 5"/>',
+  '<path d="M98 178H492" stroke="#08956f" stroke-dasharray="5 4"/>',
+  '<text x="12" y="184" font-size="16" fill="#057a55">目标 −1</text>',
+  '<path d="M114 178L464 106" stroke="#059669" stroke-width="5"/>',
+  '<path id="modelLine" stroke="#e45a12" stroke-width="4" stroke-dasharray="9 4"/>',
+  '<circle id="tip" cx="114" r="6" fill="#e45a12"/>',
+  '<circle cx="464" cy="106" r="7" fill="#2563eb"/>',
+  '<g font-size="18" font-weight="bold"><text id="tipValue" x="129" fill="#c2410c"></text><text x="480" y="112" fill="#2563eb">1.00</text></g>',
+  '</svg>',
+  '<label>训练动作方差 q　<output for="variance" id="qText"></output><input id="variance" type="range" min="0" max="1" step="0.01" value="0" style="width:100%;accent-color:#2563eb"></label>',
+  '<label>斜率偏差 b　<output for="bias" id="bText"></output><input id="bias" type="range" min="-2" max="0" step="0.05" value="-2" style="width:100%;accent-color:#e45a12"></label>',
+  '<div id="result" role="status" style="font-weight:bold;color:#1e488b;margin:12px 0;font-variant-numeric:tabular-nums"></div>',
+  '<button type="button" style="background:#1e54b6;color:white;font:inherit;padding:6px 16px;border:none;border-radius:6px;cursor:pointer">恢复示例</button>',
+  '<div style="margin-top:12px;font-size:.83rem;color:#556479">预测值 = a + b × (a − 1)。两种训练动作等概率取 1 ± √q。方差只改变扣分，固定的预测规则不会自动重训。橙线与绿线重合时，预测完全正确。</div>'
+].join('');
+document.querySelector('img[src*="03-ranking"]').closest('figure').after(lab);
+const el=id=>lab.querySelector('#'+id);
+function updateLab(){
+  const q=Number(el('variance').value), b=Number(el('bias').value);
+  const z=-1-2*b, cost=(z+1)**2, excess=b*b*q;
+  const y=142-36*z;
+  el('modelLine').setAttribute('d','M114 '+y+' L464 106');
+  el('tip').setAttribute('cy',y);
+  el('tipValue').setAttribute('y',y-9);
+  el('tipValue').textContent=z.toFixed(2);
+  el('qText').textContent=q.toFixed(2);
+  el('bText').textContent=b.toFixed(2);
+  const pick=cost===4?'两者打平':cost<4?'选择推回':'选择拉开';
+  el('result').textContent='训练超额误差 '+excess.toFixed(4)+'　推回代价 '+cost.toFixed(2)+'　拉开代价 4.00　'+pick;
+}
+lab.addEventListener('input',updateLab);
+lab.querySelector('button').onclick=()=>{
+  el('variance').value=0;
+  el('bias').value=-2;
+  updateLab();
+};
+updateLab();
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+</script>
+</body>
+</html>
