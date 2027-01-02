@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>隔着一堵墙，机器人怎么用噪声找到门？</title>
+<style>
+:root{--text:#1a1a1a;--bg:#fafaf8;--accent:#2563eb;--muted:#6b7280;--border:#e5e7eb;--code-bg:#f3f4f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Serif SC",serif;color:var(--text);background:var(--bg);line-height:1.85;padding:2.5rem 1.5rem;max-width:720px;margin:0 auto;font-size:17px}
+h1{font-size:2rem;margin:0 0 .3rem;line-height:1.3}
+h2{font-size:1.35rem;margin:2.8rem 0 .8rem;color:var(--accent);padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.5rem 0 .5rem;color:#333}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2.5rem;line-height:1.8}
+.meta a{color:var(--accent);text-decoration:none}
+blockquote{border-left:3px solid var(--accent);padding:.6rem 1.2rem;margin:1.5rem 0;background:#f0f4ff;border-radius:0 8px 8px 0}
+pre{background:var(--code-bg);padding:1rem 1.2rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:1.5rem 0;border:1px solid var(--border)}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.9em}
+p{margin:1rem 0}
+strong{color:#111}
+table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.93rem}
+td,th{border:1px solid var(--border);padding:.6rem .9rem;text-align:left}
+th{background:#f9fafb;font-weight:600}
+.summary-box{background:linear-gradient(135deg,#f0f4ff,#faf5ff);padding:1.5rem;border-radius:12px;margin:1.5rem 0}
+.summary-box h3{margin:0 0 .5rem;color:var(--accent)}
+.golden{font-size:1.25rem;font-weight:600;color:var(--accent);text-align:center;padding:2rem 1rem;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:2.5rem 0;line-height:1.5}
+@media(max-width:600px){body{font-size:16px;padding:1.2rem 1rem}h1{font-size:1.5rem}}
+blockquote .zh{display:block;color:var(--muted);font-size:.92rem;margin-top:.3rem}
+.code-cap{font-size:.82rem;color:var(--muted);margin:0 0 1.5rem}
+tr.hl td{background:#fff7ed;font-weight:600}
+.ps{font-size:.92rem;color:#555;background:#fffbea;border:1px dashed #e5c76b;border-radius:8px;padding:.7rem 1rem;margin:1.2rem 0}
+figure{margin:1.8rem -2rem}
+figure img{width:100%;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.4rem}
+.reading{font-size:.92rem;margin:1rem 0 1rem 1.5rem}
+.reading li{margin:.25rem 0}
+.reading a,p a,.ps a{color:var(--accent);text-decoration:none}
+@media(max-width:800px){figure{margin:1.5rem 0}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){td,th{padding:.55rem .4rem}table{font-size:.86rem}}
+figure img{cursor:zoom-in}
+</style>
+</head>
+<!-- EarthWind/paper-craft-skills, paper-analyzer 001f948
+MIT License
+
+Copyright (c) 2026 zsyggg
+Copyright (c) 2026 EarthWind
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<body>
+<h1>隔着一堵墙，机器人怎么用噪声找到门？</h1>
+<!-- 备选标题
+  1. 明明离终点更远，机器人为什么偏要绕这一步？
+  2. 把五段路拼起来，机器人就能去没去过的地方吗？
+-->
+<div class="meta">
+Hierarchical World Models with Implicit Dynamics<br>
+Gaoyue Zhou · Yvonne Wu · Zichen Jeff Cui · Nicolas Ballas · Mido Assran · Lerrel Pinto · Yann LeCun<br>
+纽约大学 · Meta-FAIR · AMI Labs · NeurIPS 2026<br>
+链接：<a href="https://arxiv.org/abs/2610.42146v1">论文 v1</a> · <a href="https://arxiv.org/pdf/2610.42146v1">在线全文</a> · <a href="https://id-wm.github.io/">项目与回放</a> · <a href="https://github.com/gaoyuezhou/id_wm">作者仓库</a> · <a href="ID_WM_Hierarchical_World_Models_with_Implicit_Dynamics_arXiv_v1.pdf">本地 PDF</a> · <a href="349_ID_WM_2026_原理.md">原理导读</a> · <a href="illustrated/id-wm-illustrated.md">八张图解</a> · <a href="../code/id_wm_minimal.py">数值练习</a> · <a href="../324_H_JEPA_2026/H_JEPA_2026_storytelling.html">延伸阅读 · H-JEPA</a>
+</div>
+
+<p>你站在酒店走廊里。手机上那个代表房间的小蓝点，就在你右手边半米远。</p>
+<p>右手边是一堵墙。</p>
+<p>要到那个点，你得先朝走廊尽头走。走出好几米，屏幕上你和目的地之间的距离一直在变大。直到找到门，拐进去，再往回走，那个距离才开始缩小。</p>
+<p>如果每走一步，都有个人在耳边提醒你“又走远了”，你大概会把导航关掉。可我们在教机器人找路时，很容易给它装上这样一个导航。</p>
+<p>Gaoyue Zhou、Yann LeCun 等人研究的一个仿真任务恰好就是这堵墙。两间房，一扇门，一颗小球，起点和目标各在一侧。球可以试着想象自己连走几步的后果，再挑一条离目标近的路线。</p>
+<p>麻烦发生在门还很远的时候。<strong>它能想象的那几步里，最有希望的一条路，可能恰好是看起来最吃亏的那条。</strong></p>
+<figure><img src="illustrated/00-cover.png" alt="墙两侧的起点和目标通过门口两个子目标连接"><figcaption>图解 00　蓝线先绕到门边。右下角是另一项推 T 块实验，后面再看这三个数字。</figcaption></figure>
+
+<h2>如果让它多想一百步呢？</h2>
+<p>你可以把世界模型理解成一张可以反复擦掉的草稿纸。写下第一个动作，它画出下一刻的样子。接着写第二个动作，它就沿着刚画出来的场景再往前推。</p>
+<p>纸够大，当然可以一直画到门外。麻烦是，每个路口都还有别的走法。假如每步只有两个方向可选，走十步就有一千多串选择。真实控制里，推多大力、朝哪个方向，都可以连续变化。</p>
+<p>还有一件事更隐蔽。草稿里的小球刚才蹭了一下墙，模型以为它已经滑过去了。之后每一笔都从墙的另一侧画起。多算几步，这条想象中的捷径反倒越来越诱人。</p>
+<p>你可以换个方式问路。给朋友打电话说，先去走廊尽头的自动售货机，再穿过旁边的门，最后找左边第三间房。朋友不用知道你每步迈多大，也能先替你把路说清楚。</p>
+<blockquote>“where to go”<span class="zh">论文第 2 页。先决定下一站去哪里。</span></blockquote>
+<p>ID-WM 的上层就做这份工作。它先挑出五个中间状态。下层收到第一站，才开始试具体动作。走完第一段，再拿实际到达的位置去算第二段。</p>
+<p>按论文常用的设置，下层看一步，环境里过去五步。走五个这样的模型步，抵达第一站。五站连起来，一次就能安排约一百二十五个环境步。你可以把手指放在图里第一个蓝色圆点上，顺着虚线往下找，看看它对应多少个绿色小方块。</p>
+<figure><img src="illustrated/01-hierarchy.png" alt="上层的五站和下层的二十五个模型步"><figcaption>图解 01　起点记为 0，第一站对应第 25 个环境步。一轮计划执行完，才重新安排上层路线。</figcaption></figure>
+
+<h2>可谁告诉它，那里有扇门？</h2>
+<p>假设你翻到两段旧录像。第一段里，有人从房间一角走到门边，镜头停了。第二段里，另一个人刚好从门边出发，一直走到走廊尽头。</p>
+<p>没有一段录像走完你今天要走的全程。可只要门边这两幅画面接得上，你已经能说出一种走法。</p>
+<p>论文里的上层模型从离线轨迹里学类似的本领。拿出一段经历，保留开头的状态，再取一份隔了一小段时间的状态。反复做这件事，就能得到许多道题。给你现在的样子，过一会儿，这个地方可能变成什么样？</p>
+<p>这里有个容易吃亏的做法。假如小球有时绕左边，有时绕右边，你让模型交出一个最接近所有答案的位置，它可能把两种走法平均一下，交给你一个正好卡在障碍物里的点。</p>
+<p>作者想保留多种答案，于是借来扩散模型。你可能见过它把一片雪花点慢慢变成照片。在这里，要还原的东西可以很小，只有推杆的位置、速度，积木在哪里、朝哪个方向。</p>
+<p>训练时，未来是什么样已经录下来了。往那份记录里掺入一份知道数值的噪声，给模型看受干扰的记录和起点，让它猜掺进去的噪声。干扰有时很轻，有时重到几乎看不出原样。模型在不同难度下反复练习。</p>
+<p>真到问路时，它手里没有未来记录了。那就从一份纯噪声开始，照着学到的办法逐步还原。换一份噪声，同一个起点又能长出另一个未来。</p>
+<figure><img src="illustrated/02-diffusion.png" alt="训练时预测噪声，规划时从不同噪声生成三个未来"><figcaption>图解 02　右边是三种可能的结果。噪声本身没有固定的方向含义。</figcaption></figure>
+
+<h2>把随机数记下来，就能拿它选路</h2>
+<p>想象你在地图软件里点“换条路线”。第一次给你一条穿小巷的路，第二次让你走大街。你挺喜欢第一条，想把它找回来，软件却每点一次都把刚才的选项忘得干干净净。</p>
+<p>做搜索时，这个小毛病会很要命。你得知道刚才改了什么，才有机会把走得通的那部分留下。</p>
+<p>ID-WM 选择了一种确定性的生成方式，叫 DDIM。给定同一个起点、同一套模型和采样设置，记住开头那串噪声，就能把刚才的落脚点再生成一遍。你甚至可以只改一部分输入，看看整条路线会发生什么变化。</p>
+<blockquote>“an implicit high-level action”<span class="zh">论文第 5 页。初始噪声成了上层的隐式动作。</span></blockquote>
+<p>上层一次抽出许多串这样的数。每串有五份，第一份带你去第一站，第二份从想象中的第一站继续出发。五站走完，才拿最后一站和真正想去的地方比较。于是，一条开头离终点越来越远的路线，也有机会被保留下来。</p>
+<p>论文默认每轮试三百条，留下代价最低的三十条。看这三十条用了什么样的数，调整下一轮抽样的范围，再试。这个办法叫交叉熵方法，简称 CEM。</p>
+
+<h2>恰好到达终点的路线，也可能被扣分</h2>
+<p>还记得那条穿墙的捷径吗？如果生成器平时几乎没见过某类输入，恰好又在那附近学错了，搜索得越卖力，就越容易把这个漏洞找出来。</p>
+<p>作者给上层加了一笔费用。噪声绝对值在阈值以内，费用为零。越过阈值，只对超出的部分收费。我们用两小段直线算一次，暂时把复杂的生成器换成一条简单规则，每个数代表向前走多远，最多走三格。</p>
+<p>从零出发，目标是四。路线 A 先走一格，再走三格，刚好到达。路线 B 两次都走一格半，只走到三。只比终点距离的平方，A 得零，B 得一，低分胜出。</p>
+<p>现在把阈值设为二。A 的第二个数多出一，两次平均，越界量是零点五。把它乘以二，刚好要加一分。B 没有越界，两条路线打平。</p>
+<figure><img src="illustrated/03-search.png" alt="两种候选的总代价线在权重二处相交"><figcaption>图解 03　一维教学例。橙色箭头指向交点，权重大于二的部分用于演示排序变化。</figcaption></figure>
+<p>你也许已经想到第三种走法了。两次各走两格，既能到达，又不越界。搜索还有机会把它找出来。这个小例子也说明了惩罚的限度，它能让过于极端的提议吃亏，没办法替机器人检查每一道墙。</p>
+
+<h2>上层说到门口，下层却少走了三十厘米</h2>
+<p>到了执行这一步，前面选出来的那串噪声就完成任务了。把它发给电机，电机可不知道其中哪一位代表向左转。</p>
+<blockquote>“how to get there”<span class="zh">论文第 2 页。轮到下层决定怎样走到那里。</span></blockquote>
+<p>下层训练时做的是一道顺着算的题。给它看最近几次状态，再把动作告诉它，让它预测下一次状态。对照录像就知道猜得准不准。</p>
+<p>拿到门口这张目标图以后，题目反过来了。哪一串动作能把我送到这里？下层把各种候选动作放进刚才的预测器里逐个试。谁的预测终点靠近门口，谁就有机会留下。上层试噪声用过的那套筛选办法，在这里又用了一次。</p>
+<figure><img src="illustrated/04-control.png" alt="先预测动作后果，再搜索能实现目标的动作"><figcaption>图解 04　下层训练时预测后果，规划时用这些预测来挑动作。</figcaption></figure>
+<p>假如原定第一站在两米处，地面一滑，只走到一米七。第二站在四米处，接下来该走多远？</p>
+<p>两米三。你刚才很自然地用脚下的实际位置，替换掉了计划里的两米。论文算法也在每段结束后重新观察。这一步和重新设计整条路线还有区别。原先那五站仍然留着，下一段会从新位置试着去原定的第二站。</p>
+<p>这也留下一个隐患。偏了三十厘米也许能补回来。如果门已经关上，继续使劲找一串能到对面的动作就不划算了。论文给出的主循环会等整条计划执行完，再检查是否需要重排。</p>
+
+<h2>换一个终点，满分就变成了二十一分</h2>
+<p>光看穿门这件事，很难知道分层到底值不值。论文表一里，学着模仿已有动作的 GCBC 在墙这个任务上也做到了百分之百。</p>
+<p>更有意思的测试在一块 T 形积木上。你操纵一个小推杆，得把积木推到指定位置、转到合适方向。积木摆对以后，推杆自己还得停到指定的地方。</p>
+<p>先把目标固定住。无论从哪里开始，最后总要把积木放回那个熟悉的位置。两种方法都拿了满分。接着把终点也改成随机抽取。还是那块积木，还是那根推杆，结果一下子拉开了。</p>
+<table>
+<tr><th>状态版 PushT</th><th>固定目标</th><th>随机目标</th></tr>
+<tr><td>行为克隆</td><td>100%</td><td>21%</td></tr>
+<tr><td>单层世界模型</td><td>19%</td><td>21%</td></tr>
+<tr class="hl"><td>ID-WM</td><td>100%</td><td>77%</td></tr>
+</table>
+<p>这些是没有做几何增强时的成功率。想想那两段刚好在门口接上的录像。如果你只学会了跟着熟悉的路线回房间，换到走廊尽头的新房间就会很难。要是你知道从眼下这个姿势往哪边推，积木会怎样动，就有机会把见过的局部动作重新排一遍。</p>
+<p>论文图六给了一个很直观的例子。面对同一个起点和目标，一条计划让 T 块逆时针旋转，另一条顺时针转，最后都完成了任务。同一个终点，容得下两种走法。</p>
+<figure><img src="illustrated/05-results.png" alt="表一的六项成功率及摘要相对提升"><figcaption>图解 05　六项成功率等权平均，ID-WM 为 96%。下方两项增幅换了比较对象。</figcaption></figure>
+<p>如果你被摘要里的“提升 135%”吸引，分母就在这张表里。把六项成功率平均起来，单层模型约为 40.83%，ID-WM 为 96%。多出的约 55.17 个百分点，除以原先的 40.83%，才是那个 135%。换成行为克隆的 69.33% 作分母，相对提升约为 38.5%。这六项里有四项来自推积木。</p>
+
+<h2>多给单层模型一点时间，能追上吗？</h2>
+<p>这可能是整篇论文最值得追问的一件事。上层生成一个落脚点就要反复去噪，下层还要挨段试动作。多花这么多时间，当然应该让对手也多试几次。</p>
+<p>单张 L40S 上，论文记录的状态版单目标推理用时，单层是 16.93 秒，分层是 53.08 秒。于是作者把单层的重规划次数从十五次放宽到四十五次，尽量把时间拉齐。</p>
+<p>在没做增强的随机目标推积木任务上，单层从 21% 涨到 28%。分层用原来的预算拿到 77%。给单层多试几次有帮助，还剩四十九个百分点的差距。</p>
+<figure><img src="illustrated/06-horizon.png" alt="分段热图与增加单层计算预算的对照"><figcaption>图解 06　左边改变分段方式，右边增加单层预算。左右训练数据的增强设置不同。</figcaption></figure>
+<p>左边热图还有个更耐人寻味的对照。把总跨度定在二十五个模型步。每走一步就设一站，一共二十五站，成功率只有 6%。每走五步设一站，一共五站，成功率变成 96%。这组用的是加过平移和旋转的数据，数字取自附录表四。</p>
+<p>你会怎么给第一次来酒店的朋友发路线？写上“过售货机、进门、左转”大概够了。要是连每块地砖该踩左脚还是右脚都替他排好，光是把这张清单排对就够难了。分段太细，会把麻烦重新推回上层。</p>
+
+<h2>最后，把坐标拿走</h2>
+<p>前面那些漂亮的推积木成绩，模型手里有坐标和朝向。现在只给它看图。你能看出 T 块大致在哪里，可推杆到底贴上没有？积木尖角和目标之间还差多少？这些信息得从图像里找。</p>
+<p>研究者先从一段录像里取两帧。相隔二十五步时，另一种分层方法 HWM 做到了 96%，ID-WM 是 90%。把两帧拉开到七十五步，HWM 剩下 14%，ID-WM 还有 50%。</p>
+<figure><img src="illustrated/07-vision.png" alt="视觉推积木在三个已知时间间隔和随机目标上的表现"><figcaption>图解 07　最后一列单独画。两张图各自随机抽取，没人告诉模型中间隔了多少步。</figcaption></figure>
+<p>最后这列才接近我们最初想提的要求。给机器人看一张眼前的照片，再给它一张你想要的样子，剩下的路由它自己找。</p>
+<p>ID-WM 的成功率是 26%。在这张表里最高，仍有大约四次里的三次走不到。作者也指出了两个现实限制。搜索需要时间，状态里多装一些细节，要搜索的空间还会继续变大。</p>
+<p>回到酒店走廊。现在你拿到了两张照片，一张是售货机，一张是门外的走廊。第一张能帮你决定往哪边走，第二张提醒你穿过门以后该看见什么。可真走到门把手前，你还得伸手推一下，才知道它今天开不开。</p>
+<div class="golden">给机器人一张终点照，还得让它学会挑出下一张自己有机会拍到的照片。</div>
+<p class="ps">本文依据论文第一版。实验数字来自论文，穿门路线和一维算例用于解释方法。核对时作者仓库尚未发布训练代码，文中没有重新训练模型。</p>
+
+<script>
+const lab=document.createElement('section');
+lab.className='summary-box';
+lab.innerHTML=[
+  '<h3>动手试试 · 哪条路线更划算？</h3>',
+  '<p>A 到 4，越界量 0.5。B 到 3，越界量 0。只比较这两条固定路线。</p>',
+  '<label for="goal">目标位置 <output id="gval"></output></label>',
+  '<input id="goal" type="range" min="3" max="5" step=".25" value="4" style="display:block;width:100%;margin:12px 0 18px">',
+  '<label for="alpha">正则权重 <output id="aval"></output></label>',
+  '<input id="alpha" type="range" min="0" max="4" step=".25" value="2" style="display:block;width:100%;margin:12px 0">',
+  '<p id="result" aria-live="polite" style="font-weight:700"></p>',
+  '<button type="button" style="border:0;border-radius:6px;color:white;background:#1e54b6;padding:10px 18px;cursor:pointer">恢复初始值</button>'
+].join('');
+document.querySelector('img[src*="03-search"]').closest('figure').after(lab);
+const el=id=>lab.querySelector('#'+id);
+function updateLab(){
+  const g=Number(el('goal').value), w=Number(el('alpha').value);
+  el('gval').textContent=g;
+  el('aval').textContent=w;
+  const a=(4-g)**2+w*.5, b=(3-g)**2;
+  el('result').textContent='A 的代价 '+a+'，B 的代价 '+b+'。'+
+    (a===b?'两条路线打平。':a<b?'A 更划算。':'B 更划算。');
+}
+lab.addEventListener('input',updateLab);
+lab.querySelector('button').onclick=()=>{
+  el('goal').value=4;
+  el('alpha').value=2;
+  updateLab();
+};
+updateLab();
+document.querySelectorAll('figure img').forEach(function (image) {
+  const link = document.createElement('a');
+  link.href = image.src;
+  link.title = '查看高清原图';
+  image.replaceWith(link);
+  link.appendChild(image);
+});
+</script>
+</body>
+</html>

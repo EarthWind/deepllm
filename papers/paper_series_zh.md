@@ -47,8 +47,8 @@
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 18 | 1 | 3 | 14 |
-| S24 | World Model 与具身智能 | 39 | 12 | 0 | 27 |
-| **合计** | | **365** | **48** | **73** | **244** |
+| S24 | World Model 与具身智能 | 39 | 13 | 0 | 26 |
+| **合计** | | **365** | **49** | **73** | **243** |
 
 ## 一、基础篇
 
@@ -818,7 +818,7 @@ KV cache、注意力核与更长的窗口。
 | 2026-09-29 | 204 | [Rho](https://arxiv.org/abs/2609.38164) | 可高效适配的开放 VLA | ⬜ 未开始 |
 | 2026-09-30 | 205 | [IronMind](https://arxiv.org/abs/2609.39403) | 人形灵巧操作的第一人称预训练 | ⬜ 未开始 |
 | 2026-10-05 | 324 | [H-JEPA](2026/324_H_JEPA_2026/324_H_JEPA_2026_原理.md) | 端到端学习分层世界模型做视觉规划 | ✅ 全套 |
-| 2026-10-30 | 349 | [ID-WM（Hierarchical World Models with Implicit Dynamics）](https://arxiv.org/abs/2610.42146) | 上层采样可达的状态转移，下层用逆动力学求出具体动作，把短片段组合成长程计划 | ⬜ 未开始 |
+| 2026-10-30 | 349 | [ID-WM（Hierarchical World Models with Implicit Dynamics）](2026/349_ID_WM_2026/349_ID_WM_2026_原理.md) | 上层采样可达的状态转移，下层用逆动力学求出具体动作，把短片段组合成长程计划 | ✅ 全套 |
 | 2026-11-07 | 326 | [WARP-JEPA](2026/326_WARP_JEPA_2026/326_WARP_JEPA_2026_原理.md) | 冻结 H-JEPA，分层生成候选轨迹，用预测结果选出执行方案 | ✅ 全套 |
 | 2026-11-18 | 350 | [Counterfactual World Models](https://arxiv.org/abs/2611.24778) | 给定已发生的结果，在动作与扰动分别施力的假设下，估计同一扰动中换动作会怎样 | ⬜ 未开始 |
 | 2026-11-19 | 351 | [The Content-Geometry Tradeoff in World Models](https://arxiv.org/abs/2611.35007) | 分析潜空间距离变得平滑时物体姿态为何可能丢失，用 Slow SVReg 保留慢变因素 | ⬜ 未开始 |
@@ -857,6 +857,7 @@ KV cache、注意力核与更长的窗口。
 | 338 | [Why JEPA and LeJEPA Can Fail at Every Global Optimum](2026/338_Why_JEPA_Can_Fail_2026/338_Why_JEPA_Can_Fail_2026_原理.md) | [故事版](2026/338_Why_JEPA_Can_Fail_2026/Why_JEPA_Can_Fail_2026_storytelling.html) | [图解](2026/338_Why_JEPA_Can_Fail_2026/illustrated/why-jepa-can-fail-illustrated.md) |
 | 339 | [JEPA-SIM](2026/339_JEPA_SIM_2026/339_JEPA_SIM_2026_原理.md) | [故事版](2026/339_JEPA_SIM_2026/JEPA_SIM_2026_storytelling.html) | [图解](2026/339_JEPA_SIM_2026/illustrated/jepa-sim-illustrated.md) |
 | 342 | [A²-JEPA](2026/342_A2_JEPA_2026/342_A2_JEPA_2026_原理.md) | [故事版](2026/342_A2_JEPA_2026/A2_JEPA_2026_storytelling.html) | [图解](2026/342_A2_JEPA_2026/illustrated/a2-jepa-illustrated.md) |
+| 349 | [ID-WM](2026/349_ID_WM_2026/349_ID_WM_2026_原理.md) | [故事版](2026/349_ID_WM_2026/ID_WM_2026_storytelling.html) | [图解](2026/349_ID_WM_2026/illustrated/id-wm-illustrated.md) |
 
 相关：[I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md)（S18）、[V-JEPA](to-2026/313_V_JEPA_2024/313_V_JEPA_2024_原理.md)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
 
