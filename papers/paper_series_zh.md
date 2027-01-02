@@ -1,12 +1,12 @@
 # 论文精读系列（按主题细分）
 
-全部 365 篇（含 2026 年必读清单 40 篇）按主题分成 **7 个大类、24 个系列**；每个系列内部按首次公开日期从早到晚排列，已做成全套的论文留在各自位置上。
+全部 371 篇（含 2026 年必读清单 40 篇）按主题分成 **7 个大类、24 个系列**；每个系列内部按首次公开日期从早到晚排列，已做成全套的论文留在各自位置上。
 
 ## 规则
 
 - **归属唯一**：每篇编号论文只属于一个主系列，计数不重复；与别的系列也相关时，在那边列为“相关”。
 - **排序**：按首次公开日期，同日按编号；S07 先按模型系列分组，再在组内排序。日期取 arXiv v1；不在 arXiv 的取正式公开时间，只核实到月份的写到月。
-- **编号**：沿用导读编号（`00`—`364`），只作标识。新增论文取下一个编号，按日期插入所属系列即可。`175`—`214` 是 [2026 年必读清单](2026/llm_must_read_papers_zh.md) 中的 40 篇，`215`—`229` 是补充的 Transformer 之外的架构论文，`230`—`285` 是补充的大模型技术报告，`286`—`288` 是从前置论文转入 S01 的 word2vec、Bahdanau Attention 和 Seq2Seq，`289` 是从前置论文转入 S05 的 Adam，`290`—`299` 是 S05 补充的权重空间学习论文（以 Theta 为终点），`300`—`308` 是 S23 补充的 AI 研发自动化评测论文（以 Mini-Frontier-Lab 为终点），`309`—`344` 是补充的 JEPA（联合嵌入预测架构）系列论文，按领域分入 S03、S13、S18、S20、S21、S23、S24。`345`—`347` 是从前置阅读转入 S02 的 BPE、Knowledge Distillation 和 LayerNorm。`348`—`354` 补入 Yann LeCun 署名的世界模型与动作学习论文，`355`—`364` 补入其他团队的 JEPA 工作，分入 S13、S18、S20、S24。
+- **编号**：沿用导读编号（`00`—`370`），只作标识。新增论文取下一个编号，按日期插入所属系列即可。`175`—`214` 是 [2026 年必读清单](2026/llm_must_read_papers_zh.md) 中的 40 篇，`215`—`229` 是补充的 Transformer 之外的架构论文，`230`—`285` 是补充的大模型技术报告，`286`—`288` 是从前置论文转入 S01 的 word2vec、Bahdanau Attention 和 Seq2Seq，`289` 是从前置论文转入 S05 的 Adam，`290`—`299` 是 S05 补充的权重空间学习论文（以 Theta 为终点），`300`—`308` 是 S23 补充的 AI 研发自动化评测论文（以 Mini-Frontier-Lab 为终点），`309`—`344` 是补充的 JEPA（联合嵌入预测架构）系列论文，按领域分入 S03、S13、S18、S20、S21、S23、S24。`345`—`347` 是从前置阅读转入 S02 的 BPE、Knowledge Distillation 和 LayerNorm。`348`—`354` 补入 Yann LeCun 署名的世界模型与动作学习论文，`355`—`364` 补入其他团队的 JEPA 工作，分入 S13、S18、S20、S24。`365`—`366` 补入 S07 的两篇 Qwen 全模态模型报告。`367`—`370` 补入 Qwen 的具身智能与智能体环境模拟论文，分入 S24、S15。
 - **★**：LLM 主线论文，共 86 篇，时间有限时优先。
 - **状态**：✅ 全套 = PDF、原理导读、方法图解、故事版都已入库；📄 仅导读；⬜ 未开始。
 - **全套目录**：`NN_名称_年份/`，内含论文 PDF、`NN_名称_年份_原理.md`、`名称_年份_storytelling.html`、`illustrated/`。公众号文件目前未入库。
@@ -25,7 +25,7 @@
 | S04 | 规模规律与数据 | 8 | 0 | 3 | 5 |
 | S05 | 训练系统与优化器 | 17 | 2 | 2 | 13 |
 | S06 | MoE 混合专家 | 5 | 1 | 2 | 2 |
-| S07 | 大模型技术报告 | 71 | 5 | 8 | 58 |
+| S07 | 大模型技术报告 | 73 | 5 | 8 | 60 |
 | **三、效率篇** | | | | | |
 | S08 | 高效注意力与长上下文 | 11 | 2 | 4 | 5 |
 | S09 | 推理加速与服务（Inference） | 7 | 0 | 1 | 6 |
@@ -36,7 +36,7 @@
 | S13 | 思维推理（Reasoning） | 21 | 2 | 12 | 7 |
 | **五、应用与评测篇** | | | | | |
 | S14 | 检索增强（RAG） | 9 | 0 | 6 | 3 |
-| S15 | Agent 与代码 | 11 | 0 | 7 | 4 |
+| S15 | Agent 与代码 | 12 | 0 | 7 | 5 |
 | S16 | 评测 | 6 | 0 | 3 | 3 |
 | S17 | 安全、可解释性与治理 | 11 | 0 | 3 | 8 |
 | **六、多模态篇** | | | | | |
@@ -47,8 +47,8 @@
 | **七、广义 AI 篇** | | | | | |
 | S22 | 强化学习与决策 | 3 | 0 | 3 | 0 |
 | S23 | AI for Science 与自动化研究 | 18 | 1 | 3 | 14 |
-| S24 | World Model 与具身智能 | 39 | 13 | 0 | 26 |
-| **合计** | | **365** | **49** | **73** | **243** |
+| S24 | World Model 与具身智能 | 42 | 13 | 0 | 29 |
+| **合计** | | **371** | **49** | **73** | **249** |
 
 ## 一、基础篇
 
@@ -259,8 +259,21 @@ S01 已全部做成全套。GPT-4 技术报告对架构、数据和训练细节�
 | 2024-07-15 | 248 | [Qwen2](https://arxiv.org/abs/2407.10671) | 全尺寸开放模型族 | ⬜ 未开始 |
 | 2024-12-19 | 252 | [Qwen2.5](https://arxiv.org/abs/2412.15115) | 18T token 预训练与多阶段后训练 | ⬜ 未开始 |
 | 2025-05-14 | 62 | ★ [Qwen3](to-2026/62_Qwen3_2025_原理.md) | 混合思考 | 📄 仅导读 |
+| 2026-04-17 | 365 | [Qwen3.5-Omni](https://arxiv.org/abs/2604.15804) | Thinker 与 Talker 均采用混合注意力 MoE，ARIA 动态对齐文本与语音单元，改善流式合成 | ⬜ 未开始 |
+| 2026-09-22 | 366 | [Qwen3.8-Omni](https://arxiv.org/abs/2609.25611) | 以 Qwen3.8-Next 为基础，将上下文扩展到百万 token，支持长音视频翻译与剪辑 | ⬜ 未开始 |
 
-相关：[Qwen2-VL](https://arxiv.org/abs/2409.12191)（S18）、[Qwen3.8-Next 架构设计](https://arxiv.org/abs/2608.30320)（S03）、[Qwen3-Coder-Next](https://arxiv.org/abs/2603.00729)（S15）
+相关：[Qwen2-VL](https://arxiv.org/abs/2409.12191)（S18）、[Qwen3-Coder-Next](https://arxiv.org/abs/2603.00729)（S15）、[Qwen-Image-2.0](https://arxiv.org/abs/2605.10730)（S19）、[Qwen-VLA](https://arxiv.org/abs/2605.30280)（S24）、[Qwen3.8-Next 架构设计](https://arxiv.org/abs/2608.30320)（S03）
+
+世界模型与机器人相关论文　[Qwen-RobotWorld](https://arxiv.org/abs/2606.17030)（S24）、[Qwen-RobotManip](https://arxiv.org/abs/2606.17846)（S24）、[Qwen-RobotNav](https://arxiv.org/abs/2606.18112)（S24）、[Qwen-AgentWorld](https://arxiv.org/abs/2606.24597)（S15）
+
+2026 年专题延伸阅读（不计入编号）
+
+- 多模态检索与生成　[Qwen3-VL-Embedding 与 Qwen3-VL-Reranker](https://arxiv.org/abs/2601.04720) · [Qwen-SVG](https://arxiv.org/abs/2612.15631)
+- 语音与音乐　[Qwen3-TTS](https://arxiv.org/abs/2601.15621) · [Qwen3-ASR](https://arxiv.org/abs/2601.21337) · [Qwen-Music](https://arxiv.org/abs/2607.11699)
+- 图像模型与训练　[Qwen-Image-VAE-2.0](https://arxiv.org/abs/2605.13565) · [Qwen-Image-Flash](https://arxiv.org/abs/2606.03746) · [Qwen-Image-2.0-RL](https://arxiv.org/abs/2606.27608) · [Qwen-Image-2.1](https://arxiv.org/abs/2612.18943)
+- 图像生成与提示词　[Qwen-Image-Agent](https://arxiv.org/abs/2606.26907) · [Qwen-Image-PE](https://arxiv.org/abs/2610.33472)
+- 智能体训练　[QwenGyre](https://arxiv.org/abs/2609.33848)
+- 自动驾驶　[Qwen-Drive-1.0](https://arxiv.org/abs/2609.00111)
 
 **Mistral**
 
@@ -593,6 +606,7 @@ KV cache、注意力核与更长的窗口。
 | 2023-10-10 | 70 | ★ [SWE-bench](to-2026/70_SWE_bench_2023_原理.md) | 真实软件工程评测 | 📄 仅导读 |
 | 2024-05-06 | 168 | [SWE-agent](https://arxiv.org/abs/2405.15793) | 代码 Agent 接口 | ⬜ 未开始 |
 | 2026-02-28 | 182 | ★ [Qwen3-Coder-Next](https://arxiv.org/abs/2603.00729) | 可执行环境训练代码 Agent | ⬜ 未开始 |
+| 2026-06-23 | 370 | [Qwen-AgentWorld](https://arxiv.org/abs/2606.24597) | 用语言世界模型预测七类环境的下一状态，模拟交互反馈以训练通用智能体 | ⬜ 未开始 |
 | 2026-09-18 | 202 | [CodeMidas](https://arxiv.org/abs/2609.22068) | 从源码构造代码 RL 环境 | ⬜ 未开始 |
 
 相关：[WebGPT](to-2026/54_WebGPT_2021_原理.md)（S14）、[Search-R1](to-2026/85_Search-R1_2025_原理.md)（S14）、[Kimi K2](https://arxiv.org/abs/2507.20534)（S07）、[Kimi K2.5](https://arxiv.org/abs/2602.02276)（S07）、[MiMo-V2.6](https://arxiv.org/abs/2610.11959)（S13）
@@ -811,6 +825,9 @@ KV cache、注意力核与更长的窗口。
 | 2026-03-12 | 348 | [Temporal Straightening for Latent Planning](https://arxiv.org/abs/2603.12231) | 用曲率正则拉直潜空间中的局部轨迹，让直线距离更能反映到达目标的路径长度 | ⬜ 未开始 |
 | 2026-03-13 | 321 | [LeWorldModel](https://arxiv.org/abs/2603.19312) | 从像素端到端稳定训练 JEPA 世界模型 | ⬜ 未开始 |
 | 2026-05-28 | 189 | [Qwen-VLA](https://arxiv.org/abs/2605.30280) | 统一操作、导航与多机器人本体 | ⬜ 未开始 |
+| 2026-06-15 | 367 | [Qwen-RobotWorld](https://arxiv.org/abs/2606.17030) | 用自然语言描述动作，从当前观测生成操作、导航和驾驶场景中的未来视频 | ⬜ 未开始 |
+| 2026-06-16 | 368 | [Qwen-RobotManip](https://arxiv.org/abs/2606.17846) | 对齐多源操作数据，将人手示范转换为多种机器人的动作轨迹，训练跨本体操作模型 | ⬜ 未开始 |
+| 2026-06-16 | 369 | [Qwen-RobotNav](https://arxiv.org/abs/2606.18112) | 上层规划器按子任务切换导航模式，动态调整视觉历史的 token 预算和各相机权重 | ⬜ 未开始 |
 | 2026-07-07 | 192 | [A Definition and Roadmap for World Models](https://arxiv.org/abs/2607.06401) | World Model 的定义与路线图 | ⬜ 未开始 |
 | 2026-08-02 | 194 | [MiniWorld](https://arxiv.org/abs/2608.01127) | 从零训练视频 World Model 的配方 | ⬜ 未开始 |
 | 2026-08-10 | 196 | [LDR（Latent Dynamics Reasoning）](https://arxiv.org/abs/2608.09926) | 潜空间动力学外推 | ⬜ 未开始 |
@@ -859,7 +876,7 @@ KV cache、注意力核与更长的窗口。
 | 342 | [A²-JEPA](2026/342_A2_JEPA_2026/342_A2_JEPA_2026_原理.md) | [故事版](2026/342_A2_JEPA_2026/A2_JEPA_2026_storytelling.html) | [图解](2026/342_A2_JEPA_2026/illustrated/a2-jepa-illustrated.md) |
 | 349 | [ID-WM](2026/349_ID_WM_2026/349_ID_WM_2026_原理.md) | [故事版](2026/349_ID_WM_2026/ID_WM_2026_storytelling.html) | [图解](2026/349_ID_WM_2026/illustrated/id-wm-illustrated.md) |
 
-相关：[I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md)（S18）、[V-JEPA](to-2026/313_V_JEPA_2024/313_V_JEPA_2024_原理.md)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）
+相关：[I-JEPA](to-2026/310_I_JEPA_2023/310_I_JEPA_2023_原理.md)（S18）、[V-JEPA](to-2026/313_V_JEPA_2024/313_V_JEPA_2024_原理.md)（S20）、[MuZero](to-2026/73_MuZero_2019_原理.md)（S22）、[Decision Transformer](to-2026/78_Decision_Transformer_2021_原理.md)（S22）、[Seed3D 2.0](https://arxiv.org/abs/2605.13862)（S19）、[Video Diffusion Models](https://arxiv.org/abs/2204.03458)（S20）、[Qwen-AgentWorld](https://arxiv.org/abs/2606.24597)（S15）
 
 阅读时区分三个问题：能否预测世界、预测能否帮助决策、策略能否迁移到新的任务、环境和机器人本体。
 
